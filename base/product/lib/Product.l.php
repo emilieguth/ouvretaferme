@@ -1144,11 +1144,27 @@ class ProductLib extends ProductCrud {
 	public static function applySearch(\structure\Structure $eStructure, \Search $search): void {
 
 		if($search->get('name')) {
-			self::whereLikeWithVariants($eStructure, 'name', '%'.$search->get('name').'%');
+
+			// La liste écrit « Nom / Variété » : chaque mot cherché se trouve dans l'un ou l'autre,
+			// pour que « Blette Jessica » trouve la blette de variété « Cardes Jessica »
+			$words = preg_split('/\s+/', $search->get('name'), flags: PREG_SPLIT_NO_EMPTY);
+
+			self::whereWithVariants($eStructure, function() use($words) {
+
+				foreach($words as $word) {
+					$this->or(
+						fn() => $this->where('name', 'LIKE', '%'.$word.'%'),
+						fn() => $this->where('variety', 'LIKE', '%'.$word.'%')
+					);
+				}
+
+			});
+
 		}
 
 		if($search->get('reference')) {
-			self::whereLikeWithVariants($eStructure, 'reference', '%'.strtoupper(toFqn($search->get('reference'))).'%');
+			$reference = '%'.strtoupper(toFqn($search->get('reference'))).'%';
+			self::whereWithVariants($eStructure, fn() => $this->where('reference', 'LIKE', $reference));
 		}
 
 		if($search->get('stock')) {
@@ -1211,19 +1227,25 @@ class ProductLib extends ProductCrud {
 
 	}
 
-	private static function whereLikeWithVariants(\structure\Structure $eStructure, string $property, string $value): void {
+	/**
+	 * Pose la condition `$where` sur la recherche, et remonte le principal d'une variante qui la remplit.
+	 * La condition s'applique deux fois, chaque fois au model qui la reçoit en `$this`.
+	 */
+	private static function whereWithVariants(\structure\Structure $eStructure, \Closure $where): void {
 
 		// `new ProductModel()` et non le singleton : cette lecture s'intercale dans la construction
 		// de la requête de recherche, qu'une requête sur le même model effacerait.
-		$cProductVariant = new ProductModel()
+		$mProductVariant = new ProductModel()
 			->select(['variantOf'])
 			->whereStructure($eStructure)
-			->where('variantOf IS NOT NULL')
-			->where($property, 'LIKE', $value)
-			->getCollection();
+			->where('variantOf IS NOT NULL');
+
+		$where->call($mProductVariant);
+
+		$cProductVariant = $mProductVariant->getCollection();
 
 		Product::model()->or(
-			fn() => $this->where($property, 'LIKE', $value),
+			$where,
 			fn() => $this->whereId('IN', $cProductVariant->getColumnCollection('variantOf'))
 		);
 
