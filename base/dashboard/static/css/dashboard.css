@@ -1,0 +1,736 @@
+/* L'accueil d'une structure.
+
+   Tout sélecteur est borné par `#dashboard`, et par `body[data-template~="structure-dashboard"]`
+   quand il vise le mobilier du socle, qui vit hors de `#dashboard` : une feuille de package reste
+   chargée longtemps après qu'on a quitté l'écran qui l'a demandée, la navigation ajax ne retirant
+   pas la `<link>`. La vue pose ce jeton (`view/dashboard.v.php`). */
+
+/* La tête partage les trois pistes des colonnes, et leur écart, pour que l'équipe tombe à l'aplomb
+   de « Bilan » (plus loin). */
+#dashboard .dashboard-head-type {
+	display: grid;
+	gap: 0 var(--container-padding);
+	padding-top: var(--space-xl);
+	padding-bottom: var(--space-lg);
+	border-bottom: 1px solid var(--border);
+}
+
+/* L'ouverture à toutes les structures (L168), au-dessus de la tête et à son retrait du haut. */
+#dashboard .dashboard-opening {
+	padding-top: var(--space-xl);
+}
+
+#dashboard .dashboard-head-type-top {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-sm);
+	margin-bottom: var(--space-xxs);
+}
+
+#dashboard .dashboard-head-type-kicker {
+	margin: 0;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+
+#dashboard .dashboard-head-type-date {
+	margin: 0;
+	font-family: var(--font-title);
+	font-size: 3rem;
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+}
+
+@media (max-width: 575px) {
+
+	#dashboard .dashboard-head-type-date {
+		font-size: 2.2rem;
+	}
+
+}
+
+/* Les raccourcis closent la tête, sous la date (L113). */
+#dashboard .dashboard-head-shortcuts {
+	margin-top: var(--space-md);
+}
+
+/* Dès 992px, la tête prend les trois pistes des colonnes et leur écart. */
+@media (min-width: 992px) {
+
+	#dashboard .dashboard-head-type {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	#dashboard .dashboard-head-type > * {
+		grid-column: 1 / -1;
+	}
+
+}
+
+/* L'équipe en 3D clôt la tête (`DashboardUi::getTeam()`, A8 de 3d-avatars) : en pied, les pieds sur le filet du bas.
+   Plus étroit que 992px, elle suit les raccourcis, la liste des absences à droite du rang ; au-delà, la liste passe
+   au-dessus de lui. */
+#dashboard .dashboard-head-team {
+	--dashboard-head-team-height: 7rem;
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
+	gap: var(--space-xs);
+	margin-top: var(--space-md);
+	/* Annule le padding-bottom de .dashboard-head-type : si celui-ci change, les pieds quittent le filet */
+	margin-bottom: calc(-1 * var(--space-lg));
+}
+
+#dashboard #dashboard-head-team-scene {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+	height: var(--dashboard-head-team-height);
+}
+
+/* Hors du flux : la largeur du tampon serait sinon celle du canevas dans la mise en page, et une scène large d'un instant,
+   pendant qu'une fenêtre rétrécit, retiendrait cette largeur que le ResizeObserver relit, de sorte que la scène ne se
+   mesure plus jamais plus petite (arbitrage 28) */
+#dashboard #dashboard-head-team-scene > canvas {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* Sous 992px, la liste des absences, à droite du rang, finit au niveau des pieds */
+#dashboard .dashboard-head-team-aside {
+	flex: 0 0 auto;
+	margin-left: var(--space-sm);
+}
+
+/* Une ligne par personne absente cette semaine, le prénom puis les jours en mots (planche v6). Deux colonnes, pour que
+   les jours s'alignent sans deux-points entre le prénom et ce qui lui arrive */
+#dashboard .dashboard-head-team-absences {
+	font-size: 90%;
+	line-height: 1.5;
+}
+
+#dashboard .dashboard-head-team-absences-title {
+	margin: 0;
+	font-size: inherit;
+	font-weight: bold;
+}
+
+#dashboard .dashboard-head-team-absences-list {
+	display: grid;
+	gap: 0 var(--space-sm);
+	margin: 0;
+}
+
+#dashboard .dashboard-head-team-absences-list > div {
+	display: contents;
+}
+
+#dashboard .dashboard-head-team-absences-name {
+	grid-column: 1;
+	font-weight: normal;
+}
+
+#dashboard .dashboard-head-team-absences-days {
+	grid-column: 2;
+	margin: 0;
+	color: var(--muted);
+}
+
+/* Les jours d'une absence passent entiers à la ligne, et seule une plage d'heures se détache de son jour
+   (`DashboardUi::getAbsenceDays()`, arbitrage 30) : « samedi et » en fin de ligne et « dimanche » sous lui se lisent mal,
+   « après- » et « midi » aussi. Un morceau plus large que la liste se coupe plutôt que d'en déborder */
+#dashboard .dashboard-head-team-absences-days > span {
+	display: inline-block;
+	max-width: 100%;
+	text-indent: 0;
+}
+
+/* Au-delà de quatre absences, la ligne qui compte les autres (arbitrage 26) */
+#dashboard .dashboard-head-team-absences-more {
+	display: block;
+}
+
+/* L'invitation à faire son avatar se tient à côté de la roue (arbitrage 26) : sous la liste des absences, elle poussait
+   le titre jusqu'à la roue. La date de la semaine lui cède la place et passe sur deux lignes quand l'écran est étroit */
+#dashboard .dashboard-head-type-invite {
+	flex: none;
+	margin-left: auto;
+	white-space: nowrap;
+}
+
+/* Le prénom de la personne survolée, au-dessus de sa tête */
+#dashboard .dashboard-head-team-name {
+	position: absolute;
+	transform: translate(-50%, -100%);
+	padding: 0 var(--space-xs);
+	border-radius: var(--radius);
+	background: var(--text);
+	color: var(--background-light);
+	line-height: 1.6;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* Dès 992px, l'équipe prend la troisième piste, de la date aux raccourcis, posée en bas ; la date passe sur les
+   deux premières, comme les raccourcis. Ce qui sépare la date des raccourcis change d'une structure à l'autre : l'équipe
+   s'étend donc sur des rangées qu'aucun autre enfant n'occupe, vides et sans écart vertical, qui reçoivent ce qu'elle
+   a de plus haut que la date et les raccourcis.
+   La piste ne tient pas le rang et la liste des absences côte à côte : la liste en prend la moitié, où le rang ne loge
+   plus ses membres sans qu'ils se cachent. Elle se tient donc au-dessus, alignée à droite, et le rang prend toute la
+   largeur. */
+@media (min-width: 992px) {
+
+	#dashboard .dashboard-head-type:has(> .dashboard-head-team) > :is(.dashboard-head-type-date, #dashboard-home, .dashboard-head-shortcuts) {
+		grid-column: 1 / span 2;
+	}
+
+	#dashboard .dashboard-head-type > .dashboard-head-team {
+		--dashboard-head-team-height: 9.5rem;
+		grid-column: 3;
+		grid-row: 2 / span 20;
+		align-self: end;
+		flex-direction: column;
+		align-items: stretch;
+		margin-top: 0;
+	}
+
+	/* La plage où DashboardTeam.setHeight() choisit la hauteur : la plus grande où le rang tient sans que personne soit
+	   caché */
+	#dashboard #dashboard-head-team-scene {
+		flex: none;
+		min-height: var(--dashboard-head-team-height);
+		max-height: 11rem;
+	}
+
+	#dashboard .dashboard-head-team-aside {
+		order: -1;
+		align-self: flex-end;
+		margin-left: 0;
+	}
+
+}
+
+/* De 992 à 1599 px, la troisième piste de la tête est trop étroite pour deux colonnes de liste : chaque absence devient
+   une phrase, le prénom puis les jours à sa suite, qui ne passe à la ligne que faute de place, et dont la suite se retire
+   d'un cran pour qu'on voie où commence la suivante (planche v6, arbitrage 30). La liste se tient au-dessus du rang,
+   dont chaque ligne grandit la tête : l'interligne se resserre */
+@media (min-width: 992px) and (max-width: 1599px) {
+
+	#dashboard .dashboard-head-team-absences {
+		line-height: 1.3;
+	}
+
+	#dashboard .dashboard-head-team-absences-list {
+		display: block;
+	}
+
+	#dashboard .dashboard-head-team-absences-list > div {
+		display: block;
+		padding-left: var(--space-sm);
+		text-indent: calc(-1 * var(--space-sm));
+	}
+
+	#dashboard .dashboard-head-team-absences-name,
+	#dashboard .dashboard-head-team-absences-days {
+		display: inline;
+	}
+
+}
+
+/* ------------------------------------------------- les trois colonnes
+
+   « À faire », « À suivre » et « Bilan » (`DashboardUi::getColumns()`), chacune sous son titre et en
+   une seule pile de tuiles (`util-tiles-1`). Dès 992px, trois pistes égales, autant que
+   `DashboardSetting::COLUMNS` : une colonne garde la même largeur d'une structure à l'autre, et celle
+   qui n'a rien à montrer laisse sa place vide plutôt que d'élargir les tuiles des autres. Une colonne
+   seule à montrer quelque chose prend toute la largeur (`dashboard-columns-single`, L112). Sous 992px
+   elles se suivent dans l'ordre du balisage, ce qui demande un geste d'abord. Mesuré sur 77 le
+   2026-10-19, la plus étroite tient 240px, à 1100px, juste avant que le menu de gauche passe en haut
+   (L69). L'écart entre les colonnes est la marge de main (`.container`, `reboot.css`), et la suit
+   à chaque largeur. */
+#dashboard .dashboard-columns-grid {
+	display: grid;
+	gap: var(--space-xl) var(--container-padding);
+	padding-top: var(--space-xl);
+}
+
+@media (min-width: 992px) {
+
+	#dashboard .dashboard-columns-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	/* Une seule colonne remplie prend toute la largeur, et ses tuiles s'y rangent par trois. */
+	#dashboard .dashboard-columns-single {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+}
+
+/* Sous 992px, les colonnes passent en onglets (`tabs-columns`, L129), au même palier que leur grille.
+   Une colonne vidée par ses blocs en décalé tombe (plus bas), et son onglet avec elle. */
+@media (max-width: 991px) {
+
+	#dashboard .tabs-columns:has(> .dashboard-column[data-tab="todo"]:not(:has(.util-tile, .util-note))) > .tabs-item > .tab-item[data-tab="todo"],
+	#dashboard .tabs-columns:has(> .dashboard-column[data-tab="follow"]:not(:has(.util-tile, .util-note))) > .tabs-item > .tab-item[data-tab="follow"],
+	#dashboard .tabs-columns:has(> .dashboard-column[data-tab="review"]:not(:has(.util-tile, .util-note))) > .tabs-item > .tab-item[data-tab="review"] {
+		display: none;
+	}
+
+}
+
+/* Un bloc à découvert (`DashboardSetting::OPEN`) suit les colonnes, sur toute la largeur et sous son
+   propre titre : il prend au-dessus de lui l'écart de deux sections empilées, celui de la grille, et
+   non celui de deux tuiles. Sans colonne au-dessus de lui, la grille ne pose pas son écart. */
+#dashboard .dashboard-open {
+	padding-top: var(--space-xl);
+}
+
+/* ------------------------------------------------- la file de ce qui attend un geste
+
+   Une tuile en tête de sa colonne : une ligne par geste attendu. La ligne a la même forme à toute
+   largeur, la colonne ayant la sienne : l'univers au-dessus, puis ce qui attend et son bouton à droite.
+   Le texte se place dans la première piste, ce qui envoie l'univers seul sur la ligne d'au-dessus et
+   le bouton dans la seconde piste. */
+#dashboard .dashboard-queue-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#dashboard .dashboard-queue-item {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-xs) var(--space-sm);
+	padding: var(--space-xs) 0;
+	border-top: 1px solid var(--border);
+}
+
+/* La tuile borde déjà la première et la dernière ligne. */
+#dashboard .dashboard-queue-item:first-child {
+	padding-top: 0;
+	border-top: 0;
+}
+
+#dashboard .dashboard-queue-item:last-child {
+	padding-bottom: 0;
+}
+
+/* Les lignes d'un univers se séparent du repère de l'univers qui revient après elles comme une ligne
+   de la suivante. */
+#dashboard .dashboard-queue .dashboard-queue-list:not(:last-child) {
+	margin-bottom: var(--space-xs);
+	padding-bottom: var(--space-xs);
+	border-bottom: 1px solid var(--border);
+}
+
+#dashboard .dashboard-queue-what {
+	grid-column: 1;
+}
+
+/* La file de l'accueil d'un réseau (`learning\NetworkHomeUi`), dont les lignes nomment une formation et
+   ses jours : le bouton passe sous le texte, qui garde toute la largeur de la colonne (décidé le
+   2026-12-04). */
+#dashboard .dashboard-queue.is-stacked .dashboard-queue-item {
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+	gap: var(--space-xs);
+}
+
+#dashboard .dashboard-queue-count {
+	font-variant-numeric: tabular-nums;
+}
+
+#dashboard .dashboard-queue-what small {
+	display: block;
+	font-size: 0.9rem;
+	color: var(--text-intermediate);
+}
+
+#dashboard .dashboard-queue-count,
+#dashboard .dashboard-queue-what > .badge {
+	margin-right: var(--space-xxs);
+}
+
+#dashboard .dashboard-board {
+	padding-bottom: var(--space-xl);
+}
+
+/* ------------------------------------------------- les bandes d'univers
+
+   La forme du tableau de bord d'une AMAP (`DashboardUi::getSections()`), l'accueil et son réglage
+   rangeant en colonnes. Une bande par univers, de toute la largeur de l'écran, son contenu dans le `.container` qu'elle
+   porte. Une seule prend un fond, celle que `getSections()` marque `is-colored` et habille en
+   `util-brushed`, la bande au coup de pinceau du design system (`component.css`) : les autres restent
+   sur le fond de la page et ne se séparent que par leur espacement (arbitré le 2026-10-05).
+   `--domain` vient de `util-domain-<univers>` (`component.css`), posé sur la bande : les intitulés et
+   les chiffres de ses cellules le lisent sans connaître leur univers. */
+#dashboard .dashboard-univers {
+	padding: var(--space-xl) 0;
+}
+
+#dashboard .dashboard-univers.is-colored {
+	--util-brushed-color: var(--color-bg-vert-menthe);
+	margin: var(--space-lg) 0;
+	padding: var(--space-xxl) 0;
+}
+
+@media (max-width: 767px) {
+
+	#dashboard .dashboard-univers {
+		padding: var(--space-lg) 0;
+	}
+
+	#dashboard .dashboard-univers.is-colored {
+		padding: var(--space-xl) 0;
+	}
+
+}
+
+/* Les blocs sur tout le rang passent avant la grille de leur bande (`DashboardUi::getSection()`), et
+   s'en séparent par le filet qu'util-board pose entre deux colonnes empilées, à la teinte de l'univers.
+   Une grille qui n'a plus de cellule ne laisse pas de filet sous eux. */
+#dashboard .dashboard-univers .dashboard-univers-wide:has(+ .util-board-columns .util-board-column) {
+	margin-bottom: var(--space-lg);
+	padding-bottom: var(--space-lg);
+	border-bottom: 1px solid color-mix(in srgb, var(--domain) 25%, transparent);
+}
+
+/* Deux chiffres côte à côte dans une cellule (`DashboardUi::getValue()`). */
+#dashboard .dashboard-univers-pair {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-lg);
+}
+
+/* ------------------------------------------------- le bilan
+
+   Les semaines en grand (`DashboardUi::getChart()`), en couleur d'univers, la semaine du bilan
+   pleine et les autres atténuées comme dans la tête. */
+#dashboard .dashboard-bilan-chart {
+	--bars-height: 8rem;
+	margin-top: var(--space-lg);
+	color: var(--domain);
+}
+
+#dashboard .dashboard-bilan-chart .util-bars > :not(:last-child) {
+	opacity: 0.45;
+}
+
+/* Le socle écrit l'axe et l'échelle à 0,625 rem pour des barres de 2 rem : sous des barres de 8 rem,
+   sur la racine de 12 px d'un téléphone, ils tomberaient à 7,5 px. Même relèvement que
+   `.toolbox-composition-calendar-axis` (`production/toolbox/static/css/composition.css`). */
+#dashboard .dashboard-bilan-chart :is(.dashboard-bilan-axis, .dashboard-bilan-max) {
+	font-size: 0.9rem;
+}
+
+/* La liste repliée sous son compte (`DashboardUi::getFold()`). Le triangle natif est retiré au
+   profit du chevron du produit, qui tourne à l'ouverture : `list-style` pour Firefox,
+   `::-webkit-details-marker` pour Chrome et Safari, qui ne lisent pas le premier sur `<summary>`. */
+#dashboard .dashboard-fold-summary {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xxs);
+	margin-top: var(--space-sm);
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+}
+
+#dashboard .dashboard-fold-summary::-webkit-details-marker {
+	display: none;
+}
+
+#dashboard .dashboard-fold[open] .dashboard-fold-summary .asset-icon {
+	transform: rotate(90deg);
+}
+
+/* Un bloc en décalé qui retire son nœud après le rendu, quand il emporte la dernière tuile ou feuille d'une
+   colonne ou la dernière cellule d'un univers, laisserait un titre au-dessus de rien ou une bande vide
+   qui garde ses marges, et le dernier d'un accueil un tableau vide : util-board ne retire que son titre
+   et sa grille. Le réglage garde la colonne vidée, où l'on dépose encore un bloc. */
+#dashboard:not(.dashboard-setting) .dashboard-section:not(:has(.util-tile, .util-note)),
+#dashboard:not(.dashboard-setting) .dashboard-column:not(:has(.util-tile, .util-note)),
+#dashboard .dashboard-columns-grid:not(:has(.util-tile, .util-note)),
+#dashboard .dashboard-univers:not(:has(.util-board-column)),
+#dashboard .dashboard-board:not(:has(.util-tile, .util-note, .dashboard-open, .util-board-column, .util-locked)) {
+	display: none;
+}
+
+/* ------------------------------------------------- l'accueil en réglage
+
+   Le réglage est l'accueil lui-même (L43), dans les mêmes colonnes (L45) : chaque titre prend
+   une poignée à gauche et un interrupteur à droite, et une pièce éteinte garde sa place, estompée.
+   Seul ce qui se lit s'estompe, le titre ou le nom : l'interrupteur reste net, c'est lui qu'on vient
+   chercher pour rallumer. L'introduction et les univers se règlent entre la tête et les colonnes,
+   une carte chacun. */
+/* Poignée, intitulé et interrupteur se partagent un rang, comme sur les univers.
+   L'intitulé part d'une base nulle : il prend ce qui reste et passe à la ligne entre deux mots, et
+   l'interrupteur ne quitte le rang que si le plus long mot ne tient plus. Il colle au corps comme
+   sur l'accueil. */
+#dashboard .dashboard-setting-title {
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+	margin-bottom: 0;
+}
+
+#dashboard .dashboard-setting-title > :is(h2, h3) {
+	flex: 1 1 0;
+}
+
+/* Un bloc replié dans le réglage ne garde que sa rangée de titre : son corps et son pied sont des
+   enfants directs de la tuile, que util-fold-content n'enveloppe pas sans changer la tuile de
+   l'accueil, d'où son pli à lui (`dashboard-setting-fold`) plutôt que util-fold. La rangée perd
+   l'écart qu'elle pose au-dessus du corps. Ouverte, la tuile porte util-fold-open, et le chevron de
+   sa tête, dans le util-title, tourne par le socle. */
+#dashboard .dashboard-setting-fold:not(.util-fold-open) > :is(.util-board-column-body, .util-mores) {
+	display: none;
+}
+
+#dashboard .dashboard-setting-fold:not(.util-fold-open) > .dashboard-setting-title {
+	margin-bottom: 0;
+}
+
+/* Sur une tuile, la rangée porte le titre (util-tile-title) et rend l'écart que le titre pose sous
+   lui sur l'accueil, que le zéro ci-dessus annulerait. */
+#dashboard :is(.util-tile, .util-note) > .dashboard-setting-title {
+	margin-bottom: var(--space-md);
+}
+
+/* Un cadre, bloc éteint ou sans rien à dire ce jour, n'a que cette rangée : l'écart n'y précède aucun
+   corps. */
+#dashboard :is(.util-tile, .util-note) > .dashboard-setting-title:last-child {
+	margin-bottom: 0;
+}
+
+/* Dans le réglage, l'écart sous le titre d'un bloc à découvert passe à la rangée qui le porte avec son
+   interrupteur, pour que celui-ci se centre sur le titre. `.util-board-title` pose sa propre marge après
+   `.util-title > *` dans component.css et l'emporterait, d'où le zéro écrit sur le titre. */
+#dashboard .dashboard-open > .dashboard-setting-title {
+	margin-bottom: var(--space-md);
+}
+
+#dashboard .dashboard-open > .dashboard-setting-title > h2 {
+	margin-bottom: 0;
+}
+
+#dashboard .dashboard-setting-title > :last-child {
+	margin-left: auto;
+}
+
+/* La poignée porte sa propre cible, --touch-target, centrée : elle tient lieu de marge à gauche du
+   bloc et d'écart avant l'intitulé, comme dans util-deck-sm. C'est ce qui laisse à l'intitulé d'une
+   tuile étroite de « À suivre » la place de garder l'interrupteur sur son rang. Les retraits
+   suivent le remplissage de util-tile et de util-note dans component.css. */
+#dashboard .dashboard-setting-title > .util-drag-handle {
+	margin-right: calc(-1 * var(--space-xs));
+}
+
+#dashboard .util-tile > .dashboard-setting-title > .util-drag-handle {
+	margin-left: calc(-1 * var(--space-lg));
+}
+
+#dashboard .util-note > .dashboard-setting-title > .util-drag-handle {
+	margin-left: calc(-1 * var(--space-md));
+}
+
+@media (max-width: 575px) {
+
+	#dashboard .util-tile > .dashboard-setting-title > .util-drag-handle {
+		margin-left: calc(-1 * var(--space-md));
+	}
+
+	#dashboard .util-note > .dashboard-setting-title > .util-drag-handle {
+		margin-left: calc(-1 * var(--space-sm));
+	}
+
+}
+
+#dashboard .dashboard-setting-name {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+#dashboard .dashboard-block-off .dashboard-setting-title > :is(h2, h3),
+#dashboard .util-row.is-off .dashboard-setting-name {
+	opacity: 0.4;
+}
+
+/* Une colonne vide du réglage garde de quoi recevoir un bloc : Sortable ne dépose que sur une zone
+   qui a une hauteur, et son pointillé est celui du fantôme qu'on y glisse (`util-drag-ghost`). */
+#dashboard.dashboard-setting .dashboard-column [data-sort-url]:empty {
+	min-height: var(--space-xxl);
+	border-radius: var(--radius);
+	outline: 2px dashed var(--border);
+	outline-offset: -2px;
+}
+
+/* Le bas de l'écran reste lisible sous la barre du réglage. */
+#dashboard.dashboard-setting .dashboard-board {
+	padding-bottom: calc(var(--space-xxl) * 2);
+}
+
+/* L'emplacement d'un bloc en décalé ne montre rien tant que sa route n'a pas dit s'il a quelque chose à
+   montrer (`DashboardUi::getBlock()`). */
+.dashboard-block-pending {
+	display: none;
+}
+
+/* Les nouvelles du blog (`website\DashboardUi`), bornées par la page « Les nouveautés », qui vit hors de
+   `#dashboard` (L210). L'image d'une carte garde une proportion fixe, parce que celles du blog n'en ont
+   pas de commune, et son haut, parce que c'est là qu'elles portent leur sujet (captures, en-têtes). */
+#dashboard-news .dashboard-news-cover {
+	display: block;
+	aspect-ratio: 16 / 9;
+	margin-bottom: var(--space-sm);
+}
+
+#dashboard-news .dashboard-news-cover-image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center top;
+}
+
+/* À la place de l'image qui manque, l'aplat de la marque et son pictogramme. */
+#dashboard-news .dashboard-news-placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	background-color: color-mix(in srgb, var(--color-brand) 8%, white);
+	color: var(--color-brand);
+}
+
+/* Le pictogramme n'a pas de taille à lui : il prend la largeur de ce qui le porte. */
+#dashboard-news .dashboard-news-placeholder-icon {
+	display: block;
+	width: 3rem;
+}
+
+/* La une : la carte sur le vert de la marque, texte en blanc, l'image au-dessus au téléphone et à droite
+   au-delà, pour que le texte se lise en premier, centré sur sa hauteur par les deux rangs souples qui
+   l'encadrent. */
+#dashboard-news .dashboard-news-lead {
+	--card-padding: var(--space-lg);
+	display: grid;
+	gap: 0 var(--space-xl);
+	--background-surface: var(--color-brand);
+	--border: var(--color-brand);
+	--secondary-on-light: white;
+	--color-neutral: white;
+	color: white;
+	--surface-focus-ink: white;
+}
+
+#dashboard-news .dashboard-news-lead-cover {
+	display: block;
+	aspect-ratio: 16 / 9;
+	margin: calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) var(--space-md);
+	overflow: hidden;
+	border-radius: var(--radius) var(--radius) 0 0;
+}
+
+#dashboard-news .dashboard-news-lead .dashboard-news-placeholder {
+	background-color: color-mix(in srgb, white 10%, var(--color-brand));
+	color: white;
+}
+
+#dashboard-news .dashboard-news-lead .dashboard-news-placeholder-icon {
+	width: 5rem;
+}
+
+@media (min-width: 768px) {
+
+	#dashboard-news .dashboard-news-lead {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		grid-template-rows: 1fr auto auto auto 1fr;
+	}
+
+	#dashboard-news .dashboard-news-lead > * {
+		grid-column: 1;
+	}
+
+	#dashboard-news .dashboard-news-lead > :nth-child(2) {
+		grid-row: 2;
+	}
+
+	#dashboard-news .dashboard-news-lead > :nth-child(3) {
+		grid-row: 3;
+	}
+
+	#dashboard-news .dashboard-news-lead > :nth-child(4) {
+		grid-row: 4;
+		max-width: var(--reading-width);
+	}
+
+	/* L'image prend la hauteur du texte, recadrée par object-fit : un 16/9 gardé ici élargirait sa colonne
+	   dès que le titre passe sur trois lignes. */
+	#dashboard-news .dashboard-news-lead > .dashboard-news-lead-cover {
+		grid-column: 2;
+		grid-row: 1 / -1;
+		aspect-ratio: auto;
+		margin: calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) 0;
+		border-radius: 0 var(--radius) var(--radius) 0;
+	}
+
+	/* Une une sans couverture, une annonce de la communauté sans image, garde une colonne et ses rangs dans l'ordre
+	   du texte : la place réservée à l'image resterait vide. */
+	#dashboard-news .dashboard-news-lead.dashboard-news-lead-bare {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+	}
+
+	#dashboard-news .dashboard-news-lead.dashboard-news-lead-bare > * {
+		grid-row: auto;
+	}
+
+}
+
+/* Le filet de la tête est le sol de l'équipe, que l'accueil fermé ne monte pas (L198) */
+#dashboard.dashboard-locked .dashboard-head-type {
+	border-bottom: none;
+}
+
+/* L'accueil hors de l'offre (L170, L198) : la forme des colonnes sur laquelle se pose l'affiche, en barres neutres
+   (`DashboardUi::getLockedColumns()`), trois colonnes comme l'accueil ouvert, une seule sous 992px. */
+#dashboard.dashboard-locked .util-locked-poster {
+	--util-locked-poster-columns: 3;
+}
+
+#dashboard .dashboard-locked-column {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+}
+
+#dashboard .dashboard-locked-tile {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+	padding: var(--space-md);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+#dashboard .dashboard-locked-value {
+	height: 1.5rem;
+}
+
+@media not all and (min-width: 992px) {
+
+	#dashboard.dashboard-locked .util-locked-poster {
+		--util-locked-poster-columns: 1;
+	}
+
+}

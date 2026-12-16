@@ -1,0 +1,5 @@
+/* Seul le détail de la tuile choisie se montre, et avec lui celui dont un champ porte une erreur, que
+   l'enregistrement refusé ne doit pas laisser caché. */
+.production-tiles-wrapper > .production-detail:not(.selected):not(:has(.form-error-wrapper)) {
+	display: none;
+}

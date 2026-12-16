@@ -1,0 +1,48 @@
+# Les douze mois d'un prévisionnel financier. Il naît à la première saisie : tant qu'aucune ligne n'est saisie,
+# le prévisionnel se calcule entièrement à la lecture.
+Projection:
+  id: serial32
+  startDate: date # Premier jour des douze mois, calculé à la création, jamais saisi
+  endDate: date # Dernier jour des douze mois
+  vatSystem: ?enum(REEL_NORMAL, REEL_SIMPLIFIE, SIMPLIFIE_AGRICOLE) # NULL = calculé, valeurs de financialYear.vatSystem
+  vatFrequency: ?enum(MONTHLY, QUARTERLY, ANNUALLY) # NULL = calculée, valeurs de financialYear.vatFrequency
+  vatCredit: ?enum(REFUND, CARRY) # NULL = calculé : remboursé dès le seuil (R25), sinon reporté
+  vatDeposit: ?decimal(8, 2, 0, null) # NULL = calculé : un cinquième de la TVA due l'an passé, zéro sous le seuil de dispense (R22)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  UNIQUE: [
+    ["startDate"]
+  ]
+
+# Un achat de matériel prévu dans les douze mois (R32). Il compte en trésorerie et dans la TVA, sans dotation :
+# l'amortissement viendra d'une fiche d'immobilisation, pas d'un calcul doublé ici (Q4).
+ProjectionInvestment:
+  id: serial32
+  projection: projection\Projection
+  name: text8(1, 50)
+  amount: decimal(10, 2, 0.01, null) # HT, ou payé chez un non redevable, comme le montant d'une ligne
+  month: int8(1, 12) # Le mois de la période où il se paie, comme ProjectionLine.month
+  vatRate: decimal(5, 2, 0, 100) # Posé à la création au taux normal de la zone de TVA de la structure ; non lu chez un non redevable
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["projection"]
+  ]
+
+# Une ligne saisie du compte de résultat prévisionnel ou de sa trésorerie, ou qui ne porte qu'une note. Une ligne sans saisie prend la valeur de sa source.
+ProjectionLine:
+  id: serial32
+  projection: projection\Projection
+  line: enum(SALES, PRODUCTION_STORED, GRANTS, FLAT_RATE_REFUND, OTHER_INCOME, GRANT_SHARE_AND_REVERSALS, DEDICATED_FUNDS_USE, JOINT_PROFIT_SHARE, FINANCIAL_INCOME, FINANCIAL_REVERSALS, EXCEPTIONAL_INCOME, EXCEPTIONAL_REVERSALS, PURCHASES, PURCHASES_STOCK_VARIATION, EXTERNAL_SERVICES, TAXES, SALARIES, OPERATOR_REMUNERATION, OTHER_EXPENSES, LIVESTOCK_SOLD_VALUE, DEPRECIATION, DEDICATED_FUNDS_REPORT, JOINT_LOSS_SHARE, FINANCIAL_EXPENSES, FINANCIAL_PROVISIONS, EXCEPTIONAL_EXPENSES, ASSETS_SOLD_VALUE, EXCEPTIONAL_PROVISIONS, EMPLOYEE_PROFIT_SHARING, INCOME_TAX, OPENING_BALANCE, OPERATOR_DRAWINGS, OPERATOR_CONTRIBUTIONS, INVESTMENT_GRANTS, VAT_PREVIOUS) # Les comptes de chaque ligne sont dans ProjectionSetting::LINES, les lignes de trésorerie dans ProjectionSetting::TREASURY_LINES
+  month: int8(0, 12) = 0 # 0 = l'année ; 1 à 12, le mois de la période
+  amount: ?decimal(10, 2) # Montant saisi, HT, ou payé chez un non redevable ; signé ; NULL quand la ligne est saisie en pourcentage ou ne porte qu'un choix de source
+  variationPercent: ?decimal(6, 2) # « + x % par rapport à » la référence, signé ; jamais posé avec amount
+  computed: ?decimal(10, 2) # La valeur calculée au moment de la saisie, pour signaler qu'elle a changé
+  source: ?text8 # La source choisie (clé de SourceLib), NULL = la première disponible
+  isSplitEqual: bool = FALSE # Répartie à parts égales par choix de la structure (R13) ; FALSE = le découpage par défaut (R4)
+  vatRate: ?decimal(5, 2, 0, 100) # NULL = le taux par défaut de la ligne
+  comment: ?text16 # Pourquoi cette hypothèse, écrit par la structure ; une ligne qui ne porte qu'une note reste calculée
+  updatedAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["projection", "line", "month"] # Sert aussi d'index à la référence projection, qui le mène
+  ]

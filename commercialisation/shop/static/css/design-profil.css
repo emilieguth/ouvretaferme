@@ -1,0 +1,393 @@
+
+body[data-template~="shop-profil"] {
+
+	--radius: 0.75rem;
+	--radius-sheet: var(--radius);
+	--radius-lg: 1rem;
+
+	--shop-profil-ink: #2c2e33;
+	--shop-profil-line: color-mix(in srgb, var(--background) 65%, #dededf);
+	--shop-profil-veil: color-mix(in srgb, var(--background) 45%, #f4f4f6);
+	--border: var(--shop-profil-line);
+
+	background: color-mix(in srgb, var(--background) 40%, white);
+	color: var(--shop-profil-ink);
+
+}
+
+
+body[data-template~="shop-profil"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: #fff;
+	box-shadow: none;
+	border-bottom: 1px solid var(--shop-profil-line);
+}
+
+body[data-template~="shop-profil"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-profil"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-profil-ink);
+}
+
+
+body[data-template~="shop-profil"] header:not(:empty) {
+	margin-top: 2rem;
+	margin-bottom: 2.5rem;
+	padding-bottom: 1.5rem;
+	border-bottom: 1px solid var(--shop-profil-line);
+}
+
+body[data-template~="shop-profil"] .shop-header-content h1 {
+	font-size: 2.75rem;
+	font-weight: 600;
+	letter-spacing: -0.025em;
+	margin-bottom: 0.75rem;
+}
+
+body[data-template~="shop-profil"] .shop-header-content h1 .shop-header-title-lead {
+	color: var(--shop-accent-text);
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-profil"] .shop-header-content h1 {
+		font-size: 2.25rem;
+	}
+
+}
+
+body[data-template~="shop-profil"] .shop-header-description {
+	color: color-mix(in srgb, var(--shop-profil-ink) 78%, transparent);
+	max-width: 50rem;
+}
+
+body[data-template~="shop-profil"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+body[data-template~="shop-profil"][data-template~="shop-banner-on"] header:not(:empty) {
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
+body[data-template~="shop-profil"] .shop-banner {
+	padding: 7rem var(--container-padding) 1.5rem;
+}
+
+body[data-template~="shop-profil"] .shop-banner .shop-header {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+body[data-template~="shop-profil"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-profil"] .shop-banner .shop-header-content h1 .shop-header-title-lead,
+body[data-template~="shop-profil"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+
+body[data-template~="shop-profil"] .shop-header-flow h3,
+body[data-template~="shop-profil"] main .util-title h3,
+body[data-template~="shop-profil"] main .util-title h2,
+body[data-template~="shop-profil"] main > .container > h2,
+body[data-template~="shop-profil"] .sale-confirmation-container > h2,
+body[data-template~="shop-profil"] .sale-confirmation-container > h3,
+body[data-template~="shop-profil"] .shop-payment h4 {
+	color: var(--shop-profil-ink);
+	font-weight: 600;
+}
+
+body[data-template~="shop-profil"] .shop-header-date-days a {
+	background-color: #fff;
+	border: 1px solid var(--shop-profil-line);
+	color: var(--shop-profil-ink);
+	padding: 0.75rem 1.25rem;
+}
+
+body[data-template~="shop-profil"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.3rem;
+	font-weight: 600;
+}
+
+body[data-template~="shop-profil"] .shop-header-date-days a:hover {
+	background-color: #fff;
+	color: var(--shop-profil-ink);
+	border-color: var(--secondary);
+}
+
+body[data-template~="shop-profil"] .shop-header-date-days a.selected {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-profil"] .shop-header-block {
+	border: 1px solid var(--shop-profil-line);
+	background-color: #fff;
+}
+
+
+body[data-template~="shop-profil"] #shop-menu-list {
+	background-color: #fff;
+	border: 1px solid var(--shop-profil-line);
+}
+
+
+body[data-template~="shop-profil"] #shop-menu-list {
+	color: var(--shop-profil-ink);
+}
+
+body[data-template~="shop-profil"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-profil-ink);
+	border-right-color: var(--shop-profil-line);
+}
+
+body[data-template~="shop-profil"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-profil"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-accent-solid);
+	color: white;
+}
+
+
+body[data-template~="shop-profil"] .shop-title-group {
+	color: var(--shop-profil-ink);
+	font-size: 1.4rem;
+	font-weight: 600;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--shop-profil-line);
+	margin-bottom: 1.25rem;
+}
+
+body[data-template~="shop-profil"] .shop-title-group-label {
+	font-weight: normal;
+	color: color-mix(in srgb, var(--shop-profil-ink) 60%, transparent);
+}
+
+
+body[data-template~="shop-profil"] .shop-product {
+	background-color: #fff;
+	border: 1px solid var(--shop-profil-line);
+	box-shadow: none;
+	color: var(--shop-profil-ink);
+}
+
+body[data-template~="shop-profil"] .shop-product-name-link {
+	color: var(--shop-profil-ink);
+	font-size: 1.15rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+body[data-template~="shop-profil"] .shop-product-buy-price {
+	color: var(--shop-accent-text);
+	font-size: 1.1rem;
+}
+
+body[data-template~="shop-profil"] .shop-product-additional,
+body[data-template~="shop-profil"] .shop-product-origin,
+body[data-template~="shop-profil"] .shop-product-description,
+body[data-template~="shop-profil"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-profil-ink) 75%, transparent);
+}
+
+body[data-template~="shop-profil"] .shop-product-buy-packaging,
+body[data-template~="shop-profil"] .shop-product-buy-info {
+	background-color: var(--shop-profil-veil);
+	border: none;
+	color: var(--shop-profil-ink);
+}
+
+body[data-template~="shop-profil"] .shop-product-volume {
+	background-color: var(--shop-profil-ink);
+	border: none;
+	color: var(--background);
+}
+
+body[data-template~="shop-profil"] .shop-header-image-promotion {
+	background-color: var(--shop-accent-solid);
+	font-weight: 600;
+}
+
+
+body[data-template~="shop-profil"] .shop-product-number .btn,
+body[data-template~="shop-profil"] .shop-display-grid .shop-product-number .btn {
+	border: 1px solid var(--shop-profil-line);
+	border-radius: var(--radius);
+	height: 2.75rem;
+	padding: 0;
+	background-color: #fff;
+	color: var(--shop-profil-ink);
+	transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+body[data-template~="shop-profil"] .shop-product-number .btn:hover,
+body[data-template~="shop-profil"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: white;
+}
+
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-product-list {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	--shop-product-gap: 1rem;
+	column-gap: 1rem;
+}
+
+@media (max-width: 1199px) {
+
+	body[data-template~="shop-profil"] .shop-display-grid .shop-product-list {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	body[data-template~="shop-profil"] .shop-display-grid .shop-product-list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+}
+
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-product {
+	--shop-card-bands: 3;
+	--shop-card-areas: "image content" "image ingredients" "image buy";
+	--shop-card-columns: 9rem minmax(0, 1fr);
+	column-gap: 1rem;
+	padding: 0.75rem;
+}
+
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-profil"] .shop-display-grid .shop-product {
+		--shop-card-columns: 7rem minmax(0, 1fr);
+	}
+
+}
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-product > * {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-product-image {
+	height: 100%;
+	min-height: 9rem;
+	border-radius: var(--radius);
+	padding-top: 0;
+	background-color: var(--shop-profil-veil);
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-profil"] .shop-display-grid .shop-product-image {
+		min-height: 7rem;
+	}
+
+}
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-header-image-quality {
+	top: 0.5rem;
+	left: 0.5rem;
+}
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-header-image-promotion {
+	bottom: 0.5rem;
+	left: 0.5rem;
+}
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-product-name {
+	margin-top: 0;
+}
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-product-buy {
+	padding-top: 0.75rem;
+	align-content: end;
+}
+
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-product-ingredients {
+	margin-top: 0.5rem;
+	padding-top: 0.5rem;
+	border-top: 1px solid var(--shop-profil-line);
+}
+
+body[data-template~="shop-profil"] .shop-display-grid .shop-product-ingredients h5 {
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: color-mix(in srgb, var(--shop-profil-ink) 60%, transparent);
+	margin-bottom: 0.375rem;
+}
+
+
+body[data-template~="shop-profil"] .shop-display-line .shop-product-list {
+	grid-gap: 0.5rem;
+}
+
+body[data-template~="shop-profil"] .shop-display-line .shop-product {
+	padding: 0.75rem;
+	align-items: center;
+	grid-template:
+		"image content buy" auto / 5rem 1fr 22rem;
+}
+
+@media (max-width: 767px) {
+
+	body[data-template~="shop-profil"] .shop-display-line .shop-product {
+		grid-template:
+			"image content" auto
+			"image buy" auto / 5rem 1fr;
+	}
+
+}
+
+body[data-template~="shop-profil"] .shop-display-line .shop-product-image {
+	width: 4.5rem;
+	height: 4.5rem;
+	border-radius: var(--radius);
+	background-color: var(--shop-profil-veil);
+}
+
+
+body[data-template~="shop-profil"] .shop-product-ordered {
+	background-color: #fff;
+	box-shadow: none;
+	border-top: 1px solid var(--shop-profil-line);
+}
+
+body[data-template~="shop-profil"] .shop-product-ordered-icon {
+	background-color: var(--secondary);
+}
+
+body[data-template~="shop-profil"] .shop-product-ordered .btn {
+	border-radius: var(--radius);
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+}
+
+
+body[data-template~="shop-profil"] {
+	--shop-surface: #fff;
+	--shop-surface-line: var(--shop-profil-line);
+	--shop-flow-background: var(--shop-profil-veil);
+	--shop-flow-color: var(--shop-profil-ink);
+}
+
+body[data-template~="shop-profil"] .basket-flow {
+	border-radius: var(--radius-lg);
+}
+
+body[data-template~="shop-profil"] .shop-block,
+body[data-template~="shop-profil"] .shop-payment {
+	border: 1px solid var(--shop-profil-line);
+	box-shadow: none;
+}
+

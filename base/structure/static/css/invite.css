@@ -1,0 +1,36 @@
+.invite-code {
+	display: inline-block;
+	cursor: pointer;
+	border-bottom: 2px dotted transparent;
+}
+.invite-code:hover {
+	border-color: var(--primary);
+}
+
+#invite-create:has(input[name="email"]:not(:placeholder-shown)) [data-wrapper="limit"] {
+	display: none;
+}
+
+#invite-create:has(input[name="memberRole"]:checked[data-admin="1"]) .invite-email-admin {
+	display: block !important;
+}
+
+#invite-create:has(input[name="memberRole"]:checked[data-admin="1"]) .invite-email-help {
+	display: none;
+}
+
+#invite-create:has(input[name="memberRole"]:checked[data-admin="1"]) [data-wrapper="limit"] {
+	display: none;
+}
+
+#invite-create .invite-email-label-admin {
+	display: none;
+}
+
+#invite-create:has(input[name="memberRole"]:checked[data-admin="1"]) .invite-email-label-admin {
+	display: inline;
+}
+
+#invite-create:has(input[name="memberRole"]:checked[data-admin="1"]) .invite-email-label {
+	display: none;
+}

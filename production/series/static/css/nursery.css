@@ -1,0 +1,98 @@
+/* La Pépinière. Toutes les règles sont bornées par une classe nursery-* : la feuille reste chargée après une
+   navigation ajax vers un autre écran. */
+
+/* L'en-tête des semaines ne dit pas l'année : c'est celle que le titre du bloc dit déjà */
+.nursery-trays .soil-year {
+	display: none;
+}
+
+/* Un seul quadrillage des semaines du plan de culture (CultivationUi::getWeeklyListGrid()) sous l'en-tête et le
+   graphique choisi : posé en absolu sur la colonne, il n'entre pas dans le placement des rangs, et ses bords sont
+   ceux de la colonne. Les rangs laissent voir le fond, et le tableau porte son propre empilement pour que le
+   quadrillage passe sous eux. */
+.nursery-trays {
+	position: relative;
+	isolation: isolate;
+	grid-template-columns: minmax(0, 1fr);
+	--background-odd: transparent;
+}
+
+.nursery-trays > .nursery-trays-grid {
+	position: absolute;
+	inset: 0;
+	grid-row: 1 / auto;
+	z-index: var(--nursery-grid-layer);
+	pointer-events: none;
+}
+
+.nursery-trays-grid div.series-grid {
+	left: 0;
+}
+
+/* Le trait du jour plein, à l'encre de la production, comme sur l'assolement (place.css) */
+.nursery-trays-grid div.series-grid-now {
+	border-right-color: var(--production);
+	opacity: 1;
+}
+
+/* Le contenu du bloc s'aligne sur son titre : les cellules perdent le retrait de côté d'un tableau. */
+.nursery-trays > .util-table-row > * {
+	padding-inline: 0;
+}
+
+/* Le plus fort du graphique choisi, au départ de son trait (util-bars-max), en gras et un peu plus grand que le
+   texte, pour se lire sans la colonne qui le portait. */
+.nursery-max {
+	font-size: var(--nursery-value-size);
+	color: var(--text);
+}
+
+/* Le stock d'un plateau au départ de son pointillé, posé dessus comme le plus fort sur son trait. Le bloc n'a que la
+   hauteur des barres, donc le pointillé est à la même part de sa hauteur. Près du plus fort, le stock descend sous le
+   haut des barres, d'un pas sous la hauteur du chiffre écrit au-dessus d'elles, pour ne pas le toucher. */
+.nursery-chart {
+	position: relative;
+}
+
+.nursery-limit {
+	position: absolute;
+	left: 0;
+	bottom: min(calc(var(--bars-limit) * 100%), calc(100% - var(--nursery-value-size) * var(--nursery-value-line) - var(--space-xxs)));
+	line-height: var(--nursery-value-line);
+	pointer-events: none;
+}
+
+/* Les paramètres de la pastille choisie, sous le graphique ; une pastille qui n'en a pas ne laisse pas de place */
+.nursery-param {
+	margin-top: var(--space-sm);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: var(--space-xs);
+	row-gap: var(--space-xs);
+}
+
+/* Plus hautes que les barres du socle, pour que l'écart entre deux semaines se lise, et que la part orange
+   au-dessus du stock reste lisible sur une semaine à peine au-dessus de lui */
+.nursery-trays {
+	--bars-height: 4.5rem;
+	--nursery-value-size: 1.1rem;
+	--nursery-value-line: 1.2;
+}
+
+/* L'icône de l'espèce à gauche de son nom et de sa ligne grise, au milieu de leur hauteur */
+.nursery-list-species {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+/* Le nombre de plateaux d'une série et le nom du plateau, sur une ligne quand la colonne en a la place, le nom
+   dessous sinon, au bout de la colonne */
+.nursery-list-trays {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: baseline;
+	column-gap: var(--space-xs);
+}

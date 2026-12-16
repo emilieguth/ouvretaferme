@@ -1,0 +1,65 @@
+div.planning-week h2 {
+	margin-bottom: 0;
+}
+
+div.planning-week-title {
+	padding: 0.75rem 1rem;
+	background-color: var(--todo);
+	margin-top: 2rem;
+	font-size: 1rem;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	font-weight: bold;
+	color: white;
+	border-top-left-radius: var(--radius);
+	border-top-right-radius: var(--radius);
+}
+
+.planning-plant-list {
+	margin-bottom: 0;
+	font-size: 0.9rem;
+}
+
+.planning-plant-list tbody {
+	background-color: var(--background-odd);
+}
+
+.planning-plant-list tbody tr:not(:first-child) td {
+	border-top: 1px dashed var(--border);
+}
+
+.planning-plant-list thead th {
+	padding-top: 0;
+	padding-bottom: 0.125rem;
+	color: var(--muted);
+	background-color: transparent;
+}
+
+.planning-plant-list tbody td {
+	vertical-align: baseline;
+	padding-top: 0.125rem;
+	padding-bottom: 0.125rem;
+}
+
+.planning-plant-value {
+	text-align: end;
+}
+
+table.planning-plant-list-semis-pepiniere .planning-plant-value {
+	width: 7rem;
+}
+
+#planning-export-container .tasks-planning-action {
+	position: relative;
+	top: 0;
+}
+
+#planning-export-container .tasks-planning-item-main {
+	grid-template-columns: 2fr 1fr;
+	padding: 0.375rem 0;
+}
+
+#planning-export-container .tasks-planning-item-description,
+#planning-export-container .tasks-planning-item-details {
+	grid-column: span 2;
+}

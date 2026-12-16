@@ -1,0 +1,337 @@
+<?php
+namespace map;
+
+abstract class ZoneElement extends \Element {
+
+	use \FilterElement;
+
+	private static ?ZoneModel $model = NULL;
+
+	const TENDER = 'tender';
+	const PALE = 'pale';
+	const CLEAR = 'clear';
+	const DRY = 'dry';
+	const LUSH = 'lush';
+	const GRAZED = 'grazed';
+
+	const LOAM = 'loam';
+	const CLAY = 'clay';
+	const SAND = 'sand';
+	const HUMUS = 'humus';
+	const CHALK = 'chalk';
+	const OCHRE = 'ochre';
+	const SANDSTONE = 'sandstone';
+	const SCHIST = 'schist';
+	const BROWN = 'brown';
+
+	const MIXED = 'mixed';
+	const FLOWERY = 'flowery';
+	const TUFTED = 'tufted';
+
+	public static function getSelection(): array {
+		return Zone::model()->getProperties();
+	}
+
+	public static function resetModel(): void {
+		self::$model = NULL;
+	}
+
+	public static function model(): ZoneModel {
+		if(self::$model === NULL) {
+			self::$model = new ZoneModel();
+		}
+		return self::$model;
+	}
+
+	public static function fail(string|\FailException $failName, array $arguments = [], ?string $wrapper = NULL): bool {
+		return \Fail::log('Zone::'.$failName, $arguments, $wrapper);
+	}
+
+	public static function getValidator(string $property): \PropertyValidator {
+		return new \PropertyValidator(
+			self::model(),
+			$property,
+		);
+	}
+
+}
+
+
+class ZoneModel extends \ModuleModel {
+
+	protected string $module = 'map\Zone';
+	protected string $package = 'map';
+	protected string $table = 'mapZone';
+
+	public function __construct() {
+
+		parent::__construct();
+
+		$this->properties = array_merge($this->properties, [
+			'id' => ['serial32', 'cast' => 'int'],
+			'name' => ['text8', 'min' => 1, 'max' => NULL, 'collate' => 'general', 'cast' => 'string'],
+			'structure' => ['element32', 'structure\Structure', 'cast' => 'element'],
+			'area' => ['int32', 'min' => 1, 'max' => NULL, 'cast' => 'int'],
+			'coordinates' => ['polygon', 'null' => TRUE, 'cast' => 'json'],
+			'decorGrass' => ['enum', [\map\Zone::TENDER, \map\Zone::PALE, \map\Zone::CLEAR, \map\Zone::DRY, \map\Zone::LUSH, \map\Zone::GRAZED], 'null' => TRUE, 'cast' => 'enum'],
+			'decorSoil' => ['enum', [\map\Zone::LOAM, \map\Zone::CLAY, \map\Zone::SAND, \map\Zone::HUMUS, \map\Zone::CHALK, \map\Zone::OCHRE, \map\Zone::SANDSTONE, \map\Zone::SCHIST, \map\Zone::BROWN], 'null' => TRUE, 'cast' => 'enum'],
+			'decorMeadow' => ['enum', [\map\Zone::MIXED, \map\Zone::FLOWERY, \map\Zone::TUFTED], 'null' => TRUE, 'cast' => 'enum'],
+			'seasonFirst' => ['int16', 'min' => 0, 'max' => NULL, 'null' => TRUE, 'cast' => 'int'],
+			'seasonLast' => ['int16', 'min' => 0, 'max' => NULL, 'null' => TRUE, 'cast' => 'int'],
+			'createdAt' => ['datetime', 'cast' => 'string'],
+			'createdBy' => ['element32', 'user\User', 'cast' => 'element'],
+			'updatedAt' => ['datetime', 'null' => TRUE, 'cast' => 'string'],
+		]);
+
+		$this->propertiesList = array_merge($this->propertiesList, [
+			'id', 'name', 'structure', 'area', 'coordinates', 'decorGrass', 'decorSoil', 'decorMeadow', 'seasonFirst', 'seasonLast', 'createdAt', 'createdBy', 'updatedAt'
+		]);
+
+		$this->propertiesToModule += [
+			'structure' => 'structure\Structure',
+			'createdBy' => 'user\User',
+		];
+
+		$this->indexConstraints = array_merge($this->indexConstraints, [
+			['structure']
+		]);
+
+	}
+
+	public function getDefaultValue(string $property) {
+
+		switch($property) {
+
+			case 'createdAt' :
+				return new \Sql('NOW()');
+
+			case 'createdBy' :
+				return \user\ConnectionLib::getOnline();
+
+			default :
+				return parent::getDefaultValue($property);
+
+		}
+
+	}
+
+	public function encode(string $property, $value) {
+
+		switch($property) {
+
+			case 'coordinates' :
+				return $value === NULL ? NULL : new \Sql($this->pdo()->api->encodePolygon($value));
+
+			case 'decorGrass' :
+				return ($value === NULL) ? NULL : (string)$value;
+
+			case 'decorSoil' :
+				return ($value === NULL) ? NULL : (string)$value;
+
+			case 'decorMeadow' :
+				return ($value === NULL) ? NULL : (string)$value;
+
+			default :
+				return parent::encode($property, $value);
+
+		}
+
+	}
+
+	public function decode(string $property, $value) {
+
+		switch($property) {
+
+			case 'coordinates' :
+				return $value === NULL ? NULL : $this->pdo()->api->decodePolygon($value);
+
+			default :
+				return parent::decode($property, $value);
+
+		}
+
+	}
+
+	public function select(...$fields): ZoneModel {
+		return parent::select(...$fields);
+	}
+
+	public function where(...$data): ZoneModel {
+		return parent::where(...$data);
+	}
+
+	public function whereId(...$data): ZoneModel {
+		return $this->where('id', ...$data);
+	}
+
+	public function whereName(...$data): ZoneModel {
+		return $this->where('name', ...$data);
+	}
+
+	public function whereStructure(...$data): ZoneModel {
+		return $this->where('structure', ...$data);
+	}
+
+	public function whereArea(...$data): ZoneModel {
+		return $this->where('area', ...$data);
+	}
+
+	public function whereCoordinates(...$data): ZoneModel {
+		return $this->where('coordinates', ...$data);
+	}
+
+	public function whereDecorGrass(...$data): ZoneModel {
+		return $this->where('decorGrass', ...$data);
+	}
+
+	public function whereDecorSoil(...$data): ZoneModel {
+		return $this->where('decorSoil', ...$data);
+	}
+
+	public function whereDecorMeadow(...$data): ZoneModel {
+		return $this->where('decorMeadow', ...$data);
+	}
+
+	public function whereSeasonFirst(...$data): ZoneModel {
+		return $this->where('seasonFirst', ...$data);
+	}
+
+	public function whereSeasonLast(...$data): ZoneModel {
+		return $this->where('seasonLast', ...$data);
+	}
+
+	public function whereCreatedAt(...$data): ZoneModel {
+		return $this->where('createdAt', ...$data);
+	}
+
+	public function whereCreatedBy(...$data): ZoneModel {
+		return $this->where('createdBy', ...$data);
+	}
+
+	public function whereUpdatedAt(...$data): ZoneModel {
+		return $this->where('updatedAt', ...$data);
+	}
+
+
+}
+
+
+abstract class ZoneCrud extends \ModuleCrud {
+
+ private static array $cache = [];
+ private static ?int $affected = NULL;
+
+	public static function getById(mixed $id, array $properties = []): Zone {
+
+		$e = new Zone();
+
+		if(empty($id)) {
+			Zone::model()->reset();
+			return $e;
+		}
+
+		if($properties === []) {
+			$properties = Zone::getSelection();
+		}
+
+		if(Zone::model()
+			->select($properties)
+			->whereId($id)
+			->get($e) === FALSE) {
+				$e->setGhost($id);
+		}
+
+		return $e;
+
+	}
+
+	public static function getByIds(mixed $ids, array $properties = [], mixed $sort = NULL, mixed $index = NULL): \Collection {
+
+		if(empty($ids)) {
+			return new \Collection();
+		}
+
+		if($properties === []) {
+			$properties = Zone::getSelection();
+		}
+
+		if($sort !== NULL) {
+			Zone::model()->sort($sort);
+		}
+
+		return Zone::model()
+			->select($properties)
+			->whereId('IN', $ids)
+			->getCollection(NULL, NULL, $index);
+
+	}
+
+	public static function getCache(mixed $key, \Closure $callback): mixed {
+		self::$cache[$key] ??= $callback();
+		return self::$cache[$key];
+	}
+
+	public static function getAffected(): ?int {
+		return self::$affected;
+	}
+
+	public static function getNewElement(array $properties = []): Zone {
+
+		return new Zone($properties);
+
+	}
+
+	public static function create(Zone $e): void {
+
+		Zone::model()->insert($e);
+
+	}
+
+	public static function update(Zone $e, array $properties): void {
+
+		$e->expects(['id']);
+
+		self::$affected = Zone::model()
+			->select($properties)
+			->update($e);
+
+	}
+
+	public static function updateCollection(\Collection $c, Zone $e, array $properties): void {
+
+		self::$affected = Zone::model()
+			->select($properties)
+			->whereId('IN', $c)
+			->update($e->extracts($properties));
+
+	}
+
+	public static function delete(Zone $e): void {
+
+		$e->expects(['id']);
+
+		self::$affected = Zone::model()->delete($e);
+
+	}
+
+}
+
+
+class ZonePage extends \ModulePage {
+
+	protected string $module = 'map\Zone';
+
+	public function __construct(
+	   ?\Closure $start = NULL,
+	   \Closure|array|null $propertiesCreate = NULL,
+	   \Closure|array|null $propertiesUpdate = NULL
+	) {
+		parent::__construct(
+		   $start,
+		   $propertiesCreate ?? ZoneLib::getPropertiesCreate(),
+		   $propertiesUpdate ?? ZoneLib::getPropertiesUpdate()
+		);
+	}
+
+}
+?>

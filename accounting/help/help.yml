@@ -1,0 +1,49 @@
+# @doc Pièce jointe à une demande d'aide : tableaux d'amortissement, FEC, ou dossier comptable complet
+File:
+  id: serial32
+  accountingHelp: company\AccountingHelp
+  year: ?help\Year # Le FEC d'un exercice déclaré, ou son bilan et compte de résultat
+  message: ?help\Message # Pièce jointe à un message du fil
+  copyOf: ?help\File # Copie retouchée d'un FEC, déposée à côté de son original
+  type: enum(ASSET, GRANT, FEC, FINANCIAL_STATEMENTS, ACCOUNTING, OTHER)
+  name: text8 # Nom d'origine du fichier, pour le rendre tel qu'il a été déposé
+  content: binary32
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["accountingHelp", "type"],
+    ["copyOf"],
+    ["message"],
+    ["year"]
+  ]
+
+# @doc Message du fil d'une demande d'aide, écrit par la structure ou par l'équipe
+Message:
+  id: serial32
+  accountingHelp: company\AccountingHelp
+  side: enum(STRUCTURE, TEAM)
+  user: user\User = SPECIAL(user)
+  content: text16(1, null)
+  sentAt: ?datetime # Vide tant qu'un message de l'équipe n'est pas envoyé
+  sentBy: ?user\User # Celui qui a envoyé le message de l'équipe
+  updatedBy: ?user\User # Le dernier qui a modifié le brouillon
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["accountingHelp", "sentAt"]
+  ]
+
+# @doc Exercice à reprendre, déclaré par la structure dans sa demande
+Year:
+  id: serial32
+  accountingHelp: company\AccountingHelp
+  endDate: date
+  taxSystem: enum(MICRO_BA, MICRO_ENTREPRISE, BA_REEL_SIMPLIFIE, BA_REEL_NORMAL, REEL_SIMPLIFIE_GENERAL, REEL_NORMAL_GENERAL)
+  accountingMode: enum(ACCOUNTING, CASH_RECEIPTS)
+  accountingType: ?enum(CASH, ACCRUAL) # Trésorerie au livre des recettes, vide sur un exercice déclaré avant le 2026-11-24
+  gaecFormat: ?enum(TOTAL, PARTIAL)
+  associates: ?int8(0, null) # Seulement pour un GAEC
+  fecArchive: ?help\Year # Son FEC est dans l'archive déposée sur cet exercice
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["accountingHelp"]
+  ]

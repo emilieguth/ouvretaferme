@@ -1,0 +1,141 @@
+/* Les teintes des achats et du travail sur la barre des charges, que ProjectionUi::getGroupColor() passe à la barre et à la légende. Les achats ne prennent pas le premier rang de la palette des graphiques (UtilChart.getDefaultColors(), main/static/js/chart.js) : il vaut --color-brand, qui ne s'emploie que pour un visiteur déconnecté (règle du 2026-10-30), et se confondait avec la barre « Ce qui rentre » en bg-accounting, à 9,1 en CIEDE2000. Le vert émeraude mêlé de 35 % de noir, la valeur de --color-phase-4 tirée de son jeton, en est à 28,3, et à plus de 20 de chacune des autres parts. Le travail suit le troisième rang, qui n'a pas de jeton : --color-terracota, que chart.js lui donne pour nom, est une autre teinte */
+:root{--projection-purchases:color-mix(in srgb, var(--color-vert-emeraude) 65%, black);--projection-labour:#FF6A58}
+
+/* Un montant qui entre, dans l'en-tête comme dans la cascade, en encre lisible sur fond clair. Ce qui sort garde l'encre du texte : une charge n'est pas une anomalie, et son signe dit déjà qu'elle sort */
+.projection-in-text{color:var(--success-on-light)}
+
+/* Paramétrage : un renvoi, ou un poste choisi quand le menu passe au-dessus des postes, amène son bloc sous la barre fixée en haut, pas dessous */
+#projection-settings-groups,
+#projection-settings-groups .projection-deck{scroll-margin-top:calc(var(--mainSticky) + var(--space-md))}
+
+/* Compte de résultat : les colonnes, le signe devant le libellé, les soldes en appui comme dans les SIG (sig.css du package overview) */
+.projection-lines{grid-template-columns:minmax(0,1fr) max-content}
+.projection-lines-done{grid-template-columns:minmax(0,1fr) max-content max-content max-content}
+.projection-lines-same{grid-template-columns:minmax(0,1fr) max-content max-content}
+.projection-lines .text-end{padding-left:var(--space-lg)}
+.projection-label{display:flex;gap:var(--space-xs)}
+.projection-sign{flex:none;width:.75rem;color:var(--muted)}
+.projection-balance{background-color:var(--background-light);border-top:2px solid var(--border);font-weight:normal}
+.projection-done{color:var(--text-intermediate)}
+.projection-lines .projection-negative{color:var(--danger)}
+@media (max-width:575px){
+	.projection-lines-done{grid-template-columns:minmax(0,1fr) max-content max-content}
+	.projection-lines-same{grid-template-columns:minmax(0,1fr) max-content}
+	.projection-lines .projection-done{display:none}
+	.projection-lines .text-end{padding-left:var(--space-sm)}
+}
+
+/* Le compte de résultat ouvert au mois (planche q6-a) : douze mois et l'année dans le flux de la page, l'en-tête collé sous la barre de l'application (util-table-sticky) ; sous 992 px, comme l'analyse du planning au mois, le tableau défile en largeur dans un util-overflow-lg, la colonne des libellés figée, et sous 1200 px dans un util-overflow-xl quand ses montants sont trop longs (ProjectionSetting::MONTHS_AMOUNT_WIDTH) */
+/* Les mois se partagent la largeur et ne descendent jamais sous leur montant. Hors du défilement, la page couperait ce qui dépasse : le plancher des libellés et le retrait des montants sont réglés pour que douze mois et l'année de six caractères tiennent jusqu'au repli de la colonne latérale, à 1100 px */
+#projection .projection-months{--projection-months-label:minmax(7rem,19rem);grid-template-columns:var(--projection-months-label) repeat(13,minmax(max-content,1fr));min-width:min-content}
+#projection .projection-months > .util-table-head > *{white-space:nowrap}
+#projection .projection-months .text-end{padding-left:var(--space-xxs)}
+/* Le premier mois passe sous la gouttière que couvre l'::after de la colonne figée (reboot.css) */
+#projection .projection-months > * > :nth-child(2){padding-left:var(--space-xs)}
+/* Le filet pointillé court sur toute la hauteur du rang : une cellule de montant s'étire à côté d'un libellé sur plusieurs lignes, son texte restant sur la première, au niveau de celui du libellé */
+#projection .projection-months > * > :not(:first-child){border-left:1px dotted var(--border)}
+#projection .projection-months > .util-table-row > :not(:first-child){align-self:stretch}
+/* L'unité et l'icône qui referme dans la cellule figée, qui reste à portée quand les mois défilent */
+#projection .projection-months > .util-table-head > .projection-months-unit{display:flex;flex-direction:row;justify-content:space-between;align-items:flex-end;gap:var(--space-xs)}
+/* Comparer les mois : le survol de util-table-hover marque la ligne, celui-ci la colonne, en calque pour se cumuler avec celui de la ligne */
+#projection .projection-months:has(> * > :nth-child(2):hover) > * > :nth-child(2),
+#projection .projection-months:has(> * > :nth-child(3):hover) > * > :nth-child(3),
+#projection .projection-months:has(> * > :nth-child(4):hover) > * > :nth-child(4),
+#projection .projection-months:has(> * > :nth-child(5):hover) > * > :nth-child(5),
+#projection .projection-months:has(> * > :nth-child(6):hover) > * > :nth-child(6),
+#projection .projection-months:has(> * > :nth-child(7):hover) > * > :nth-child(7),
+#projection .projection-months:has(> * > :nth-child(8):hover) > * > :nth-child(8),
+#projection .projection-months:has(> * > :nth-child(9):hover) > * > :nth-child(9),
+#projection .projection-months:has(> * > :nth-child(10):hover) > * > :nth-child(10),
+#projection .projection-months:has(> * > :nth-child(11):hover) > * > :nth-child(11),
+#projection .projection-months:has(> * > :nth-child(12):hover) > * > :nth-child(12),
+#projection .projection-months:has(> * > :nth-child(13):hover) > * > :nth-child(13),
+#projection .projection-months:has(> * > :nth-child(14):hover) > * > :nth-child(14){background-image:linear-gradient(var(--background-hover),var(--background-hover))}
+/* Dans le util-overflow-* qui défile, l'en-tête collerait au conteneur et non à la page, décalé de la barre : il reste en tête du tableau, comme un thead.thead-sticky (reboot.css). La règle reste ici : un util-overflow-* dont l'écran rend le débord en clip, comme la grille des récoltes, garde un en-tête collé à la page */
+@media (max-width:1199px){
+	#projection .util-overflow-xl > .projection-months > .util-table-head{position:relative;top:0}
+}
+@media (max-width:991px){
+	#projection .projection-months > .util-table-head{position:relative;top:0}
+}
+@media (max-width:991px){
+	#projection .projection-months{--projection-months-label:10rem}
+}
+
+/* Trésorerie : la colonne d'un mois qui finit sous zéro se voile de rouge du haut en bas (planche q4-b), et un solde négatif y passe à la teinte qui garde son contraste sur ce voile */
+#projection .projection-month-negative{--util-table-veil:color-mix(in srgb,var(--danger) 10%,transparent)}
+#projection .projection-month-negative.projection-negative{color:var(--danger-on-light)}
+/* Trésorerie : le solde de chaque fin de mois en barres, à la largeur d'un chiffre de util-figures-line */
+#projection .projection-bars{width:16rem;max-width:100%}
+/* Trésorerie : les mois qui restent au prévu pâlissent dans les barres quand des mois sont finis */
+#projection .util-bars-signed > .projection-bars-future{opacity:.4}
+/* Trésorerie : un mois voilé de l'en-tête s'étire sur toute la hauteur du rang (component.css, .util-table > * > .util-table-veil) ; quand « en cours » met le rang sur deux lignes, il pose son nom en bas comme ses voisins */
+#projection .util-table-head > .util-table-veil{display:flex;flex-direction:column;justify-content:flex-end}
+/* Trésorerie au mois : sur téléphone, « Réalisé » centré sur ses mois tomberait hors de l'écran, il part de son premier mois */
+@media (max-width:575px){
+	#projection .projection-months > .util-table-groups > *{text-align:start}
+}
+/* Trésorerie à l'année, quand des mois sont finis : le réalisé, le prévu et l'écart du cumul, puis le prévu des mois qui restent et l'année ; sur téléphone, le prévu cumulé et l'année s'effacent, comme dans « Ce qui a le plus pesé » de la vue au mois */
+#projection .projection-cumul{grid-template-columns:minmax(0,1fr) repeat(5,max-content)}
+#projection .projection-cumul .projection-cumul-done{grid-column:span 3}
+/* « Ce qui a le plus pesé » reprend des rangs du tableau : l'écart en fait une pièce à part, pour que ses lignes ne se lisent pas comme le début du détail qui les répète */
+#projection .projection-cumul > .projection-cumul-detail{margin-top:var(--space-lg)}
+#projection .projection-drivers{grid-template-columns:minmax(0,1fr) repeat(3,max-content);margin-bottom:var(--space-lg)}
+@media (max-width:575px){
+	#projection .projection-cumul{grid-template-columns:minmax(0,1fr) repeat(3,max-content)}
+	#projection .projection-drivers{grid-template-columns:minmax(0,1fr) repeat(2,max-content)}
+	#projection .projection-cumul .projection-cumul-done{grid-column:span 2}
+	#projection :is(.projection-cumul,.projection-drivers) :is(.projection-cumul-plan,.projection-cumul-year){display:none}
+	/* Trois montants laissent une centaine de pixels au libellé, moins que « Rémunération » ou « exceptionnelles » */
+	#projection :is(.projection-cumul,.projection-drivers) > .util-table-row > :first-child{hyphens:auto}
+}
+
+.projection-amount{white-space:nowrap}
+/* Paramétrage : l'origine du montant et celle du découpage, sur une ligne, passent à la ligne par morceau entier */
+.projection-source-part{display:inline-block}
+/* Paramétrage : la case de saisie sous sa ligne, séparée d'elle comme deux enfants de util-deck-fold. Fermée,
+   elle ne se montre pas, sans quoi le padding de util-deck-content laisserait un blanc sous chaque ligne. */
+.projection-edit{display:flex;flex-direction:column;align-items:flex-end;gap:var(--space-xs);border-top:1px solid var(--border)}
+.projection-edit:not(:has(> .util-quick-inline-open)){display:none}
+.projection-mode > .field-radio-group{width:auto}
+/* Les douze mois d'une saisie mois par mois, quatre par rang, deux sur un téléphone. Les modes, la boîte, que
+   util-quick-inline-stack range en colonne, et l'aperçu prennent une même largeur et partagent leurs bords */
+#projection .projection-edit:has(.projection-months-fields:not(.hide)) > *{width:100%;max-width:var(--reading-width)}
+#projection .projection-edit:has(.projection-months-fields:not(.hide)) .projection-mode > .field-radio-group{width:100%}
+/* L'écart entre les cases reste serré : à quatre par rang, chaque pixel rendu va au montant */
+#projection .projection-months-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-xs);margin-bottom:var(--space-sm)}
+#projection .projection-months-field{display:flex;flex-direction:column;gap:var(--space-xxs);margin:0}
+#projection .projection-months-field .form-control-label{padding:0}
+#projection .projection-months-fields-unit{grid-column:1 / -1;margin-top:var(--space-xs)}
+/* Un champ numérique a une largeur propre dans le cadriciel, et la case de l'année un plancher : ici la case prend sa colonne entière, le symbole compris */
+#projection .projection-edit .projection-months-field .input-group > .form-control{width:100%;min-width:0}
+/* La note se lit sur sa ligne, son texte aligné sous lui-même et non sous l'icône, que la hauteur d'une ligne centre sur la première */
+.projection-comment{display:flex;gap:var(--space-xs)}
+.projection-comment-icon{flex:none;display:flex;align-items:center;height:1lh}
+@media (max-width:575px){
+	.util-deck-row:has(> .projection-amount){flex-wrap:wrap}
+	.util-deck-row > .projection-amount{width:100%}
+	.projection-edit{align-items:stretch}
+	#projection .projection-months-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Cascade, dans une util-card : chaque poste avance ou recule depuis le précédent, sur une même échelle.
+   Les pistes, les barres et les repères partagent un rayon, plus petit que --radius, trop rond pour une piste de .9rem. */
+.projection-cascade{--projection-cascade-radius:.3rem}
+.projection-cascade-head{color:var(--muted);margin-bottom:var(--space-sm)}
+.projection-cascade-step{padding:var(--space-xs) 0;border-bottom:1px solid var(--border-light)}
+.projection-cascade-label{display:flex;justify-content:space-between;gap:var(--space-md);font-weight:bold}
+.projection-cascade-track{position:relative;height:.9rem;margin:var(--space-xxs) 0;background:var(--background-light);border-radius:var(--projection-cascade-radius)}
+.projection-cascade-bar{position:absolute;top:0;bottom:0;border-radius:var(--projection-cascade-radius)}
+.projection-cascade-in{background:color-mix(in srgb,var(--success) 70%,var(--background-surface))}
+/* Un poste de charges n'est pas une anomalie : sa barre prend la teinte neutre de l'exploitant (ProjectionUi::getShareColor()), assombrie de moitié pour tenir 3:1 sur la piste, face au vert de ce qui entre */
+.projection-cascade-out{background:color-mix(in srgb,var(--accounting-neutral) 50%,var(--text))}
+.projection-cascade-zero{position:absolute;top:-.2rem;bottom:-.2rem;width:2px;margin-left:-1px;background:var(--text-intermediate)}
+.projection-cascade-zero-label{position:relative;width:max-content;transform:translateX(-50%);color:var(--muted);line-height:1}
+.projection-cascade-track-mark{background:transparent;height:.6rem;overflow:hidden;margin-bottom:0}
+/* Le trait d'un solde, arrondi de la moitié de sa largeur */
+.projection-cascade-tick{position:absolute;top:-.15rem;bottom:-.15rem;width:4px;margin-left:-2px;background:var(--text);border-radius:2px}
+.projection-cascade-mark{padding:var(--space-sm) 0;margin:var(--space-xs) 0;background:var(--background-light);box-shadow:inset 4px 0 var(--text);border-radius:var(--projection-cascade-radius)}
+.projection-cascade-mark .projection-cascade-label{padding:0 var(--space-sm) 0 calc(var(--space-sm) + 4px)}
+.projection-cascade-final{background:color-mix(in srgb,var(--primary) 10%,var(--background-surface));font-size:1.1rem}
+.projection-cascade-note{margin:var(--space-sm) 0 0;color:var(--muted)}

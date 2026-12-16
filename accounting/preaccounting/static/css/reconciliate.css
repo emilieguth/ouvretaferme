@@ -1,0 +1,125 @@
+
+.reconciliate-table {
+	background-color: white;
+}
+.reconciliate-table tbody {
+	border-bottom: 1px dotted var(--secondary);
+}
+
+.reconciliate-table tbody:hover td {
+	background-color: rgba(0, 0, 0, 0.03) !important;
+}
+.reconciliate-table tbody:has(input[type="checkbox"]:checked) {
+	background-color: rgba(201, 236, 253, 0.25) !important
+}
+
+.reconciliate-table tbody td.reconciliate-td-operation {
+	white-space: nowrap;
+}
+.reconciliate-table tbody tr:first-child td.reconciliate-td-operation {
+	padding-bottom: 0;
+}
+.reconciliate-table tbody tr:last-child td.reconciliate-td-operation {
+	padding-top: 0;
+}
+.reconciliate-table tbody tr:not(:first-child):not(:last-child) td.reconciliate-td-operation {
+	padding-top: 0;
+	padding-bottom: 0;
+}
+.reconciliate-table tbody tr:first-child td {
+	padding-bottom: 0;
+}
+.reconciliate-table tbody tr:nth-child(2) td {
+	position: relative;
+}
+.reconciliate-table tbody tr:nth-child(2) td span.reconciliate-confidence {
+	position: absolute;
+	margin: 0 auto;
+	top: 0;
+	left: calc(50% - (1em + 1px) / 2);
+}
+.reconciliate-table tbody tr:nth-child(2) td span:not(.reconciliate-confidence) {
+	position: absolute;
+	top: 1rem;
+}
+.reconciliate-table tbody tr:last-child td {
+	padding-top: 0;
+}
+
+.reconciliate-badge-container {
+	display: flex;
+	gap: 0.5rem;
+}
+.reconciliate-badge {
+  line-height: 1;
+  align-self: start;
+  margin-top: 0.1rem;
+}
+
+/* Le document d'une opération bancaire sur la page de cette opération (`ReconciliateUi::getElementTable()`), aux
+   largeurs des propositions d'une fiche de justificatif (proof.css, `#proof-proposed`). En table-layout fixed, un
+   libellé long se replie, et la pastille et les critères, sortis du flux plus haut, gardent leur colonne. */
+.reconciliate-element-table {
+	table-layout: fixed;
+	width: 100%;
+}
+
+.reconciliate-element-date {
+	width: 7.5rem;
+}
+
+.reconciliate-element-amount {
+	width: 8rem;
+}
+
+.reconciliate-element-confidence {
+	width: 6rem;
+}
+
+.reconciliate-element-reason {
+	width: 2rem;
+}
+
+@media not all and (min-width: 576px) {
+
+	.reconciliate-element-confidence {
+		width: 3rem;
+	}
+
+}
+
+/* La marque d'une liste mène au rang de sa cible (`ReconciliateUi::getAnchor()`) : il s'arrête sous la barre collée */
+.reconciliate-list-table > tbody > tr[id] {
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+/* Au bureau, la pièce proposée se lit en gras au-dessus de son opération, dans chaque cellule */
+.reconciliate-list-table .reconciliate-document {
+	font-weight: bold;
+}
+
+.reconciliate-list-table .reconciliate-group-confidence {
+	font-size: 1.5rem;
+}
+
+/* Dans la table, la référence tient au plancher de son ellipse (width: 1 %, comme td-min-content mais sans nowrap,
+   qui couperait l'annotation de la carte) : sans quoi une référence longue face à un tiers court prend la place des
+   gestes, la table partageant la place au prorata des textes entiers. À 768 px, les trois gestes sur une rangée et la
+   référence entière ne tiennent pas ensemble dans ce qui reste au tiers et à la référence : sous 992 px, la référence
+   garde le plancher de td .util-text-ellipsis, 6 rem, et dès 992 px, 12,5 rem, où « Justificatif du 10/11/2026 » tient
+   entier. */
+@media (min-width: 768px) {
+
+	.reconciliate-list-table .reconciliate-reference {
+		width: 1%;
+	}
+
+}
+
+@media (min-width: 992px) {
+
+	.reconciliate-list-table .reconciliate-reference {
+		--cell-ellipsis-min-width: 12.5rem;
+	}
+
+}

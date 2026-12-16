@@ -1,0 +1,341 @@
+/* Les écrans de la souscription : le parcours de l'adhérent et sa fiche chez le producteur.
+
+   Tout sélecteur est borné par un nom propre à ces écrans (`amap-subscription*`) :
+   `\Asset::css()` laisse la feuille dans le document longtemps après qu'on a quitté l'écran qui l'a
+   demandée, et une navigation ajax en accumule plusieurs. */
+
+/* La respiration de fin de section se pose sur le conteneur et non sur la grille : le compteur qui
+   ferme le bloc est en `position: fixed` (`util-block-sticked`), donc hors du flux, et sans marge
+   ici c'est celle du dernier enfant resté en flux qui fusionne à travers, un rem quand c'est la
+   grille et rien du tout quand le refus du minimum s'affiche sous elle. */
+.amap-subscription-dates {
+	margin-bottom: 1.5rem;
+}
+
+/* Le jeton d'une date qui a son panier dans la grille en lecture, où tous les jetons sont verrouillés.
+
+   ⚠️ La règle porte `:has(> input:disabled)` sans en avoir besoin pour désigner sa cible, et c'est
+   une guerre de spécificité, pas une condition : le socle grise indistinctement tout jeton verrouillé
+   par `.util-dates-grid > .util-date:has(> input:disabled)`, qui pèse (0,3,1), et la classe de
+   conteneur la fait passer devant. */
+.amap-subscription-dates .util-dates-grid > .util-date:has(> input:disabled) {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: #fff;
+}
+
+/* La grille d'une commande par date, une colonne par produit. Le nombre de produits vient du
+   balisage (`--amap-products`), et `min-width: min-content` laisse la grille déborder dans son
+   `util-overflow` au lieu d'écraser ses champs, comme `amap-contract-period`. Une colonne de produit
+   prend la largeur de son contenu sur une ligne quand la place le permet, nom compris. Faute de
+   place, elle descend jusqu'au plus long mot de ses cellules et le nom passe à la ligne, sans qu'un
+   mot qui ne se coupe pas (« Butternut », « Potimarron ») morde sur la voisine. Le plancher d'un
+   champ de quantité lisible se pose donc sur les cellules. Les en-têtes sont des noms de produits,
+   pas des intitulés, ils gardent leur casse. La dernière colonne porte le montant de chaque date,
+   et son en-tête passe à la ligne au téléphone comme un nom de produit. */
+.amap-subscription-grid {
+	grid-template-columns: max-content repeat(var(--amap-products), minmax(min-content, max-content)) minmax(min-content, max-content);
+	min-width: min-content;
+	--table-head-case: none;
+}
+
+.amap-subscription-grid > * > :not(:first-child) {
+	min-width: 5rem;
+}
+
+/* Le montant d'une date n'est pas un champ : sa colonne n'a que la largeur de ses chiffres. */
+.amap-subscription-grid > * > .text-end:last-child {
+	min-width: 0;
+}
+
+/* Le refus d'une case passe à la ligne dans la largeur de sa colonne (`contain`), au lieu de
+   l'élargir et de déplacer la grille le temps de la saisie. */
+.amap-subscription-quantity {
+	contain: inline-size;
+}
+
+/* La date face à ses champs. La cellule fixe s'étire sur la hauteur du rang
+   (`util-table-sticky-column`), elle centre donc son contenu au lieu de se centrer. */
+.amap-subscription-grid > .util-table-row > :first-child {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+/* Le voile de la colonne fixe couvre la gouttière du premier produit, qui reprend la sienne. */
+.amap-subscription-grid > * > :nth-child(2) {
+	padding-left: 1rem;
+}
+
+/* Le contrat prend la place que laissent la date, le montant et la date du règlement. */
+.amap-home-payments {
+	grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+}
+
+/* Un nom de contrat d'un seul tenant se coupe plutôt que de passer sous le montant. */
+.amap-home-payments > .util-table-row > :nth-child(2) {
+	overflow-wrap: anywhere;
+}
+
+/* La date du règlement passe sous sa mention pour laisser au contrat une largeur lisible. Le contrat,
+   valeur la plus longue de la rangée, prend la plus grande part de la place à partager, et
+   `min-content` garde la date entière. */
+@media (max-width: 575px) {
+
+	.amap-home-payments {
+		grid-template-columns: max-content minmax(0, 3fr) max-content minmax(min-content, 2fr);
+	}
+
+}
+
+/* Les colonnes de l'échéancier : la date et le montant. Sous l'échéancier, il y ajoute la
+   réception, qui prend la place restante. */
+.amap-subscription-payments {
+	max-width: 30rem;
+	grid-template-columns: minmax(0, 1fr) max-content;
+}
+
+.amap-subscription-payments.amap-subscription-payments-reception {
+	max-width: 50rem;
+	grid-template-columns: max-content max-content minmax(0, 1fr);
+}
+
+/* Sous 576 px, la première colonne partage la place avec la réception et passe à la ligne comme
+   elle, plutôt que de laisser à la réception un mot par ligne. */
+@media (max-width: 575px) {
+
+	.amap-subscription-payments.amap-subscription-payments-reception {
+		grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+	}
+
+}
+
+/* La date ne se sépare pas de ce qu'elle date quand la cellule passe sur deux lignes. */
+.amap-subscription-payment-on {
+	white-space: nowrap;
+}
+
+/* Les colonnes des tableaux des règlements et des cagnottes de la fiche d'un adhérent. Chaque
+   tableau est une grille à part : seules des pistes qui ne dépendent pas du contenu alignent la
+   seconde colonne et le montant d'un tableau à l'autre. Les pistes se nomment pour que les tableaux
+   de l'onglet Règlements les reprennent derrière leur case ou devant leurs gestes. */
+.amap-payment-remise {
+	--amap-payment-remise-amount: 7rem;
+	--amap-payment-remise-columns: minmax(0, 1fr) minmax(0, 1fr) var(--amap-payment-remise-amount);
+	grid-template-columns: var(--amap-payment-remise-columns);
+}
+
+.amap-payment-remise-title {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+	letter-spacing: normal;
+}
+
+.amap-payment-remise-title h3 {
+	margin-bottom: 0.25rem;
+}
+
+/* Un tableau par mode de l'onglet Règlements, chacun sa grille, et le montant dans la piste
+   `--amap-payment-remise-amount`, pour qu'il garde le même bord d'un tableau à l'autre. Au bureau
+   seulement : au téléphone, la pile du socle pose ses pistes (`util-table-stack-compact`), et ces
+   règles l'emporteraient à poids égal. */
+@media (min-width: 768px) {
+
+	.amap-payment-remise.amap-payment-schedule,
+	.amap-payment-remise.amap-payment-invoiced,
+	.amap-payment-remise.amap-payment-wallet,
+	.amap-payment-remise.amap-payment-sale {
+		--amap-payment-remise-amount: 9rem;
+	}
+
+	/* Échéances : case, adhérent, réception, montant, gestes. */
+	.amap-payment-remise.amap-payment-schedule {
+		grid-template-columns: max-content var(--amap-payment-remise-columns) max-content;
+	}
+
+	/* Sur facture : adhérent, livraisons, facture, échéance, montant, gestes. */
+	.amap-payment-remise.amap-payment-invoiced {
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) var(--amap-payment-remise-amount) max-content;
+	}
+
+	/* Cagnotte : adhérent, la jauge, ce qui manque au bout de la jauge avec son échéance dessous, gestes.
+	   Les contrats après l'adhérent, quand les rangs d'un groupe n'ont pas tous les mêmes. La piste du
+	   montant s'élargit à l'échéance la plus longue, qui ne se coupe pas. */
+	.amap-payment-remise.amap-payment-wallet {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(var(--amap-payment-remise-amount), max-content) max-content;
+	}
+
+	.amap-payment-remise.amap-payment-wallet.amap-payment-wallet-contracts {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(var(--amap-payment-remise-amount), max-content) max-content;
+	}
+
+	/* À chaque distribution : adhérent, réception, montant, gestes. */
+	.amap-payment-remise.amap-payment-sale {
+		grid-template-columns: var(--amap-payment-remise-columns) max-content;
+	}
+
+}
+
+/* La tête d'un groupe : son nom, son total, ses jours de retard et son geste sur une ligne, qui passe
+   à la ligne au téléphone. Le total et le retard sont dans le corps du texte. */
+.amap-payment-remise-title > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 0.75rem;
+}
+
+.amap-payment-remise-late,
+.amap-payment-remise-total {
+	font-family: var(--font-text);
+	font-size: 1rem;
+	font-weight: normal;
+}
+
+/* La date ou le nom du groupe à l'encre du texte et en gras, lien ou non ; un groupe sans geste
+   aujourd'hui recule, à l'encre atténuée et en graisse normale. Le lien prend l'encre de son titre
+   par la variable qui colore les liens du socle. */
+.amap-payment-remise-name {
+	--secondary-on-light: var(--text);
+}
+
+.amap-payment-remise-quiet {
+	--secondary-on-light: var(--muted);
+}
+
+.amap-payment-remise-name {
+	color: var(--text);
+	font-weight: bold;
+}
+
+.amap-payment-remise-name.amap-payment-remise-quiet {
+	color: var(--muted);
+	font-weight: normal;
+}
+
+/* Le lien qui déplie les rangs d'un groupe tient toute la largeur de la grille. */
+.amap-payment-remise-more {
+	grid-column: 1 / -1;
+	padding: 0.5rem 1rem;
+}
+
+/* La jauge n'a pas de largeur à elle : la piste de la grille la lui donne, et au téléphone, où la
+   cellule suit les contrats dans la rangée de la pile, ce plancher la garde lisible. */
+.amap-payment-wallet > .util-table-row > [data-jauge]:not(:empty) {
+	min-width: 9rem;
+	flex-grow: 1;
+}
+
+.amap-payment-wallet-balance,
+.amap-payment-wallet-due {
+	white-space: nowrap;
+}
+
+/* La page d'une échéance réunit les deux : la case des échéances à régler, la roue de celles réglées,
+   et le montant au même bord. Au bureau seulement, pour la même raison. */
+@media (min-width: 768px) {
+
+	.amap-payment-remise.amap-payment-date {
+		grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) max-content var(--amap-payment-remise-amount);
+	}
+
+	/* Sans échéance réglée, ni la réception ni sa roue. */
+	.amap-payment-remise.amap-payment-date.amap-payment-date-due {
+		grid-template-columns: max-content minmax(0, 1fr) var(--amap-payment-remise-amount);
+	}
+
+}
+
+/* Un groupe replié ne montre que le lien qui le déplie : ses rangs repliés portent sa marque
+   (`data-fold`), et le lien les ouvre (`AmapSubscriptionPayment.toggleFold()`). */
+.amap-payment-remise > .amap-payment-remise-fold:not(.amap-payment-remise-open),
+.amap-payment-remise-toggle .asset-icon-chevron-up,
+.amap-payment-remise-open > .amap-payment-remise-toggle .asset-icon-chevron-down {
+	display: none;
+}
+
+.amap-payment-remise-open > .amap-payment-remise-toggle .asset-icon-chevron-up {
+	display: inline-block;
+}
+
+.amap-payment-remise-toggle {
+	cursor: pointer;
+}
+
+.amap-payment-remise-credit-action {
+	margin-top: 1rem;
+}
+
+/* « Mes distributions » de l'adhérent : la pastille du jour, la date en toutes lettres, le panier et le geste.
+   `minmax(0, …)` laisse le panier replier un report long plutôt que de pousser le bouton hors de la page, et la
+   largeur bornée garde le bouton à portée de la ligne qu'il touche sur un écran de bureau. Sous 576 px, la date
+   passe au-dessus du panier et du geste, à droite de la pastille, qui tient les deux rangs : quatre colonnes ne
+   laissaient au panier que quelques lettres, et l'en-tête, qui nomme quatre colonnes, s'efface (`hide-xs-down`). */
+.amap-subscription-distributions {
+	grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+	max-width: 48rem;
+	margin-bottom: var(--space-lg);
+}
+
+.amap-subscription-distributions .amap-subscription-withdrawn {
+	grid-column: 3 / -1;
+}
+
+@media (max-width: 575px) {
+
+	.amap-subscription-distributions {
+		grid-template-columns: max-content minmax(0, 1fr) max-content;
+	}
+
+	.amap-subscription-distribution-calendar {
+		grid-row: span 2;
+	}
+
+	.amap-subscription-distribution-date {
+		grid-column: 2 / -1;
+		padding-bottom: 0;
+	}
+
+	.amap-subscription-distributions .amap-subscription-withdrawn {
+		grid-column: 2 / -1;
+	}
+
+}
+
+/* Le champ de la date de réception du panneau « Marquer réglées » (`SubscriptionPaymentUi::payCollection()`)
+   attend qu'un bouton du sélecteur soit choisi, comme celui des règlements de ventes (`payment.css`). */
+#panel-amap-subscription-payment-pay-collection .payment-field-paid-at:has(.payment-field-paid-at-selector) .payment-field-paid-at-input {
+	display: none;
+}
+
+/* Une date perdue n'ouvre aucun geste et ne se commande plus : sa cause et ce qu'elle retire
+   prennent toute la largeur à droite de la date, dans « Mes distributions » comme dans la grille
+   d'une commande par date. Bornée à la deuxième colonne, la cause se cassait sur trois lignes à
+   360px, la colonne du geste restant aussi large que le bouton des autres rangs. */
+.amap-subscription-withdrawn {
+	grid-column: 2 / -1;
+}
+
+/* Le sachet d'un contrat qu'on ne peut pas souscrire faute de cotisation. Il recule sans
+   disparaitre : c'est l'offre qu'on lit pour décider de cotiser. */
+.amap-subscription-seed-closed {
+	opacity: 0.5;
+}
+
+/* Le producteur dans la tête d'un sachet. Dès qu'un sachet de la liste montre un logo, le nom d'un
+   producteur sans logo prend la hauteur de la pastille (util-icon-sm) et s'y centre : il se calait
+   sinon 4 px plus haut que les noms de ses voisins. Sans aucun logo, la tête garde sa hauteur. Sous
+   768 px, où les sachets s'empilent (util-seeds), aucun voisin ne partage sa rangée et la tête garde
+   aussi la sienne. */
+@media (min-width: 768px) {
+
+	.util-seeds:has(.amap-subscription-seed-producer > .util-vignettes) .amap-subscription-seed-producer {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2rem;
+	}
+
+}

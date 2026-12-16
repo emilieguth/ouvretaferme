@@ -1,0 +1,116 @@
+# Un document de vente déposé : ticket de balance, facture ou ticket de caisse d'un autre logiciel.
+# Gardé après l'import, et après la purge de ses fichiers, pour refuser un second import du même
+# document (R-12, R-50) et l'afficher sur la vente (R-31).
+Document:
+  id: serial32
+  type: enum(BALANCE, INVOICE, RECEIPT, ORDER, OTHER) = BALANCE # OTHER, aucun des quatre formats, lu ligne à ligne
+  customer: ?selling\Customer # Proposé après la lecture, confirmé avant l'import (R-47)
+  sale: ?selling\Sale # La vente importée, posée à l'import
+  status: enum(READING, UNREADABLE, FAILED, READ, REFUSED, IMPORTED, ABANDONED) = READING
+  refusal: ?enum(SEVERAL, PHOTO_INVOICE, PURCHASE, DRAFT, QUOTE, SPECIMEN, CREDIT_NOTE, DEPOSIT, NOT_CLOSED, SHEET, SHEETS, SHEET_GAP) # La cause d'un document REFUSED ; SHEET un .xls qui n'est pas une feuille AmapJ, SHEETS une feuille de plusieurs dates, SHEET_GAP une feuille dont les totaux ne tombent pas juste
+  scale: ?text8(1, 30) # Numéro de balance
+  report: ?text8(1, 30) # Numéro de rapport de la balance ; pour un ticket de caisse, le rapport dont il fait partie
+  deductedFrom: ?external\Document # Le rapport Z dont la vente a retiré ce ticket, posé à l'import du Z
+  sheet: ?external\Document # La feuille AmapJ dont ce document est la vente d'un adhérent, posé à la lecture de la feuille ; NULL pour tout autre document
+  proof: ?proof\Proof # Le justificatif d'où la vente a été créée (« Créer la vente » de sa fiche), NULL pour un dépôt
+  number: ?text8(1, 50) # Numéro de la facture ou du ticket de caisse
+  software: ?text8(1, 50) # Logiciel émetteur, quand le document le nomme
+  date: ?date # Date de la vente (R-52)
+  dateDeduced: bool = FALSE # Commande lue sur une conversation : la date se rapporte au jour du dépôt et se confirme ; repassée à FALSE quand l'utilisateur la change
+  datePhrase: ?text8(1, 100) # La phrase du client qui fonde cette date
+  documentDate: ?date # Date imprimée sur le document
+  dueDate: ?date
+  taxes: enum(INCLUDING, EXCLUDING) = INCLUDING # Base des montants imprimés
+  amountIncludingVat: ?decimal(8, 2)
+  vat: ?decimal(8, 2)
+  vatRates: ?json # La TVA imprimée par taux
+  vatPrinted: bool = TRUE # Le document imprime une TVA, au total ou sur ses lignes ; FALSE, il se contrôle sans TVA imprimée (CL-61)
+  seller: ?json # L'émetteur imprimé : nom, SIREN ou SIRET, numéro de TVA, adresse, e-mail
+  sellerConfirmed: ?bool # Posé à la lecture d'une facture dont l'émetteur ne se reconnaît pas comme la structure (CL-83) : FALSE à confirmer, TRUE confirmé ; NULL rien à demander. « Non, c'est un achat » garde FALSE et refuse le document
+  buyer: ?json # Le client imprimé, mêmes clés
+  paid: ?bool # Une facture déjà réglée ; NULL hors facture
+  cash: ?decimal(8, 2)
+  nonCash: ?decimal(8, 2)
+  tickets: ?int32(0, null) # Nombre de tickets clients imprimé (R-31)
+  commission: ?decimal(8, 2) # Commission ou cotisation retenue par le client, imprimée sur un état de dépôt-vente : signalée avant l'import, jamais déduite de la vente ni réglée (décidé le 2026-10-26)
+  pricing: ?enum(DOCUMENT, CATALOG) # Commande ordinaire qui imprime un montant par ligne : DOCUMENT, ces montants font le prix de l'article (relevé de ventes déjà faites) ; CATALOG, le prix du client s'applique (bon de commande à livrer) ; NULL, pas de choix (ticket, facture, dépôt-vente, conversation, commande sans montant)
+  remarks: ?json # Document OTHER : ce que le client retient ou déduit sans changer la vente (commission, acompte, avoir), une phrase par remarque
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["scale", "report"],
+    ["type", "number"],
+    ["customer", "date"],
+    ["status"],
+    ["sale"],
+    ["deductedFrom"],
+    ["sheet"],
+    ["proof"]
+  ]
+
+# Un fichier du document, photo ou PDF. Conservé jusqu'à la purge, sauf le PDF d'une facture importée
+# (R-04, R-56).
+File:
+  id: serial32
+  document: external\Document
+  position: int8(0, null)
+  type: enum(JPEG, PNG, PDF, XLS) # XLS, la feuille de distribution d'AmapJ, en Excel 97
+  hash: textFixed(20, 20) @charset(ascii)
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["document"]
+  ]
+
+# Une ligne d'un document lu, corrigeable jusqu'à l'import (R-33). Le montant TTC du document fait foi (R-20).
+Line:
+  id: serial32
+  document: external\Document
+  position: int16(0, null)
+  number: ?text8(1, 20) # Numéro d'article de la balance (« 14 ») ou référence ; absent sur « Prix direct »
+  label: text8(1, null) @collate(general)
+  quantity: ?decimal(10, 3, 0.0, null) # Pour un conditionnement, le nombre de conditionnements ; NULL à compléter, posé par la seule lecture d'une commande
+  unit: ?product\Unit # NULL quand le document n'imprime pas d'unité reconnue (R-55b) ; avec packaging, l'unité du contenu
+  packaging: ?decimal(10, 3, 0.001, null) # Contenu d'un conditionnement dans l'unité unit (« Sachet 250 g » : 250, g)
+  unitPrinted: ?text8(1, 50) # L'unité telle qu'imprimée, ou le conditionnement d'un bon de commande
+  amountIncludingVat: ?decimal(8, 2) # Sur une commande, le montant TTC de la ligne, tiré du montant imprimé : sur un état de dépôt-vente, il fait le prix de l'article sauf prix saisi sur la ligne (décidé le 2026-10-26), sur une commande ordinaire quand Document.pricing vaut DOCUMENT ; NULL sur une conversation ou une ligne sans montant imprimé, le prix du client s'applique
+  amountExcludingVatPrinted: ?decimal(8, 2) # Commande ordinaire lue hors taxes sans taux : le montant HT imprimé, dont le TTC se calcule au taux du produit associé ; NULL sinon
+  vatAmount: ?decimal(8, 2)
+  unitPrice: ?decimal(10, 4, 0.0, null) # Bon de commande : prix unitaire saisi avant l'import, par unité du produit associé et dans la base de prix de la vente (HT pour un professionnel), prioritaire sur le prix imprimé d'un état de dépôt-vente et sur celui du client ; NULL, le prix imprimé d'un état de dépôt-vente, sinon celui du client
+  quantitySale: ?decimal(10, 3, 0.0, null) # Commande : quantité saisie dans « Vente », dans l'unité du produit associé, prioritaire sur la quantité lue convertie ; NULL, la quantité lue
+  vatRate: ?decimal(5, 2) # Le taux imprimé sur la ligne
+  vatDeduced: bool = FALSE # La TVA de la ligne est déduite par la lecture, part de la ventilation imprimée ou calcul depuis son taux, et non imprimée ni saisie
+  quantityPassages: bool = FALSE # La quantité est le nombre de passages imprimé par la balance (OPER), sans poids ni colonne de pièces : un passage peut compter plusieurs pièces, la ligne porte un doute « à vérifier » jusqu'à ce que sa quantité soit corrigée
+  product: ?product\Product
+  productSuggested: ?product\Product # Produit proposé par la lecture d'un document OTHER : affiché « Suggéré », il devient le produit de la ligne quand l'utilisateur le confirme ou importe, et n'est jamais appris comme correspondance avant
+  free: bool = FALSE # « Sans produit » choisi (R-15) : ligne libre, distincte d'une ligne encore à associer
+  INDEX: [
+    ["document"]
+  ]
+
+# Une correspondance retenue par la structure entre un article lu et un produit (R-13, R-37).
+Mapping:
+  id: serial32
+  number: text8(0, 20) # Chaîne vide pour une ligne sans numéro, pour que l'unicité tienne
+  label: text8(1, null) @collate(general)
+  product: ?product\Product # NULL : « sans produit » (R-15)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  updatedAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["label", "number"]
+  ]
+
+# Le mode d'import retenu par la structure pour les feuilles d'une AMAP, proposé d'office au dépôt suivant :
+# une vente par adhérent, ou une vente pour la feuille au client choisi.
+SheetMapping:
+  id: serial32
+  software: enum(AMAPJ) = AMAPJ # Le logiciel qui a écrit la feuille ; AmapJ seul pour l'instant
+  label: text8(1, 255) @collate(general) # Le nom de l'AMAP, lu en A1 de la feuille
+  sales: enum(MEMBER, AMAP) # MEMBER une vente par adhérent, AMAP une vente pour la feuille
+  customer: ?selling\Customer # Le client de la vente pour la feuille ; NULL en MEMBER
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  updatedAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["software", "label"]
+  ]

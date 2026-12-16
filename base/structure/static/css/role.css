@@ -1,0 +1,19 @@
+/* Le pli des droits de la page des rôles : le droit, puis ce qu'il permet. util-table-stack pose ses propres
+   pistes sous 768 px, la feuille ne règle que celles du bureau. */
+@media (min-width: 768px) {
+
+	.role-rights {
+		grid-template-columns: 1fr 3fr;
+	}
+
+}
+
+/* Les vignettes d'une carte de rôle, à la suite de son nom. Leur taille est la plus grande que la ligne du
+   titre porte sans grandir. */
+.role-members {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: var(--space-xxs);
+	margin-left: var(--space-xs);
+	vertical-align: middle;
+}

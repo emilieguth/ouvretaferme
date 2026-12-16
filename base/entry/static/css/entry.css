@@ -1,0 +1,451 @@
+/* Le détail de la confirmation passe à la ligne plutôt que de faire défiler la liste en largeur :
+   une série au nom long suivie de ses emplacements dépasse la largeur de l'omnibox, que le champ
+   garde (`--util-omnibox-detail-white-space`, plus bas). Ses lignes s'équilibrent, pour que la coupure
+   ne laisse pas un mot seul sur la dernière. */
+.entry-field .util-omnibox-item-detail {
+	text-wrap: balance;
+	text-align: right;
+}
+
+/* Le champ de saisie se lit de près et se touche souvent : plus aéré qu'une recherche, et ses pastilles, jetons
+   de la phrase comme puces de choix, plus larges. Leur corps est celui du champ `util-omnibox-lg`, que le champ
+   du « + » prend à toutes les largeurs (`EntryCreate.choose()`). */
+.entry-field {
+	--util-omnibox-token-padding: var(--space-xxs) var(--space-sm);
+	--util-omnibox-list-padding: var(--space-xs);
+	/* Le titre d'une famille commence où commence le nom d'une entrée, après sa marge et son retrait. */
+	--util-omnibox-group-padding: var(--space-sm) calc(var(--space-xs) + var(--space-sm)) var(--space-xs);
+	--util-omnibox-item-padding: var(--space-sm);
+	--util-omnibox-chips-gap: var(--space-xs);
+	--util-omnibox-chips-bottom: var(--space-sm);
+	--util-omnibox-chip-padding: var(--space-xs) var(--space-md);
+	--util-omnibox-detail-white-space: normal;
+}
+
+/* Sur les lignes d'article de la vente, la quantité et le montant sont ce qui se vérifie : à droite, à l'encre du
+   nom (`SaleIntentionUi`), sans l'atténuation d'un détail, et un pas au-dessus de son corps sur l'échelle de
+   `.font-xl` (`reboot.css`), pour qu'un zéro de trop arrête l'œil avant l'écriture. Elles se reconnaissent à
+   leur bouton, leur coche ou leur valeur, leur position dans la vente (`line:<position>`). */
+.entry-field .util-omnibox-item:is(:has(> .util-omnibox-item-action), :has(> .util-omnibox-item-done), [data-value^="line:"]) {
+	--util-omnibox-detail-ink: var(--text);
+	--util-omnibox-detail-size: 120%;
+}
+
+/* La fin du mot en frappe, en grisé à la suite de ce qui est tapé (`EntryField.showCompletion()`). Le
+   texte tapé y est recopié invisible, à la même police que le champ, pour la poser juste après lui. */
+.entry-field .util-omnibox-tail {
+	position: relative;
+}
+
+.entry-field .entry-completion {
+	position: absolute;
+	inset: 0 auto 0 0;
+	display: flex;
+	align-items: center;
+	white-space: pre;
+	pointer-events: none;
+	color: var(--muted);
+}
+
+.entry-field .entry-completion-typed {
+	visibility: hidden;
+}
+
+/* La case a la largeur d'une colonne de jour, où la confirmation tiendrait sur un mot par ligne : la liste prend
+   la largeur de celle du champ de recherche d'en-tête, et s'ouvre vers la gauche, comme elle, pour ne pas sortir
+   de l'écran depuis la dernière colonne. La case prend aussi la largeur de sa colonne et ne la donne pas : sans
+   `contain`, chaque jeton posé élargirait la colonne entière, une piste en `minmax(13rem, max-content)`
+   (planning.css), et déplacerait toute la grille sous les yeux. Ses jetons défilent dans le champ
+   (`util-omnibox-scroll`). */
+.entry-cell {
+	--util-omnibox-list-left: auto;
+	--util-omnibox-list-width: max(100%, min(26rem, 100vw - 2rem));
+	contain: inline-size;
+	width: 100%;
+}
+
+/* Dans la case, le détail prend la place que le libellé laisse sans rien lui prendre : « Ajouter 4 kg » garde sa
+   ligne, et c'est le détail qui passe à la ligne. Au menu, plus étroit dans la barre latérale, le libellé cède avec
+   lui : le détail y tomberait à un mot par ligne. */
+.entry-cell .util-omnibox-item-detail {
+	flex: 1 1 0;
+}
+
+/* Le ticket prend la place que la page laisse à côté d'une liste de 48rem, entre 18rem, où il se tient au plus
+   étroit, et 26rem, où un nom de produit et sa quantité tiennent chacun sur une ligne : la liste ne lui cède rien.
+   La page se mesure comme le conteneur à droite de la nav (template-structure.css) : sur la largeur de l'écran,
+   le déroulant centré sur elle déborderait sur la nav. Quand le ticket est à 18rem et que la page n'a pas encore la
+   place des deux, c'est la liste qui cède, sans quoi le déroulant se recalerait sur la fenêtre, par-dessus la nav.
+   Le déroulant du « + » (`EntryUi::getCreate()`), quand la nav est en colonne, ne porte que le champ, qui s'ouvre
+   sur le rond choisi dans l'éventail. Il est large, pour se lire comme une zone d'écriture et garder les jetons
+   d'une phrase sur une ligne. Sa liste déborde sous le déroulant, comme sous tout champ : un déroulant qui
+   défile la couperait à son bord. */
+.dropdown-list.dropdown-list-open.entry-create-list {
+	--entry-receipt-width: clamp(18rem, calc(var(--screen-width) - var(--nav-width, 0rem) - 2 * var(--space-md) - 48rem - var(--space-sm)), 26rem);
+	--entry-list-width: min(48rem, calc(var(--screen-width) - var(--nav-width, 0rem) - 2 * var(--space-md) - var(--entry-receipt-width) - var(--space-sm)));
+	width: min(var(--entry-list-width), calc(100vw - 2 * var(--space-md)));
+	overflow: visible;
+}
+
+/* Le ticket et le bouton qui écrit encore absents gardent leur place en marge, que l'aplat du déroulant ne couvre
+   pas, en plus de l'air que tout déroulant garde de chaque côté (`margin-inline`, component.css) : le champ se
+   centre avec elle sur la page (`EntryCreate.center()`), et ne bouge pas quand ils paraissent. */
+.dropdown-list.dropdown-list-open.entry-create-list:not(:is(:has(.entry-receipt:not([hidden])), :has(#entry-omnibox > .util-omnibox-list.is-open):has(#entry-omnibox > .util-omnibox-aside > .util-omnibox-action))) {
+	margin-right: calc(var(--space-xs) + var(--entry-receipt-width) + var(--space-sm));
+}
+
+/* Ouvert au-dessus de son déclencheur (`data-entry-create="top-start"`), le déroulant n'a de place qu'au-dessus du
+   champ : sa liste s'y ouvre, dans la place qui le sépare du haut (`EntryField.getListRoom()`), à l'écart
+   qu'elle garde par défaut sous lui (`.util-omnibox-list`, component.css). */
+.entry-create-list-above #entry-omnibox {
+	--util-omnibox-list-top: auto;
+	--util-omnibox-list-bottom: calc(100% + var(--util-omnibox-list-gap));
+}
+
+.entry-create-list #entry-menu {
+	--util-omnibox-max-width: none;
+	padding: 0 var(--space-xs) var(--space-xxs);
+}
+
+/* Le ticket de la phrase (`IntentionUi::getReceipt()`) et le bouton qui l'écrit, avec son détail, se rangent à droite
+   du champ et de sa liste (`util-omnibox-aside`, `EntryField.getReceipt()`) dès que l'un d'eux se montre : le
+   déroulant s'élargit de leur place, et le champ garde la sienne. La liste s'ouvre sous le champ seul, dans la première colonne : posée dans la seconde rangée de la
+   grille, elle se place depuis le bas du champ quelle que soit la hauteur du ticket, qui s'allonge à côté d'elle
+   dans le cadre du déroulant. Le bouton n'est plus entre le champ et les choix, et rien ne bouge sous le pointeur
+   quand il paraît ou part. Au-dessus du champ, la liste se place dans la rangée du champ, dont elle sort par le haut. */
+.dropdown-list.dropdown-list-open.entry-create-list:is(:has(.entry-receipt:not([hidden])), :has(#entry-omnibox > .util-omnibox-list.is-open):has(#entry-omnibox > .util-omnibox-aside > .util-omnibox-action)) {
+	width: min(calc(var(--entry-list-width) + var(--entry-receipt-width) + var(--space-sm)), calc(100vw - 2 * var(--space-md)));
+}
+
+.entry-create-list:is(:has(.entry-receipt:not([hidden])), :has(#entry-omnibox > .util-omnibox-list.is-open):has(#entry-omnibox > .util-omnibox-aside > .util-omnibox-action)) #entry-omnibox {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--entry-receipt-width);
+	grid-template-rows: auto 1fr;
+	column-gap: var(--space-sm);
+}
+
+.entry-create-list:not(.entry-create-list-above):is(:has(.entry-receipt:not([hidden])), :has(#entry-omnibox > .util-omnibox-list.is-open):has(#entry-omnibox > .util-omnibox-aside > .util-omnibox-action)) #entry-omnibox {
+	--util-omnibox-list-top: var(--util-omnibox-list-gap);
+}
+
+.entry-create-list:is(:has(.entry-receipt:not([hidden])), :has(#entry-omnibox > .util-omnibox-list.is-open):has(#entry-omnibox > .util-omnibox-aside > .util-omnibox-action)) #entry-omnibox > .util-omnibox-field {
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.entry-create-list:is(:has(.entry-receipt:not([hidden])), :has(#entry-omnibox > .util-omnibox-list.is-open):has(#entry-omnibox > .util-omnibox-aside > .util-omnibox-action)) #entry-omnibox > .util-omnibox-aside {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+}
+
+/* Une liste placée hors du flux prend pour bord le bout de la grille là où sa ligne de fin n'est pas dite : elle les
+   dit toutes. */
+.entry-create-list:is(:has(.entry-receipt:not([hidden])), :has(#entry-omnibox > .util-omnibox-list.is-open):has(#entry-omnibox > .util-omnibox-aside > .util-omnibox-action)) #entry-omnibox > .util-omnibox-list {
+	grid-column: 1 / 2;
+	grid-row: 2 / 3;
+}
+
+.entry-create-list-above:is(:has(.entry-receipt:not([hidden])), :has(#entry-omnibox > .util-omnibox-list.is-open):has(#entry-omnibox > .util-omnibox-aside > .util-omnibox-action)) #entry-omnibox > .util-omnibox-list {
+	grid-row: 1 / 2;
+}
+
+.entry-receipt {
+	font-variant-numeric: tabular-nums;
+}
+
+.entry-receipt .entry-receipt-ticket {
+	padding: var(--space-xs) var(--space-sm);
+	border-radius: var(--radius);
+	background-color: var(--background);
+}
+
+/* Le montant arrive dans la case de la ligne (`DesignUi::getBasketRow()`) : en bloc, il fait sa ligne à son propre
+   corps, sans la hauteur de ligne du texte autour, qui le descendrait de 2 px. */
+.entry-receipt .entry-receipt-amount {
+	display: block;
+	font-family: var(--font-title);
+	font-size: 1.25rem;
+}
+
+/* Au plein écran du téléphone, un ticket sans feuille, celui d'une récolte, se lit entre la liste et le champ, au-dessus
+   du bouton qui écrit (`EntryField.getReceipt()`) : avec eux, il fait le bas de l'écran, que la liste ne repousse jamais, et elle seule
+   défile au-dessus. Il ne prend pas plus de 40 % de la zone visible, que le clavier réduit, et défile alors dans sa
+   hauteur, la ligne qui vient d'arriver amenée en vue (`EntryField.showReceiptLast()`). Les totaux collent à son bas :
+   un long ticket ne fait jamais passer sous le pli le total, ni la remise et la TVA qui l'accompagnent. Le ticket n'a
+   pas de retrait en bas, où les lignes se verraient défiler sous le total. Quand le clavier serre l'écran, il cède après la liste (component.css,
+   `util-omnibox-aside`), jusqu'à son seul total. */
+.util-omnibox-wrapper .entry-receipt:not([hidden], :has(> #entry-receipt-sheet)) {
+	display: flex;
+	flex-direction: column;
+	min-height: 3rem;
+}
+
+.util-omnibox-wrapper .entry-receipt .entry-receipt-ticket {
+	min-height: 0;
+	max-height: calc(0.4 * var(--util-omnibox-viewport-height, 100vh));
+	overflow-y: auto;
+	padding-bottom: 0;
+}
+
+.util-omnibox-wrapper .entry-receipt .entry-receipt-totals {
+	position: sticky;
+	bottom: 0;
+	background-color: var(--background);
+}
+
+/* Au plein écran du téléphone, la saisie a un rang à elle, sous le verbe et l'objet. Un temps qui nomme son
+   intervention, sa série et sa personne leur prend deux rangs : le champ en montre trois plutôt que de défiler. */
+.util-omnibox-wrapper-bottom .entry-field.is-fullscreen {
+	--util-omnibox-tail-basis: 100%;
+	--util-omnibox-rows: 3;
+}
+
+/* Le ticket d'une vente s'ouvre au plein écran du téléphone dans la feuille du panier, par son bouton
+   (`EntryField.placeReceipt()`) : ailleurs, le ticket reste à côté de la liste, sans bouton ni feuille. Une vente
+   sans article n'a pas de bouton, et rien du ticket ne se montre au plein écran. Au pavé de l'article en cours, ni
+   bouton ni feuille : le pavé prend la hauteur. */
+.entry-receipt:not(.util-omnibox-beside) > .entry-receipt-opener,
+.entry-create-list #entry-receipt-sheet,
+.util-omnibox-wrapper .entry-receipt:has(> #entry-receipt-sheet):not(:has(> .entry-receipt-opener)),
+.util-omnibox-wrapper.is-entry-pad .entry-receipt:has(> #entry-receipt-sheet) {
+	display: none;
+}
+
+/* Comme le bon de l'étal (stall.css, `#stall-ticket`), la feuille s'arrête au-dessus de la rangée du bouton, à son
+   écart, que le script mesure (`EntryField.followReceipt()`). Le ticket y perd son aplat et sa hauteur bornée : la feuille est la
+   surface, et son corps défile, les totaux collés à son bas. */
+#entry-receipt-sheet:not([hidden]) {
+	bottom: calc(var(--entry-receipt-bottom, 0px) + var(--space-xs));
+}
+
+#entry-receipt-sheet .entry-receipt-ticket {
+	max-height: none;
+	overflow-y: visible;
+	padding: 0;
+	background-color: transparent;
+}
+
+/* Les totaux collés au bas du corps qui défile prennent le blanc de la feuille (`.util-sheet-panel`). */
+#entry-receipt-sheet .entry-receipt-totals {
+	background-color: var(--background-surface);
+}
+
+/* Le pavé de l'article en cours (`EntryField.setPad()`), celui de l'étal (keypad.css). Au téléphone, il prend la place
+   du champ, de sa liste et du bouton le temps de compter l'article : sous le ticket, qui reste en vue, le produit, puis
+   les cases, et les touches descendues sous le pouce. Sur un écran court, c'est le ticket qui cède sa hauteur au pavé,
+   avant ses touches. */
+.util-omnibox-wrapper.is-entry-pad > #entry-omnibox {
+	flex: 0 1 auto;
+	min-height: 0;
+}
+
+.util-omnibox-wrapper.is-entry-pad .entry-receipt:not([hidden]) {
+	min-height: 0;
+}
+
+.util-omnibox-wrapper.is-entry-pad > #entry-omnibox > :not(.util-omnibox-aside),
+.util-omnibox-wrapper.is-entry-pad > #entry-omnibox > .util-omnibox-aside > :not(.entry-receipt) {
+	display: none;
+}
+
+.util-omnibox-wrapper > .entry-pad-wrapper:not([hidden]) {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	padding: var(--space-sm);
+	border-radius: var(--radius-lg);
+	background-color: var(--background-surface);
+}
+
+.entry-pad-wrapper .entry-pad {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+	min-height: 0;
+}
+
+.entry-pad-wrapper .entry-pad-product {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+	min-height: var(--touch-target);
+	color: var(--text);
+	line-height: 1.2;
+}
+
+.entry-pad-wrapper .entry-pad-product:hover {
+	color: var(--text);
+	text-decoration: none;
+}
+
+.entry-pad-wrapper .entry-pad-product > svg {
+	flex: none;
+	width: 2.5rem;
+	height: 2.5rem;
+}
+
+.entry-pad-wrapper .entry-pad-product > span {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.entry-pad-wrapper .entry-pad-product > .asset-icon {
+	flex: none;
+	color: var(--muted);
+	font-size: 1.25rem;
+}
+
+@media (max-height: 599px) {
+
+	.util-omnibox-wrapper > .entry-pad-wrapper:not([hidden]) {
+		padding: var(--space-xs);
+	}
+
+}
+
+/* Chaque touche du pavé relance la lecture de la phrase, qui atténue la liste le temps de la réponse (component.css) :
+   la famille de l'article en cours, que la personne est en train de toucher, n'en suit pas l'attente
+   (`EntryField.placePad()`). */
+.entry-field.is-loading .util-omnibox-list > .entry-pad-family {
+	opacity: 1;
+}
+
+/* L'éventail du « + » : une colonne de ronds pleins à la couleur de chaque intention, chacun son mot en pilule à côté,
+   jaillis du « + » l'un après l'autre. `EntryCreate.drawList()` et `drawListBelow()` posent la colonne,
+   `--entry-fan-from` le chemin qui ramène un rond au « + » et `--entry-fan-index` son rang dans la cascade ; le cœur
+   reste sur le « + » qui l'a ouvert et le referme. La page derrière ne défile pas, comme le demande `util-sheet`. */
+body[data-template~="structure"].entry-create-open {
+	overflow: hidden;
+}
+
+.entry-fan-sale {
+	--entry-fan-color: var(--commercialisation);
+}
+
+.entry-fan-harvest {
+	--entry-fan-color: var(--harvest);
+}
+
+.entry-fan-intervention {
+	--entry-fan-color: var(--production);
+}
+
+/* L'icône blanche du rond demande le contraste d'un texte, 4,5 au moins : la couleur des temps s'assombrit d'un
+   quart pour le tenir. */
+.entry-fan-time {
+	--entry-fan-color: color-mix(in srgb, var(--todo), black 25%);
+}
+
+.entry-fan-proof {
+	--entry-fan-color: var(--proof);
+}
+
+.entry-fan {
+	--entry-fan-round: 3.25rem;
+}
+
+/* Le champ ouvert par un rond garde le voile de l'éventail sous lui, jusqu'à sa fermeture (`EntryCreate.choose()`). */
+.entry-fan.entry-fan-veil .entry-fan-parts,
+.entry-fan.entry-fan-veil .entry-fan-heart {
+	display: none;
+}
+
+/* Au-dessus de la barre du téléphone, la colonne a son bord droit sous le « + » et son pied au-dessus de la barre,
+   chaque mot à gauche de son rond, et les ronds montent du « + ». Sous le « + » de la tête de la colonne ou de la
+   rangée des univers, elle s'aligne sous la croix, chaque mot à droite, et les ronds en descendent. */
+.entry-fan-parts {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--space-sm);
+}
+
+.entry-fan-part {
+	--entry-fan-from: 0 var(--space-md);
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	gap: var(--space-sm);
+	min-height: var(--touch-target);
+	animation: entry-fan-burst var(--duration-md) var(--ease-spring) both;
+	animation-delay: calc(var(--entry-fan-index) * var(--duration-step) / 2);
+}
+
+.entry-fan-part:hover {
+	text-decoration: none;
+}
+
+@keyframes entry-fan-burst {
+	from {
+		translate: var(--entry-fan-from);
+		scale: 0.2;
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.entry-fan-part {
+		animation-duration: 0.01ms;
+		animation-delay: 0s;
+	}
+
+}
+
+.entry-fan-round {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--entry-fan-round);
+	height: var(--entry-fan-round);
+	border-radius: 50%;
+	background-color: var(--entry-fan-color);
+	color: var(--primary-ink);
+	font-size: 1.5rem;
+	box-shadow: var(--shadow-v2);
+}
+
+.entry-fan-word {
+	padding: var(--space-xxs) var(--space-xs);
+	border-radius: var(--radius);
+	background-color: var(--background-surface);
+	color: var(--text);
+	font-size: 0.9rem;
+	font-weight: bold;
+	line-height: 1.4;
+	white-space: nowrap;
+	box-shadow: var(--shadow-v2);
+}
+
+.entry-fan-list-below .entry-fan-parts {
+	align-items: flex-start;
+}
+
+.entry-fan-list-below .entry-fan-part {
+	--entry-fan-from: 0 calc(-1 * var(--space-md));
+	flex-direction: row;
+}
+
+/* La croix prend la place exacte du jeton du « + » qui a ouvert l'éventail, dont `EntryCreate.getHeart()` relève
+   la taille, l'arrondi et l'icône, qui diffèrent d'une largeur à l'autre : seule l'icône change. */
+.entry-fan-heart {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--entry-fan-heart-size);
+	height: var(--entry-fan-heart-size);
+	border-radius: var(--entry-fan-heart-radius);
+	background-color: var(--primary);
+	color: var(--primary-ink);
+	font-size: var(--entry-fan-heart-font);
+}
+
+.entry-fan-heart:hover {
+	color: var(--primary-ink);
+}

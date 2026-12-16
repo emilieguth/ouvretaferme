@@ -1,0 +1,247 @@
+Calendar:
+  id: serial32
+  # Le calendrier type des paniers (r48b) : une ligne par climat et par espèce de référence. Calculé
+  # une fois en dev par CalendarProjectionLib depuis les plans de culture, figé dans
+  # lib/calendarData.php et semé en production par CalendarLib::seed(), jamais recalculé là-bas.
+  climate: enum(OCEANIC, CONTINENTAL, MEDITERRANEAN, MOUNTAIN)
+  plant: reference\Plant
+  # Les semaines de récolte, de 1 à 52, la 53 rangée en 52 comme partout dans l'agrégé.
+  harvestWeeks: json
+  # La disponibilité : la récolte et les semaines que la conservation de l'espèce (`plant.storage`)
+  # ouvre après la dernière saison de l'année. C'est la saison qu'une espèce prend au départ.
+  weeks: json
+  # Les structures derrière la ligne, celles du climat ou de tous les climats quand `fallback`.
+  structures: int16(1, null)
+  # TRUE quand le climat compte trop peu de structures pour l'espèce : la ligne porte alors le
+  # calendrier de tous les climats confondus.
+  fallback: bool
+  online: bool = FALSE
+  LIB: CalendarLib
+  INDEX: [
+    ["online"]
+  ]
+  UNIQUE: [
+    ["climate", "plant"]
+  ]
+
+Composition:
+  id: serial32
+  contributor: int32(1, null)
+  composedProduct: int32(1, null)
+  year: int16(0, null)
+  week: int8(1, 52)
+  altitude: ?int16(0, null)
+  value: ?decimal(8, 2)
+  lines: int8(1, null)
+  online: bool = FALSE
+  LIB: CompositionLib
+  INDEX: [
+    ["online"]
+  ]
+
+CompositionItem:
+  id: serial32
+  composition: aggregate\Composition
+  plant: reference\Plant
+  quantity: ?decimal(8, 2)
+  unit: ?product\Unit
+  online: bool = FALSE
+  LIB: CompositionItemLib
+  INDEX: [
+    ["composition"],
+    ["plant", "online"],
+    ["online"]
+  ]
+
+Cultivation:
+  id: serial32
+  plant: reference\Plant
+  seriesCultivation: int32(1, null)
+  structure: structure\Structure
+  season: int16(0, null)
+  startAction: enum(SOWING, PLANTING)
+  seedling: ?enum(SOWING, YOUNG_PLANT, YOUNG_PLANT_BOUGHT)
+  mode: enum(GREENHOUSE, OPEN_FIELD, MIX)
+  use: enum(BED, BLOCK)
+  bedWidth: ?int16(1, null)
+  alleyWidth: ?int16(1, null)
+  rows: ?int8(1, null)
+  rowSpacing: ?decimal(8, 2, 0.01, null)
+  plantSpacing: ?decimal(8, 2, 0.01, null)
+  density: ?decimal(10, 2, 0.01, null)
+  startWeek: int8(1, 52)
+  month: int8(1, 12)
+  seedlingIndex: ?int16(-104, 104)
+  harvestPeriod: enum(WEEK, MONTH)
+  harvestFrom: ?int16(-104, 208)
+  harvestTo: ?int16(-104, 208)
+  harvestCount: ?int16(0, null)
+  harvestWeeks: json = PHP([])
+  harvestDoneFrom: ?int16(-104, 208)
+  harvestDoneCount: ?int16(0, null)
+  yieldExpected: ?decimal(8, 2, 0.0, null)
+  mainUnit: enum(KG, UNIT, BUNCH) = KG
+  altitude: ?int16(0, null)
+  structureSeries: int32(0, null)
+  online: bool = FALSE
+  createdAt: date = SPECIAL(now)
+  LIB: CultivationLib
+  INDEX: [
+    ["plant", "online", "startAction", "seedling"],
+    ["online"]
+  ]
+
+CultivationVariety:
+  id: serial32
+  cultivation: aggregate\Cultivation
+  plant: reference\Plant
+  structure: structure\Structure
+  variety: reference\PlantVariety
+  name: text8(1, 50) @collate(general)
+  online: bool = FALSE
+  LIB: CultivationVarietyLib
+  INDEX: [
+    ["plant", "online"],
+    ["cultivation"],
+    ["online"]
+  ]
+
+Harvesting:
+  # Une ferme a récolté une espèce un jour de la semaine (`series\Harvest`), pour la carte des récoltes de la
+  # communauté. Une ligne par ferme, espèce et jour, la semaine en cours et la précédente, refaite chaque nuit.
+  id: serial32
+  structure: structure\Structure # compte les fermes distinctes, jamais rendu à la page
+  department: text8(2, 3) @charset(ascii) # structureSystem.placeDepartment recopié à la projection
+  plant: reference\Plant
+  date: date # series\Harvest.date
+  week: week
+  online: bool = FALSE
+  LIB: HarvestingLib
+  INDEX: [
+    ["online", "week", "department"]
+  ]
+  UNIQUE: [
+    ["online", "structure", "plant", "date"]
+  ]
+
+Planting:
+  # Une ferme a fait une plantation ou un semis d'une espèce un jour de la semaine (`series\Task` faite), pour la
+  # carte des plantations de la communauté. Une ligne par ferme, espèce et jour, la semaine en cours et la
+  # précédente, refaite chaque nuit.
+  id: serial32
+  structure: structure\Structure # compte les fermes distinctes, jamais rendu à la page
+  department: text8(2, 3) @charset(ascii) # structureSystem.placeDepartment recopié à la projection
+  plant: reference\Plant
+  date: date # doneDate de la tâche, sinon le dimanche de sa doneWeek
+  week: week
+  online: bool = FALSE
+  LIB: PlantingLib
+  INDEX: [
+    ["online", "week", "department"]
+  ]
+  UNIQUE: [
+    ["online", "structure", "plant", "date"]
+  ]
+
+Price:
+  id: serial32
+  # Semaine ISO, la 53 rangée en 52 comme partout dans l'agrégé (les six min(52, …) du dépôt,
+  # dont deux en production) : la borne 52 est la convention, pas un oubli.
+  week: int8(1, 52)
+  plant: reference\Plant
+  unit: product\Unit
+  contributors: int16(1, null)
+  median: decimal(10, 4)
+  # low et high sont les 10e et 90e centiles du relevé, pas des bornes observées.
+  low: decimal(10, 4)
+  high: decimal(10, 4)
+  quantityMedian: ?decimal(8, 2)
+  online: bool = FALSE
+  LIB: PriceLib
+  INDEX: [
+    ["week", "online"],
+    ["plant", "online"],
+    ["online"]
+  ]
+  UNIQUE: [
+    ["week", "plant", "unit"]
+  ]
+
+Sale:
+  id: serial32
+  plant: reference\Plant
+  month: int8(1, 12)
+  contributors: int16(1, null)
+  amount: decimal(12, 2)
+  LIB: SaleLib
+  UNIQUE: [
+    ["plant", "month"]
+  ]
+
+SaleTotal:
+  id: serial32
+  plant: ?reference\Plant
+  month: ?int8(1, 12)
+  contributors: int16(1, null)
+  amount: decimal(12, 2)
+  LIB: SaleTotalLib
+
+VarietyRating:
+  id: serial32
+  structure: structure\Structure
+  variety: plant\Variety
+  reference: ?reference\PlantVariety
+  overall: ?int32(1, 5)
+  criteria: json = PHP([])   # [critère => note]
+  updatedAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["reference"]
+  ]
+  UNIQUE: [
+    ["structure", "variety"]
+  ]
+
+VegetableHours:
+  id: serial32
+  structure: structure\Structure
+  year: int16(0, null)
+  fqn: ?text8 @charset(ascii)
+  hours: float32(0.0, null)
+  online: bool = FALSE
+  LIB: VegetableHoursLib
+  INDEX: [
+    ["structure", "year"],
+    ["online"]
+  ]
+
+VegetablePlan:
+  id: serial32
+  structure: structure\Structure
+  season: int16(0, null)
+  series: int32(0, null)
+  cultivations: int32(0, null)
+  harvested: int32(0, null)
+  species: int32(0, null)
+  area: float32(0.0, null)
+  greenhouse: float32(0.0, null)
+  online: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  LIB: VegetablePlanLib
+  INDEX: [
+    ["structure", "season"],
+    ["online"]
+  ]
+
+VegetableSpecies:
+  id: serial32
+  structure: structure\Structure
+  season: int16(0, null)
+  plant: reference\Plant
+  cultivations: int32(0, null)
+  months: json = PHP([])
+  online: bool = FALSE
+  LIB: VegetableSpeciesLib
+  INDEX: [
+    ["structure", "season"],
+    ["online"]
+  ]

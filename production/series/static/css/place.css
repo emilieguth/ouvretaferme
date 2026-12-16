@@ -1,0 +1,2738 @@
+/* Ce que l'assolement fixe en bas de l'écran se pose sur `--place-floor`, la hauteur que la navigation
+   y occupe déjà : la barre du bas et sa bande sur téléphone (template-structure.css), rien
+   ailleurs. */
+body {
+	--place-floor: 0px;
+	--place-bars: var(--place-pose-height, 0px);
+	--place-bars-all: calc(var(--place-bars) + var(--place-hidden-height, 0px));
+}
+
+/* Le pied de page réserve sous lui, en plus de la barre de la frise, les bandes sur lesquelles elle se pose : la
+   navigation, il la réserve déjà. */
+body.place-plan-shown {
+	--util-basket-bar-under: var(--place-bars);
+}
+
+@media not all and (min-width: 768px) and (min-height: 600px) {
+
+	body[data-template~="structure"] {
+		--place-floor: var(--nav-structure);
+	}
+
+}
+
+/* Grid */
+#panel-place-update .panel-dialog {
+	max-width: 1600px;
+}
+
+#panel-place-update .badge.bg-secondary {
+	background-color: #2b2b2b !important;
+}
+
+@media (min-width: 768px) {
+
+	#panel-place-update .panel-header {
+		height: 6rem;
+	}
+
+	#panel-place-update #zone-header {
+		top: 6rem;
+	}
+
+}
+
+div.place-grid-series-timeline-lines {
+	position: relative;
+}
+
+.place-grid-series-timeline {
+	position: absolute;
+}
+
+.place-grid-series-timeline.place-grid-series-timeline-season,
+.place-grid-series-timeline.place-grid-series-timeline-not-season {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	grid-column-gap: 0.5rem;
+	align-items: center;
+	line-height: 1.2;
+	padding: 0 0.375rem;
+	border-radius: var(--radius);
+	font-size: 0.9rem;
+	z-index: 2;
+}
+
+[data-soil-color="plant"],
+[data-soil-color="family"] {
+
+	.place-grid-series-timeline.place-grid-series-timeline-season,
+	.place-grid-series-timeline.place-grid-series-timeline-not-season {
+		background-color: var(--primary);
+		border: 1px solid white;
+		color: white;
+	}
+
+	/* --todo pur ne fait que 2,94:1 sur --primary, et l'icône est le seul signe d'une série sans fin sur ces blocs */
+	.place-grid-series-timeline.place-grid-series-timeline-missing svg {
+		color: color-mix(in srgb, var(--todo) 70%, white);
+	}
+
+}
+
+.place-grid-series-timeline.place-grid-series-timeline-not-season {
+	z-index: 1;
+}
+
+a.place-grid-series-timeline {
+	text-decoration: none;
+}
+
+.place-grid-series-timeline.place-grid-series-timeline-season:not(.place-hidden):hover,
+.place-grid-series-timeline.place-grid-series-timeline-not-season:not(.place-hidden):hover {
+	border-color: var(--primary);
+}
+
+/* Le cadre où la série armée se posera est dessiné comme un bloc posé (décidé le 2026-11-29) : son arrondi (plus bas,
+   #zone-container .plot-card), sa hauteur, centrée sur la ligne (PlaceUi::getTimeline()), et l'anneau de la série courante
+   (.place-current). Le fond blanc translucide le distingue d'un bloc posé et laisse lire les blocs qu'il recouvre. Le
+   Plan dessine le sien de même (placeGarden.css). */
+.place-grid-series-timeline.place-grid-series-timeline-placeholder {
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	border: none;
+	background-color: color-mix(in srgb, var(--background-light) 67%, transparent);
+	color: var(--target-paint, var(--production));
+	opacity: 1;
+	padding-left: 0.5rem;
+	pointer-events: none;
+}
+
+.place-grid-series-timeline.place-grid-series-timeline-missing {
+	border-color: var(--todo);
+}
+
+.place-grid-series-timeline.place-grid-series-timeline-missing svg {
+	font-size: 1.25rem;
+	color: var(--todo);
+}
+
+/* Au-dessus de la profondeur des blocs de la saison, de 1 à 41 selon leur début (PlaceUi::getSeriesTimeline()), sous la série
+   courante. */
+.place-grid-series-timeline:not(.place-grid-series-timeline-placeholder):not(.place-hidden):hover {
+	z-index: 42 !important;
+}
+
+div.place-grid-series-timeline-images {
+	display: flex;
+	column-gap: 0.25rem;
+	position: relative;
+}
+
+div.place-grid-series-timeline-images div.place-grid-series-timeline-lock {
+	position: absolute;
+	left: 0;
+	bottom: 0rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.8rem;
+	opacity: 0.75;
+}
+
+div.place-grid-series-timeline-name {
+	white-space: nowrap;
+	overflow: hidden;
+	margin-top: -1px;
+}
+
+/* Sous la souris, le bloc montre aussi la longueur d'une planche pleine, qu'il tait au repos. Pas en mode assoler, où
+   elle ne paraît qu'à la sélection. */
+@media (hover: hover) {
+
+	body:not([data-place-editing="1"]) .place-grid-series-timeline:hover .place-fill-full {
+		display: inline-flex;
+	}
+
+	/* Un bloc trop court pour son nom s'ouvre sous la souris, par-dessus ses voisins, et le montre en entier, avec sa
+	   longueur hors mode assoler. Il cesse d'être un conteneur, sans quoi sa largeur ne lirait pas son contenu, et les règles de
+	   soil-block, plus bas, ne le réduisent plus. Retenu, il garde la largeur que ses poignées étirent, son crayon et
+	   sa corbeille. Il se referme dès qu'un glisser, un étirement ou une pose commence : le fantôme et l'aperçu
+	   prennent sa largeur mesurée (SeriesDrag.buildGhost(), place.js). */
+	body:not(.bed-dragging, .bed-resizing, .place-arming) .plot-card .place-grid-series-timeline:not(.place-selected, .place-actions-kept, .place-dragged, .place-hidden, .place-grid-series-timeline-placeholder):hover {
+		container-type: normal;
+		min-width: max-content;
+	}
+
+}
+
+/* Une seule ligne : le nom se coupe de points de suspension, la longueur reste entière à sa droite, et rien ne sort du
+   bloc. Le bloc est le conteneur de la requête, sa largeur étant écrite dans son style : sous 10rem, les deux ne
+   tiennent plus côte à côte, le bloc dit son nom au repos et sa longueur seule sous la souris ; sous 4.5rem, la
+   longueur ne tient plus, il garde son nom. Sélectionné en mode assoler, il garde sa longueur, que l'on règle. Aucune
+   mesure en JS : la largeur suffit. */
+.plot-card .place-grid-series-timeline {
+	container: soil-block / inline-size;
+}
+
+@container soil-block (width < 10rem) {
+
+	#zone-content .place-grid-series-timeline:not(.place-selected) > :is(.place-fill, .place-grid-series-timeline-more) {
+		display: none;
+	}
+
+	@media (hover: hover) {
+
+		body:not([data-place-editing="1"]) #zone-content .place-grid-series-timeline:hover {
+
+			> .place-grid-series-timeline-head:not(:last-child) {
+				display: none;
+			}
+
+			> .place-fill {
+				display: inline-flex;
+			}
+
+			> .place-grid-series-timeline-more {
+				display: inline;
+			}
+
+		}
+
+	}
+
+}
+
+@container soil-block (width < 4.5rem) {
+
+	@media (hover: hover) {
+
+		body:not([data-place-editing="1"]) #zone-content .place-grid-series-timeline:hover {
+
+			> .place-grid-series-timeline-head:not(:last-child) {
+				display: flex;
+			}
+
+			> :is(.place-fill, .place-grid-series-timeline-more) {
+				display: none;
+			}
+
+		}
+
+	}
+
+}
+
+div.place-grid-series-timeline-harvest-start {
+	border-top-left-radius: inherit;
+	border-bottom-left-radius: inherit;
+}
+
+div.place-grid-series-timeline-harvest-stop {
+	border-top-right-radius: inherit;
+	border-bottom-right-radius: inherit;
+}
+
+/* Les semaines des interventions, quand le membre les affiche (PlaceUi::getSoilActionsBars()) : un trait de la couleur de
+   chacune en pied du bloc, à sa part de la longueur du bloc fermé. Ouvert au survol, le bloc s'élargit et glisse parfois
+   vers la gauche (place.js) : leur couche reprend la largeur et la place d'avant, sans quoi ils tomberaient sur d'autres
+   semaines. */
+div.place-grid-series-timeline-weeks {
+	position: absolute;
+	inset: 0;
+	width: var(--place-rest-width, 100%);
+	left: var(--place-rest-shift, 0px);
+	pointer-events: none;
+}
+
+div.place-grid-series-timeline-week {
+	position: absolute;
+	left: var(--from);
+	width: var(--size);
+	bottom: 0;
+	height: calc(0.3rem + 2px);
+	border: 1px solid white;
+	border-radius: var(--radius);
+	background-color: var(--week-paint);
+	transform: translate(-1px, 0);
+}
+
+@media (max-width: 575px) {
+
+	div.place-grid-series-timeline-name {
+		font-size: 0.8rem;
+		letter-spacing: -0.1px;
+	}
+
+}
+
+div.place-grid-series-timeline-more {
+	font-size: 0.8rem;
+}
+
+[data-soil-color="plant"] div.place-grid-series-timeline-more,
+[data-soil-color="family"] div.place-grid-series-timeline-more {
+	color: #ccc;
+}
+
+@media (min-width: 1200px) {
+
+	div.place-grid-series-timeline-more {
+		font-size: 0.7rem;
+	}
+
+}
+
+body.bed-updating .bed-item-grid-plan {
+	grid-template-columns: 12rem 1fr;
+}
+
+.plot-wrapper > .plot-folded {
+	display: none;
+}
+
+/* Sous 1100 px de large ou 600 de haut, le panneau des séries devient un tiroir à gauche, par-dessus le plan et sous un
+   voile, que « Séries » ouvre et que le choix d'une série referme (SeriesPlace.openDrawer()) : sa liste et sa ligne
+   restent celles du bureau. Refermé, il sort de l'écran et de la tabulation. */
+#series-selector-scrim {
+	display: none;
+	position: fixed;
+	z-index: var(--series-selector-scrim-layer);
+}
+
+@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+	/* La largeur du panneau au bureau (--nav-width, template-structure.css), sur laquelle sa ligne de gestes loge le champ
+	   de recherche et le tri côte à côte. Le tiroir et son voile passent au-dessus de la barre de pose (1005), et sous les
+	   sauts vers les planches (1020), que le tiroir ouvert masque plus bas. */
+	body {
+		--series-selector-width: min(21rem, 86vw);
+		--series-selector-layer: 1010;
+		--series-selector-scrim-layer: 1009;
+	}
+
+	/* visibility reste visible le temps de sa transition : le tiroir sort de l'écran avant de quitter la tabulation */
+	#series-selector {
+		transform: translateX(-100%);
+		visibility: hidden;
+		transition: transform var(--duration-sm) var(--ease-out), visibility var(--duration-sm) var(--ease-linear);
+	}
+
+	body.series-selector-drawer #series-selector {
+		transform: none;
+		visibility: visible;
+	}
+
+	body.series-selector-drawer[data-place-editing="1"] #series-selector-scrim {
+		display: block;
+	}
+
+	/* La barre de pose couvre le bas du plan : il défile au-dessus d'elle */
+	body[data-place-editing="1"] #zone-container {
+		padding-bottom: calc(var(--place-bars) + var(--space-md));
+	}
+
+	/* Les sauts vers les planches et le compte d'une sélection flottent au-dessus du plan (1020, plus bas) : le tiroir
+	   ouvert les couvre, ils reviennent à sa fermeture. */
+	body.series-selector-drawer #place-jumpers,
+	body.series-selector-drawer .place-many {
+		visibility: hidden;
+	}
+
+}
+
+/* Au téléphone, le tiroir prend toute la largeur, moins une bande de voile à droite qui le referme au toucher, et 30 rem
+   au plus : le nom d'une série y gagne la place que le bureau laisse au plan. De 768 à 1 099 px, il garde la largeur du
+   bureau et le plan reste visible à côté. */
+@media not all and (min-width: 768px) {
+
+	body {
+		--series-selector-width: min(30rem, calc(100vw - 3rem));
+	}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	#series-selector {
+		transition-duration: 0.01ms;
+	}
+
+}
+
+.plot-wrapper.place-fold-search > *:not(.plot-folded) {
+	display: none;
+}
+
+.plot-wrapper.place-fold-search > .plot-folded {
+	display: flex;
+}
+
+
+.place-filtered-out {
+	opacity: 0.25;
+}
+
+#place-pose-bar {
+	position: fixed;
+	z-index: 1005;
+	right: 0;
+	bottom: var(--place-floor);
+	left: var(--nav-width, 0px);
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	justify-content: space-between;
+	min-height: var(--touch-target);
+	padding: 0.375rem 0.75rem;
+	background-color: var(--production);
+	color: white;
+	--surface-focus-ink: white;
+}
+
+#place-pose-bar b {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#place-pose-bar b small {
+	display: block;
+	font-weight: 400;
+	font-size: 0.75rem;
+	opacity: 0.8;
+}
+
+.place-pose-bar-action {
+	flex: none;
+	display: flex;
+	align-items: center;
+	min-height: var(--touch-target);
+	padding: 0 0.5rem;
+	color: white;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+/* La barre de l'assolement, en édition, est au bas de l'écran, au-dessus des bandeaux collants du plan, sous le menu
+   ouvert et sous la barre de pose (1005). */
+#zone-soil-bar {
+	z-index: var(--soil-bar-layer);
+}
+
+.plot-folded {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: var(--touch-target);
+	padding: 0.5rem 0.75rem;
+	background-color: var(--background-odd);
+	border-bottom: 1px solid var(--border);
+	font-size: 0.875rem;
+}
+
+.plot-folded-name {
+	font-weight: 600;
+}
+
+.plot-folded-info {
+	color: var(--muted);
+}
+
+body.bed-dragging .place-grid-series-timeline,
+body.bed-dragging .place-garden-block {
+	pointer-events: none;
+}
+
+body.bed-dragging {
+	cursor: grabbing;
+	user-select: none;
+}
+
+.series-selector-cultivation:not(.series-selector-closed) {
+	touch-action: pan-y;
+}
+
+.place-garden-block:not(.place-garden-block-placeholder),
+.place-grid-series-timeline {
+	cursor: pointer;
+}
+
+.place-garden-block-season.place-selected:not(.place-locked),
+.place-grid-series-timeline-season.place-selected:not(.place-locked) {
+	cursor: grab;
+	touch-action: none;
+}
+
+/* Le bloc copié repère ses bandes de récolte, posées en absolu ; l'étiquette de mesure reste hors du flux, au-dessus */
+.bed-drag-ghost-card > :not(.bed-drag-ghost-label) {
+	position: relative !important;
+	display: flex !important;
+	border-radius: 6px;
+	box-shadow: 0 0 0 2px white;
+}
+
+
+#zone-container {
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+body.place-plan-shown {
+	overscroll-behavior-x: contain;
+}
+
+#zone-container .plot-card-scroll {
+	overscroll-behavior-x: contain;
+}
+
+.bed-drag-ghost {
+	position: fixed;
+	z-index: 1040;
+	pointer-events: none;
+	transform: translate(0.5rem, 0.5rem);
+	opacity: 0.92;
+	filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.32));
+}
+.place-selected {
+	box-shadow: inset 0 0 0 3px white, 0 0 0 2px var(--primary);
+	border-radius: 8px;
+	z-index: 250 !important;
+}
+
+.place-handle {
+	position: absolute;
+	background-color: var(--dark);
+	border: 2px solid white;
+	border-radius: 5px;
+	cursor: ew-resize;
+	z-index: 7;
+	touch-action: none;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.place-handle:before {
+	content: "";
+	position: absolute;
+	top: -0.5rem;
+	right: -0.5rem;
+	bottom: -0.5rem;
+	left: -0.5rem;
+}
+
+.place-grid-series-timeline .place-handle {
+	bottom: -10px;
+	left: 50%;
+	width: 52px;
+	height: 18px;
+	margin-left: -26px;
+	cursor: ns-resize;
+}
+
+.place-grid-series-timeline .place-handle-start {
+	bottom: auto;
+	top: -10px;
+}
+
+.place-bed-part {
+	position: absolute;
+	z-index: 5;
+	pointer-events: none;
+	border-right: 1px dashed rgba(255, 255, 255, 0.55);
+}
+
+.place-bed-part:last-of-type {
+	border-right: 0;
+}
+
+.place-grid-series-timeline .place-bed-part {
+	border-right: 0;
+	border-bottom: 1px dashed rgba(255, 255, 255, 0.55);
+}
+
+.place-grid-series-timeline .place-bed-part:last-of-type {
+	border-bottom: 0;
+}
+
+.place-drop {
+	position: absolute;
+	z-index: 330;
+	pointer-events: auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 33px;
+	height: 33px;
+	border-radius: 50%;
+	background-color: white;
+	color: var(--danger);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+	cursor: pointer;
+	font-size: 1.125rem;
+}
+
+.place-back {
+	position: absolute;
+	z-index: 330;
+	pointer-events: auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 33px;
+	height: 33px;
+	border-radius: 50%;
+	background-color: white;
+	color: var(--primary);
+	font-size: 1.125rem;
+	cursor: pointer;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.place-back:hover {
+	color: var(--production);
+}
+
+.place-length {
+	position: absolute;
+	z-index: 330;
+	pointer-events: auto;
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	height: 33px;
+	padding: 0 0.75rem;
+	border-radius: 999px;
+	background-color: var(--dark);
+	color: white;
+	font-size: 0.75rem;
+	font-style: normal;
+	white-space: nowrap;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+	cursor: pointer;
+}
+
+.place-length b {
+	font-weight: 700;
+}
+
+.place-grid-series-timeline.place-selected:not([data-locked="1"]) .place-fill {
+	display: none;
+}
+
+body.bed-resizing {
+	cursor: grabbing;
+	user-select: none;
+}
+
+body.bed-resizing .place-garden-block,
+body.bed-resizing .place-grid-series-timeline {
+	pointer-events: none;
+}
+
+.place-grid-series-timeline-season:hover,
+.place-grid-series-timeline-season:hover .place-grid-series-timeline-name {
+	text-decoration: none;
+}
+
+[data-soil-color="plant"] .place-grid-series-timeline-season:hover,
+[data-soil-color="family"] .place-grid-series-timeline-season:hover {
+	color: white;
+}
+
+.bed-drag-ghost-selector > * {
+	background-color: white;
+	border-radius: var(--radius);
+	padding: 0.375rem 0.625rem;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+body:not(.bed-updating) .place-locked {
+	cursor: default;
+}
+.place-preview {
+	position: absolute;
+	border: 2px solid var(--production);
+	background-color: var(--production);
+	border-radius: 5px;
+	box-shadow: var(--shadow-v2-raised);
+	color: white;
+	/* Une taille pour les deux vues, celle des noms de blocs de la Liste au bureau, retenue avec la piste C de la planche */
+	font-size: 0.75rem;
+	font-weight: bold;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-xxs);
+	white-space: nowrap;
+	overflow: hidden;
+	padding: 0.125rem;
+	pointer-events: none;
+	/* Au-dessus des blocs, sous l'en-tête collé d'une colonne du Plan : l'aperçu plein ne cache pas le nom de la planche */
+	z-index: calc(var(--garden-head-layer) - 5);
+}
+
+.place-preview-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.place-preview-garden {
+	left: 2px;
+	right: 2px;
+}
+
+/* Le fantôme qui suit le curseur peut couvrir le nom posé au bout droit :
+   il porte le même nom, rien ne se perd */
+.place-preview-timeline {
+	top: 0.25rem;
+	height: 2rem;
+	justify-content: flex-end;
+	padding-right: var(--space-xs);
+}
+
+/* La planche visée passe au premier plan : ses cultures s'effacent derrière l'aperçu, quelle que soit leur couleur.
+   Les deux sélecteurs passent devant le fond rayé de la Liste (plot.css) et celui du sol au Plan (placeGarden.css). */
+body.bed-dragging .plot-card div.bed-item-grid-plan.place-target:not(.bed-item-grid-header),
+body.bed-dragging #zone-container #zone-content-garden .garden-col.place-target .garden-col-body {
+	background-color: color-mix(in srgb, var(--production) 8%, transparent);
+}
+
+body.bed-dragging #zone-container .place-target :is(.place-grid-series-timeline, .place-garden-block):not(.place-hidden, .place-placeholder-lit) {
+	opacity: 0.3;
+}
+
+/* Le cadre « + Ajouter » de la planche visée s'allume là où la série arrivera (SeriesDrag.lightPlaceholder()) */
+body.bed-dragging #zone-container .place-placeholder-lit,
+body.bed-dragging #zone-container .place-preview.place-preview-frame {
+	background-color: color-mix(in srgb, var(--production) 35%, transparent);
+}
+
+/* En lecture, aucune planche n'a de cadre « + Ajouter » : l'aperçu en prend la forme allumée (SeriesDrag.putPreview()),
+   et au Plan l'épaisseur d'une voie, centrée sur la planche comme le cadre (placeGarden.css, .place-garden-block-placeholder) */
+#zone-container .place-preview.place-preview-frame {
+	border: none;
+	border-radius: var(--radius);
+}
+
+#zone-container #zone-content-garden .place-preview-garden.place-preview-frame {
+	left: calc(50% - (var(--garden-col-width) - 5px) / 2);
+	right: auto;
+	width: calc(var(--garden-col-width) - 5px);
+}
+
+body.bed-updating div.series-grid {
+	right: 0;
+}
+
+@media (max-width: 1199px) {
+
+	body.bed-updating .bed-item-grid-plan {
+		grid-template-columns: 12rem 1fr 10rem;
+	}
+
+	body.bed-updating div.series-grid {
+		right: 10rem;
+	}
+
+	body.bed-updating div.zone-wrapper div.series-grid {
+		left: 12rem;
+	}
+
+}
+
+@keyframes place-arrive {
+	from {
+		opacity: 0;
+		transform: scale(0.94);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes place-halo {
+	from {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--production) 45%, transparent);
+	}
+	to {
+		box-shadow: 0 0 0 0.75rem transparent;
+	}
+}
+
+.place-arrive {
+	animation: place-arrive 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+	z-index: 260 !important;
+}
+
+.place-arrive-move,
+.place-arrive-add,
+.place-arrive-resize,
+.place-arrive-complete {
+	animation: place-halo 0.7s ease-out;
+}
+
+.place-arrive-copy {
+	animation: place-arrive 0.32s cubic-bezier(0.2, 0.8, 0.3, 1), place-halo 0.7s ease-out;
+}
+
+.garden-col,
+.bed-item-grid {
+	transition: background-color 0.15s ease;
+}
+
+.place-dragged {
+	transition: opacity 0.15s ease;
+}
+
+.place-garden-block,
+.place-grid-series-timeline {
+	transition: box-shadow 0.15s ease;
+}
+
+.place-preview {
+	animation: place-arrive 0.14s ease-out;
+}
+
+.bed-drag-ghost {
+	transition: transform 0.08s ease-out;
+}
+
+.place-handle {
+	transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.place-handle:hover {
+	transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.place-arrive,
+	.place-arrive-move,
+	.place-arrive-add,
+	.place-arrive-copy,
+	.place-arrive-resize,
+	.place-arrive-complete,
+	.place-preview {
+		animation: none;
+	}
+
+	.place-context {
+		transition: none;
+	}
+
+}
+
+@media screen {
+
+	#zone-content div.zone-title {
+		padding: 0;
+		background: none;
+		border-radius: 0;
+	}
+
+}
+
+#zone-content .place-zone-bar {
+	margin: 0.875rem 0 0.25rem;
+}
+
+.place-panel {
+	width: 21rem;
+	max-width: calc(100vw - 1rem);
+}
+
+.place-panel-loading {
+	display: flex;
+	justify-content: center;
+	padding: 1.5rem 0;
+	color: var(--muted);
+}
+
+.place-panel-loading svg {
+	animation: place-panel-spin 0.9s linear infinite;
+}
+
+@keyframes place-panel-spin {
+	to { transform: rotate(360deg); }
+}
+
+.place-item-label {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.place-item-hint {
+	margin-left: auto;
+	font-style: normal;
+	font-size: 0.8rem;
+	color: var(--muted);
+	white-space: nowrap;
+}
+
+.place-item-danger,
+.place-item-danger:hover {
+	color: var(--danger);
+}
+
+.place-panel-fold {
+	display: none;
+}
+
+.place-panel-fold-open {
+	display: block;
+}
+
+.place-panel-swap-item {
+	padding: 0.15rem 0.5rem;
+	border-radius: 1rem;
+	background-color: var(--background);
+	color: var(--text);
+	font-size: 0.8rem;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.place-panel-swap-item:hover {
+	background-color: var(--border);
+	color: var(--text);
+	text-decoration: none;
+}
+
+.place-selected-many {
+	outline: 2px solid var(--primary);
+	outline-offset: 1px;
+	z-index: 250 !important;
+}
+
+.place-many {
+	position: fixed;
+	z-index: 1020;
+	left: 50%;
+	bottom: calc(var(--place-floor) + var(--place-bars-all) + 1rem);
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.4rem 0.9rem;
+	border-radius: 2rem;
+	background-color: var(--text);
+	color: white;
+	font-size: 0.9rem;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.place-bed-panel {
+	cursor: pointer;
+	color: inherit;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.15rem;
+}
+
+.place-bed-panel:hover {
+	color: var(--production);
+	text-decoration: none;
+}
+
+.place-bed-panel svg {
+	opacity: 0.45;
+	width: 0.7em;
+	height: 0.7em;
+}
+
+.place-current,
+.place-grid-series-timeline.place-grid-series-timeline-placeholder,
+.place-garden-block.place-garden-block-placeholder,
+.place-preview.place-preview-frame {
+	box-shadow: 0 0 0 2px var(--production), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+
+.place-garden-block.place-current:not(.place-hidden):not(.place-garden-block-task),
+.place-garden-block.place-selected-series:not(.place-hidden):not(.place-garden-block-task) {
+	z-index: 250 !important;
+}
+
+.place-grid-series-timeline.place-current:not(.place-hidden),
+.place-grid-series-timeline.place-selected-series:not(.place-hidden) {
+	z-index: 60 !important;
+}
+
+.place-garden-block.place-hidden,
+.place-grid-series-timeline.place-hidden {
+	opacity: 0.14;
+	z-index: 0 !important;
+}
+
+.place-hidden-bar {
+	position: fixed;
+	z-index: 1020;
+	left: 1rem;
+	bottom: calc(var(--place-floor) + var(--place-bars) + 1rem);
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	padding: 0.85rem 1.8rem;
+	border-radius: 2rem;
+	background-color: var(--text);
+	color: white;
+	font-size: 1.05rem;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+body.place-arming #zone-container {
+	cursor: copy;
+}
+
+body.place-arming .garden-col[data-bed]:hover,
+body.place-arming .bed-item-grid[data-bed]:hover {
+	background-color: var(--info);
+}
+.place-fill {
+	position: absolute;
+	left: 0.25rem;
+	right: 0.25rem;
+	bottom: 0.5rem;
+	padding: 0.25rem 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 0.75rem;
+	/* Assez sombre pour que le blanc du chiffre tienne sur n'importe quelle
+	   couleur d'espece, la plus claire comprise. Mesure : 3,5 de contraste a 45 %,
+	   5,5 a 72 % sur un fond blanc. */
+	background-color: rgba(0, 0, 0, 0.72);
+	overflow: hidden;
+	cursor: pointer;
+}
+
+body.bed-dragging .place-garden-block:not(.place-selected),
+body.bed-dragging .place-grid-series-timeline:not(.place-selected),
+body.bed-resizing .place-garden-block:not(.place-selected),
+body.bed-resizing .place-grid-series-timeline:not(.place-selected) {
+	pointer-events: none;
+}
+
+body.bed-dragging .place-fill,
+body.bed-resizing .place-fill {
+	pointer-events: auto;
+}
+
+.place-fill-part {
+	right: auto;
+}
+
+.place-fill-full {
+	display: none;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.place-fill-area {
+	background-color: rgba(0, 0, 0, 0.45);
+}
+
+.place-selected .place-fill-full {
+	display: flex;
+}
+
+.place-fill b {
+	position: relative;
+	padding: 0 0.25rem;
+	color: white;
+	font-size: 0.75rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* Sans pastille sous lui, le chiffre s'ecrit a meme le bloc : son encre suit
+   alors la luminance du fond. Le blanc fixe disparaissait sur les especes
+   claires. Mesure : 54 jauges sur 89 sous le seuil de lisibilite, la pire a 2,18. */
+.place-garden-block:not(.place-selected) .place-fill b,
+.place-grid-series-timeline .place-fill b {
+	color: var(--block-ink, white);
+}
+
+.place-locked .place-fill,
+.place-garden-block:not(.place-selected) .place-fill,
+.place-grid-series-timeline .place-fill,
+.place-grid-series-timeline .place-fill-area {
+	background-color: transparent;
+}
+
+.plot-wrapper {
+	position: relative;
+}
+
+#place-size {
+	position: fixed;
+	z-index: 1030;
+	width: 16.25rem;
+	padding: 0.75rem 0.875rem;
+	border: 1px solid var(--border);
+	border-radius: 0.625rem;
+	background-color: white;
+	box-shadow: 0 0.75rem 1.875rem rgba(0, 0, 0, 0.18);
+	font-size: 0.8125rem;
+}
+
+.place-size-title {
+	margin-bottom: 0.5rem;
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+
+.place-size-gauge {
+	position: relative;
+	height: 0.625rem;
+	margin-top: 0.25rem;
+	border-radius: 0.3125rem;
+	background-color: #e4e4e6;
+	cursor: ew-resize;
+	touch-action: none;
+}
+
+.place-size-gauge i {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	border-radius: 0.3125rem;
+	background-color: var(--production);
+}
+
+.place-size-gauge s {
+	position: absolute;
+	top: -0.3125rem;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	border: 2px solid var(--production);
+	background-color: white;
+	transform: translateX(-50%);
+}
+
+.place-size-scale {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 0.1875rem;
+	color: var(--muted);
+	font-size: 0.625rem;
+}
+
+.place-size-row {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	margin-top: 0.75rem;
+}
+
+.place-size-row input {
+	width: 4.375rem;
+	padding: 0.3125rem 0.5rem;
+	border: 1px solid var(--border);
+	border-radius: 0.375rem;
+	font: inherit;
+	text-align: right;
+}
+
+.place-size-unit {
+	color: var(--muted);
+	font-size: 0.75rem;
+}
+
+.place-size-buttons {
+	display: flex;
+	gap: 0.375rem;
+	margin-top: 0.625rem;
+}
+
+.place-context {
+	display: block;
+	overflow: hidden;
+	max-height: 40rem;
+	margin: 0.625rem 0 0;
+	padding: 0.75rem;
+	border-radius: var(--radius);
+	background-color: var(--background-light);
+	font-size: 0.8125rem;
+	transition: max-height 0.22s ease, opacity 0.16s ease, transform 0.22s ease, margin 0.22s ease, padding 0.22s ease;
+}
+
+.series-selector-cultivation:not(.selected) .place-context {
+	max-height: 0;
+	margin-top: 0;
+	margin-bottom: 0;
+	padding-top: 0;
+	padding-bottom: 0;
+	opacity: 0;
+	transform: translateY(-0.375rem);
+	pointer-events: none;
+}
+
+.place-context-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3125rem;
+	margin-bottom: 0.5rem;
+}
+
+.place-context-gauge {
+	margin-top: 0.625rem;
+}
+
+/* La carte du bac est étroite comme un téléphone, et la fiche rogne ce qui la dépasse : le refus de l'objectif
+   passe à la ligne dans la largeur du champ, comme le socle le fait sous 576 px, au lieu d'étirer la saisie hors
+   de la carte */
+.place-context-figures .util-quick-inline-field [data-wrapper]:not(.input-group) > .form-error-message {
+	contain: inline-size;
+}
+
+.place-context-remove-row {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: var(--space-xs);
+}
+
+.place-context-remove {
+	flex: none;
+	color: var(--primary);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.place-context-remove:hover {
+	color: var(--primary);
+	text-decoration: underline;
+}
+
+.place-context-foot {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 0.375rem;
+}
+
+.place-context-foot a {
+	color: var(--muted);
+	font-size: 0.75rem;
+	cursor: pointer;
+}
+
+.place-search {
+	margin-top: 0.625rem;
+}
+
+.place-search-form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3125rem;
+}
+
+.place-search-filter {
+	position: relative;
+	min-width: 0;
+}
+
+.place-search-inline .place-search-form {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+.place-search-inline .place-search-filter {
+	flex: 1 1 14rem;
+}
+
+a.util-chip.place-chip {
+	display: flex;
+	width: 100%;
+	border-color: #c9c9cf;
+}
+
+.place-chip-label {
+	flex: none;
+	font-weight: 400;
+	color: var(--color-neutral);
+}
+
+.place-chip-value {
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+a.util-chip.place-chip-on,
+a.util-chip.place-chip-on:hover {
+	border-color: var(--production);
+	background-color: var(--production);
+}
+
+a.util-chip.place-chip-on .place-chip-label,
+a.util-chip.place-chip-on:hover .place-chip-label {
+	color: #ffffffcc;
+}
+
+a.util-chip.place-chip-on .place-chip-value,
+a.util-chip.place-chip-on:hover .place-chip-value {
+	color: white;
+}
+
+.place-jump {
+	position: fixed;
+	right: 1.125rem;
+	bottom: calc(var(--place-floor) + var(--place-bars-all) + var(--zone-soil-bar-height, 0px) + 1.125rem);
+	max-width: calc(100% - 2.25rem);
+	z-index: 1020;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.8rem;
+	padding: 0.4rem 0.6rem 0.4rem 1rem;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background-color: white;
+	box-shadow: 0 0.25rem 0.875rem rgba(0, 0, 0, 0.12);
+	font-size: 1.25rem;
+}
+
+.place-jump-dot {
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	border-radius: 50%;
+}
+
+.place-jump-name {
+	min-width: 0;
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.place-jump-count {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.3rem;
+	min-width: var(--touch-target);
+	min-height: var(--touch-target);
+	padding: 0.125rem 0.5rem;
+	border-radius: 999px;
+	background-color: var(--production);
+	color: white;
+	font-size: 1.2rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.place-jump-count:hover {
+	background-color: var(--text);
+	color: white;
+	text-decoration: none;
+}
+
+.place-nodate-block {
+	position: absolute;
+	left: 2px;
+	right: 2px;
+	bottom: 2px;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	max-height: 50%;
+	border: 1.5px dashed #8a6d1f;
+	border-radius: 5px;
+	background: repeating-linear-gradient(135deg, #faf7ef 0 5px, #f1e8cf 5px 10px);
+	color: #8a6d1f;
+	font-size: 0.625rem;
+	font-weight: 600;
+	overflow: hidden;
+}
+
+.place-nodate-head {
+	flex: none;
+	padding: 0.0625rem 0.25rem;
+	text-align: center;
+	font-size: 0.5625rem;
+	opacity: 0.8;
+}
+
+.place-nodate-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	padding: 0.125rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.place-nodate-line {
+	display: block;
+	flex: none;
+	padding: 0.3125rem;
+	border: 1px solid #d8cfae;
+	border-radius: 4px;
+	background-color: white;
+	color: var(--text);
+	font-size: 0.625rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-align: left;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+	user-select: none;
+}
+
+.place-nodate-line.selected {
+	cursor: grab;
+}
+
+.place-nodate-line:hover,
+.place-nodate-line.selected {
+	border-color: #8a6d1f;
+	background-color: #f3ecd8;
+	color: var(--text);
+	text-decoration: none;
+}
+
+/* Au pied de la carte, sous l'axe du temps et hors de son défilement : les séries s'y suivent en ligne. */
+.place-nodate-block-foot {
+	position: static;
+	width: fit-content;
+	max-width: 100%;
+	max-height: 6.875rem;
+	margin: var(--space-xs) 0 0 auto;
+}
+
+.place-nodate-block-foot > .place-nodate-list {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+/* Le pied se lit au bas de chaque carte, pas en ligne fine sous une planche : il ne descend pas sous le plancher du texte. */
+.place-nodate-block-foot > .place-nodate-head,
+.place-nodate-block-foot .place-nodate-line {
+	font-size: var(--font-size-floor);
+}
+
+.place-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.place-panel-level {
+	display: inline-flex;
+	flex: none;
+	padding: 2px;
+	border-radius: 999px;
+	background-color: var(--background);
+}
+
+.place-panel-level-item {
+	padding: 0.0625rem 0.5625rem;
+	border-radius: 999px;
+	color: var(--text);
+	font-size: 0.65625rem;
+	opacity: 0.7;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.place-panel-level-item:hover {
+	color: var(--text);
+	opacity: 1;
+	text-decoration: none;
+}
+
+.place-panel-level-item.selected {
+	background-color: white;
+	color: var(--text);
+	font-weight: 700;
+	opacity: 1;
+}
+
+/* « + Ajouter » est un texte en gras dans le cadre de la série, sans bouton autour (décidé le 2026-11-29). Le lien
+   couvre tout le cadre, qui se survole et s'appuie partout, et sa saison de rotation se range au bout du cadre
+   (décidé le 2026-12-04) : le style --from et --size au Plan, left et width dans la Liste, donnent sa tranche. */
+.place-pose {
+	position: absolute;
+	z-index: 420;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-xs);
+	padding: var(--space-xxs) var(--space-xs);
+	border-radius: var(--radius);
+	color: var(--dark);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.place-pose:hover {
+	color: var(--dark);
+	text-decoration: none;
+}
+
+@media (hover: hover) {
+
+	.place-pose:hover {
+		background-color: color-mix(in srgb, var(--production) 20%, transparent);
+	}
+
+}
+
+.place-pose-faint {
+	border-style: dashed;
+	opacity: 0.45;
+}
+
+.place-pose-faint:hover {
+	opacity: 1;
+}
+
+/* La dernière saison où la famille de la série est passée sur la planche. Un cadre trop court la laisse déborder à la
+   suite de « + Ajouter ». */
+.place-pose-rotation {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xxs);
+	color: var(--dark);
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.bed-item-places {
+	position: relative;
+	/* Les z-index des séries (PlaceUi, un par début de série) restent entre elles : elles passent sous la colonne
+	   collée des planches quand les cartes défilent */
+	isolation: isolate;
+}
+
+.bed-item-grid:has(.place-selected) .bed-item-places,
+.garden-col:has(.place-selected) .garden-col-body {
+	z-index: 430;
+}
+
+/* La hauteur du cadre de la Liste, celle d'un bloc à l'écran (PlaceUi::getTimelineSizes()) */
+.place-pose-timeline {
+	top: calc(50% - 1.875rem / 2);
+	height: 1.875rem;
+}
+
+#zone-content .bed-item-grid[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) {
+	display: grid;
+	height: 0.875rem;
+	min-height: 0;
+	padding: 0;
+	overflow: hidden;
+	border-top: 1px dashed #c8c8cc;
+	background: repeating-linear-gradient(135deg, #f7f7f8 0 4px, #efeff1 4px 8px);
+	cursor: pointer;
+}
+
+#zone-content .bed-item-grid[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .bed-item-places,
+#zone-content .bed-item-grid[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .bed-item-bed > *:not(.bed-item-content),
+#zone-content .bed-item-grid[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .bed-item-content > *:not(.bed-item-name) {
+	display: none;
+}
+
+#zone-content .bed-item-grid[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .bed-item-bed,
+#zone-content .bed-item-grid[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .bed-item-content {
+	display: flex;
+	align-items: center;
+	padding: 0 0.375rem;
+	border: 0;
+	background: none;
+	color: #9a9aa0;
+	font-size: 0.5625rem;
+	font-weight: 400;
+	line-height: 0.875rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#zone-content .bed-item-grid[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) div.bed-item-name-fill {
+	display: block;
+}
+
+#zone-content .bed-item-grid[data-hide="1"].place-hidden-unfolded {
+	display: grid;
+}
+
+/* Une planche que la série armée ne peut pas recevoir, repliée par un réglage de son assolement (data-hidden-by, posé
+   par SeriesPlace.updateSearch()), prend la teinte du danger ; repliée par la recherche, elle reste grise. */
+#zone-content .bed-item-grid:not(.bed-item-grid-header)[data-hide="1"][data-hidden-by]:not([data-hidden-by=""]):not(.selected):not(.place-hidden-unfolded) {
+	border-top-color: var(--danger);
+	background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 10%, var(--background-surface)) 0 4px, color-mix(in srgb, var(--danger) 20%, var(--background-surface)) 4px 8px);
+}
+
+#zone-content .bed-item-grid:not(.bed-item-grid-header)[data-hide="1"][data-hidden-by]:not([data-hidden-by=""]):not(.selected):not(.place-hidden-unfolded) :is(.bed-item-bed, .bed-item-content) {
+	color: var(--danger);
+}
+
+.place-hidden-count {
+	position: absolute;
+	right: 0.5rem;
+	bottom: 0.25rem;
+	z-index: 1;
+	color: var(--muted);
+	font-size: 0.6875rem;
+	text-align: right;
+	pointer-events: none;
+}
+
+.plot-wrapper:has(> .place-hidden-count) {
+	position: relative;
+}
+
+.plot-card .place-grid-series-timeline {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	border-radius: 5px;
+	padding: 0 0.375rem;
+	font-size: 0.75rem;
+	line-height: 1.2;
+	/* clip et non hidden : hidden en fait un défileur, où l'étiquette collée resterait prise */
+	overflow: clip;
+}
+
+/* L'étiquette collée. Un bloc qui commence avant la partie visible de la carte garde son nom, son cadenas et ses
+   vignettes au bord gauche de ce qu'on voit, après la colonne des planches, et ils ne sortent jamais du bloc
+   (décidé le 2026-11-28). La tête est la course de l'étiquette : elle s'étend jusqu'à la longueur, poussée au bout
+   droit, que l'étiquette ne recouvre donc jamais. Le navigateur la place à chaque image du défilement, au doigt, à
+   la molette ou par la frise, sans une ligne de JS : un écouteur de défilement réécrirait chaque bloc à chaque
+   image. */
+.plot-card .place-grid-series-timeline-head {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+
+#zone-container:not(.zone-printing) .plot-card .place-grid-series-timeline-label {
+	position: sticky;
+	left: calc(var(--bed-item-label, 0px) + 0.375rem);
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+	min-width: 0;
+}
+
+.plot-card .place-grid-series-timeline-name {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-width: 0;
+	font-weight: 700;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.plot-card .place-grid-series-timeline-more {
+	font-weight: 400;
+	opacity: 0.85;
+	white-space: nowrap;
+}
+
+.place-context-close {
+	margin-left: auto;
+}
+
+.plot-card .bed-item-grid[data-mismatch="1"] .bed-item-bed {
+	opacity: 0.55;
+}
+
+/* La Liste, à l'écran comme dans le PDF (zone-printing) : le quadrillage sur un fond presque blanc, et chaque série en
+   deux tons de sa couleur, la culture puis la récolte, sous une étiquette qui garde autant d'air au-dessus qu'en
+   dessous. Quand le membre affiche les semaines des interventions, le trait de la récolte remplace son ton. Aucune ombre ni aucun filtre neuf par bloc : un plan en compte plusieurs centaines. */
+#zone-container .plot-card {
+
+	/* Les Rotations restent sur le fond de la carte (bed.css) */
+	&:not(.plot-card-rotation) .plot-card-scroll {
+		background-color: var(--soil-ground);
+	}
+
+	.plot-card-axis {
+		background-color: var(--background-surface);
+	}
+
+	div.bed-item-grid-plan:not(.bed-item-grid-header) {
+		border-bottom-color: var(--soil-rule);
+	}
+
+	div.bed-item-grid-plan:not(.bed-item-grid-header) .bed-item-bed {
+		border-right: 1px solid var(--soil-edge);
+	}
+
+	/* Le filet entre deux planches (bed.css) court sous le bas de la case collée de la planche, qui ne le couvre pas, et
+	   un bloc qui commence avant la fenêtre glisse sous cette case : le contour du bloc choisi, posé 5 px autour de lui,
+	   se voyait dans ce filet sur toute la largeur de la case. La case peint donc le filet elle-même, sur le fond du
+	   quadrillage. */
+	@media screen {
+
+		div.bed-item-grid-plan:not(.bed-item-grid-header) .bed-item-bed {
+			box-shadow: 0 1px var(--soil-rule), 0 1px var(--soil-ground);
+		}
+
+	}
+
+	div.series-grid-weeks {
+		--series-grid-line: var(--soil-rule);
+	}
+
+	div.series-grid-months > div.series-grid-line {
+		border-left: 1px solid var(--soil-rule);
+	}
+
+	div.series-grid-months > div.series-grid-line:nth-child(even) {
+		background-color: transparent;
+	}
+
+	div.series-grid-now {
+		border-right-color: var(--production);
+		opacity: 1;
+	}
+
+	.place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season, .place-grid-series-timeline-placeholder) {
+		border-radius: var(--radius);
+	}
+
+	/* Un bloc qui porte les traits des semaines des interventions s'arrondit moins : ses coins rogneraient les premiers et
+	   les derniers. */
+	.place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season):has(> div.place-grid-series-timeline-weeks) {
+		border-radius: calc(var(--radius) / 2);
+	}
+
+	div.place-grid-series-timeline-name {
+		margin-top: 0;
+	}
+
+}
+
+#zone-container :is([data-soil-color="plant"], [data-soil-color="family"]) .plot-card {
+
+	.place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season) {
+		background-color: color-mix(in srgb, var(--soil-paint) var(--soil-tint), var(--background-surface));
+		border-color: color-mix(in srgb, var(--soil-paint) var(--soil-harvest), var(--background-surface));
+		color: var(--text);
+	}
+
+	.place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season):not(.place-hidden):hover {
+		border-color: var(--primary);
+		color: var(--text);
+	}
+
+	/* Positionnés, le nom et les vignettes passent au-dessus de la bande de récolte qui les précède. */
+	div.place-grid-series-timeline-name,
+	div.place-grid-series-timeline-images {
+		position: relative;
+	}
+
+	div.place-grid-series-timeline-name {
+		flex: 0 1 auto;
+		padding: 0 var(--space-xxs);
+		border-radius: var(--radius);
+		background-color: var(--soil-label);
+		font-weight: normal;
+	}
+
+	/* La longueur a sa propre étiquette, sur le même fond clair que le nom et à sa hauteur, et s'écrit à son encre.
+	   La jauge gardée en mode assoler (place-fill-kept) prend le fond de la corbeille qui la suit, plus bas. */
+	.place-grid-series-timeline-more,
+	.place-grid-series-timeline .place-fill:not(.place-fill-kept) {
+		padding-block: 0;
+		border-radius: var(--radius);
+		background-color: var(--soil-label);
+	}
+
+	.place-grid-series-timeline-more {
+		flex: none;
+		padding: 0 var(--space-xxs);
+		color: var(--muted);
+		opacity: 1;
+	}
+
+	.place-fill {
+		--block-ink: var(--text);
+	}
+
+	.place-grid-series-timeline-alert {
+		color: var(--todo);
+	}
+
+}
+
+/* Trente-six mois divisés par le nombre de mois que la frise montre : 3 pour douze mois, 12 pour trois, 1 pour
+   trente-six. Non héritée, la variable ne descend que par la chaîne écrite plus bas, de #zone-content aux enfants de
+   .plot-card-scroll : héritée, l'étirement de la frise recalculait le style des 31 000 nœuds de la Liste de la 368 à
+   chaque mois franchi (50 ms), et non héritée ceux de la chaîne seule (lot-4b/performance.md). */
+@property --soil-span {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 3;
+}
+
+/* L'axe continu de la Liste : trente-six mois, de janvier de l'année qui précède la saison à décembre de celle qui
+   la suit, dont la frise de la barre choisit combien tiennent dans la largeur d'une carte (--soil-span), douze
+   sans choix du membre. Les cartes défilent ensemble (soilWindow.js), la colonne des planches et le coin de l'axe restent
+   collés à gauche (bed.css, plot.css). soilWindow.js choisit, d'après la largeur d'un mois, les traits des semaines
+   (data-soil-weeks) et le nom des mois (data-soil-months) : une seule écriture par changement de largeur, aucune par
+   bloc. */
+#zone-content[data-soil-axis="continuous"] {
+
+	--soil-span: 3;
+
+	.zone-cards,
+	.zone-wrapper,
+	.zone-plots,
+	.plot-card,
+	.plot-card-scroll,
+	.plot-card-scroll > :is(.plot-card-axis, .plot-card-body, .series-grid) {
+		--soil-span: inherit;
+	}
+
+	/* Une carte loin de l'écran (soilWindow.js, data-soil-far) garde la largeur de douze mois : un mois franchi par la
+	   frise ne remet en page que les cartes proches, et une carte qui approche reprend la largeur commune */
+	.plot-card-scroll[data-soil-far] {
+		--soil-span: 3;
+	}
+
+	/* Pas de barre de défilement au pied de chaque carte : les cartes défilent ensemble, par la frise, le trackpad, la
+	   molette avec Maj ou le doigt, et une barre par carte répétait la même position autant de fois */
+	.plot-card-scroll {
+		scrollbar-width: none;
+	}
+
+	.plot-card-scroll::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* Une série armée (body.bed-updating) élargit la colonne des planches à 12rem et ajoute à droite une colonne vide
+	   de 10rem sous 1200 px : sur l'axe continu, cette colonne est retirée, et l'axe et les planches gardent la même
+	   colonne, que --bed-item-label porte à tous les deux */
+	body.bed-updating & {
+
+		div.zone-wrapper {
+			--bed-item-label: 12rem;
+		}
+
+		.bed-item-grid-plan {
+			grid-template-columns: var(--bed-item-label) 1fr;
+		}
+
+	}
+
+	/* La largeur de l'axe passe par .plot-card-body, que ses planches remplissent : une écriture de --soil-span ne
+	   touche ainsi que deux nœuds par carte, et non chacune de ses planches (446 sur la 368) */
+	.plot-card-axis,
+	.plot-card-body {
+		min-width: calc(var(--bed-item-label) + var(--soil-span) * (100% - var(--bed-item-label)));
+	}
+
+	.plot-card-body > .bed-item-grid {
+		min-width: 0;
+	}
+
+	/* Le nom d'un bloc coupé de points de suspension : en flex, ses morceaux étaient des boîtes à part, et le texte
+	   était tranché au milieu d'une lettre */
+	.plot-card .place-grid-series-timeline-name {
+		display: block;
+	}
+
+	.plot-card-scroll > .series-grid {
+		right: auto;
+		min-width: 0;
+		width: calc(var(--soil-span) * (100% - var(--bed-item-label)));
+	}
+
+	/* L'axe sans un nœud par semaine (CultivationUi::getListSeasonContinuous()). Les semaines sont bornées par des
+	   traits du fond de la piste, calés comme le quadrillage des planches (series.css, div.series-grid-weeks), et
+	   numérotées par les trois textes d'un SVG. Comme la graduation de getListSeason() : tous les numéros à partir de
+	   64 px par mois, ceux des multiples de cinq et des bornes à partir de 24 px, sinon les dizaines ; les traits des
+	   semaines, sur l'axe comme dans les planches, à partir de 24 px. */
+	.series-season-continuous {
+
+		/* clip et non hidden : l'axe ne devient pas le conteneur de défilement de l'année collée */
+		overflow: clip;
+
+		.series-season-month::before {
+			content: attr(data-long);
+		}
+
+		div.series-season-ticks {
+			--series-grid-end: calc(var(--series-grid-left) + (var(--series-grid-count) - 0.5) * var(--series-grid-step));
+			--series-grid-first: calc(var(--series-grid-left) / var(--series-grid-end) * 100%);
+			--series-grid-period: calc(var(--series-grid-step) / var(--series-grid-end) * 100%);
+			background-image: repeating-linear-gradient(
+				to right,
+				var(--soil-rule) calc(var(--series-grid-first) - 1px),
+				var(--soil-rule) var(--series-grid-first),
+				transparent var(--series-grid-first),
+				transparent calc(var(--series-grid-first) - 1px + var(--series-grid-period))
+			);
+			background-size: calc(var(--series-grid-end) * 1%) 100%;
+			background-repeat: no-repeat;
+		}
+
+		.series-season-numbers {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			overflow: visible;
+			fill: currentColor;
+			text-anchor: middle;
+			dominant-baseline: central;
+		}
+
+		.series-season-numbers-decade {
+			fill: var(--text);
+			font-weight: bold;
+		}
+
+	}
+
+	/* La densité ne vaut que pour les cartes proches de l'écran : une carte loin garde la largeur de douze mois, et un
+	   seuil franchi par la frise ne remet pas en page ses trente-six mois */
+	&[data-soil-weeks="decade"] .plot-card-scroll:not([data-soil-far]) div.series-season-ticks {
+		background-image: none;
+	}
+
+	&:not([data-soil-weeks="all"]) .plot-card-scroll:not([data-soil-far]) .series-season-numbers-other,
+	&[data-soil-weeks="decade"] .plot-card-scroll:not([data-soil-far]) .series-season-numbers-five {
+		display: none;
+	}
+
+	&[data-soil-weeks="decade"] .plot-card-scroll:not([data-soil-far]) div.series-grid-weeks {
+		display: none;
+	}
+
+	/* Le nom du mois à partir de 40 px, son initiale à partir de 12 px, et en dessous l'initiale du premier mois de
+	   chaque trimestre. Les trois années précèdent les trente-six mois dans l'axe : janvier est le quatrième enfant. */
+	&:is([data-soil-months="short"], [data-soil-months="quarter"]) .plot-card-scroll:not([data-soil-far]) .series-season-month::before {
+		content: attr(data-short);
+	}
+
+	&[data-soil-months="quarter"] .plot-card-scroll:not([data-soil-far]) .series-season-month:not(:nth-child(3n + 4))::before {
+		content: none;
+	}
+
+}
+
+/* Une année sur l'axe continu, la même dans la Liste et dans le Plan (PlaceUi::getSoilYear()) : elle doit se lire d'un
+   coup d'œil quand ses mois défilent, à l'encre et en gras, la saison comme les années voisines. Une accolade ouverte
+   vers ses mois les couvre, et l'année est une pastille posée dessus, collée au bord de la fenêtre tant que ses mois y
+   défilent : deux années voisines ne se collent plus en « 20252026 ». Quand l'année sort et que la place lui manque,
+   la pastille s'efface au lieu d'être rognée sous la colonne des planches ou la tête des colonnes (data-soil-year-cut,
+   soilWindow.js). Le PDF (zone-printing, garden-printing) les pose de la même façon sur son axe d'une saison. */
+:is(#zone-content, #zone-content-garden):is([data-soil-axis="continuous"], .zone-printing *, .garden-printing *) {
+
+	.soil-year {
+		position: relative;
+		font-size: var(--font-size-floor);
+		font-weight: 600;
+		color: var(--text);
+	}
+
+	.soil-year::before {
+		content: "";
+		position: absolute;
+		border: 1px solid var(--border-strong);
+	}
+
+	.soil-year > span {
+		position: sticky;
+		display: inline-block;
+		padding: 0 var(--soil-year-padding, var(--space-xs));
+		line-height: 1.3;
+		background-color: var(--background-surface);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius);
+		visibility: var(--soil-year-pill, visible);
+	}
+
+	/* Dans la Liste, le temps court de gauche à droite : l'accolade est ouverte vers le bas, au-dessus des mois, et la
+	   pastille colle au bord gauche de la piste, après la colonne des planches */
+	.series-season > .soil-year {
+		display: flex;
+		padding-block: var(--space-xxs);
+	}
+
+	.series-season > .soil-year::before {
+		inset: 50% var(--space-xxs) 0;
+		border-bottom: 0;
+		border-radius: var(--radius) var(--radius) 0 0;
+	}
+
+	.series-season > .soil-year > span {
+		left: calc(var(--bed-item-label) + var(--space-xs));
+		margin-left: var(--space-xs);
+	}
+
+	/* Dans le Plan, il court de haut en bas : l'accolade est ouverte vers la droite, dans la colonne des mois, et la
+	   pastille colle en haut de la fenêtre, sous la tête des colonnes. La colonne des mois est étroite : la pastille y
+	   resserre ses marges. */
+	.garden-rail-body > .soil-year {
+		position: absolute;
+		left: 0;
+		width: 100%;
+		pointer-events: none;
+		--soil-year-padding: var(--space-xxs);
+	}
+
+	.garden-rail-body > .soil-year::before {
+		inset: 1px auto 1px var(--space-xxs);
+		width: var(--space-xs);
+		border-right: 0;
+		border-radius: var(--radius) 0 0 var(--radius);
+	}
+
+	.garden-rail-body > .soil-year > span {
+		top: calc(var(--garden-head) + var(--space-xxs));
+		z-index: var(--soil-year-layer);
+		margin: var(--space-xxs) 0 0 var(--space-xxs);
+	}
+
+	/* Posée sur l'année et non sur sa pastille : le passage du seuil ne recalcule que les trois années de chaque carte,
+	   et non tous les textes de l'écran. Compté parmi les seules années (« of .soil-year ») : au Plan, elles suivent les
+	   mois dans la colonne. */
+	&[data-soil-year-cut="1"] :is(.plot-card-scroll, .garden-scroll):not([data-soil-far]) .soil-year:nth-child(1 of .soil-year),
+	&[data-soil-year-cut="2"] :is(.plot-card-scroll, .garden-scroll):not([data-soil-far]) .soil-year:nth-child(-n + 2 of .soil-year) {
+		--soil-year-pill: hidden;
+	}
+
+}
+
+/* La barre de la Liste reprend util-basket-bar : « Aujourd'hui » à gauche, les parcelles à droite, puis
+   la frise et ses chevrons d'année sur une rangée à eux. Sur un grand écran, elle se resserre sur la frise, centrée,
+   ses gestes se tenant sans vide entre eux. Au téléphone, les gestes tiennent sur une rangée. */
+.zone-soil-bar {
+	max-width: var(--zone-soil-bar-width);
+	margin-inline: auto;
+
+	.zone-soil-bar-row,
+	.zone-soil-years {
+		display: flex;
+		flex: 1 1 100%;
+		align-items: center;
+		gap: var(--space-xs) var(--space-md);
+		min-width: 0;
+	}
+
+	.zone-soil-bar-row {
+		justify-content: space-between;
+	}
+
+	.zone-soil-years {
+		justify-content: center;
+		column-gap: var(--space-xs);
+	}
+
+	/* La frise est bornée : sur toute la largeur d'un grand écran, un mois y prenait plus de place que dans les cartes,
+	   pour ne rien montrer de plus */
+	.zone-soil-brush {
+		--util-brush-ground: var(--soil-ground);
+		flex: 0 1 auto;
+		width: 100%;
+		min-width: 0;
+		max-width: var(--zone-soil-brush-width);
+		color: var(--production);
+	}
+
+	.zone-soil-year {
+		flex-shrink: 0;
+	}
+
+	.zone-soil-bar-time,
+	.zone-soil-bar-place {
+		display: flex;
+		align-items: center;
+		gap: var(--space-xs);
+	}
+
+	.zone-corner {
+		display: contents;
+	}
+
+	/* Le bouton des parcelles prend la largeur de son nom, coupé d'une ellipse au-delà de sa largeur maximale (zone.css) */
+	.zone-button {
+		width: auto;
+	}
+
+	/* Tous les gestes de la barre ont la hauteur d'un .btn : le nom de la parcelle garde l'interligne du bouton */
+	.zone-dropdown {
+		line-height: inherit;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	/* Au téléphone, la barre tient sur une rangée : la frise, sans ses chevrons d'année, puis l'icône des
+	   parcelles à sa droite. « Aujourd'hui » n'y est pas, décidé le 2026-11-30. */
+	@media not all and (min-width: 576px) {
+
+		/* La frise prend la largeur que la barre ne garde plus sur ses bords : à 360 px, la fenêtre de l'année
+		   touchait les chiffres de ses voisines */
+		column-gap: var(--space-xs);
+		padding-inline: var(--space-xs);
+
+		.zone-soil-bar-row {
+			display: contents;
+		}
+
+		.zone-soil-years {
+			order: -1;
+			flex: 1 1 0;
+		}
+
+		.zone-soil-bar-time,
+		.zone-soil-year {
+			display: none;
+		}
+
+		.zone-dropdown {
+			display: none;
+		}
+
+		.zone-button-icon {
+			display: inline-flex;
+		}
+
+	}
+
+}
+
+/* Fixée au bas de la fenêtre (util-basket-bar-fixed), posée sur la bande de la loupe et la barre de pose quand elles
+   sont ouvertes, au lieu de passer dessous, et au-dessus de la colonne collée des planches et des noms de séries par le
+   z-index de la loupe. Son plancher ne compte que ces deux bandes, sans --place-floor, puisque le socle ajoute lui-même
+   la barre des univers du téléphone (--util-basket-bar-nav, template-structure.css). Les sauts vers une série
+   (.place-jump) montent de sa hauteur, que soilWindow.js tient dans --zone-soil-bar-height */
+#zone-soil-bar {
+	--util-basket-bar-floor: var(--place-bars);
+}
+
+/* Le saut vers une série se centre sur la barre (classe posée par soilWindow.js, lift()), que util-basket-bar-fixed tend
+   entre le menu et le bord droit à égale marge : son milieu est celui de la fenêtre décalé de la moitié du menu. */
+.place-jump.place-jump-bar {
+	right: auto;
+	left: calc(50% + var(--nav-width, 0px) / 2);
+	transform: translateX(-50%);
+}
+
+/* Dans un panneau, le saut est un enfant direct du panneau (placeOverlay(), place.js), dont le socle donne à chaque
+   enfant la largeur et les marges d'une fenêtre (lime.css) : il garde la largeur de son contenu et se centre sur
+   l'écran, que le panneau couvre en entier. */
+.panel > .place-jump {
+	right: auto;
+	left: 50%;
+	width: auto;
+	margin-block: 0;
+	transform: translateX(-50%);
+}
+
+div.place-grid-series-timeline-harvest {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	background-color: color-mix(in srgb, var(--soil-paint) var(--soil-harvest), var(--background-surface));
+}
+
+/* La Liste à l'écran prend le traitement du Plan (placeGarden.css) : la culture à 36 %, la récolte à 55 %, le nom en
+   gras sur son voile, et la longueur au poids du texte, sauf au bloc sélectionné qui garde le sien.
+   Le PDF (zone-printing) et les Rotations (bed-item-grid-rotation) gardent leurs tons et leur pastille pleine. */
+#zone-container:not(.zone-printing) :is([data-soil-color="plant"], [data-soil-color="family"]) .bed-item-grid-plan .place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season) {
+	--soil-tint: 36%;
+	--soil-harvest: 55%;
+
+	div.place-grid-series-timeline-name {
+		font-weight: bold;
+	}
+
+	&:not(.place-selected) .place-fill-value {
+		font-weight: normal;
+	}
+
+}
+
+/* La culture et la récolte se mêlent au blanc en oklab, comme au Plan (placeGarden.css, « À l'écran, la culture et la
+   récolte se mêlent au blanc en oklab ») : le blanc dont a et b manquent (none) laisse au bloc la saturation de son
+   espèce, dont le second mélange au blanc neutre ne garde que --soil-chroma
+   (PlaceGardenUi::SOIL_CHROMA), à la même clarté. */
+@supports (color: color-mix(in oklab, red 50%, oklab(1 none none))) {
+
+	#zone-container:not(.zone-printing) :is([data-soil-color="plant"], [data-soil-color="family"]) .bed-item-grid-plan .place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season) {
+		--soil-chroma: 0.8;
+		background-color: color-mix(in oklab, color-mix(in oklab, var(--soil-paint) calc(var(--soil-tint) / var(--soil-chroma)), oklab(1 none none)) calc(var(--soil-chroma) * 100%), oklab(1 0 0));
+		border-color: color-mix(in oklab, color-mix(in oklab, var(--soil-paint) calc(var(--soil-harvest) / var(--soil-chroma)), oklab(1 none none)) calc(var(--soil-chroma) * 100%), oklab(1 0 0));
+
+		div.place-grid-series-timeline-harvest {
+			background-color: color-mix(in oklab, color-mix(in oklab, var(--soil-paint) calc(var(--soil-harvest) / var(--soil-chroma)), oklab(1 none none)) calc(var(--soil-chroma) * 100%), oklab(1 0 0));
+		}
+
+	}
+
+}
+
+/* Le voile du nom, au Plan comme à la Liste, à l'écran seulement : le fond clair au tiers de son opacité sur le nom,
+   que prolonge une ombre de la même couleur, couvre les pointillés qui séparent les planches d'un bloc sans trancher
+   sur la couleur (décidé le 2026-12-05). Au Plan en Large, le nom garde le contour net de sa pastille, sans l'ombre.
+   Sans marge intérieure, le voile n'ôte rien à la place du nom, qu'une colonne du Dense mesure au plus juste. */
+#zone-container:not(.garden-printing) #zone-content-garden .place-garden-block:is(.place-garden-block-season, .place-garden-block-not-season, .place-garden-block-group) .place-garden-block-name,
+#zone-container:not(.zone-printing) :is([data-soil-color="plant"], [data-soil-color="family"]) .bed-item-grid-plan .place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season) div.place-grid-series-timeline-name {
+	--garden-name-veil: color-mix(in srgb, var(--soil-label) calc(100% / 3), transparent);
+	background: var(--garden-name-veil);
+}
+
+#zone-container:not(.garden-printing) #zone-content-garden[data-garden-density="dense"] .place-garden-block:is(.place-garden-block-season, .place-garden-block-not-season, .place-garden-block-group) .place-garden-block-name,
+#zone-container:not(.zone-printing) :is([data-soil-color="plant"], [data-soil-color="family"]) .bed-item-grid-plan .place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season) div.place-grid-series-timeline-name {
+	padding: 0;
+	border-radius: var(--radius);
+	box-shadow: 0 0 0.5rem var(--garden-name-veil);
+}
+
+/* Sans color-mix, une déclaration qui le porte avec var() tombe au calcul, et le bloc resterait sans couleur :
+   la série reprend alors sa couleur pleine, la récolte se lit par sa bande plus foncée, ou par son trait quand le
+   membre affiche les semaines des interventions. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+
+	#zone-container :is([data-soil-color="plant"], [data-soil-color="family"]) .plot-card .place-grid-series-timeline:is(.place-grid-series-timeline-season, .place-grid-series-timeline-not-season) {
+		background-color: var(--soil-paint);
+		border-color: var(--soil-paint);
+	}
+
+	div.place-grid-series-timeline-harvest {
+		background-color: rgba(0, 0, 0, 0.2);
+	}
+
+}
+
+.bed-item-places,
+.place-grid-series-timeline-lines {
+	pointer-events: none;
+}
+
+.bed-item-places .place-grid-series-timeline,
+.bed-item-places .place-pose,
+.bed-item-places .place-nodate-block {
+	pointer-events: auto;
+}
+
+.place-selected-label,
+.bed-drag-ghost-label {
+	position: absolute;
+	left: 0;
+	z-index: 340;
+	padding: 0.125rem 0.5rem;
+	border-radius: 999px;
+	background-color: var(--dark);
+	color: white;
+	font-size: 0.65rem;
+	font-weight: 700;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.place-selected-label {
+	display: inline-flex;
+	align-items: center;
+	min-height: 42px;
+	padding: 0 0.625rem;
+	border-radius: 0.5rem;
+}
+
+.place-selected-pill {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	margin-left: 0.375rem;
+	padding: 0 0.75rem;
+	border-radius: 999px;
+	background-color: white;
+	color: var(--dark);
+	font-weight: 700;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.place-selected-pill:hover {
+	background-color: var(--background-light);
+	color: var(--dark);
+	text-decoration: none;
+}
+
+.place-selected-drop,
+.place-selected-drop:hover {
+	color: var(--danger);
+}
+
+.place-selected-drop {
+	padding: 0 0.625rem;
+	font-size: 0.9rem;
+}
+
+.bed-drag-ghost-label {
+	bottom: calc(100% + 0.25rem);
+}
+
+.place-jump-lit {
+	border-color: var(--secondary);
+	box-shadow: 0 0.25rem 0.875rem color-mix(in srgb, var(--production) 35%, transparent);
+}
+
+body.bed-updating .place-nodate-block {
+	display: none;
+}
+
+/* Une planche que l'etirement recouvre n'est plus une cible : son bouton Poser
+   se retrouvait par-dessus le bloc qu'on est en train d'etendre. Pendant une
+   glisse, aucun bouton n'a de sens : on designe la destination au doigt. */
+body.bed-resizing .bed-item-resizing .place-pose,
+body.bed-dragging .place-pose {
+	display: none;
+}
+
+body:not(.bed-updating) .place-pose,
+body:not(.bed-updating) .place-garden-block-placeholder,
+body:not(.bed-updating) .place-grid-series-timeline-placeholder {
+	display: none;
+}
+
+body:not(.bed-updating) .place-update-live .place-pose,
+body:not(.bed-updating) .place-update-live .place-garden-block-placeholder {
+	display: flex;
+}
+
+body:not(.bed-updating) .place-update-live .place-grid-series-timeline-placeholder {
+	display: block;
+}
+
+body.place-selecting .place-selected:not(.place-locked) {
+	cursor: grab;
+}
+
+body.place-selecting .place-garden-block:not(.place-selected):not(.place-selected-series),
+body.place-selecting .place-grid-series-timeline:not(.place-selected):not(.place-selected-series) {
+	opacity: 1;
+}
+
+body:is(.bed-updating, .panel-open) #zone-container.place-posing .place-garden-block:not(.place-current):not(.place-selected-series):not(.place-garden-block-placeholder):not(.place-garden-block-task),
+body:is(.bed-updating, .panel-open) #zone-container.place-posing .place-grid-series-timeline:not(.place-current):not(.place-selected-series):not(.place-grid-series-timeline-placeholder):not(.place-grid-series-timeline-task) {
+	opacity: 0.4;
+}
+
+body:is(.bed-updating, .panel-open) #zone-container.place-posing .place-garden-block.place-current:not(.place-hidden),
+body:is(.bed-updating, .panel-open) #zone-container.place-posing .place-grid-series-timeline.place-current:not(.place-hidden) {
+	opacity: 1;
+}
+
+/* Les autres planches de la série qu'on assole restent saisissables : elles font
+   partie de ce qu'on est en train de composer. Les blocs des autres séries le sont
+   aussi sur le plan général, où leur clic mène à la série : on les consulte, on ne
+   les arme pas. */
+body:is(.bed-updating, .panel-open) #zone-container.place-posing .place-garden-block:not(.place-current):not(.place-selected-series),
+body:is(.bed-updating, .panel-open) #zone-container.place-posing .place-grid-series-timeline:not(.place-current):not(.place-selected-series) {
+	cursor: pointer;
+}
+
+body.place-update-open #zone-container .place-garden-block:is([data-series], [data-task]):not(.place-current):not(.place-selected-series):not(.place-hidden),
+body.place-update-open #zone-container .place-grid-series-timeline:is([data-series], [data-task]):not(.place-current):not(.place-selected-series):not(.place-hidden) {
+	cursor: default;
+	pointer-events: none;
+}
+
+body.place-update-open #zone-container .place-garden-block-task:not(.place-current),
+body.place-update-open #zone-container .place-grid-series-timeline-task:not(.place-current) {
+	opacity: 0.4;
+}
+
+body:is(.bed-updating, .panel-open).series-selector-present #zone-container.place-posing .place-garden-block.place-selected:not(.place-hidden),
+body:is(.bed-updating, .panel-open).series-selector-present #zone-container.place-posing .place-grid-series-timeline.place-selected:not(.place-hidden) {
+	opacity: 1;
+}
+
+.series-selector-cultivation.selected .place-context .btn-secondary {
+	background-color: var(--primary);
+	border-color: var(--primary);
+}
+
+.series-selector-cultivation.selected .place-context a.util-chip.place-chip-on,
+.series-selector-cultivation.selected .place-context a.util-chip.place-chip-on:hover {
+	background-color: var(--primary);
+	border-color: var(--primary);
+}
+
+.series-selector-cultivation.selected .place-context .place-gauge-value,
+.series-selector-cultivation.selected .place-context .place-context-bar i {
+	background-color: var(--primary);
+}
+
+/* Le cadenas d'une série d'une autre saison ouvre son étiquette, à la taille et à l'encre du nom */
+.place-lock {
+	margin-inline-end: 0.25em;
+}
+
+.place-fill-live {
+	cursor: pointer;
+}
+
+.place-garden-block.place-selected .place-fill {
+	min-height: 2rem;
+}
+
+.place-fill-live:hover {
+	background-color: rgba(0, 0, 0, 0.45);
+}
+
+.place-fill-live:hover b,
+.place-fill-live:hover .place-fill-pencil {
+	color: white;
+}
+
+.place-fill-pencil {
+	position: relative;
+	display: flex;
+	align-items: center;
+	color: white;
+	font-size: 0.7rem;
+}
+
+/* La longueur est une pastille calee a droite, pas un fond. En « static » sa
+   zone de toucher, absolue (:before, sur mobile), se positionnerait sur le bloc
+   entier : le clic qui regle la longueur partirait de n'importe ou sur la
+   serie. */
+.plot-card .place-grid-series-timeline .place-fill {
+	position: relative;
+	flex: none;
+	left: auto;
+	right: auto;
+	bottom: auto;
+	width: auto;
+	margin-left: auto;
+}
+
+/* Le bloc de la série en cours d'édition (SeriesKept, place.js) garde au repos, à son bout droit, sa longueur et sa
+   corbeille. Elles font 1,5 rem pour tenir dans une voie de 2,125 rem, et sur fond clair pour se lire sur toutes les
+   teintes. Un bloc court en garde moins, sans jamais déborder (requête de conteneur soil-block, plus haut) : sous
+   10 rem le nom, que disent le titre du panneau et l'anneau du bloc ; sous 8,5 rem le chiffre, que donne la fenêtre
+   ouverte par le crayon (« 100 / 100 mL » et la corbeille en demandent 8,4), et une jauge sans crayon disparaît
+   entière ; sous 3,5 rem la corbeille, et sous 1,5 rem le crayon, qui reviennent en étirant la frise. */
+#zone-content .place-grid-series-timeline.place-actions-kept {
+	gap: var(--space-xxs);
+	padding-right: var(--space-xxs);
+}
+
+#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill.place-fill-kept {
+	display: inline-flex;
+	flex: none;
+	flex-direction: row;
+	gap: var(--space-xxs);
+	height: 1.5rem;
+	padding: 0 var(--space-xs);
+	border-radius: var(--radius-lg);
+	background-color: var(--background-light);
+}
+
+@media (hover: hover) {
+	#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill.place-fill-kept:hover {
+		background-color: var(--border-light);
+	}
+}
+
+#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill-kept > * {
+	padding: 0;
+	color: var(--text);
+}
+
+#zone-content .place-grid-series-timeline.place-actions-kept > .place-bed-drop {
+	--btn-height: 1.5rem;
+	--button-outline-background: var(--background-light);
+	position: relative;
+	flex: none;
+	margin-left: auto;
+}
+
+#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill + .place-bed-drop {
+	margin-left: 0;
+}
+
+#zone-content .place-grid-series-timeline.place-actions-kept.place-hidden > .place-bed-drop {
+	display: none;
+}
+
+@container soil-block (width < 10rem) {
+
+	#zone-content .place-grid-series-timeline.place-actions-kept > .place-grid-series-timeline-head {
+		display: none;
+	}
+
+}
+
+@container soil-block (width < 8.5rem) {
+
+	#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill-kept:has(> .place-fill-pencil) {
+		justify-content: center;
+		width: 1.5rem;
+		padding: 0;
+	}
+
+	#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill-kept > :not(.place-fill-pencil),
+	#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill-kept:not(:has(> .place-fill-pencil)) {
+		display: none;
+	}
+
+	#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill-kept:not(:has(> .place-fill-pencil)) + .place-bed-drop {
+		margin-left: auto;
+	}
+
+}
+
+@container soil-block (width < 3.5rem) {
+
+	#zone-content .place-grid-series-timeline.place-actions-kept > .place-bed-drop {
+		display: none;
+	}
+
+}
+
+@container soil-block (width < 1.5rem) {
+
+	#zone-content .place-grid-series-timeline.place-actions-kept > .place-fill.place-fill-kept {
+		display: none;
+	}
+
+}
+
+@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+	.place-garden-block .place-handle:before {
+		right: 0;
+		left: -32px;
+	}
+
+	.place-garden-block .place-handle-start:before {
+		right: -32px;
+		left: 0;
+	}
+
+	/* En Dense (placeGarden.css), chaque zone est bornée à la moitié du bloc, qui a la largeur de la colonne moins ses
+	   5px de retrait, sinon celle de la fin couvre le bloc entier, poignée du début comprise. Celle du début reste calée
+	   sur son bord, sans déborder sur la colonne voisine. */
+	#zone-content-garden[data-soil-axis="continuous"][data-garden-density="dense"] .place-garden-block .place-handle:before {
+		left: calc((var(--space-xs) - var(--garden-col-width) + 5px) / 2);
+	}
+
+	#zone-content-garden[data-soil-axis="continuous"][data-garden-density="dense"] .place-garden-block .place-handle-start:before {
+		right: calc((var(--space-xs) - var(--garden-col-width) + 5px) / 2);
+		left: 0;
+	}
+
+	.place-grid-series-timeline .place-handle:before {
+		top: -32px;
+		bottom: 0;
+	}
+
+	.place-grid-series-timeline .place-handle-start:before {
+		top: 0;
+		bottom: -32px;
+	}
+
+	.place-fill {
+		overflow: visible;
+	}
+
+	.place-fill:before {
+		content: "";
+		position: absolute;
+		top: -13px;
+		right: 0;
+		bottom: -13px;
+		left: 0;
+	}
+
+	.place-drop:before,
+	.place-back:before,
+	.place-length:before {
+		content: "";
+		position: absolute;
+		top: -7px;
+		right: -7px;
+		bottom: -7px;
+		left: -7px;
+	}
+
+}
+
+@media (pointer: coarse) {
+
+	.place-pill-inert {
+		pointer-events: none;
+	}
+
+}
+
+body:not([data-place-editing="1"]) #series-selector {
+	display: none;
+}
+
+body:not([data-place-editing="1"]) .place-item-write {
+	display: none;
+}
+
+body:not([data-place-editing="1"]) .place-garden-block-season,
+body:not([data-place-editing="1"]) .place-grid-series-timeline-season,
+body:not([data-place-editing="1"]) .place-garden-block-task,
+body:not([data-place-editing="1"]) .place-grid-series-timeline-task {
+	cursor: pointer;
+}
+
+body[data-place-editing="1"] .place-garden-block[data-locked="1"],
+body[data-place-editing="1"] .place-grid-series-timeline[data-locked="1"] {
+	cursor: not-allowed;
+}
+
+.place-grid-series-timeline.place-grid-series-timeline-task.place-current,
+.place-garden-block.place-garden-block-task.place-current {
+	box-shadow: none;
+}
+
+.place-grid-series-timeline.place-grid-series-timeline-task {
+	z-index: 18;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	border: 1.5px dashed var(--dark);
+	border-radius: 0.25rem;
+	background-color: var(--background);
+	color: var(--dark);
+	font-size: 0.7rem;
+	font-weight: 700;
+}
+
+.place-grid-series-timeline.place-grid-series-timeline-task .place-grid-series-timeline-name {
+	padding: 0 0.25rem;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* Sur le papier, les noms des interventions d'une planche, que leur repère d'une semaine ne peut pas porter, sous la
+   ligne de la Liste (PlaceUi::getTasksPrinted()) */
+.zone-printing .place-tasks-printed {
+	padding: 0 var(--space-xxs) var(--space-xxs);
+	color: var(--muted);
+	/* Le plancher et non 1 rem : une ligne de second plan, sous les noms des séries de la planche */
+	font-size: var(--font-size-floor);
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+#place-helper-tip {
+	max-width: 24rem;
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+	/* Placée avant la règle du curseur « main » de la fiche, elle la passe par le body */
+	body #zone-container .place-sheet-selected.place-grid-series-timeline-season:not([data-locked="1"]) {
+		cursor: pointer;
+	}
+
+}
+
+/* La fiche de la série choisie sur le plan d'assolement (`PlaceSheetUi`), à la place et à la largeur de celle du plan 3D
+   (`.map-scene-sheet`, scene.css), fixée en haut à droite au-dessus du plan, et qui défile seule quand elle est plus
+   haute que l'écran. Sous les panneaux, que ses boutons ouvrent, et devant la barre du haut (`--structure-nav-top-layer`)
+   et l'en-tête collant de la tablette (500). Au téléphone, elle prend la couche de la barre de l'assolement, en fin de
+   feuille. */
+#place-sheet {
+	position: fixed;
+	z-index: 1000;
+	top: var(--space-md);
+	right: var(--space-md);
+	width: 22.5rem;
+	max-height: calc(100vh - var(--space-md) * 2);
+	overflow-y: auto;
+	box-shadow: var(--shadow-v2-selected);
+}
+
+#place-sheet .place-sheet-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+	margin-top: var(--space-sm);
+}
+
+.place-sheet-selected {
+	outline: 3px solid var(--text);
+	outline-offset: 2px;
+}
+
+/* Le bloc de la fiche se glisse vers une autre planche (SeriesDrag.start()), au Plan à toute largeur, dans la Liste là
+   seulement où elle écrit (SeriesPlace.writable, hors de SeriesPlace.drawerMedia, où le curseur redevient le sien) */
+#zone-container .place-sheet-selected:is(.place-garden-block-season, .place-grid-series-timeline-season):not([data-locked="1"]) {
+	cursor: grab;
+}
+
+/* Au téléphone, comme au plan 3D, la fiche se pose en bas sur toute la largeur, au-dessus de la barre de la structure */
+@media (max-width: 575px) {
+
+	#place-sheet {
+		top: auto;
+		right: var(--space-sm);
+		bottom: calc(var(--nav-structure) + var(--space-md));
+		left: var(--space-sm);
+		width: auto;
+		max-height: 52vh;
+	}
+
+	/* Elle couvre la moitié basse du plan : le bloc qu'on glisse doit pouvoir y atteindre ses planches */
+	body.bed-dragging #place-sheet {
+		visibility: hidden;
+	}
+
+}
+
+/* Au téléphone, le menu qu'ouvre la barre du bas (510, template-structure.css) passe devant ce que l'assolement pose
+   sur le plan : la fiche d'une série, et les pastilles de saut, la bande de la sélection et celle des blocs à
+   l'arrière-plan, qui restent devant la barre et la fiche. En fin de feuille, pour l'emporter sur leurs couches de
+   l'écran large, à sélecteur égal. */
+@media not all and (min-width: 768px) and (min-height: 600px) {
+
+	#place-sheet {
+		z-index: var(--soil-bar-layer);
+	}
+
+	/* Fixée en haut au-delà de 575 px, elle passe alors sous les deux barres de la structure : elle se tient entre elles. */
+	@media (min-width: 576px) {
+
+		#place-sheet {
+			top: calc(var(--mainSticky) + var(--space-md));
+			max-height: calc(100vh - var(--mainSticky) - var(--place-floor) - var(--space-md) * 2);
+		}
+
+	}
+
+	:is(.place-jump, .place-many, .place-hidden-bar) {
+		z-index: var(--soil-overlay-layer);
+	}
+
+}

@@ -1,0 +1,161 @@
+.asset-line-future {
+	color: var(--muted);
+	font-style: italic;
+}
+
+.operation-attach-panel-validate {
+	display: flex;
+	gap: 1rem;
+	margin-top: 2rem;
+	margin-bottom: 2rem;
+	align-items: center;
+}
+
+/* Ventilation des dotations dans l'assistant de clôture : sans largeur fixe, chaque ligne cale ses
+   deux dernières colonnes sur son propre contenu et les chiffres ne s'alignent pas d'une à l'autre. */
+.asset-closing-count {
+	flex: 0 0 6rem;
+	text-align: right;
+}
+
+.asset-closing-amount {
+	flex: 0 0 8rem;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575px) {
+
+	.asset-closing-count {
+		flex-basis: 4.5rem;
+	}
+
+	.asset-closing-amount {
+		flex-basis: 6.5rem;
+	}
+
+}
+
+#panel-asset-ancillary:has(input[name="incomeCategory"][value=""]:checked) [data-wrapper="partPercent"] {
+	display: none;
+}
+
+/* Les pièces d'un panneau sont des tables l'une sous l'autre. En table-layout fixed, la largeur d'une
+   colonne ne dépend plus des lignes de sa table : les colonnes tombent au même endroit. */
+.asset-operations {
+	table-layout: fixed;
+	width: 100%;
+}
+
+.asset-operations .asset-operations-date {
+	width: 7rem;
+}
+
+.asset-operations .asset-operations-account {
+	width: 11rem;
+}
+
+.asset-operations .asset-operations-amount {
+	width: 8rem;
+}
+
+@media (max-width: 767px) {
+
+	.asset-operations .asset-operations-account {
+		width: 8rem;
+	}
+
+	.asset-operations .asset-operations-amount {
+		width: 6.5rem;
+	}
+
+}
+
+div.operation-asset-dropdown {
+	border-radius: calc(var(--radius) / 2);
+	background-color: var(--secondary);
+	color: white;
+	padding: 0.5rem;
+	line-height: 1.4;
+	max-width: 30rem;
+}
+
+/* Des largeurs fixes : les exercices de l'onglet Frais s'alignent l'un sous l'autre. */
+.asset-expense-table {
+	table-layout: fixed;
+}
+
+.asset-expense-table .asset-expense-date {
+	width: 8.5rem;
+}
+
+.asset-expense-table .asset-expense-third {
+	width: 11rem;
+}
+
+.asset-expense-table .asset-expense-proof {
+	width: 13rem;
+}
+
+.asset-expense-table .asset-expense-amount {
+	width: 8rem;
+}
+
+.asset-expense-table .asset-expense-actions {
+	width: 6rem;
+}
+
+/* Les lignes choisies prennent la largeur du panneau, comme avec autocompleteReorder, pour aligner leur champ « Imputé ». */
+.asset-expense-create .autocomplete-items-multiple .autocomplete-item {
+	width: 100%;
+	font-weight: normal;
+}
+
+/* La ligne prend la place libre, pour que le montant imputé reste contre sa corbeille. */
+.asset-expense-create .autocomplete-item .asset-expense-operation {
+	flex: 1;
+}
+
+.asset-expense-create .asset-expense-imputed {
+	flex: none;
+	width: 9rem;
+}
+
+.asset-expense-create .autocomplete-list .asset-expense-imputed {
+	display: none;
+}
+
+@media (max-width: 575px) {
+
+	.asset-expense-table .asset-expense-date {
+		width: 7rem;
+	}
+
+	.asset-expense-table .asset-expense-amount {
+		width: 6.5rem;
+	}
+
+	.asset-expense-create .asset-expense-imputed {
+		width: 8.5rem;
+	}
+
+}
+
+/* Six exercices ne tiennent côte à côte qu'à partir de 992 px : en dessous, la simulation montre les
+   comptes et un exercice, choisi par son onglet (Lime.Tab pose selected sur l'onglet et sur les
+   cellules de son exercice). */
+@media (max-width: 991px) {
+
+	.asset-projection-tabs :is(th, td)[data-tab]:not(.selected) {
+		display: none;
+	}
+
+}
+
+@media (min-width: 992px) {
+
+	.asset-projection-tabs > .tabs-page-head {
+		display: none;
+	}
+
+}

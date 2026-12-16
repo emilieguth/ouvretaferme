@@ -1,0 +1,12 @@
+{
+	"sources": {
+		"static/js/building.js": "f5eef413557eeccbad7e62e6331394b5f176841a",
+		"static/js/geometry.js": "810244cd577115326b1d91611104da8482845b0c",
+		"static/building/choices.json": "7d4a56b6c76cee10dc6d02d2ea3909c307d28047",
+		"upload/decor.json": "14f1317da52f1d0c21e544860ffe1b4484250e5a",
+		"upload/upload.mjs": "74df05dfdd49463cbeb9f1277cc5cc6ad19b5e04",
+		"upload/glb.mjs": "491089e8cfd682aa6df5be5f6a965a903390b3f5",
+		"upload/samples.mjs": "a259ec233c624ed28dfa616a2c417b95a143116c",
+		"upload/decor/composer.mjs": "eeac6e3afe8f7a0705f60ec88814d49e0445ef76"
+	}
+}

@@ -1,0 +1,102 @@
+.pass-console-remaining {
+	width: 10rem;
+}
+
+.pass-console-next {
+	width: 14rem;
+}
+
+/* L'inventaire du panneau « Créer les ventes », comme celui d'une distribution d'AMAP (`amap/static/css/distribution.css`) */
+.pass-sales {
+	grid-template-columns: minmax(0, 1fr) max-content max-content;
+}
+
+/* Les pistes du tableau des produits d'un contrat d'AMAP (`amap/static/css/contract.css`), dont ce tableau reprend
+   la forme. */
+@media (min-width: 768px) {
+
+	.pass-tunnel-products {
+		grid-template-columns: max-content minmax(0, 1fr) max-content max-content max-content;
+	}
+
+}
+
+/* Le rythme, le démarrage possible et la période de « Personnaliser » se suivent avec l'espace des groupes de la marche */
+.pass-tunnel-dates {
+	display: flex;
+	flex-direction: column;
+	gap: inherit;
+}
+
+/* La recherche du contenu, à la largeur de celle d'un contrat d'AMAP (`.amap-contract-tunnel-add`) */
+.pass-tunnel-add {
+	width: min(100%, 25rem);
+}
+
+/* La quantité d'un produit décoché n'est pas saisie, son champ étant désactivé (`PassOfferTunnel`). */
+.pass-tunnel-products > .pass-tunnel-product:has(> .util-checkbox input:not(:checked)) > .pass-tunnel-quantity {
+	opacity: 0.25;
+}
+
+@media not all and (min-width: 768px) {
+
+	.pass-tunnel-products > .pass-tunnel-product:has(> .util-checkbox input:not(:checked)) > .pass-tunnel-quantity {
+		display: none;
+	}
+
+}
+
+.pass-tunnel-product-name {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-xs);
+}
+
+.pass-tunnel-product-name .product-profile-icon {
+	flex-shrink: 0;
+}
+
+.pass-summary-number {
+	padding-right: var(--space-md);
+}
+
+/* L'échéancier de la fiche, dans la forme de celui d'un contrat d'AMAP (`.amap-subscription-payments-reception`) :
+   la date, le montant, le règlement, qui prend la place restante, puis les gestes d'une échéance en retard, que la
+   fiche d'un abonnement porte faute d'onglet de règlements. */
+.pass-payments {
+	grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+}
+
+.pass-payments-actions {
+	display: flex;
+	gap: var(--space-sm);
+	align-items: center;
+	justify-content: flex-end;
+}
+
+/* Sous 576 px, le règlement et les gestes passent sous la date et le montant. */
+@media not all and (min-width: 576px) {
+
+	.pass-payments {
+		grid-template-columns: minmax(0, 1fr) max-content;
+	}
+
+	.pass-payments > * > :nth-child(n+3) {
+		grid-column: 1 / -1;
+		/* Sous la date, le règlement et les gestes en prennent le retrait, que reboot.css ne pose que sur `:first-child`. */
+		padding-left: var(--table-edge, 1rem);
+	}
+
+	.pass-payments > .util-table-head > :nth-child(n+3) {
+		display: none;
+	}
+
+	.pass-payments-actions {
+		justify-content: flex-start;
+	}
+
+}
+
+.pass-payment-on {
+	white-space: nowrap;
+}

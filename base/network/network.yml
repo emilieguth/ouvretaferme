@@ -1,0 +1,44 @@
+Person:
+  id: serial32
+  community: structure\Structure # Le réseau qui tient la fiche, jamais une ferme
+  firstName: ?text8(1, PHP(\user\UserSetting::NAME_SIZE_MAX)) @collate(general) # Saisi par le réseau, ou recopié du compte à la création et à la sortie ; lu sur le compte tant que l'adhésion est IN
+  lastName: ?text8(1, PHP(\user\UserSetting::NAME_SIZE_MAX)) @collate(general)
+  email: ?email # Saisie par le réseau, jamais recopiée d'un compte
+  user: ?user\User # Le compte rattaché : par l'adhésion, par l'invitation acceptée à cette adresse, ou à la connexion sur adresse vérifiée
+  status: enum(ACTIVE, INACTIVE) = ACTIVE # Jamais supprimée : INACTIVE à la sortie du réseau
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user) # NULL pour une fiche créée par la reprise
+  INDEX: [
+    ["email"],
+    ["user"]
+  ]
+  UNIQUE: [
+    ["community", "email"],
+    ["community", "user"]
+  ]
+
+Producer:
+  id: serial32
+  community: structure\Structure
+  name: text8(1, null) @collate(general)
+  postcode: ?text8(1, 20)
+  country: ?user\Country
+  structureProducer: ?structure\Structure # La ferme sur Ouvretaferme, posée par son seul rattachement au réseau
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["community", "structureProducer"]
+  ]
+
+ProducerPerson:
+  id: serial32
+  person: network\Person
+  producer: network\Producer
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["producer"]
+  ]
+  UNIQUE: [
+    ["person", "producer"]
+  ]

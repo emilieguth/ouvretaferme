@@ -1,0 +1,22 @@
+Block:
+  id: serial32
+  owner: text8(1, 50) @charset(ascii)
+  reference: int32(0, null)
+  parent: ?block\Block
+  type: text8(1, 50) @charset(ascii)
+  variant: ?text8(1, 30) @charset(ascii)
+  title: ?text8(1, 250)
+  content: ?editor24
+  media: ?textFixed(30, 30) @charset(ascii)
+  url: ?url
+  settings: json = PHP([])
+  anchor: ?text8(1, 60) @charset(ascii) # L'ancre d'un bloc (section, texte, encadré, étape, volet) dans la page de son objet, posée par l'API et jamais recalculée : un lien la vise par `#section-<anchor>`
+  position: int16(0, null)
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["reference", "owner"]
+  ]
+  UNIQUE: [
+    ["owner", "reference", "anchor"]
+  ]

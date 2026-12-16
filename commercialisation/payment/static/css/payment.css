@@ -1,0 +1,251 @@
+.payment-status {
+	font-size: 0.8rem;
+}
+
+/* Une URL de lien de paiement n'a aucun point de césure : entière, elle élargit son deck hors de la grille.
+   Sa largeur nulle la retire du calcul de la largeur du deck, qu'elle remplit ensuite par min-width.
+   La coupe est visuelle seulement, le bouton de copie lit le texte entier du lien */
+.payment-link-url {
+	display: block;
+	width: 0;
+	min-width: 100%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Les règlements repliés d'un même moyen (`PaymentTransactionUi::getFoldedPayments()`), un par ligne une fois dépliés */
+.payment-fold-line {
+	display: block;
+}
+
+/* Le suivi de l'envoi au TPE, sous le règlement qu'il encaisse ; la caisse le resserre dans sa colonne (`market.css`) */
+.payment-method-reader {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xxs) var(--space-sm);
+	margin-top: var(--space-xs);
+	font-weight: normal;
+	/* La rangée prend la largeur du règlement sans la dicter : dans une colonne de tableau, son texte passe à la ligne
+	   plutôt que d'élargir la colonne à chaque changement d'état de l'envoi */
+	width: 0;
+	min-width: 100%;
+}
+
+.payment-method-reader-lost {
+	margin-top: var(--space-xs);
+	font-weight: normal;
+}
+
+/* L'état de l'envoi dans le panneau de crédit d'une cagnotte, en son centre : l'attente, puis le paiement encaissé */
+.payment-reader-panel-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-md);
+	padding: var(--space-xl) 0;
+	text-align: center;
+}
+
+#payment-update-list {
+	counter-reset: paymentUpdateCounter;
+}
+
+#payment-update-list .payment-update {
+	margin-bottom: 1.5rem;
+	position: relative;
+}
+
+/* Un règlement seul n'a ni numéro ni croix : « < Choisir > » le retire déjà */
+#payment-update-list .payment-update:only-child .payment-update-title {
+	display: none;
+}
+
+#payment-update-wrapper:not(:has(#payment-update-list .payment-update:nth-child(2))) #payment-update-total {
+	display: none !important;
+}
+
+.payment-update-wallet {
+	display: none;
+}
+
+#payment-update-wrapper:not(:has(#payment-update-new[data-position="1"])) .payment-update:has(select[name^="method"] option[data-fqn="wallet"]:checked) .payment-update-wallet,
+#payment-update-wrapper:has(#payment-update-new[data-position="1"]) .payment-update:has(select[name^="method"] option[data-fqn="wallet"]:checked):has(input[name^="status"][value="paid"]) .payment-update-wallet {
+	display: block;
+}
+
+#payment-update-list .payment-update:not(:only-child) .payment-update-status {
+	display: none !important;
+}
+
+/* Une carte bancaire par Stripe montre son état sans interrupteur tant qu'elle garde ce mode */
+#payment-update-list .payment-update:has(select[name^="method"] option[data-fqn="online-card"]:checked) .payment-update-status,
+#payment-update-list .payment-update:not(:has(select[name^="method"] option[data-fqn="online-card"]:checked)) .payment-update-online-status {
+	display: none !important;
+}
+
+#payment-update-list .payment-update:only-child:has(select[name^="method"] option[value=""]:checked) {
+
+	[data-wrapper^="status"],
+	[data-wrapper^="amountIncludingVat"],
+	[data-wrapper^="paidAt"] {
+		display: none;
+	}
+}
+
+#payment-update-list .payment-update-online-waiting:has(select[name^="method"] option[data-fqn="online-card"]:checked),
+#payment-update-list .payment-update:only-child:has(input[name^="status"][value="not-paid"]) {
+
+	[data-wrapper^="amountIncludingVat"],
+	[data-wrapper^="paidAt"] {
+		display: none;
+	}
+}
+
+#payment-update-list .payment-update-counter:after {
+	counter-increment: paymentUpdateCounter;
+	content: counter(paymentUpdateCounter);
+}
+
+#payment-update-list .payment-field-paid-at:has(.payment-field-paid-at-selector) .payment-field-paid-at-input,
+#payment-pay-collection .payment-field-paid-at:has(.payment-field-paid-at-selector) .payment-field-paid-at-input {
+	display: none;
+}
+
+.payment-update-amount {
+	display: flex;
+	gap: 1rem;
+}
+
+#payment-update-list[data-balanced="1"] .payment-update-magic {
+	display: none;
+}
+
+#payment-update-new {
+	display: none;
+}
+
+#payment-update-total:not(.payment-update-total-error) #payment-update-target,
+#payment-update-total:not(.payment-update-total-error) svg {
+	display: none;
+}
+
+#payment-update-total svg {
+	margin-right: 0.5rem;
+}
+
+/* L'état, le bouton et le menu d'un TPE expiré, en cours de connexion ou tout juste connecté occupent à eux trois presque toute la
+   ligne d'un téléphone : le nom n'y garderait que quelques lettres par ligne. Ils passent sous le nom. */
+@media not all and (min-width: 576px) {
+
+	.payment-sumup-reader-status {
+		flex-wrap: wrap;
+	}
+
+	.payment-sumup-reader-status > .util-deck-row-name {
+		flex-basis: 100%;
+	}
+
+	.payment-sumup-reader-status > .dropdown-toggle {
+		margin-left: auto;
+	}
+
+}
+
+/* Le bloc SumUp de la liste des caisses, de la page d'une vente de marché et de l'appareil (`SumupUi::getPromotionMarket()`) : le logo à gauche, puis
+   le titre, la phrase du taux, les taux des offres et le geste */
+.payment-sumup {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--space-lg);
+	align-items: start;
+}
+
+.payment-sumup-logo {
+	width: 4.5rem;
+	height: 4.5rem;
+	object-fit: contain;
+}
+
+.payment-sumup-text s {
+	color: var(--muted);
+}
+
+.payment-sumup-rates {
+	margin-bottom: 0;
+}
+
+/* Les offres que la structure ne tient pas, posées par SumupUi::getPromotionMarket() */
+.payment-sumup-rates > .payment-sumup-rate-other {
+	opacity: 0.33;
+}
+
+.payment-sumup-rates > .payment-sumup-rate-other:hover {
+	opacity: 1;
+}
+
+.payment-sumup-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-sm) var(--space-md);
+	margin-top: var(--space-md);
+}
+
+/* Un chemin par ligne quand le compte n'est pas relié : la phrase, puis son bouton à la suite ou dessous */
+.payment-sumup-path {
+	flex-basis: 100%;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-sm) var(--space-md);
+}
+
+.payment-sumup-link {
+	text-decoration: underline;
+}
+
+.payment-sumup-note {
+	margin: var(--space-md) 0 0;
+}
+
+/* Les ventes derrière l'affiche Pilotage font une seule liste, pas deux colonnes : la colonne de lecture est étroite */
+.payment-sumup-locked .util-locked-poster {
+	--util-locked-poster-columns: 1;
+}
+
+@media not all and (min-width: 768px) {
+
+	.payment-sumup {
+		gap: var(--space-md);
+	}
+
+	.payment-sumup-logo {
+		width: 3rem;
+		height: 3rem;
+	}
+
+}
+
+/* Le bloc du taux réduit (`SumupUi::getCommissionBlock()`) : la grenouille tient à côté du titre, les étapes
+   et la note prennent toute la largeur du bloc dessous. */
+.payment-sumup-steps-head {
+	display: flex;
+	align-items: center;
+	gap: var(--space-md);
+}
+
+.payment-sumup-steps-frog {
+	flex-shrink: 0;
+	width: 4.5rem;
+	height: auto;
+}
+
+@media not all and (min-width: 576px) {
+
+	.payment-sumup-steps-frog {
+		width: 3rem;
+	}
+
+}

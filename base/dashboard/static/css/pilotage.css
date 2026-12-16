@@ -1,0 +1,101 @@
+/* La météo (L52), sous les entrées du groupe Bureau dans la colonne, au-dessus d'elles quand le
+   menu est en bas (plus loin), et à la tablette à côté d'elles, ou sous la date de l'accueil, où
+   `pilotage.js` déplace le nœud. `PilotageUi::getHome()` charge la feuille, sur l'écran qui rend
+   le groupe comme dans la réponse qui remplit son emplacement.
+
+   Tout sélecteur est borné par `#structure-pilotage` ou `#structure-pilotage-home`, que seul ce
+   package pose : une feuille de package reste chargée après qu'on a quitté l'écran qui l'a demandée,
+   la navigation ajax ne retirant pas la `<link>`. */
+
+/* Dans la colonne, le groupe remplit la hauteur du menu (`template-structure.css`) : les entrées
+   prennent ce qui reste, et la météo se pose au pied, au-dessus de « Paramètres ». Quand la hauteur
+   manque, il ne reste rien à prendre et la météo suit les entrées à sa marge. Ailleurs, le groupe
+   n'a que la hauteur de son contenu, et l'étirement n'y change rien. */
+#structure-pilotage > #structure-pilotage-entries {
+	flex-grow: 1;
+}
+
+#structure-pilotage > #structure-pilotage-home:has(> .dashboard-weather) {
+	margin-top: var(--space-md);
+	padding-bottom: var(--space-sm);
+}
+
+/* Le retrait est celui du contenu d'une entrée : la marge de son wrapper et le remplissage de
+   `.structure-tab` (`template-structure.css`). */
+#structure-pilotage > #structure-pilotage-home > .dashboard-weather {
+	margin-inline: calc(var(--space-xs) + var(--space-sm));
+	padding-top: var(--space-sm);
+	border-top: 1px solid var(--structure-cadre-filet);
+}
+
+/* Quand le menu est en bas, la feuille s'ouvre au-dessus de la barre et grandit vers le haut : la
+   météo, qui arrive après les entrées, se pose au-dessus d'elles pour ne pas les déplacer sous le
+   pouce (L77). Son filet passe alors entre elle et les entrées. La requête est celle de
+   `Structure.BAR`. */
+@media not all and (min-width: 768px) and (min-height: 600px) {
+
+	#structure-pilotage {
+		display: flex;
+		flex-direction: column;
+	}
+
+	#structure-pilotage > #structure-pilotage-home {
+		order: -1;
+	}
+
+	#structure-pilotage > #structure-pilotage-home:has(> .dashboard-weather) {
+		margin-top: 0;
+		margin-bottom: var(--space-md);
+		padding-bottom: 0;
+	}
+
+	#structure-pilotage > #structure-pilotage-home > .dashboard-weather {
+		padding-top: 0;
+		padding-bottom: var(--space-sm);
+		border-top: none;
+		border-bottom: 1px solid var(--structure-cadre-filet);
+	}
+
+}
+
+/* À la tablette, le panneau s'ouvre sur toute la largeur sous la barre : la météo se range à droite
+   des entrées, en haut de sa colonne, plutôt que d'allonger le panneau sous elles. Sur l'accueil,
+   `pilotage.js` l'a déjà déplacée sous la date, et les entrées gardent seules la largeur. Les deux requêtes
+   disent la tablette de `Structure.isTablet()`. */
+@media (min-width: 768px) and (min-height: 600px) {
+
+	@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+		#structure-pilotage:has(> #structure-pilotage-home > .dashboard-weather) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			column-gap: var(--space-lg);
+			align-items: start;
+		}
+
+		#structure-pilotage > #structure-pilotage-home:has(> .dashboard-weather) {
+			margin-top: 0;
+			padding-bottom: 0;
+		}
+
+		#structure-pilotage > #structure-pilotage-home > .dashboard-weather {
+			padding-top: 0;
+			border-top: none;
+		}
+
+	}
+
+}
+
+/* Sous la date, la météo prend plus que la colonne du menu : la pluie d'un jour y tient sur sa ligne,
+   que la colonne lui fait couper. La largeur passe par `flex-basis`, un `max-width` en dur n'ayant
+   pas de token de reboot.css. */
+#dashboard-home > #structure-pilotage-home {
+	display: flex;
+	margin-top: var(--space-md);
+}
+
+#dashboard-home > #structure-pilotage-home > .dashboard-weather {
+	flex: 0 1 22rem;
+	min-width: 0;
+}

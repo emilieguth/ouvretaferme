@@ -1,0 +1,161 @@
+# @doc Charges et produits constatés d'avance (CCA et PCA)
+Deferral:
+  id: serial32
+  type: enum(CHARGE, PRODUCT)
+  operation: journal\Operation
+  startDate: date # Début conso
+  endDate: date # Fin conso
+  amount: decimal(10, 2, 0.01, null)
+  financialYear: financialYear\FinancialYear
+  status: enum(PLANNED, RECORDED, DEFERRED, CANCELLED)
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["financialYear"],
+    ["status"]
+  ]
+
+JournalCode:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  code: text8(2,4)
+  isCustom: bool = TRUE
+  isBilan: bool = FALSE
+  color: ?color
+  isReversable: bool = FALSE # est extournable
+  isDisplayed: bool = TRUE # est affiché dans les onglets
+  documentNumberAuto: bool = FALSE # proposition de numéro de pièce comptable automatique
+  UNIQUE: [
+    ["code"]
+  ]
+
+Operation:
+  id: serial32
+  hash: ?textFixed(20, 20) @charset(ascii) # Identifiant pour regrouper les opérations enregistrées ensemble
+  number: ?int32(0, null)
+  financialYear: financialYear\FinancialYear
+  journalCode: ?journal\JournalCode
+  accountNumber: ?text8 # Compte concerné par l'opération
+  accountLabel: text8(1, null) @collate(general)
+  thirdParty: ?thirdParty\ThirdParty
+  date: date # Date d'enregistrement comptable
+  occurredAt: date # Date de survenance de l'opération, égale à date tant qu'aucun redatage ne l'en sépare (PCG 1031-4 al. 3)
+  description: text8(1, null) @collate(general) # Libellé de l'opération
+  document: ?text8(1, null) @collate(general)
+  documentDate: ?date
+  amount: decimal(10, 2) # Une opération est toujours HT
+  type: enum(DEBIT, CREDIT)
+  vatRate: decimal(5, 2) = 0.00
+  vatAccountNumber: ?text8
+  isOpening: bool = FALSE # Opération de bilan d'ouverture
+  isWithoutProof: bool = FALSE # Charge passée sans justificatif, sans TVA déduite (R-93) : c'est elle que compte le seuil par exercice
+  operation: ?journal\Operation # Opération à laquelle celle-ci est liée (ex: opération de TVA reliée à une autre opération)
+  paymentDate: ?date # Date de règlement (RgltDate / DateRglt FEC) — vide en compta d'engagement (OD, provisions, paies, factures non réglées)
+  paymentMethod: ?payment\Method
+  lettering: ?text8(1, 16) @charset(ascii) # Lettre du lettrage (EcritureLet du FEC), partagée par les lignes de tiers qui se soldent entre elles
+  letteredAt: ?date # Date du lettrage (DateLet) : posée avec la lettre, jamais l'une sans l'autre
+  vatRule: ?enum(VAT_STD, VAT_STD_COLLECTED, VAT_STD_DEDUCTIBLE, VAT_AUTO_LIQUIDATION, VAT_0, VAT_0_EXPORT, VAT_0_INTRACOM, VAT_HCA, VAT_HC, VAT_NON_DEDUCTIBLE)
+  vatDeclaration: ?vat\Declaration # Déclaration de TVA qui a pris l'écriture : posée au dépôt, elle la sort du calcul des déclarations suivantes
+  vatRectifiedAt: ?date # Jour où l'utilisateur a dit avoir déclaré la vente par une rectificative de sa période : la déclaration qui la prend ne la compte pas
+  import: ?financialYear\Import # Import FEC qui a écrit la ligne ; NULL pour une saisie, et pour une ligne importée avant cette colonne
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  validatedAt: ?datetime
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["document"],
+    ["hash"],
+    ["financialYear", "accountLabel"],
+    ["financialYear", "thirdParty"],
+    ["financialYear", "lettering"],
+    ["vatDeclaration"],
+    ["accountNumber"],
+    ["import"]
+  ]
+  SEARCH: [
+    ["accountLabel", "description", "document"]
+  ]
+
+OperationAsset:
+  operation: journal\Operation
+  asset: asset\Asset
+  amount: decimal(10, 2)
+  # Ce que le lien dit de l'écriture, et non ce que l'utilisateur en a fait :
+  # ADD, une dépense complémentaire qui a augmenté la valeur brute de la fiche ;
+  # MATCH, une écriture qui justifie une valeur brute déjà déclarée ;
+  # AMORTIZATION, un mouvement postérieur qui ne touche pas la valeur brute (dotation, dérogatoire,
+  # dépréciation, quote-part de subvention, et leurs reprises) ;
+  # DISPOSAL, la sortie du bilan et le produit de cession.
+  # SETTLEMENT, le règlement de la créance de cession (462) et la bascule de la TVA de la vente (44588 vers 44571).
+  # Seuls ADD et MATCH entrent dans amountLeftToAttach(), seul ADD a modifié la fiche.
+  mode: enum(ADD, MATCH, AMORTIZATION, DISPOSAL, SETTLEMENT) = ADD
+  UNIQUE: [
+    ["operation", "asset"]
+  ]
+  INDEX: [
+    ["asset"]
+  ]
+
+OperationCashflow:
+  operation: journal\Operation
+  cashflow: bank\Cashflow
+  hash: ?textFixed(20, 20) @charset(ascii)
+  UNIQUE: [
+    ["operation", "cashflow"]
+  ]
+  INDEX: [
+    ["cashflow"]
+  ]
+
+
+Pattern:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  document: ?text8(1, null) @collate(general) # Pièce comptable recopiée sur chaque écriture produite
+  privateShare: ?decimal(5, 2, 0.01, 100) # en % ; portée par la trame, la ligne au compte de l'exploitant se calcule
+  privateAccountNumber: ?text8 # Couple accountNumber / accountLabel, comme sur Operation
+  privateAccountLabel: ?text8(1, null) @collate(general)
+  used: int32(0, null) = 0
+  isDefault: bool = FALSE # Trame livrée avec le plan comptable
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+
+# position ne sert qu'à l'affichage, l'ordre du calcul est figé (PatternLib::toOperations())
+PatternLine:
+  id: serial32
+  pattern: journal\Pattern
+  position: int8(0, null)
+  accountNumber: text8(1, null)
+  accountLabel: text8(1, null) @collate(general)
+  description: ?text8(1, null) @collate(general) # Libellé proposé à la saisie
+  type: enum(DEBIT, CREDIT)
+  # FULL tout le montant ; PERCENTAGE une part du TTC d'entrée ; REMAINING ce qui reste, une seule par trame ;
+  # VAT_COMPLEMENT la TVA non déduite qui retourne en charge, calculée sur la TVA ; FIXED_AMOUNT un montant HT
+  # en euros retranché de l'entrée avant tout autre calcul
+  amountMode: enum(FULL, PERCENTAGE, REMAINING, VAT_COMPLEMENT, FIXED_AMOUNT) = FULL
+  amountValue: ?decimal(5, 2, 0.01, 100) # Le taux, pour PERCENTAGE
+  amountFixed: ?decimal(10, 2, 0.01, null) # Le montant HT, pour FIXED_AMOUNT
+  vatRate: ?decimal(5, 2, 0, 100) # NULL = le taux du compte
+  vatCoefficient: ?decimal(5, 2, 0, 100) # NULL = pas de TVA du tout ; 0 = TVA due, rien de déduit
+  # NULL = la règle du compte. VAT_AUTO_LIQUIDATION change l'arithmétique : le montant saisi est
+  # le HT et la TVA s'y ajoute, au lieu d'être extraite d'un TTC
+  vatRule: ?enum(VAT_STD, VAT_STD_COLLECTED, VAT_STD_DEDUCTIBLE, VAT_AUTO_LIQUIDATION, VAT_0, VAT_0_EXPORT, VAT_0_INTRACOM, VAT_HCA, VAT_HC, VAT_NON_DEDUCTIBLE)
+  INDEX: [
+    ["pattern"],
+    ["accountNumber"]
+  ]
+
+# Les tiers d'une trame : ils la font remonter en tête de liste, et pré-remplissent le champ
+# quand il n'y en a qu'un
+PatternThirdParty:
+  pattern: journal\Pattern
+  thirdParty: thirdParty\ThirdParty
+  UNIQUE: [
+    ["pattern", "thirdParty"]
+  ]
+  INDEX: [
+    ["thirdParty"]
+  ]

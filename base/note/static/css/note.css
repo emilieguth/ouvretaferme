@@ -1,0 +1,77 @@
+/* Le pied d'une note s'écarte plus de l'extrait que celui du design system : ses pastilles, collées
+   au texte, se liraient comme sa dernière ligne. */
+.note-card > .note-marks {
+	padding-top: var(--space-xl);
+}
+
+/* La liste de la page Notes se lit carte après carte, titre et extrait : plus d'air que dans le
+   carrousel des notes rattachées, où la carte se range à côté d'autres blocs. */
+.note-cards > .note-card {
+	--card-padding: var(--space-lg);
+}
+
+/* La première photo d'une note en tête de sa carte : une hauteur fixe, pour que les cartes d'un même
+   rang commencent leur titre à la même ligne quelle que soit la proportion des photos. */
+.note-cover {
+	height: 9rem;
+	margin-bottom: var(--space-md);
+}
+
+.note-cover img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Les gestes d'une rangée réunis en un seul enfant, pour qu'elle les place d'un bloc à l'opposé de ce
+   qui leur fait face : la recherche sous les onglets. */
+.note-list-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+/* ------------------------------------------------------------------------------------------------
+   La note ouverte par qui peut la modifier (`NoteUi::getUpdate()`) garde l'allure de sa lecture : le
+   titre et le texte s'écrivent à leur place, sans cadre (util-inplace-field, component.css). Le titre
+   est dans une enveloppe util-quick qui le souligne au survol. Il prend la largeur de ce qu'il porte,
+   comme le titre lu (util-inplace-field-fit, et sous Firefox `cols`, posé par
+   `NoteUpdate.sizeTitle()`), et l'enveloppe la sienne : `width: 100%` s'y résoudrait sur la largeur
+   propre d'un champ. Il passe à la ligne comme le titre lu, au bord de la fiche plutôt qu'au-delà, où
+   il pousserait ses gestes hors de l'écran : enveloppe et champ se bornent à la ligne. */
+.util-quick > textarea.note-update-title,
+.util-quick:has(> textarea.note-update-title) {
+	max-width: 100%;
+}
+
+/* Dès 700 px, l'éditeur pose le « + » d'une ligne 39 px à gauche de son texte (`EditorFormat`,
+   `framework/editor/static/js/editor.js:1949`) : le texte de la note, au bord du panneau, le ferait sortir
+   de l'écran. Il prend une gouttière qui le loge entier, dès le palier de l'échelle qui précède. */
+@media (min-width: 576px) {
+
+	.note-update > [data-wrapper="content"] {
+		padding-left: var(--space-xxl);
+	}
+
+}
+
+/* La note ouverte, en fiche (`NoteUi::getRecord()`). Avec ses disques, la marge passe à l'enveloppe, sous les
+   disques, qui vont sous la fiche en dessous de 992 px. */
+.note-record,
+.note-record-side {
+	margin-bottom: var(--space-lg);
+}
+
+.note-record-side > .note-record {
+	margin-bottom: 0;
+}
+
+/* Une carte de note, en barres neutres, sur laquelle se pose l'affiche des notes (`NoteUi::getPoster()`, `DesignUi::getLockedPoster()`). */
+.note-locked-note {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+	padding: var(--space-md);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}

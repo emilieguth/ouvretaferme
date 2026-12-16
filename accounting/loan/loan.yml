@@ -1,0 +1,65 @@
+# Un emprunt de la structure, saisi depuis son contrat. Le tableau d'amortissement ne se stocke pas : il se
+# calcule à la lecture depuis le contrat, la ligne connue d'un emprunt déjà commencé et les recalages
+# (`ScheduleLib::computeTable()`). Rien n'est écrit en comptabilité.
+Loan:
+  id: serial32
+  name: text8(1, 50)
+  status: enum(PLANNED, SIGNED) = SIGNED # PLANNED : envisagé, compté au prévisionnel mais hors du capital restant dû
+  accountLabel: ?text8(1, null) @collate(general) # Le sous-compte 16 de l'emprunt, NULL sans comptabilité, au livre des recettes ou s'il n'est pas rattaché
+  capital: decimal(10, 2, 0.01, null)
+  releasedAt: date # Date de déblocage
+  firstDueAt: date # Date de la première échéance, dont le jour du mois se garde pour les suivantes
+  dues: int16(1, 600) # Nombre d'échéances, différé compris : 50 ans au mois, au-delà le calendrier et les centimes débordent
+  frequency: enum(MONTHLY, QUARTERLY, HALF_YEARLY, YEARLY) = MONTHLY
+  rate: decimal(6, 3, 0, 20) # Taux annuel en pour cent, borné bien au-dessus du taux d'usure pour que le différé capitalisé tienne en centimes
+  method: enum(CONSTANT_PAYMENT, CONSTANT_PRINCIPAL, BULLET) = CONSTANT_PAYMENT
+  deferral: int16(0, 60) = 0 # Échéances de différé, comprises dans dues
+  deferralType: ?enum(PARTIAL, TOTAL) # PARTIAL : intérêts payés ; TOTAL : intérêts ajoutés au capital ; NULL sans différé
+  insurance: ?decimal(8, 2, 0, null) # Assurance par échéance
+  fees: ?decimal(8, 2, 0, null) # Frais de dossier
+  knownAt: ?date # Emprunt déjà commencé : date d'une échéance du tableau de la banque, posée avec knownCapital
+  knownCapital: ?decimal(10, 2, 0, null) # Capital restant dû à knownAt, d'où le tableau repart
+  endedAt: ?date # Date du solde anticipé, plus aucune échéance après
+  bankAccount: ?bank\BankAccount # Le compte des prélèvements
+  thirdParty: ?thirdParty\ThirdParty # Le tiers qui correspond à la banque
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["accountLabel"],
+    ["bankAccount"],
+    ["thirdParty"]
+  ]
+
+# La lecture d'un document de la banque (contrat ou tableau d'amortissement), à la saisie ou au recalage
+Reading:
+  id: serial32
+  loan: ?loan\Loan # NULL tant que l'emprunt lu n'est pas créé
+  purpose: enum(CREATE, REALIGN)
+  filename: text8(1, null)
+  hash: ?textFixed(20, 20) @charset(ascii) # Le PDF déposé, dans le stockage des médias (type loan-document), quand les justificatifs sont fermés
+  proof: ?proof\Proof # Le justificatif du dossier Emprunts, quand les justificatifs sont ouverts
+  status: enum(PROCESSING, READ, UNREADABLE, INTERRUPTED, CANCELLED) = PROCESSING
+  values: json = PHP([]) # Ce qui a été lu, par propriété de l'emprunt ou du recalage
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["loan"],
+    ["proof"]
+  ]
+
+# Un recalage : à une date, le capital restant dû lu sur le tableau de la banque, et au besoin le nouveau taux ou
+# le nouveau nombre d'échéances restantes. Le tableau repart de là.
+Realignment:
+  id: serial32
+  loan: loan\Loan
+  date: date
+  capital: decimal(10, 2, 0, null)
+  rate: ?decimal(6, 3, 0, 20) # NULL = taux inchangé, mêmes bornes que l'emprunt
+  dues: ?int16(1, 600) # Échéances restantes après la date, NULL = inchangé, mêmes bornes que l'emprunt
+  reading: ?loan\Reading
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["loan"]
+  ]

@@ -1,0 +1,8 @@
+/* Le badge-bouton de la lettre mesure 20,84 px pour une ligne de 20,8 px : aligné au milieu, il
+   déborde la ligne et grandit sa rangée d'un demi-pixel à un pixel et demi, puis se décentre de
+   0,8 px par rapport au texte des cellules voisines. Aligné en haut, la rangée garde la hauteur de
+   celles sans lettre et la lettre se centre sur le texte (mesuré dans Chrome le 05/10/2026 :
+   33,84 px contre 33,80 px, au lieu de 34,95 px et d'un décalage de 0,55 px). */
+#journal-third-party-lettering .btn-badge {
+	vertical-align: top;
+}

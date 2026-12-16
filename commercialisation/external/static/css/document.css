@@ -1,0 +1,188 @@
+/* Toutes les classes de cette feuille sont propres aux écrans du ticket de balance : préfixées par
+   external-, elles ne s'appliquent nulle part ailleurs quand la feuille reste chargée après une
+   navigation ajax. */
+
+/* Le numéro d'une ligne de ticket dans sa colonne, le libellé et la quantité alignés à sa droite. La rangée
+   s'aligne sur la ligne de base du libellé, qu'un numéro vide ne porte pas, comme ses autres cellules. */
+.external-line-ticket {
+	display: grid;
+	grid-template-columns: 2rem minmax(0, 1fr);
+	align-items: baseline;
+}
+
+.external-line-number {
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+	margin-right: var(--space-xxs);
+}
+
+.external-line-ticket > .external-line-number {
+	margin-right: 0;
+}
+
+.external-line-detail {
+	display: block;
+	color: var(--muted);
+}
+
+.external-line-reason {
+	display: block;
+}
+
+.external-line-figure {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Sous le libellé, au téléphone, la quantité se coupe plutôt que de pousser le montant hors de la première rangée de
+   la carte ; l'espace insécable garde la marque avec son chiffre. */
+.external-line-detail.hide-md-up > .external-line-figure {
+	white-space: normal;
+}
+
+/* Le champ de produit garde au moins la largeur d'un nom suivi de son unité et se partage la place libre avec le
+   libellé, sans la prendre toute, ce qui ferait passer le libellé sur plusieurs lignes. */
+.external-line-table .external-line-product {
+	min-width: 16rem;
+}
+
+/* Au téléphone, chaque ligne est une carte (util-table-stack) : le libellé, le montant et la roue sur la première
+   rangée, le champ de produit et l'état sur la seconde, où le champ prend la place qu'une pastille seule lui
+   laisse. */
+@media not all and (min-width: 768px) {
+
+	.external-line-table.util-table-stack > tbody > tr > .external-line-amount {
+		order: 2;
+	}
+
+	.external-line-table.util-table-stack > tbody > tr > .external-line-product {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	/* Le geste sous « À corriger » partage la rangée avec le champ, au lieu de la prendre sur une seule ligne. */
+	.external-line-table.util-table-stack > tbody > tr > .external-line-state:has(> .util-annotation) {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+}
+
+.external-order-table td.item-item-unit-price .input-group {
+	min-width: 10rem;
+}
+
+/* Une suggestion se lit en bleu, entre le rouge de ce qui attend et le vert de ce qui est fait. Deux
+ * classes, parce que `.badge` pose lui-même `--badge-tint` et qu'une seule l'emporterait ou non selon
+ * l'ordre des feuilles. */
+.badge.external-state-suggested {
+	--badge-tint: var(--commercialisation-light);
+}
+
+/* Au pied du document, l'abandon reste à droite quand l'import, que la barre du téléphone porte déjà,
+   se retire. */
+.external-document-end > :last-child {
+	margin-left: auto;
+}
+
+/* Les règlements : un champ par moyen de paiement, autant par rang que la largeur en tient. */
+.external-payment-methods {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+	gap: 0 var(--space-md);
+}
+
+/* La baguette se pose en addon pour garder la bordure du champ et du « € » qui l'encadrent, un bouton
+   portant celle de sa couleur ; seul le survol dit qu'elle se clique. */
+.external-payment-magic {
+	cursor: pointer;
+}
+
+.external-payment-magic:hover {
+	color: var(--primary);
+}
+
+/* Où en est la saisie, détaché des champs, sa phrase au plus près de sa barre. */
+.external-payment-total {
+	margin-top: var(--space-md);
+}
+
+.external-payment-total .util-progress {
+	margin-top: var(--space-xxs);
+}
+
+/* c2 : l'unité de la quantité, accolée au champ comme un addon. */
+.external-unit {
+	max-width: 8rem;
+}
+
+/* La page des ventes à importer. Le nom du document et ce qui reste à faire cèdent leur largeur et passent à la ligne,
+   jamais une date ni un montant : un numéro de facture fournisseur peut compter 50 caractères sans espace. Le nom
+   prend sa largeur jusqu'à 20 rem, pour qu'un nom à date, « Feuille de distribution du 18/11/2026 », tienne sur une
+   ligne à 1199 px, et ce qui reste à faire prend le reste. Le client, absent sur la plupart des lignes, ne retient
+   que 7 rem et passe à la ligne au-delà. Sous 768 px, util-table-stack range chaque ligne en carte, la date de dépôt
+   et l'état en tête, et la corbeille part : la carte mène à la fiche, qui porte l'abandon. */
+@media (min-width: 768px) {
+
+	.external-waiting {
+		grid-template-columns: max-content fit-content(20rem) fit-content(7rem) max-content max-content minmax(8rem, 1fr) max-content;
+	}
+
+	/* L'état se centre dans sa colonne ; dans une carte, util-table-stack-action le pose en tête à droite. */
+	.external-waiting-state {
+		text-align: center;
+	}
+
+}
+
+/* Le voile garde toute la hauteur de la ligne : son montant se centre dedans, comme util-table-middle centre les autres. */
+.external-waiting-amount {
+	align-content: center;
+}
+
+/* Le voile marque la colonne des montants ; une carte n'a pas de colonne, il y barrerait la carte d'une bande. */
+@media not all and (min-width: 768px) {
+
+	/* Posé sur les rangs : sur le tableau, la valeur de .util-table, d'égale spécificité, passerait après. */
+	.external-waiting > .util-table-row {
+		--util-table-veil: transparent;
+	}
+
+}
+
+.external-waiting-deposited,
+.external-waiting-amount {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.external-waiting > .util-table-row > :is(.external-waiting-deposited, .external-waiting-todo) {
+	color: var(--muted);
+}
+
+.external-waiting-document {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-xs);
+	overflow-wrap: anywhere;
+}
+
+.external-waiting-document > svg {
+	flex: none;
+	color: var(--muted);
+}
+
+/* La barre du pied qui mène à l'identité légale est un lien entier : souligner toute la barre au toucher n'en dirait rien de plus. */
+a#external-document-bar:hover {
+	text-decoration: none;
+}
+
+/* L'affiche d'une structure sans l'offre se pose sur la forme du tableau, une seule colonne de rangées. */
+.external-locked .util-locked-poster {
+	--util-locked-poster-columns: 1;
+}
+
+tr.external-register-deleted td {
+	text-decoration: line-through;
+	color: var(--muted);
+}

@@ -1,0 +1,11 @@
+{
+	"sources": {
+		"static/js/avatar.js": "213eda77c4ab6cc36e42b8f9fd65d80b5e17a68a",
+		"static/avatar/catalog.json": "7fd5e01defe05944909e6ace11271a7eb29a2e40",
+		"upload/avatar.json": "b5e6edcb36801c3191c883dfff3504c3af80683b",
+		"upload/upload.mjs": "74df05dfdd49463cbeb9f1277cc5cc6ad19b5e04",
+		"upload/glb.mjs": "491089e8cfd682aa6df5be5f6a965a903390b3f5",
+		"upload/samples.mjs": "a259ec233c624ed28dfa616a2c417b95a143116c",
+		"upload/avatar/composer.mjs": "69241fd1010122213ff24757c2114951375b4999"
+	}
+}

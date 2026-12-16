@@ -1,0 +1,597 @@
+.operation-create-several-container[data-cashflow="1"][data-vat="1"][data-asset] {
+	--operation-create-rows: 14;
+}
+.operation-create-several-container[data-cashflow="1"][data-vat="1"]:not([data-asset]) {
+	--operation-create-rows: 13;
+}
+.operation-create-several-container[data-cashflow="1"][data-vat="0"][data-asset] {
+	--operation-create-rows: 11;
+}
+.operation-create-several-container[data-cashflow="1"][data-vat="0"]:not([data-asset]) {
+	--operation-create-rows: 10;
+}
+.operation-create-several-container[data-cashflow="0"][data-vat="1"][data-asset] {
+	--operation-create-rows: 16;
+}
+.operation-create-several-container[data-cashflow="0"][data-vat="1"]:not([data-asset]) {
+	--operation-create-rows: 15;
+}
+.operation-create-several-container[data-cashflow="0"][data-vat="0"][data-asset] {
+	--operation-create-rows: 13;
+}
+.operation-create-several-container[data-cashflow="0"][data-vat="0"]:not([data-asset]) {
+	--operation-create-rows: 12;
+}
+
+@supports (grid-template-columns: subgrid) {
+
+	.operation-create-several-container {
+		grid-auto-flow: column;
+	}
+
+}
+
+.operation-create-several-container {
+	--operation-create-rows-hidden: 0;
+	--operation-create-rows-common: 0;
+}
+.operation-create-several-container[data-payment-rule]:not([data-payment]) {
+	--operation-create-rows-hidden: 2;
+}
+
+/* La date, la pièce et le tiers saisis une fois dans le bloc général : leurs trois rangées sortent de la
+   grille, et le JS les tient à jour sur chaque écriture (Operation.spreadCommon()). */
+form:has(.operation-general[data-common]) .operation-create-several-container {
+	--operation-create-rows-common: 3;
+}
+form:has(.operation-general[data-common]) .operation-create-several-container :is([data-wrapper^="date["], [data-wrapper^="document["], [data-wrapper^="thirdParty["]),
+form:has(.operation-general[data-common]) .operation-create-several-container :is([data-wrapper="date-label"], [data-wrapper="document-label"], [data-wrapper="thirdParty-label"]) {
+	display: none;
+}
+
+.operation-create-several-container[data-payment-rule]:not([data-payment]) [data-wrapper^="paymentDate"],
+.operation-create-several-container[data-payment-rule]:not([data-payment]) [data-wrapper^="paymentMethod"] {
+	display: none;
+}
+
+.operation-create-several-container:not([data-asset]) [data-wrapper^="asset["],
+.operation-create-several-container:not([data-asset]) [data-wrapper^="asset-label"] {
+	display: none !important;
+}
+
+@media (max-width: 767px) {
+	.operation-create-several-container {
+		display: grid;
+		grid-template-columns: 15rem 35rem;
+	}
+
+}
+@media (min-width: 768px) {
+	.operation-create-several-container {
+		display: grid;
+		grid-template-columns: 15rem 1fr;
+	}
+
+}
+
+/* La grille et la bascule de TVA d'un règlement de cession défilent ensemble : la piste commune prend la
+   largeur minimale de la grille, et le 1fr de la bascule y couvre exactement les colonnes des écritures,
+   quel que soit leur nombre. */
+.operation-create-scroll {
+	display: grid;
+	grid-template-columns: minmax(min-content, 1fr);
+	overflow-x: auto;
+}
+.operation-create-scroll > .operation-create-tabs > .operation-create-several-container {
+	overflow-x: visible;
+}
+/* Le tableau de la bascule est plus large que la colonne d'une écriture seule : la colonne s'élargit
+   avec lui plutôt que de laisser la bascule déborder de la grille */
+@media (max-width: 767px) {
+	.operation-create-scroll > .operation-create-tabs > .operation-create-several-container {
+		grid-template-columns: 15rem minmax(35rem, 1fr);
+	}
+
+}
+.operation-create-vat-flip {
+	display: grid;
+	grid-template-columns: 15rem 1fr;
+}
+
+/* La pièce d'une vente ne défile pas avec la grille. Sous 992 px, la colonne de sa table est plus
+   étroite que les largeurs fixes de la table, qui écraseraient le libellé : elle s'empile donc, son
+   libellé au-dessus de sa table. */
+@media (max-width: 991px) {
+
+	#operation-create-sale > .operation-create-vat-flip {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+/* Au téléphone, la grille ne montre plus qu'une écriture à la fois et la bascule de TVA, qui défile
+   avec elle, déborderait seule de l'écran : elle s'empile aussi. */
+@media (max-width: 767px) {
+
+	.operation-create-vat-flip {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+@media (max-width: 991px) {
+
+	.operation-create-several-container[data-columns="2"] {
+		grid-template-columns: 15rem repeat(2, 25rem);
+	}
+
+}
+@media (min-width: 992px) {
+
+	.operation-create-several-container[data-columns="2"] {
+		grid-template-columns: 15rem repeat(2, 1fr);
+	}
+
+}
+.operation-create-several-container:not([data-columns="1"]):not([data-columns="2"]) {
+  grid-template-columns: 15rem repeat(var(--columns-number), 25rem);
+}
+
+
+
+
+@supports (grid-template-columns: subgrid) {
+	.operation-create {
+		grid-template-rows: subgrid;
+	}
+	.operation-create-several-container .operation-create {
+		grid-row: span calc(var(--operation-create-rows) - var(--operation-create-rows-hidden) - var(--operation-create-rows-common));
+	}
+}
+.operation-create {
+	display: grid;
+	transition: border-color 0.5s;
+	color: var(--text);
+	border-radius: 8px;
+}
+.operation-update-selected {
+	border: 2px solid var(--primary);
+}
+.operation-create > *,
+.operation-create-vat-flip > * {
+	padding: 0.375rem 0.5rem;
+	height: 100%;
+	align-content: center;
+}
+/* Le libellé se lit sur la ligne d'en-tête du tableau de la bascule, et non en haut de sa cellule */
+.operation-create-vat-flip > .operation-create-vat-flip-label {
+	align-content: start;
+	padding-top: var(--space-md);
+}
+/* La date d'accord d'une fiche sinistrée allonge la cellule de la fiche : le libellé reste en face de la fiche */
+.operation-create-headers > [data-wrapper="asset-label"] {
+	align-content: start;
+}
+/* Les avertissements sous le compte allongent sa cellule : le libellé et le compte des autres
+   écritures restent en face du champ. À côté du champ, le libellé descend de ce qui sépare le haut
+   du champ de celui de son texte. */
+.operation-create-headers > [data-wrapper="accountNumber-label"],
+.operation-create > [data-wrapper^="accountNumber["] {
+	align-content: start;
+}
+@media (min-width: 768px) {
+	.operation-create-headers > [data-wrapper="accountNumber-label"] {
+		padding-top: var(--space-sm);
+	}
+}
+.operation-create div div.input-group {
+	align-items: stretch;
+}
+
+.operation-create-several-container {
+	overflow-x: auto;
+}
+
+.operation-create-several-container > div:nth-child(2n + 1) {
+	background-color: var(--background-light);
+}
+
+.operation-asset {
+	background-color: #0001;
+}
+
+.panel-header-content .operation-create-several-container > div:nth-child(2n+1),
+.panel-header-content .operation-create-several-container > * {
+	background-color: transparent !important;
+}
+
+.operation-create div.operation-asset:not([data-index]) {
+	padding-left: 0.5rem;
+	border-left: 3px solid #0001;
+}
+.operation-create-buttons,
+.operation-create-button-add {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+/* La pièce de l'écriture, au-dessus des boutons d'enregistrement */
+#journal-operation-proof {
+	margin-bottom: var(--space-md);
+}
+.journal-operation-proof-tags > :empty {
+	display: none;
+}
+/* Le compte de la saisie, entre les deux boutons au bureau, au-dessus d'eux au téléphone */
+.operation-create-balance {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-xs);
+	margin-left: auto;
+	white-space: nowrap;
+}
+@media (max-width: 767px) {
+	.operation-create-buttons,
+	.operation-create-button-add {
+		flex-wrap: wrap;
+		gap: var(--space-xs);
+	}
+	/* Les textes restent d'un tenant : le badge passe sous les totaux quand la ligne manque de place */
+	.operation-create-balance {
+		order: -1;
+		flex-basis: 100%;
+		flex-wrap: wrap;
+	}
+}
+.operation-create-actions {
+	display: flex;
+	column-gap: 1rem;
+}
+.operation-create-title {
+	display: flex;
+	justify-content: space-between;
+	align-content: center;
+}
+
+/* L'explication du mode de calcul reste dans la cellule des montants : posée à côté, elle ajouterait
+   une rangée à la sous-grille, que la colonne des libellés n'a pas. */
+.operation-create-title[data-wrapper="amounts"] {
+	flex-wrap: wrap;
+}
+
+.operation-create-title[data-wrapper="amounts"] > .util-annotation {
+	flex-basis: 100%;
+}
+[data-columns="3"] .operation-create-title div span.operation-amount-check-legend,
+[data-columns="4"] .operation-create-title div span.operation-amount-check-legend,
+[data-columns="5"] .operation-create-title div span.operation-amount-check-legend,
+[data-columns="6"] .operation-create-title div span.operation-amount-check-legend,
+[data-columns="7"] .operation-create-title div span.operation-amount-check-legend,
+[data-columns="8"] .operation-create-title div span.operation-amount-check-legend,
+[data-columns="9"] .operation-create-title div span.operation-amount-check-legend {
+	display: none;
+}
+
+[data-wrapper^="vatValue"] {
+	align-content: start;
+	align-items: start;
+}
+
+#journal-operation-update #operation-update-list {
+	margin-top: 1rem;
+}
+#operation-create-list,
+#operation-update-list {
+	padding-bottom: 2rem;
+}
+.operation-create-tabs {
+	flex: 1;
+	min-width: 0;
+}
+#operation-create-list .operation-create-headers > :nth-child(2),
+#operation-update-list .operation-create-headers > :nth-child(2) {
+	border-top-left-radius: var(--radius);
+	border-top-right-radius: var(--radius);
+}
+/* Sans les rangées communes, la première cellule affichée est la cinquième */
+form:has(.operation-general[data-common]) #operation-create-list .operation-create-headers > :nth-child(5) {
+	border-top-left-radius: var(--radius);
+	border-top-right-radius: var(--radius);
+}
+#operation-create-list .operation-create-headers > :nth-child(n + 2),
+#operation-update-list .operation-create-headers > :nth-child(n + 2) {
+	background-color: var(--background-light);
+}
+#operation-create-list .operation-create-headers > :last-child,
+#operation-update-list .operation-create-headers > :last-child {
+	border-bottom-left-radius: var(--radius);
+	border-bottom-right-radius: var(--radius);
+}
+
+.operation-amounts-container {
+	grid-row: span 3;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-gap: 0.5rem;
+	justify-content: stretch;
+}
+.operation-amounts-container > div {
+	display: grid;
+}
+.operation-amounts-container div fieldset {
+	background: #00000005;
+}
+
+body[data-touch="no"].panel-open {
+
+	overflow: auto;
+
+}
+
+body[data-touch="no"] #panel-operation-view {
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 25rem;
+	z-index: 101;
+	background-color: white;
+	box-shadow: 0 0 1rem #0003;
+	position: fixed;
+	padding: 0 0.75rem 3rem 0.75rem;
+	overflow-y: auto;
+}
+
+body[data-touch="no"] #panel-operation-view .panel-dialog {
+	margin: 0;
+	padding: 0;
+}
+body[data-touch="no"] #panel-operation-view .panel-body {
+	font-size: small;
+}
+body[data-touch="no"] #panel-operation-view .panel-close-desktop {
+	margin: -1rem 0 -1rem 0;
+}
+body[data-touch="no"] #panel-operation-view .panel-header {
+	margin-left: calc(-1 * var(--container-padding));
+	width: calc(100% + var(--container-padding));
+	padding-left: var(--container-padding);
+}
+#panel-operation-view .operation-view-label {
+	color: var(--muted);
+	padding: 0;
+	margin: 0;
+}
+#panel-operation-view .operation-view-value .util-quick {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+#panel-operation-view .operation-view-value:not(:has(.util-quick)) {
+	padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+#panel-operation-view .operation-view-value .util-quick:hover {
+	background-color: var(--background-light);
+}
+
+#panel-operation-view table tbody tr td:has(div.operation-view-label) {
+	max-width: 110px;
+	width: 110px;
+	padding-right: 0.5rem;
+	padding-left: 0.5rem;
+}
+.operation-linked-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.operation-hint {
+	cursor: pointer;
+}
+
+/* Le cadre du bloc général fait le fond : ses rangées de champs n'en posent pas un second */
+.operation-general > .operation-general-fields {
+	padding: 0;
+	background-color: transparent;
+}
+.operation-general > .operation-general-payment {
+	margin-top: 0.5rem;
+}
+
+/* La rangée commune se fond dans la grille, à côté du journal, qui reste commun en saisie par écriture */
+.operation-general-main > .operation-general-common {
+	display: contents;
+}
+.operation-general:not([data-common]) .operation-general-common,
+.operation-general[data-payment-folded] > .operation-general-payment,
+.operation-general:not([data-payment-folded]) > .operation-general-payment-summary {
+	display: none;
+}
+
+/* Un champ du paiement refusé ne reste pas replié sous la ligne qui le résume */
+.operation-general[data-payment-folded]:has(> .operation-general-payment .form-error-wrapper) > .operation-general-payment {
+	display: grid;
+}
+
+.operation-general-payment-date {
+	padding-block: var(--space-xs);
+}
+
+.operation-general-payment-summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	align-items: baseline;
+	margin-top: 0.5rem;
+}
+
+/* La case ne sert qu'à partir de deux écritures ; décochée, elle reste pour qu'on puisse revenir */
+.operation-general-toggle {
+	margin-block: 0.5rem 0.25rem;
+}
+form:has(.operation-create-several-container[data-columns="1"]) .operation-general[data-common] > .operation-general-toggle {
+	display: none;
+}
+
+.operation-general-fields {
+	display: grid;
+	border-radius: var(--radius);
+	padding: 0.5rem;
+	background-color: var(--background);
+	grid-template-columns: 1fr 1fr 1fr;
+	grid-gap: 0.5rem;
+	align-items: start;
+}
+.operation-general-fields.operation-general-main-common,
+.operation-general-main-common ~ .operation-general-payment {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* La marge latérale que le navigateur donne à un fieldset décalerait ses champs de ceux de la
+   trame, qui n'en est pas un */
+.operation-general-fields fieldset {
+	margin-inline: 0;
+}
+
+@media (max-width: 767px) {
+	.operation-general-fields,
+	.operation-general-fields.operation-general-main-common,
+	.operation-general-main-common ~ .operation-general-payment {
+		grid-template-columns: 1fr 1fr;
+	}
+
+}
+
+@media (max-width: 575px) {
+	.operation-general-fields,
+	.operation-general-fields.operation-general-main-common,
+	.operation-general-main-common ~ .operation-general-payment {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+.operation-attach-search {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.operation-attach-validate {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+}
+
+.operation-attach-amounts {
+	display: flex;
+	gap: 2rem;
+	align-items: baseline;
+}
+
+.operation-attach-amount {
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+	.operation-attach-search {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.operation-attach-amounts {
+		gap: 1rem;
+	}
+
+}
+
+.operation-vat-rule-warning {
+	max-width: min(24rem, 90vw);
+}
+
+.operation-create-tab-error {
+	display: none;
+	margin-left: 0.5rem;
+	color: var(--danger);
+}
+.operation-create-tab-failed .operation-create-tab-error {
+	display: inline;
+}
+/* Une écriture seule n'a rien à choisir */
+.operation-create-tabs > .tabs-page-head:has(.tab-item:only-child) {
+	display: none;
+}
+
+@media (min-width: 768px) {
+	.operation-create-tabs > .tabs-page-head {
+		display: none;
+	}
+}
+
+/* Au téléphone, une écriture à la fois, choisie par son onglet (Lime.Tab pose selected sur l'onglet et
+   sur sa colonne). Libellés et champs se superposent sur une seule piste, dans les mêmes rangées du
+   sous-grille : chaque libellé reste en face de son champ quelles que soient les rangées affichées. Le
+   libellé se cale en haut de sa cellule, le champ descend de sa hauteur. */
+@media (max-width: 767px) {
+
+	#operation-create-list,
+	#operation-update-list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:is(#operation-create-list, #operation-update-list) > .operation-create {
+		grid-column: 1;
+		grid-row: 1 / span calc(var(--operation-create-rows) - var(--operation-create-rows-hidden) - var(--operation-create-rows-common));
+	}
+
+	:is(#operation-create-list, #operation-update-list) > .operation-create[data-index]:not(.selected) {
+		display: none;
+	}
+
+	:is(#operation-create-list, #operation-update-list) > .operation-create[data-index] {
+		background-color: transparent;
+	}
+
+	:is(#operation-create-list, #operation-update-list) > .operation-create-headers > * {
+		align-content: start;
+	}
+
+	/* L'onglet nomme déjà l'écriture affichée */
+	.operation-create-tabs:has(.tab-item + .tab-item) .operation-create-title > h3 {
+		visibility: hidden;
+	}
+
+	:is(#operation-create-list, #operation-update-list) > .operation-create[data-index] > :not(.operation-create-title, .operation-amounts-container) {
+		padding-top: 2rem;
+	}
+
+	/* Les montants HT, TVA et TTC prennent chacun la rangée de leur libellé, le taux et la règle restant
+	   à côté d'eux */
+	:is(#operation-create-list, #operation-update-list) .operation-amounts-container {
+		grid-template-rows: subgrid;
+		row-gap: 0;
+		padding-block: 0;
+	}
+
+	:is(#operation-create-list, #operation-update-list) .operation-amounts-container > :first-child {
+		display: contents;
+	}
+
+	:is(#operation-create-list, #operation-update-list) .operation-amounts-container > :first-child > * {
+		grid-column: 1;
+		padding-top: 2rem;
+	}
+
+	:is(#operation-create-list, #operation-update-list) .operation-amounts-container > :last-child {
+		grid-column: 2;
+		grid-row: 1 / span 3;
+		align-content: start;
+		padding-top: 2rem;
+	}
+
+}

@@ -1,0 +1,224 @@
+/* Le bilan fonctionnel de clôture en blocs de « L'équilibre », une carte par exercice (R87, R88). Les blocs positifs
+   montent jusqu'à l'axe, un bloc négatif descend dessous, hachuré ; la hauteur de chaque bloc vient du PHP, à
+   l'échelle de l'historique. Les cartes d'une rangée s'étirent à la même hauteur et posent leurs blocs en bas : les
+   axes restent alignés. Le nombre de cartes par rangée vient aussi du PHP, qui les répartit pour qu'aucune ne reste
+   seule sur la dernière : une seule colonne au téléphone, trois au plus jusqu'au bureau, quatre ensuite. */
+.management-file-blocks {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-md);
+	margin-top: var(--space-lg);
+}
+
+@media (min-width: 576px) {
+
+	.management-file-blocks {
+		grid-template-columns: repeat(var(--management-file-blocks-columns-medium), minmax(0, 1fr));
+	}
+
+}
+
+@media (min-width: 992px) {
+
+	.management-file-blocks {
+		grid-template-columns: repeat(var(--management-file-blocks-columns), minmax(0, 1fr));
+	}
+
+}
+
+/* Au PDF, les cartes prennent la largeur du tableau qu'elles suivent, que `pdf.css` borne à 18,5 cm et centre
+   (`table.pdf-table-bordered`) : les bords restent alignés d'un bloc à l'autre de la page. */
+.management-file-pdf-sheet .management-file-blocks {
+	width: min(100%, 18.5cm);
+	margin-inline: auto;
+}
+
+.management-file-blocks-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+}
+
+.management-file-blocks-title {
+	font-weight: 700;
+}
+
+.management-file-blocks-pair {
+	margin-top: auto;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2px;
+	align-items: end;
+}
+
+.management-file-blocks-side {
+	font-size: .9rem;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: .5px;
+}
+
+.management-file-blocks-column,
+.management-file-blocks-under {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+/* La zone sous l'axe porte le nom et le montant d'un bloc négatif sur trois lignes au moins, quelle que soit
+   l'échelle : elle a la même hauteur dans chaque carte, et le bloc n'en déborde pas. */
+.management-file-blocks-under {
+	align-self: start;
+	height: max(var(--management-file-block-height), calc(3lh + 2 * var(--space-xxs) + 2px));
+	font-size: .9rem;
+	line-height: 1.15;
+}
+
+.management-file-blocks-axis {
+	grid-column: 1 / -1;
+	height: 2px;
+	background-color: var(--text);
+}
+
+.management-file-blocks-empty {
+	color: var(--muted);
+}
+
+.management-file-block {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	height: var(--management-file-block-height);
+	min-height: max-content;
+	padding: var(--space-xxs) var(--space-xs);
+	border-radius: 2px;
+	font-size: .9rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.15;
+	overflow: hidden;
+}
+
+.management-file-block-stable {
+	background-color: var(--accounting);
+	color: var(--background-surface);
+}
+
+.management-file-block-current {
+	background-color: var(--accounting-neutral);
+	color: var(--text);
+}
+
+.management-file-block-cash {
+	background-color: color-mix(in srgb, var(--accounting-light) 35%, white);
+	color: var(--text);
+}
+
+.management-file-block-negative {
+	justify-content: flex-start;
+	background: repeating-linear-gradient(135deg, var(--danger) 0 3px, transparent 3px 6px);
+	border: 1px solid var(--danger);
+}
+
+.management-file-block-negative span {
+	align-self: flex-start;
+	padding: 0 var(--space-xxs);
+	border-radius: 2px;
+	background-color: var(--background);
+	color: var(--text);
+}
+
+/* La phrase d'une case sans créance, sans dette ou sans stock (R82, R84), en petit à la place d'un nombre de jours.
+   Elle revient à la ligne dans la largeur que les montants donnent à la colonne, sans l'élargir (contain). */
+.management-file-days-empty {
+	display: block;
+	contain: inline-size;
+	color: var(--muted);
+	font-size: .9rem;
+}
+
+.management-file-pdf-sheet + .management-file-pdf-sheet {
+	break-before: page;
+}
+
+/* La présentation de l'exercice, en tête de « L'année » et de « Les recettes » : la grille de la synthèse de l'exercice dans une carte */
+.management-file-presentation {
+	margin-bottom: var(--space-lg);
+}
+
+/* Les cases tombent en rangées pleines : une seule rangée en bureau, colonne de navigation comprise, puis trois et
+   deux par rangée. La grille d'auto-fit de la synthèse de l'exercice laissait une case seule sur sa rangée. */
+.management-file-presentation .financial-year-details-more {
+	margin-top: 0;
+	grid-template-columns: repeat(2, 1fr);
+}
+
+/* Une dernière case seule sur sa rangée, quand le régime de TVA manque (R62), prend toute la largeur de la carte */
+.management-file-presentation .financial-year-details-more > :last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+}
+
+@media (min-width: 576px) {
+
+	.management-file-presentation .financial-year-details-more {
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+	.management-file-presentation .financial-year-details-more > :last-child:nth-child(odd) {
+		grid-column: auto;
+	}
+
+	.management-file-presentation .financial-year-details-more > :last-child:nth-child(3n + 1) {
+		grid-column: 1 / -1;
+	}
+
+}
+
+@media (min-width: 992px) {
+
+	.management-file-presentation .financial-year-details-more {
+		grid-template-columns: none;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+	}
+
+	.management-file-presentation .financial-year-details-more > :last-child:is(:nth-child(odd), :nth-child(3n + 1)) {
+		grid-column: auto;
+	}
+
+}
+
+/* Une aide sous un libellé prend la largeur que les libellés donnent à la colonne, sans l'élargir : les colonnes
+   des exercices restent à la place qu'elles ont sur les autres pages du dossier. */
+.management-file-row-help {
+	width: 0;
+	min-width: 100%;
+}
+
+/* L'intertitre d'un tableau qui défile reste en vue et revient à la ligne dans la largeur du cadre, au lieu de
+   s'étendre sur toute la largeur du tableau. Son retrait est celui des cellules, pour qu'il ne bouge pas au
+   défilement. */
+.management-file-table {
+	container-type: inline-size;
+}
+
+.management-file-table .management-file-table-title {
+	position: sticky;
+	left: var(--space-md);
+	max-width: calc(100cqw - 2 * var(--space-md));
+}
+
+/* Sur la page du seuil du PDF, le tableau des recettes est suivi de texte courant : l'écart qui le suit est celui d'un
+   paragraphe, au pas de l'échelle le plus proche, et non le centimètre qui sépare deux tableaux (`table.pdf-table-bordered`) */
+.management-file-pdf-sheet .management-file-threshold-pdf {
+	margin-bottom: var(--space-sm);
+}
+
+/* Sur la couverture du PDF, la même grille sans carte, sur trois colonnes */
+.management-file-presentation-pdf {
+	margin: 4mm 0 6mm;
+}
+
+.management-file-presentation-pdf .financial-year-details-more {
+	grid-template-columns: repeat(3, 1fr);
+	gap: 3mm 6mm;
+}

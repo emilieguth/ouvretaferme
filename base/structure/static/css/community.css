@@ -1,0 +1,71 @@
+/* La carte d'un membre, sur la page des membres d'un groupe. */
+.community-member {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: start;
+	gap: var(--space-xs);
+	margin-bottom: var(--space-xs);
+}
+
+.community-member-name {
+	min-width: 0;
+	line-height: 1.25;
+}
+
+.community-member-structures {
+	line-height: 1.35;
+}
+
+.community-member-structures > div {
+	overflow-wrap: anywhere;
+}
+
+/* Le rôle qualifie le nom, les fermes en sont une liste : même atténuation, graisses
+   différentes, sinon les deux lignes se lisent comme une seule énumération. */
+.community-member-role {
+	font-weight: 600;
+}
+
+.community-members-section + .community-members-section {
+	margin-top: var(--space-xl);
+}
+
+/* Les tables des membres et de Gérer les fermes au téléphone : la vignette et le logo font 2rem. Une cellule
+   de liste prend sa propre rangée : ce que le groupe lit d'une ferme, et les fermes d'un membre quand aucune
+   section ne vient se lire à côté. */
+@media (max-width: 767px) {
+
+	.community-stack-table {
+		--util-table-stack-lead: 2rem;
+	}
+
+	.community-stack-table > tbody > tr > .community-stack-full {
+		flex: 1 1 100%;
+		min-width: 0;
+	}
+
+	.community-stack-table > tbody > tr > .community-stack-full[data-label] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: var(--space-xs);
+	}
+
+	/* Le lien d'une ferme mène à son profil, pas à la fiche du membre que le rang ouvre : il passe à l'étage
+	   des gestes, au-dessus du lien qui couvre le rang (`util-link-cover`, component.css). */
+	.community-stack-farm-link {
+		position: relative;
+		z-index: var(--link-cover-gesture-layer);
+	}
+
+	/* Les membres avant les invitations en cours (`StructureCommunityUi::getMembersManage()`). */
+	.community-members-manage {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.community-members-manage > .community-members-manage-members {
+		order: -1;
+	}
+
+}

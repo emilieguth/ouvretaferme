@@ -1,0 +1,500 @@
+<?php
+namespace series;
+
+abstract class TaskElement extends \Element {
+
+	use \FilterElement;
+
+	private static ?TaskModel $model = NULL;
+
+	const KG = 'kg';
+	const UNIT = 'unit';
+	const BUNCH = 'bunch';
+
+	const TODO = 'todo';
+	const DONE = 'done';
+
+	public static function getSelection(): array {
+		return Task::model()->getProperties();
+	}
+
+	public static function resetModel(): void {
+		self::$model = NULL;
+	}
+
+	public static function model(): TaskModel {
+		if(self::$model === NULL) {
+			self::$model = new TaskModel();
+		}
+		return self::$model;
+	}
+
+	public static function fail(string|\FailException $failName, array $arguments = [], ?string $wrapper = NULL): bool {
+		return \Fail::log('Task::'.$failName, $arguments, $wrapper);
+	}
+
+	public static function getValidator(string $property): \PropertyValidator {
+		return new \PropertyValidator(
+			self::model(),
+			$property,
+		);
+	}
+
+}
+
+
+class TaskModel extends \ModuleModel {
+
+	protected string $module = 'series\Task';
+	protected string $package = 'series';
+	protected string $table = 'seriesTask';
+
+	public function __construct() {
+
+		parent::__construct();
+
+		$this->properties = array_merge($this->properties, [
+			'id' => ['serial32', 'cast' => 'int'],
+			'structure' => ['element32', 'structure\Structure', 'cast' => 'element'],
+			'season' => ['int16', 'min' => 0, 'max' => NULL, 'null' => TRUE, 'cast' => 'int'],
+			'cultivation' => ['element32', 'series\Cultivation', 'null' => TRUE, 'cast' => 'element'],
+			'series' => ['element32', 'series\Series', 'null' => TRUE, 'cast' => 'element'],
+			'plant' => ['element32', 'plant\Plant', 'null' => TRUE, 'cast' => 'element'],
+			'variety' => ['element32', 'plant\Variety', 'null' => TRUE, 'cast' => 'element'],
+			'action' => ['element32', 'work\Action', 'cast' => 'element'],
+			'methods' => ['json', 'cast' => 'array'],
+			'tools' => ['json', 'cast' => 'array'],
+			'products' => ['json', 'cast' => 'array'],
+			'category' => ['element32', 'work\Category', 'cast' => 'element'],
+			'description' => ['text16', 'min' => 1, 'max' => NULL, 'null' => TRUE, 'cast' => 'string'],
+			'time' => ['float32', 'min' => 0.0, 'max' => NULL, 'null' => TRUE, 'cast' => 'float'],
+			'timeExpected' => ['float32', 'min' => 0.0, 'max' => NULL, 'null' => TRUE, 'cast' => 'float'],
+			'harvest' => ['float32', 'min' => 0.0, 'max' => NULL, 'null' => TRUE, 'cast' => 'float'],
+			'harvestUnit' => ['enum', [\series\Task::KG, \series\Task::UNIT, \series\Task::BUNCH], 'null' => TRUE, 'cast' => 'enum'],
+			'harvestSize' => ['element32', 'plant\Size', 'null' => TRUE, 'cast' => 'element'],
+			'fertilizer' => ['json', 'null' => TRUE, 'cast' => 'array'],
+			'treatment' => ['json', 'null' => TRUE, 'cast' => 'array'],
+			'treatmentStart' => ['time', 'null' => TRUE, 'cast' => 'string'],
+			'treatmentStop' => ['time', 'null' => TRUE, 'cast' => 'string'],
+			'treatmentReentry' => ['int16', 'min' => 1, 'max' => NULL, 'null' => TRUE, 'cast' => 'int'],
+			'treatmentBbch' => ['int8', 'min' => 0, 'max' => 99, 'null' => TRUE, 'cast' => 'int'],
+			'plannedWeek' => ['week', 'null' => TRUE, 'cast' => 'string'],
+			'plannedDate' => ['date', 'null' => TRUE, 'cast' => 'string'],
+			'plannedUsers' => ['json', 'cast' => 'array'],
+			'position' => ['int16', 'min' => 0, 'max' => NULL, 'null' => TRUE, 'cast' => 'int'],
+			'doneWeek' => ['week', 'null' => TRUE, 'cast' => 'string'],
+			'doneDate' => ['date', 'null' => TRUE, 'cast' => 'string'],
+			'timesheetStart' => ['date', 'null' => TRUE, 'cast' => 'string'],
+			'timesheetStop' => ['date', 'null' => TRUE, 'cast' => 'string'],
+			'repeat' => ['element32', 'series\Repeat', 'null' => TRUE, 'cast' => 'element'],
+			'createdAt' => ['datetime', 'cast' => 'string'],
+			'createdBy' => ['element32', 'user\User', 'cast' => 'element'],
+			'updatedAt' => ['datetime', 'null' => TRUE, 'cast' => 'string'],
+			'status' => ['enum', [\series\Task::TODO, \series\Task::DONE], 'cast' => 'enum'],
+		]);
+
+		$this->propertiesList = array_merge($this->propertiesList, [
+			'id', 'structure', 'season', 'cultivation', 'series', 'plant', 'variety', 'action', 'methods', 'tools', 'products', 'category', 'description', 'time', 'timeExpected', 'harvest', 'harvestUnit', 'harvestSize', 'fertilizer', 'treatment', 'treatmentStart', 'treatmentStop', 'treatmentReentry', 'treatmentBbch', 'plannedWeek', 'plannedDate', 'plannedUsers', 'position', 'doneWeek', 'doneDate', 'timesheetStart', 'timesheetStop', 'repeat', 'createdAt', 'createdBy', 'updatedAt', 'status'
+		]);
+
+		$this->propertiesToModule += [
+			'structure' => 'structure\Structure',
+			'cultivation' => 'series\Cultivation',
+			'series' => 'series\Series',
+			'plant' => 'plant\Plant',
+			'variety' => 'plant\Variety',
+			'action' => 'work\Action',
+			'category' => 'work\Category',
+			'harvestSize' => 'plant\Size',
+			'repeat' => 'series\Repeat',
+			'createdBy' => 'user\User',
+		];
+
+		$this->indexConstraints = array_merge($this->indexConstraints, [
+			['structure', 'status', 'doneWeek'],
+			['structure', 'status', 'plannedWeek'],
+			['structure', 'action'],
+			['structure', 'category'],
+			['structure', 'harvestSize'],
+			['structure', 'plant'],
+			['structure', 'variety'],
+			['structure', 'updatedAt', 'createdAt'],
+			['repeat'],
+			['series', 'action'],
+			['cultivation', 'action']
+		]);
+
+	}
+
+	public function getDefaultValue(string $property) {
+
+		switch($property) {
+
+			case 'methods' :
+				return [];
+
+			case 'tools' :
+				return [];
+
+			case 'products' :
+				return [];
+
+			case 'plannedUsers' :
+				return [];
+
+			case 'createdAt' :
+				return new \Sql('NOW()');
+
+			case 'createdBy' :
+				return \user\ConnectionLib::getOnline();
+
+			default :
+				return parent::getDefaultValue($property);
+
+		}
+
+	}
+
+	public function encode(string $property, $value) {
+
+		switch($property) {
+
+			case 'methods' :
+				return $value === NULL ? NULL : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+
+			case 'tools' :
+				return $value === NULL ? NULL : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+
+			case 'products' :
+				return $value === NULL ? NULL : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+
+			case 'harvestUnit' :
+				return ($value === NULL) ? NULL : (string)$value;
+
+			case 'fertilizer' :
+				return $value === NULL ? NULL : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+
+			case 'treatment' :
+				return $value === NULL ? NULL : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+
+			case 'plannedUsers' :
+				return $value === NULL ? NULL : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION);
+
+			case 'status' :
+				return ($value === NULL) ? NULL : (string)$value;
+
+			default :
+				return parent::encode($property, $value);
+
+		}
+
+	}
+
+	public function decode(string $property, $value) {
+
+		switch($property) {
+
+			case 'methods' :
+				return $value === NULL ? NULL : json_decode($value, TRUE);
+
+			case 'tools' :
+				return $value === NULL ? NULL : json_decode($value, TRUE);
+
+			case 'products' :
+				return $value === NULL ? NULL : json_decode($value, TRUE);
+
+			case 'fertilizer' :
+				return $value === NULL ? NULL : json_decode($value, TRUE);
+
+			case 'treatment' :
+				return $value === NULL ? NULL : json_decode($value, TRUE);
+
+			case 'plannedUsers' :
+				return $value === NULL ? NULL : json_decode($value, TRUE);
+
+			default :
+				return parent::decode($property, $value);
+
+		}
+
+	}
+
+	public function select(...$fields): TaskModel {
+		return parent::select(...$fields);
+	}
+
+	public function where(...$data): TaskModel {
+		return parent::where(...$data);
+	}
+
+	public function whereId(...$data): TaskModel {
+		return $this->where('id', ...$data);
+	}
+
+	public function whereStructure(...$data): TaskModel {
+		return $this->where('structure', ...$data);
+	}
+
+	public function whereSeason(...$data): TaskModel {
+		return $this->where('season', ...$data);
+	}
+
+	public function whereCultivation(...$data): TaskModel {
+		return $this->where('cultivation', ...$data);
+	}
+
+	public function whereSeries(...$data): TaskModel {
+		return $this->where('series', ...$data);
+	}
+
+	public function wherePlant(...$data): TaskModel {
+		return $this->where('plant', ...$data);
+	}
+
+	public function whereVariety(...$data): TaskModel {
+		return $this->where('variety', ...$data);
+	}
+
+	public function whereAction(...$data): TaskModel {
+		return $this->where('action', ...$data);
+	}
+
+	public function whereMethods(...$data): TaskModel {
+		return $this->where('methods', ...$data);
+	}
+
+	public function whereTools(...$data): TaskModel {
+		return $this->where('tools', ...$data);
+	}
+
+	public function whereProducts(...$data): TaskModel {
+		return $this->where('products', ...$data);
+	}
+
+	public function whereCategory(...$data): TaskModel {
+		return $this->where('category', ...$data);
+	}
+
+	public function whereDescription(...$data): TaskModel {
+		return $this->where('description', ...$data);
+	}
+
+	public function whereTime(...$data): TaskModel {
+		return $this->where('time', ...$data);
+	}
+
+	public function whereTimeExpected(...$data): TaskModel {
+		return $this->where('timeExpected', ...$data);
+	}
+
+	public function whereHarvest(...$data): TaskModel {
+		return $this->where('harvest', ...$data);
+	}
+
+	public function whereHarvestUnit(...$data): TaskModel {
+		return $this->where('harvestUnit', ...$data);
+	}
+
+	public function whereHarvestSize(...$data): TaskModel {
+		return $this->where('harvestSize', ...$data);
+	}
+
+	public function whereFertilizer(...$data): TaskModel {
+		return $this->where('fertilizer', ...$data);
+	}
+
+	public function whereTreatment(...$data): TaskModel {
+		return $this->where('treatment', ...$data);
+	}
+
+	public function whereTreatmentStart(...$data): TaskModel {
+		return $this->where('treatmentStart', ...$data);
+	}
+
+	public function whereTreatmentStop(...$data): TaskModel {
+		return $this->where('treatmentStop', ...$data);
+	}
+
+	public function whereTreatmentReentry(...$data): TaskModel {
+		return $this->where('treatmentReentry', ...$data);
+	}
+
+	public function whereTreatmentBbch(...$data): TaskModel {
+		return $this->where('treatmentBbch', ...$data);
+	}
+
+	public function wherePlannedWeek(...$data): TaskModel {
+		return $this->where('plannedWeek', ...$data);
+	}
+
+	public function wherePlannedDate(...$data): TaskModel {
+		return $this->where('plannedDate', ...$data);
+	}
+
+	public function wherePlannedUsers(...$data): TaskModel {
+		return $this->where('plannedUsers', ...$data);
+	}
+
+	public function wherePosition(...$data): TaskModel {
+		return $this->where('position', ...$data);
+	}
+
+	public function whereDoneWeek(...$data): TaskModel {
+		return $this->where('doneWeek', ...$data);
+	}
+
+	public function whereDoneDate(...$data): TaskModel {
+		return $this->where('doneDate', ...$data);
+	}
+
+	public function whereTimesheetStart(...$data): TaskModel {
+		return $this->where('timesheetStart', ...$data);
+	}
+
+	public function whereTimesheetStop(...$data): TaskModel {
+		return $this->where('timesheetStop', ...$data);
+	}
+
+	public function whereRepeat(...$data): TaskModel {
+		return $this->where('repeat', ...$data);
+	}
+
+	public function whereCreatedAt(...$data): TaskModel {
+		return $this->where('createdAt', ...$data);
+	}
+
+	public function whereCreatedBy(...$data): TaskModel {
+		return $this->where('createdBy', ...$data);
+	}
+
+	public function whereUpdatedAt(...$data): TaskModel {
+		return $this->where('updatedAt', ...$data);
+	}
+
+	public function whereStatus(...$data): TaskModel {
+		return $this->where('status', ...$data);
+	}
+
+
+}
+
+
+abstract class TaskCrud extends \ModuleCrud {
+
+ private static array $cache = [];
+ private static ?int $affected = NULL;
+
+	public static function getById(mixed $id, array $properties = []): Task {
+
+		$e = new Task();
+
+		if(empty($id)) {
+			Task::model()->reset();
+			return $e;
+		}
+
+		if($properties === []) {
+			$properties = Task::getSelection();
+		}
+
+		if(Task::model()
+			->select($properties)
+			->whereId($id)
+			->get($e) === FALSE) {
+				$e->setGhost($id);
+		}
+
+		return $e;
+
+	}
+
+	public static function getByIds(mixed $ids, array $properties = [], mixed $sort = NULL, mixed $index = NULL): \Collection {
+
+		if(empty($ids)) {
+			return new \Collection();
+		}
+
+		if($properties === []) {
+			$properties = Task::getSelection();
+		}
+
+		if($sort !== NULL) {
+			Task::model()->sort($sort);
+		}
+
+		return Task::model()
+			->select($properties)
+			->whereId('IN', $ids)
+			->getCollection(NULL, NULL, $index);
+
+	}
+
+	public static function getCache(mixed $key, \Closure $callback): mixed {
+		self::$cache[$key] ??= $callback();
+		return self::$cache[$key];
+	}
+
+	public static function getAffected(): ?int {
+		return self::$affected;
+	}
+
+	public static function getNewElement(array $properties = []): Task {
+
+		return new Task($properties);
+
+	}
+
+	public static function create(Task $e): void {
+
+		Task::model()->insert($e);
+
+	}
+
+	public static function update(Task $e, array $properties): void {
+
+		$e->expects(['id']);
+
+		self::$affected = Task::model()
+			->select($properties)
+			->update($e);
+
+	}
+
+	public static function updateCollection(\Collection $c, Task $e, array $properties): void {
+
+		self::$affected = Task::model()
+			->select($properties)
+			->whereId('IN', $c)
+			->update($e->extracts($properties));
+
+	}
+
+	public static function delete(Task $e): void {
+
+		$e->expects(['id']);
+
+		self::$affected = Task::model()->delete($e);
+
+	}
+
+}
+
+
+class TaskPage extends \ModulePage {
+
+	protected string $module = 'series\Task';
+
+	public function __construct(
+	   ?\Closure $start = NULL,
+	   \Closure|array|null $propertiesCreate = NULL,
+	   \Closure|array|null $propertiesUpdate = NULL
+	) {
+		parent::__construct(
+		   $start,
+		   $propertiesCreate ?? TaskLib::getPropertiesCreate(),
+		   $propertiesUpdate ?? TaskLib::getPropertiesUpdate()
+		);
+	}
+
+}
+?>

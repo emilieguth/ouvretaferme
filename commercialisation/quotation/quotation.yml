@@ -1,0 +1,618 @@
+# Une collecte de prix d'un réseau, ouverte à la main jusqu'à une date de fin, sur un périmètre
+# et une à n filières.
+#
+# Ouverte tant que `endsAt` >= aujourd'hui et que `closedAt` est nul : la fin se fait toute seule le
+# soir de `endsAt`, ou à la main avant. `closedAt` est un datetime et non une date, parce que la
+# fenêtre qui compte les réponses le prend pour borne haute et doit garder celles du jour même.
+#
+# Plusieurs collectes d'un même réseau coexistent, et ne se chaînent pas entre elles. Une réponse
+# sans compte se rattache à la collecte dont elle a ouvert l'adresse, et à elle seule
+# (CollectResponse). Une ferme membre confirme ses prix depuis chez elle, pour tous ses réseaux à
+# la fois : elle compte dans chaque collecte dont la fenêtre `createdAt`..fin, en jours, couvre sa
+# confirmation, donc dans deux collectes qui se suivent le même jour.
+#
+# `answered` et `total` sont écrits par le cron du lendemain de la fin, et restent NULL jusque-là.
+# Aucun ne se recalcule après coup, parce que la population d'un réseau change et que
+# ResponseLib::delete() efface les prix d'une réponse. Seule l'exclusion d'une ferme avant l'envoi du
+# relevé les recompte, avec ses prix (`CollectLib::exclude()`).
+#
+# Le périmètre est l'intersection des trois listes qu'il porte : les sous-groupes (CollectSection),
+# les départements (`departments`) et les filières (CollectSector). Une liste vide ne filtre pas. Le
+# mode de production (`organic`) le borne en plus.
+# Les départements ne sont pas une entité, ils se déduisent du code postal
+# (`QuotationSetting::getDepartment()`), d'où le json là où les deux autres sont des tables filles.
+Collect:
+  id: serial32
+  community: structure\Structure
+  name: text8(1, 100) @collate(general)
+  description: ?text16(1, 1000)
+  # Ce qui nomme la collecte dans son adresse publique, `/reseau/{fqn}/releves-de-prix/{hash}`.
+  # Unique dans le réseau et non dans la table : l'adresse porte déjà le réseau. Jamais nul, une
+  # collecte sans adresse n'aurait pas de quoi nommer ce que la ferme est en train de renseigner.
+  hash: textFixed(5, 5) @charset(ascii)
+  # L'ancien identifiant du lien, que portent les e-mails partis avant le hash. Il ne sert plus
+  # qu'à les reconnaitre, et une collecte ouverte depuis n'en a pas.
+  token: ?textFixed(30, 30) @charset(ascii)
+  departments: json = PHP([])
+  # Les fermes que vise la collecte selon leur mode de production : toutes, ou en bio seulement,
+  # conversion comprise comme dans les relevés (`ReferenceLib::getOrganic()`). Une ferme sans
+  # production active, ou une réponse sans mode déclaré, n'est pas en bio. Il borne les fermes du
+  # réseau comme celles de la mercuriale générale que le relevé inclut. Posé à l'ouverture et jamais
+  # changé ensuite, comme le reste du périmètre : la fin de la collecte arrête ses fermes sur lui.
+  organic: enum(ALL, YES) = ALL
+  endsAt: date
+  closedAt: ?datetime
+  # La fin de la collecte, quand ses fermes membres ont été arrêtées dans CollectStructure : à
+  # la clôture, ou par le gel de la nuit pour une collecte finie à sa date. NULL tant qu'elle court.
+  arrestedAt: ?datetime
+  requestedAt: ?datetime
+  # L'envoi du relevé aux fermes, qui ne se fait qu'une fois la collecte terminée. Elle ferme
+  # aussi le mot : une fois parti, il ne se corrige plus, le message et le PDF l'emportant.
+  reportedAt: ?datetime
+  word: ?text16(1, 2048)
+  wordAt: ?datetime
+  wordBy: ?user\User
+  answered: ?int32(0, null)
+  # Parmi `answered`, les fermes dont seul le suivi automatique a confirmé les prix pendant la collecte.
+  answeredAutomatic: ?int32(0, null)
+  total: ?int32(0, null)
+  # Posé par le gel quand il écrit une ligne par zone et par mode. Un gel plus ancien ne portait que
+  # le réseau tous modes confondus, et une grille réduite à cette case ne le distingue pas d'un gel
+  # récent où aucun département ni aucun mode n'atteint le seuil.
+  pricesByZone: bool = FALSE
+  # Le relevé inclut-il les fermes hors réseau, du mode de production que vise la collecte
+  # (`organic`). Copié du réseau par le gel avec les autres réglages quand ils n'ont pas été posés
+  # avant, puis changé pour cette collecte seule, sans report sur le réseau. NULL pour une collecte
+  # gelée sans la variante hors réseau, qui n'a rien à choisir.
+  outside: ?bool
+  # Les fermes hors réseau que la variante qui les inclut compte, posé par le gel.
+  outsideStructures: ?int32(0, null)
+  # Les réglages du relevé de cette collecte. Copiés du réseau par le gel quand ils n'ont pas été posés
+  # avant, puis modifiables jusqu'à l'envoi : le réseau ne règle que les valeurs de départ. Les cinq
+  # s'écrivent ensemble, et `minimum` à NULL sur une collecte gelée dit qu'elle l'a été avant que ses
+  # réponses ne soient conservées : son relevé ne se reconstruit pas. Bornes de `structure\Community`.
+  minimum: ?int8(5, 50)
+  trimLow: ?int8(0, 49)
+  trimHigh: ?int8(0, 49)
+  ratioHigh: ?decimal(4, 2, 2.0, null)
+  ratioLow: ?decimal(4, 2, 2.0, null)
+  # La dernière construction du relevé, par le gel ou par une reconstruction.
+  builtAt: ?datetime
+  rebuilt: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["community", "endsAt"],
+    ["answered", "endsAt"]
+  ]
+  UNIQUE: [
+    ["token"],
+    ["community", "hash"]
+  ]
+
+# Le nombre de producteurs d'une zone d'une collecte, compté par le gel avec ses prix : le premier chiffre
+# de son relevé en PDF. Écrit avec les prix de la même variante, parce que l'envoi du relevé efface les
+# réponses hors réseau qui le fondent.
+CollectArea:
+  id: serial32
+  collect: quotation\Collect
+  outside: bool = FALSE
+  # La forme de `CollectPrice.area` : le réseau, un de ses départements ou une de ses régions.
+  area: text8(2, 12) @collate(general)
+  # Par circuit et les deux ensemble : une ferme qui vend sur les deux circuits ne compte qu'une fois.
+  respondents: int16(0, null) = 0
+  respondentsPrivate: int16(0, null) = 0
+  respondentsPro: int16(0, null) = 0
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["collect", "outside", "area"]
+  ]
+
+# Les réponses qui fondent le relevé d'une collecte, copiées de `ReferenceDaily` par le gel après le
+# périmètre de la collecte, fermes hors réseau comprises (niveau DEPARTMENT). Conservées sans limite :
+# le relevé se reconstruit sur elles une fois le détail du jour purgé (`ReferenceLib::DAILY_RETENTION`).
+# Les colonnes sont celles de `ReferenceDaily`, pour que le calcul lise une seule forme.
+CollectDaily:
+  id: serial32
+  collect: quotation\Collect
+  structure: ?structure\Structure
+  response: ?quotation\Response
+  quotation: quotation\Quotation
+  type: enum(PRIVATE, PRO)
+  level: enum(COMMUNITY, COMMUNITY_DEPARTMENT, DEPARTMENT)
+  area: text8(2, 12) @collate(general)
+  organic: ?enum(YES, NO)
+  active: bool = FALSE
+  productPrice: decimal(10, 2, 0.0, null)
+  createdAt: datetime = SPECIAL(now)
+  # Deux clés jumelles, pour la raison écrite sur `ReferenceDaily`. Elles commencent par `collect`,
+  # qui est le seul filtre de lecture : elles servent d'index.
+  UNIQUE: [
+    ["collect", "structure", "quotation", "type", "level", "area"],
+    ["collect", "response", "quotation", "type", "level", "area"]
+  ]
+
+# Les prix d'une collecte, figés le lendemain de sa fin par `CollectLib::freezeCollect()`.
+# Une ligne d'arrêté ne porte aucune liste de contributeurs, et le détail qui la porte
+# (`ReferenceDaily`) est purgé au bout de `ReferenceLib::DAILY_RETENTION` jours : sans ce gel, le
+# périmètre d'une collecte close ne serait plus applicable à ses prix, et la page en afficherait
+# d'autres sans que rien ne le signale. Les noms de colonnes sont ceux de `Reference`, pour que le
+# calcul en direct et la lecture gelée rendent la même forme.
+CollectPrice:
+  id: serial32
+  collect: quotation\Collect
+  quotation: quotation\Quotation
+  type: enum(PRIVATE, PRO)
+  # Le réseau (`<id>`), l'un de ses départements (`<id>-<code>`), la forme de `Reference.area`, ou
+  # l'une de ses régions (`<id>-<région>`, quand il en couvre au moins deux), avec un mode de
+  # production : l'onglet Régions et le relevé en PDF d'une collecte se lisent sur ce gel. Deux
+  # colonnes non nulles, parce que MySQL tient deux NULL pour distincts et qu'une clé unique sur une
+  # colonne nullable ne protégerait plus rien.
+  area: text8(2, 12) @collate(general)
+  organic: enum(ALL, YES, NO) = ALL
+  # La variante du gel : sans (FALSE) ou avec (TRUE) les fermes hors réseau. Les deux sont figées
+  # ensemble, pour que le choix reste possible après la purge du détail qui les calcule.
+  outside: bool = FALSE
+  productPrice: decimal(10, 2, 0.0, null)
+  productMedian: ?decimal(10, 2, 0.0, null)
+  productStructures: int16(0, null) = 0
+  productLow: ?decimal(10, 2, 0.0, null)
+  productHigh: ?decimal(10, 2, 0.0, null)
+  # Le plus bas et le plus haut prix de la série, avant le ratio et l'écrêtage, que seul
+  # l'administrateur du réseau lit : chacun est le prix d'une seule ferme, ce que l'écrêtage sert
+  # aussi à taire. Écrits avec la ligne, parce que l'envoi du relevé efface les réponses hors réseau
+  # qui les fondent. NULL pour une ligne gelée avant eux.
+  productLowest: ?decimal(10, 2, 0.0, null)
+  productHighest: ?decimal(10, 2, 0.0, null)
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["collect", "outside", "quotation", "type", "area", "organic"]
+  ]
+
+# Les réponses sans compte envoyées dans une collecte, une ligne par réponse, dont `answeredAt`
+# date le dernier envoi. Ni `Response` ni `Suggestion` ne peuvent porter ce lien : une réponse sert
+# toutes les collectes de son réseau, et chaque envoi ferme puis recrée ses prix, si bien qu'une
+# ligne de prix ne garde pas la trace d'un envoi fait dans une autre collecte.
+# Une ligne `excluded` dit au contraire que le réseau a exclu la réponse des relevés de cette collecte :
+# elle n'y est plus attendue ni comptée, et ses prix n'entrent pas dans les siens. Posée sans envoi,
+# elle prend pour `answeredAt` la dernière saisie de la réponse, qu'aucun écran ne lit plus.
+CollectResponse:
+  id: serial32
+  collect: quotation\Collect
+  response: quotation\Response
+  answeredAt: datetime
+  excluded: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["response"]
+  ]
+  UNIQUE: [
+    ["collect", "response"]
+  ]
+
+# Les sous-groupes d'un périmètre de collecte. Un sous-groupe range des utilisateurs
+# (`structure\Section.users`) : la ferme est atteinte par ceux qui l'ont apportée au réseau.
+CollectSection:
+  id: serial32
+  collect: quotation\Collect
+  section: structure\Section
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["section"]
+  ]
+  UNIQUE: [
+    ["collect", "section"]
+  ]
+
+# Les filières d'une collecte. Aucune ligne veut dire toutes les filières du réseau.
+CollectSector:
+  id: serial32
+  collect: quotation\Collect
+  sector: quotation\Sector
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["sector"]
+  ]
+  UNIQUE: [
+    ["collect", "sector"]
+  ]
+
+# Les fermes membres du périmètre d'une collecte à sa fin, avec leur confirmation : un retrait
+# du groupe ensuite ne retire ni la ferme, ni sa réponse, ni ses prix.
+# Une ligne `excluded` dit au contraire que le réseau a exclu la ferme des relevés de cette collecte, à
+# tout moment avant l'envoi du relevé : elle n'y est plus attendue ni comptée, ses prix n'entrent pas
+# dans les siens, et la fin de la collecte ne la retient pas. Seules les lignes sans `excluded` sont
+# les fermes retenues, et la présence d'une ligne ne dit pas que la collecte est arrêtée (`arrestedAt`).
+CollectStructure:
+  id: serial32
+  collect: quotation\Collect
+  structure: structure\Structure
+  # La dernière saisie de la ferme pendant la collecte, ou la dernière confirmation du suivi
+  # automatique quand elle n'a rien saisi, et `automatic` le dit. NULL sur une ferme exclue avant la fin.
+  answeredAt: ?date
+  automatic: bool = FALSE
+  excluded: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [ ["structure"] ]
+  UNIQUE: [ ["collect", "structure"] ]
+
+# Un message écrit par un réseau à une adresse : la demande d'une collecte, une relance ou l'envoi du relevé.
+#
+# La clé est l'adresse et non la rangée écrite : une invitation relancée puis devenue
+# réponse garde son délai, et une ferme rattachée n'a pas de ligne dans ce package où
+# porter une date. Le délai lui-même est QuotationSetting::REMINDER_DELAY. `collect` est
+# NULL pour une relance d'un réseau qui n'a jamais ouvert de collecte, et toujours pour un envoi
+# du relevé, qui ne relève d'aucune collecte. `date` est l'arrêté envoyé : la date d'envoi ne le
+# dit pas, un envoi fait avant le calcul de la nuit partant avec l'arrêté de la veille.
+CommunityMail:
+  id: serial32
+  community: structure\Structure
+  collect: ?quotation\Collect
+  type: enum(REQUEST, REMINDER, REPORT, MESSAGE) # MESSAGE, un e-mail que le réseau écrit aux fermes cochées d'une collecte, sans lien de saisie, qui ne compte pas dans le délai des relances
+  email: email
+  date: ?date # L'arrêté envoyé pour un envoi du relevé, NULL pour une demande, une relance ou un message
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["community", "email", "createdAt"],
+    ["collect"],
+    ["community", "date"]
+  ]
+
+# Ce qu'un réseau règle pour lui seul sur une cotation qu'il propose : il l'éteint (`excluded`),
+# une des siennes comme une de la mercuriale générale, ou il donne à une cotation de la mercuriale
+# générale sa propre saison (`seasonMonths`, NULL quand il garde celle de `Quotation.seasonMonths`).
+# Une ligne qui n'éteint rien et ne porte aucune saison est retirée.
+CommunityQuotation:
+  id: serial32
+  community: structure\Structure
+  quotation: quotation\Quotation
+  excluded: bool = TRUE
+  seasonMonths: ?json
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["quotation"]
+  ]
+  UNIQUE: [
+    ["community", "quotation"]
+  ]
+
+CommunitySectorExclusion:
+  id: serial32
+  community: structure\Structure
+  sector: quotation\Sector
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["sector"]
+  ]
+  UNIQUE: [
+    ["community", "sector"]
+  ]
+
+Configuration:
+  id: serial32
+  structure: structure\Structure
+  quotationSectorsAt: ?datetime # Quand elle a répondu sur ses filières ; NULL tant qu'on ne lui a pas demandé — ne rien suivre est une réponse valable, et une table vide ne se distingue pas d'une absence de réponse
+  quotationAlert: ?enum(MONTHLY, BIMONTHLY, QUARTERLY) # Espacement entre deux envois des prix du moment ; NULL vaut absence de consentement, donc aucun envoi
+  quotationAlertAt: ?date # Date du dernier envoi ; NULL tant qu'aucun e-mail n'est parti
+  quotationConfirmTracking: bool = TRUE
+  UNIQUE: [
+    ["structure"]
+  ]
+
+Follow:
+  id: serial32
+  structure: structure\Structure
+  sector: quotation\Sector
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["sector"]
+  ]
+  UNIQUE: [
+    ["structure", "sector"]
+  ]
+
+Invitation:
+  id: serial32
+  # Le réseau qui appelle une de ses fermes à contribuer.
+  community: structure\Structure
+  email: email
+  # Le lien personnel de l'invitation, qui ouvre la saisie sans que la ferme ait à se
+  # nommer.
+  token: textFixed(30, 30) @charset(ascii)
+  respondedAt: ?datetime
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["community", "createdAt"]
+  ]
+  UNIQUE: [
+    ["token"]
+  ]
+
+Pause:
+  id: serial32
+  structure: structure\Structure
+  quotation: quotation\Quotation
+  # La date à partir de laquelle la pause vaut, et non celle du geste. Un arrêté se
+  # calcule avec REFERENCE_DELAY jours de retard : borner sur la création laisserait
+  # le prix partir deux jours de plus, et comparer un datetime à un Y-m-d perdrait
+  # en plus la journée du geste. La reprise supprime la ligne.
+  startsAt: date
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["quotation"]
+  ]
+  UNIQUE: [
+    ["structure", "quotation"]
+  ]
+
+Product:
+  id: serial32
+  structure: structure\Structure
+  product: product\Product
+  quotation: quotation\Quotation
+  # ACCEPTED compte dans le prix, SUGGESTED attend une réponse, REFUSED est une
+  # réponse. Un refus porte sa cotation : un produit écarté de « Tomate cerise »
+  # reste proposable sur « Tomate ». C'est aussi ce qui empêche de reproposer —
+  # toute ligne, quel que soit son statut, vaut « déjà tranché ».
+  status: enum(ACCEPTED, SUGGESTED, REFUSED) = ACCEPTED
+  # Le prix que ce produit vaut dans l'unité de la cotation, reconstitué chaque
+  # nuit depuis son tarif et ses prix en catalogue. Tient lieu de prix déclaré
+  # quand la structure n'a rien saisi. NULL quand le produit n'a pas été vendu
+  # récemment : un tarif que personne n'a payé n'est pas un prix de marché.
+  catalogPricePrivate: ?decimal(10, 2, 0.01, null)
+  catalogPricePro: ?decimal(10, 2, 0.01, null)
+  catalogPriceAt: ?date
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: ?datetime
+  INDEX: [
+    ["structure"],
+    ["quotation"]
+  ]
+  UNIQUE: [
+    ["product", "quotation"]
+  ]
+
+Quotation:
+  id: serial32
+  community: ?structure\Structure # NULL pour le référentiel de base, sinon le groupe qui l'a ajoutée
+  sector: quotation\Sector
+  plant: ?reference\Plant
+  name: text8(1, 100) @collate(general)
+  unit: product\Unit
+  aliases: json = PHP([])
+  seasonMonths: json = PHP([])
+  position: int16(0, null) = 0
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: ?datetime
+  INDEX: [
+    ["sector"],
+    ["community"]
+  ]
+  UNIQUE: [
+    ["community", "sector", "plant", "name", "unit"]
+  ]
+
+Reference:
+  id: serial32
+  date: date
+  quotation: quotation\Quotation
+  type: enum(PRIVATE, PRO)
+  level: enum(COUNTRY, REGION, DEPARTMENT, COMMUNITY, COMMUNITY_DEPARTMENT)
+  area: text8(2, 12) @collate(general)
+  organic: enum(ALL, YES, NO) = ALL
+  price: decimal(10, 2, 0.0, null)
+  productPrice: ?decimal(10, 2, 0.0, null)
+  productStructures: int16(0, null) = 0
+  productMedian: ?decimal(10, 2, 0.0, null)
+  productLow: ?decimal(10, 2, 0.0, null)
+  productHigh: ?decimal(10, 2, 0.0, null)
+  itemPrice: ?decimal(10, 2, 0.0, null)
+  itemQuantity: ?decimal(12, 2, 0.0, null)
+  itemStructures: int16(0, null) = 0
+  itemMedian: ?decimal(10, 2, 0.0, null)
+  itemLow: ?decimal(10, 2, 0.0, null)
+  itemHigh: ?decimal(10, 2, 0.0, null)
+  forecastPrice: ?decimal(10, 2, 0.0, null)
+  forecastStructures: int16(0, null) = 0
+  forecastMedian: ?decimal(10, 2, 0.0, null)
+  forecastLow: ?decimal(10, 2, 0.0, null)
+  forecastHigh: ?decimal(10, 2, 0.0, null)
+  structures: int16(0, null)
+  productAge: ?int16(0, null)
+  confidence: int8(0, 100) = 0
+  createdAt: datetime = SPECIAL(now)
+  # Le second index sert la lecture par zone : quatre égalités, puis le groupement
+  # par cotation et le MAX(date). Il fait tomber le repli hors-saison de 6 500 à
+  # 200 ms. Il ne descend pas plus bas et ce n'est pas l'optimiseur : text8 produit
+  # un varchar(255), le générateur indexe donc `area` sur ses 12 premiers caractères,
+  # un index de préfixe n'est jamais couvrant, et sans couverture MySQL refuse le
+  # loose index scan. Vrai de tout index sur un text8, ici comme ailleurs.
+  # Ces 12 caractères bornent aussi la zone d'un département de réseau
+  # (`<groupe>-<département>`) : elle déborde à partir d'un identifiant de groupe à neuf
+  # chiffres, et le script quotationCommunityDepartmentAi refuse alors d'écrire.
+  INDEX: [
+    ["quotation", "type", "area", "organic", "date"],
+    ["area", "level", "type", "organic", "quotation", "date"]
+  ]
+  UNIQUE: [
+    ["date", "quotation", "type", "area", "organic"]
+  ]
+
+ReferenceDaily:
+  id: serial32
+  date: date
+  # Qui alimente cette ligne : une ferme, ou une réponse sans compte adressée à un
+  # réseau. L'une des deux et une seule ; le XOR est tenu par ReferenceLib::buildDaily(),
+  # cette table s'écrivant par insertion de collection et jamais par build().
+  structure: ?structure\Structure
+  response: ?quotation\Response
+  quotation: quotation\Quotation
+  type: enum(PRIVATE, PRO)
+  level: enum(COUNTRY, REGION, DEPARTMENT, COMMUNITY, COMMUNITY_DEPARTMENT)
+  # Douze caractères comme Reference.area, borne que ses index imposent aux trois tables : la raison y est écrite.
+  area: text8(2, 12) @collate(general)
+  organic: ?enum(YES, NO)
+  membership: bool = FALSE
+  active: bool = FALSE
+  productPrice: ?decimal(10, 2, 0.0, null)
+  itemPrice: ?decimal(10, 2, 0.0, null)
+  itemQuantity: ?decimal(12, 2, 0.0, null)
+  forecastPrice: ?decimal(10, 2, 0.0, null)
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["date"],
+    ["date", "quotation", "type", "area"]
+  ]
+  # Deux clés jumelles et non une élargie : MySQL tient deux NULL pour distincts, si
+  # bien qu'ajouter `response` à la première la désarmerait pour toutes les lignes de
+  # structure. Chacune arme la moitié qui porte sa colonne remplie.
+  UNIQUE: [
+    ["date", "structure", "quotation", "type", "level", "area"],
+    ["date", "response", "quotation", "type", "level", "area"]
+  ]
+
+# Qui alimente un arrêté, une ligne par structure, circuit et zone.
+#
+# Dérivée de ReferenceDaily au moment de l'arrêté et jamais recalculée depuis :
+# c'est l'assise du nombre de répondants, que les écrans lisaient sur le détail
+# par structure, soit 75 000 lignes à parcourir par arrêté, trois fois par page.
+# Ici, 2 500 lignes par arrêté, et la table survit à la purge du détail.
+#
+# `quotations` porte la liste des cotations où la structure a un prix publiable,
+# pour compter les répondants d'un tableau filtré sans repasser par le détail.
+Respondent:
+  id: serial32
+  date: date
+  # Même paire que sur ReferenceDaily, et même XOR, tenu ici par
+  # ReferenceLib::buildRespondents(). ⚠️ Cette table-ci n'est atteinte par aucune
+  # purge : une ligne y survit à l'arrêté qui l'a posée, ce qui interdit de supprimer
+  # une réponse en base et fonde la désactivation.
+  structure: ?structure\Structure
+  response: ?quotation\Response
+  type: enum(PRIVATE, PRO)
+  level: enum(COUNTRY, REGION, DEPARTMENT, COMMUNITY, COMMUNITY_DEPARTMENT)
+  # Douze caractères comme Reference.area, borne que ses index imposent aux trois tables : la raison y est écrite.
+  area: text8(2, 12) @collate(general)
+  organic: ?enum(YES, NO)
+  quotations: json
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["date", "level", "area"]
+  ]
+  UNIQUE: [
+    ["date", "structure", "type", "level", "area"],
+    ["date", "response", "type", "level", "area"]
+  ]
+
+# Des prix saisis sans compte, sur la page publique d'un réseau.
+#
+# Une réponse n'est pas une ferme : elle appartient au réseau, n'a ni zone ni
+# consentement, et ses prix n'alimentent que les relevés de ce réseau. Deux réponses
+# qui portent la même adresse e-mail restent deux lignes, aucun dédoublonnage n'étant fait.
+Response:
+  id: serial32
+  community: structure\Structure
+  # Le lien personnel qui a amené cette réponse, NULL quand elle vient du lien ouvert
+  # du réseau. La clé UNIQUE le ramène toujours sur la même ligne, réactivée plutôt
+  # que doublée.
+  invitation: ?quotation\Invitation
+  name: text8(1, 100) @collate(general)
+  # L'adresse qui reçoit le lien de retour à chaque envoi, et celle de la relance.
+  email: email
+  legalPostcode: text8(1, null)
+  legalCountry: ?user\Country
+  organic: ?enum(YES, NO)
+  token: textFixed(30, 30) @charset(ascii)
+  # Retirée et non supprimée : les arrêtés déjà publiés portent ses prix par
+  # quotationRespondent, que la purge du détail n'atteint pas.
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: ?datetime
+  INDEX: [
+    ["community", "createdAt"]
+  ]
+  UNIQUE: [
+    ["token"],
+    ["invitation"]
+  ]
+
+Sector:
+  id: serial32
+  community: ?structure\Structure # NULL pour une filière de Ouvretaferme, sinon le groupe qui l'a ajoutée
+  # La valeur d'enum d'origine, gardée comme clé stable des six filières de
+  # Ouvretaferme : deux endroits du code nomment encore NURSERY en dur, et le
+  # semis comme le test-sentinelle s'y raccrochent. NULL sur une filière de groupe.
+  sector: ?enum(VEGETABLE, FRUIT, SMALL_FRUIT, AROMATIC, NURSERY, MUSHROOM)
+  name: text8(1, 100) @collate(general)
+  # L'atelier de production que la filière suppose, posé sur les six partagées et
+  # NULL sur celles d'un groupe : le tunnel public l'ouvre à la ferme qui coche la
+  # filière, et un groupe n'ouvre aucun atelier.
+  production: ?text8
+  position: int16(0, null) = 0
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["community"]
+  ]
+  # Deux clés pour qu'aucune ligne ne soit sans garde : la première est armée sur
+  # les six partagées et inerte sur celles d'un groupe (sector NULL), la seconde
+  # l'inverse. Elles interdisent aussi qu'un groupe s'approprie une filière de
+  # Ouvretaferme.
+  UNIQUE: [
+    ["sector"],
+    ["community", "name"]
+  ]
+
+Submission:
+  id: serial32
+  structure: structure\Structure
+  quotation: ?quotation\Quotation
+  quotations: int16(0, null) = 0
+  prices: int16(0, null) = 0
+  confirmedAt: date = SPECIAL(now)
+  confirmedBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["structure", "confirmedAt"]
+  ]
+  UNIQUE: [
+    ["structure", "quotation", "confirmedAt"]
+  ]
+
+Suggestion:
+  id: serial32
+  # Qui déclare ce prix : une ferme, ou une réponse sans compte. L'une des deux et une
+  # seule ; le XOR est tenu par la surcharge de SuggestionLib::create(), ni l'une ni
+  # l'autre n'étant dans getPropertiesCreate().
+  structure: ?structure\Structure
+  response: ?quotation\Response
+  quotation: quotation\Quotation
+  type: enum(PRIVATE, PRO)
+  startsAt: date
+  endsAt: date
+  price: decimal(10, 2, 0.01, null)
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["quotation", "type", "startsAt", "endsAt"],
+    ["structure", "quotation", "type", "endsAt"],
+    ["response", "quotation", "type", "endsAt"],
+    ["endsAt"]
+  ]
+
+Tracking:
+  id: serial32
+  structure: structure\Structure
+  quotation: quotation\Quotation
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["quotation"]
+  ]
+  UNIQUE: [
+    ["structure", "quotation"]
+  ]

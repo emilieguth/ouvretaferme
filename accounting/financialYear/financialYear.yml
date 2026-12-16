@@ -1,0 +1,310 @@
+# La trace de ce que la clôture d'un exercice a constaté au point des FNP et
+# FAE : une ligne par pièce cochée (facture reçue, facture de vente, vente),
+# pour la part écrite, le reste dû d'une pièce réglée en partie. Ce n'est pas
+# la tenue à l'engagement. Elle vit et meurt avec le groupe d'écritures du
+# point ; une saisie à la main n'a pas de pièce, donc pas de trace.
+Accrual:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  type: enum(SUPPLIER, CUSTOMER)
+  invoicing: ?invoicing\Invoicing # Une seule des trois pièces est posée
+  invoice: ?selling\Invoice
+  sale: ?selling\Sale
+  amountExcludingVat: decimal(10, 2) # Part constatée, signée comme la pièce
+  vat: decimal(10, 2)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["financialYear"],
+    ["invoicing"],
+    ["invoice"],
+    ["sale"]
+  ]
+
+
+Archive:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  from: date
+  to: date
+  reason: enum(CLOSING, MANUAL) = MANUAL
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+
+
+ArchiveDocument:
+  id: serial32
+  archive: financialYear\Archive
+  sha256: textFixed(64, 64)
+  type: text8 # fec, plan, vatRates, assets + documents comptables
+  csv: text24
+
+
+Check:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  checkKey: text8 # La clé du point de clôture : 'bank', 'loan', 'assetBrut'...
+  signature: json # Ce qui a été vérifié, pour rouvrir le point si la situation change
+  checkedAt: datetime = SPECIAL(now)
+  checkedBy: user\User = SPECIAL(user)
+  UNIQUE: [
+    ["financialYear", "checkKey"]
+  ]
+
+
+Document:
+  financialYear: financialYear\FinancialYear
+  type: text8
+  generation: ?enum(WAITING, NOW, PROCESSING, FAIL, SUCCESS)
+  generationAt: ?datetime
+  content: ?financialYear\PdfContent
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["financialYear", "type"]
+  ]
+
+
+# Les pièces que l'utilisateur dépose sur un exercice : la feuille de comptage de l'inventaire,
+# demain le PV d'assemblée qui justifie l'affectation du résultat. Distinct de Document, qui est
+# un magasin de PDF générés par le logiciel. Le contenu est stocké tel quel, comme le fait
+# l'import FEC : ce ne sont pas des médias, aucun format n'est imposé.
+File:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  type: text8 # FileLib::TYPE_*
+  reference: text8 = '' # Ce que la pièce concerne quand le type ne suffit pas : le compte d'emprunt. Vide sinon
+  name: text8 # Nom d'origine du fichier, pour le rendre tel qu'il a été déposé
+  content: binary32
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["financialYear", "type", "reference"]
+  ]
+
+
+FinancialYear:
+  id: serial32
+  startDate: date
+  endDate: date
+  status: enum(OPEN, CLOSE) = OPEN
+  taxSystem: enum(MICRO_BA, MICRO_ENTREPRISE, BA_REEL_SIMPLIFIE, BA_REEL_NORMAL, REEL_SIMPLIFIE_GENERAL, REEL_NORMAL_GENERAL)
+  taxSystemConfirmedAt: ?datetime # Quand l'utilisateur a confirmé le régime au moment de sa liasse ; NULL tant qu'il ne l'a pas fait, remis à NULL quand le régime change
+  incomeTax: ?enum(IR, IS) # Impôt sur les bénéfices de l'exercice, au réel seulement ; NULL au micro, ou tant qu'il n'a pas été renseigné
+  ancillaryAttached: ?bool # Activité annexe rattachée au bénéfice agricole (article 75 du CGI), répondu dans la liasse par une entreprise individuelle ; NULL tant qu'elle n'a pas répondu, et toujours pour une société, où le rattachement se déduit des seuils
+  plan: enum(AGRICULTURAL, GENERAL, ASSOCIATION) = AGRICULTURAL
+  vatSystem: ?enum(REEL_NORMAL, REEL_SIMPLIFIE, SIMPLIFIE_AGRICOLE) # Régime de TVA de l'exercice, NULL tant qu'il n'a pas été confirmé
+  vatFrequency: ?enum(MONTHLY, QUARTERLY, ANNUALLY) # Fréquence de déclaration de l'exercice, NULL tant qu'elle n'a pas été confirmée
+  vatOptionDate: ?date # Notification de l'option pour les déclarations mensuelles au simplifié agricole : la première période va du 1er janvier de l'année de l'option à la fin de ce mois (BOI-TVA-SECT-80-30-60-20 § 130)
+  vatOptionFinancialYear: ?bool # Option pour la déclaration annuelle selon l'exercice au simplifié agricole (BOI-TVA-SECT-80-30-60-20 § 40, 140) ; NULL tant qu'elle n'est pas confirmée ; sans objet sur un exercice qui tient dans une année civile close au 31 décembre
+  accountingType: enum(CASH, ACCRUAL)
+  legalCategory: int16(1000, 9999) # Catégorie juridique (au sens INSEE) sur 4 chiffres
+  legalName: ?text8 # Raison sociale de la personne qui tient l'exercice, figée à la clôture ; la structure ne porte que celle du jour
+  siret: ?text8(1, null) # D'où le SIREN du nom du FEC et des envois. Rempli, les neuf colonnes de l'identité font foi pour l'exercice ; NULL, il lit la structure du jour (FinancialYearLib::getIdentity())
+  vatNumber: ?text8 # Numéro de TVA de la personne ; aucun document comptable ne le lit encore
+  legalStreet1: ?text8
+  legalStreet2: ?text8
+  legalPostcode: ?text8
+  legalCity: ?text8
+  legalCountry: ?user\Country
+  legalEmail: ?email # Imprimé au cadre A de la liasse et au cadre déclarant de la TVA
+  accountingMode: enum(ACCOUNTING, CASH_RECEIPTS)
+  associates: ?int8(0, null) # Nombre d'associés (GAEC), ou d'associés exploitants (EARL)
+  gaecFormat: ?enum(TOTAL, PARTIAL) # GAEC total ou partiel
+  selfConsumptionVat: ?enum(EXEMPTION, SELF_SUPPLY) # GAEC assujetti : dispense avec reversement de la TVA déduite, ou livraison à soi-même ; NULL tant qu'il n'a pas choisi, et hors GAEC
+  openDate: ?date # Quand le bilan d'ouverture a été réalisé
+  hasOpeningBalance: ?bool = FALSE # Si l'exercice a réellement été ouvert (avec un bilan et un report à nouveau)
+  allocationDate: ?date # Date du PV d'assemblée qui a décidé l'affectation du résultat de l'exercice précédent
+  closeDate: ?date # Quand le bilan de clôture a été réalisé
+  debtBeyondOneYear: ?decimal(10, 2, 0, null) # Part des dettes à plus d'un an à la clôture (ANC 2020-04, art. 121-2, note 1), saisie au bilan. NULL tant qu'elle n'est pas saisie
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user) # Nullable comme journal\Operation : un exercice peut naître d'un import en cron (R19-1)
+
+
+Import:
+  id: serial32
+  financialYear: ?financialYear\FinancialYear # Vide tant que l'exercice que couvrent les dates du fichier n'existe pas : il est créé au clic sur « Importer »
+  filename: text8
+  status: enum(CREATED, WAITING, IN_PROGRESS, FEEDBACK_REQUESTED, FEEDBACK_TO_TREAT, DONE, CANCELLED, REFUSED_INTERNAL, WITHDRAWN) = CREATED
+  financialYearStatus: ?enum(OPEN, CLOSED) = OPEN
+  errors: ?set(DATES)
+  delimiter: ?textFixed(1,1)
+  startDate: ?date # Première écriture du fichier, à-nouveaux exclus : un FEC peut ne couvrir qu'une partie de l'exercice
+  endDate: ?date # Dernière écriture du fichier
+  content: text32
+  rules: json = PHP([])
+  warningOpening: bool = FALSE
+  warningOpeningAction: ?bool # Que faire si warningOpening est TRUE ? NULL = on ne sait pas, TRUE = on force, FALSE = on annule
+  warningResume: bool = FALSE # Écart de reprise d'amortissement détecté (fiches d'immo vs à-nouveau 28x du FEC)
+  warningResumeAction: ?bool # Que faire si warningResume est TRUE ? NULL = on ne sait pas, TRUE = on force, FALSE = on annule
+  openingAction: ?enum(REPLACE, SKIP) # Choix de l'utilisateur sur les à-nouveaux du fichier quand l'exercice en porte déjà
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+
+
+# Les recettes d'une année civile que Ouvretaferme n'a pas, saisies une fois pour les seuils (R17). Un exercice qui couvre l'année l'emporte (B6-8).
+Income:
+  id: serial32
+  year: int16(2000, null)
+  incomeCategory: enum(AGRICULTURAL, COMMERCIAL_SALES, COMMERCIAL_FURNISHED, COMMERCIAL_FURNISHED_CLASSIFIED, COMMERCIAL_SERVICES, NON_COMMERCIAL)
+  amountExcludingVat: decimal(10, 2, 0.0, null)
+  amountIncludingVat: decimal(10, 2, 0.0, null)
+  amountTaxableIncludingVat: ?decimal(10, 2, 0.0, null) # Catégories annexes seulement, vide valant zéro : le numérateur du seuil de TVA (B6-A1)
+  amountSubsidy: ?decimal(10, 2, 0.0, null) # Activité agricole seulement : les aides et subventions (74 hors 747), comprises dans les deux montants
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  UNIQUE: [
+    ["year", "incomeCategory"]
+  ]
+
+
+Inventory:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  accountLabel: text8 # Le compte de stock inventorié (classe 3)
+  value: decimal(10, 2, 0, null) # Ce qui a été compté au dernier jour de l'exercice
+  variationAccountLabel: ?text8 # Le compte de variation qui fait face, 603x ou 713x : la racine par défaut, un sous-compte si la structure en tient
+  hash: ?textFixed(20, 20) @charset(ascii) # Les écritures produites par cette ligne, pour les remplacer sans toucher au reste du journal
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user) # Nullable comme journal\Operation, écrit dans le même geste : une ligne peut naître d'un script
+  UNIQUE: [
+    ["financialYear", "accountLabel"]
+  ]
+
+
+Pdf:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  name: text8(1, null)
+  used: int16(0, null) = 1
+  content: ?financialYear\PdfContent
+  crc32: ?int32(0, null)
+  type: text8
+  version: ?int16(0, null)
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["financialYear", "type"],
+    ["content"]
+  ]
+
+
+PdfContent:
+  id: serial32
+  hash: ?textFixed(20, 20) @charset(ascii)
+  createdAt: datetime = SPECIAL(now)
+
+
+# Ce que dit la pièce extérieure, quand le logiciel ne tient qu'un seul côté du rapprochement.
+#
+# La clôture confronte plusieurs de ses points à un papier que le logiciel n'a pas : l'avis d'appel
+# de la MSA pour les cotisations personnelles, le tableau d'amortissement de la banque pour le
+# capital restant dû. Le solde comptable, lui, se calcule. Une ligne porte donc l'autre côté, celui
+# que l'utilisateur lit sur sa pièce, et l'écart se déduit des deux.
+#
+# Une ligne par compte confronté : la MSA n'en a qu'un, un exercice peut porter neuf emprunts.
+Reconciliation:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  checkKey: text8 # Le point de clôture confronté, l'une des ReconciliationLib::CHECK_KEYS : 'social', 'loan', 'bank', 'vat', 'accrual', 'deferral', 'sale701'
+  accountLabel: text8 # Le compte dont le solde se confronte à la pièce
+  amount: ?decimal(10, 2, 0, null) # Ce que dit la pièce, positif, le sens venant du compte. Seul le solde d'un relevé bancaire peut être négatif, quand le compte est à découvert. NULL quand la ligne n'existe que pour porter une écriture
+  source: enum(MANUAL, EXTRACTED) = MANUAL # D'où vient le montant : saisi, ou lu dans la pièce déposée
+  hash: ?textFixed(20, 20) @charset(ascii) # Le groupe d'écritures que la régularisation de l'écart a produit
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["financialYear", "checkKey", "accountLabel"]
+  ]
+
+
+# L'affectation du résultat de l'exercice précédent, décidée par l'assemblée générale.
+#
+# Rattachée à l'exercice où vit l'écriture, c'est-à-dire N+1 : le résultat de N y arrive par le
+# bilan d'ouverture, et l'affectation l'en sort. La date de la décision est portée par l'exercice
+# (FinancialYear.allocationDate), il n'y a qu'une assemblée.
+#
+# Une ligne par destination — report à nouveau, réserves, compte courant d'un associé, compte de
+# l'exploitant — dont la somme doit égaler le résultat. Même forme qu'Inventory, qui tient une
+# ligne par compte de stock.
+ResultAllocation:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  accountLabel: text8 # Le compte qui reçoit sa part du résultat
+  amount: decimal(10, 2, 0, null) # Part affectée, toujours positive : le sens vient du résultat
+  hash: ?textFixed(20, 20) @charset(ascii) # Le groupe d'écritures que cette affectation a produit
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["financialYear", "accountLabel"]
+  ]
+  INDEX: [
+    ["hash"]
+  ]
+
+
+# La revue manuelle d'un exercice, question par question du référentiel de revue (ReviewLib::QUESTIONS).
+#
+# Une ligne existe dès que quelqu'un s'est prononcé sur une question, dans un sens ou dans l'autre.
+# Sans ligne, la question suit ce que disent les points de clôture qu'elle lit : « Ouvretaferme »
+# si le calcul la tranche, sinon « À vérifier ». Une ligne à verified = FALSE sur une question
+# que le calcul tranche la fait repasser à vérifier : c'est ainsi qu'une vérification de
+# Ouvretaferme se décoche, sans toucher à Check, qui reste la coche du point de clôture.
+Review:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  questionKey: text8 # La clé de la question dans le référentiel de revue, distincte du checkKey des points de clôture qu'elle lit
+  verified: bool # TRUE pour « Oui, vérifié », FALSE pour « Je n'ai pas vérifié »
+  comment: ?text16
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  updatedBy: user\User = SPECIAL(user) # Qui s'est prononcé en dernier, affiché avec la date
+  UNIQUE: [
+    ["financialYear", "questionKey"]
+  ]
+
+
+# La valeur de l'autoconsommation qu'une structure déclare, pour un client en autoconsommation, un taux
+# de TVA de ses ventes et une période (l'exercice, ou une période de déclaration de TVA). Saisie, jamais
+# déduite du prix de vente. Une ligne à 0 est une réponse : « rien à comptabiliser ». Sans ligne, la valeur
+# reste à saisir.
+SelfConsumption:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  customer: selling\Customer # Client déclaré en autoconsommation, base commune
+  vatRate: decimal(5, 2, 0, 100) # Taux des ventes du relevé que cette valeur couvre
+  periodEnd: date # Dernier jour de la période, date des écritures
+  value: decimal(10, 2, 0, null) # Hors taxe ; 0 admis après confirmation
+  hash: ?textFixed(20, 20) @charset(ascii) # Le groupe d'écritures passé ; NULL tant qu'il ne l'est pas
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["financialYear", "customer", "vatRate", "periodEnd"]
+  ]
+  INDEX: [
+    ["hash"]
+  ]
+
+
+# La TVA déduite rendue sur l'autoconsommation de l'exploitant et de sa famille, une fois par exercice.
+# En comptabilité, le groupe crédit 44552 que la ligne 0600 lit par ce hash. Au livre des recettes,
+# aucun groupe : le montant et sa date suffisent à la déclaration.
+SelfConsumptionReversal:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  status: enum(ENTERED, ALREADY_RETURNED) # Montant saisi, ou « J'ai déjà rendu cette TVA »
+  amount: ?decimal(10, 2, 0.01, null) # NULL quand la TVA a déjà été rendue
+  date: ?date # Date de l'écriture, et de la déclaration qui la reprend
+  hash: ?textFixed(20, 20) @charset(ascii) # NULL au livre des recettes, ou tant que rien n'est passé
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["financialYear"]
+  ]
+  INDEX: [
+    ["hash"]
+  ]

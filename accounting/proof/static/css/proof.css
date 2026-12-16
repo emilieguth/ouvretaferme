@@ -1,0 +1,582 @@
+/* La liste de « Mes justificatifs » : les colonnes de la util-table, que la carte du socle redistribue. Une piste par
+   colonne facultative, vide tant que sa classe ne la pose pas (comme `.amap-customers`) : la liste pose le statut et
+   laisse les autres vides (`ProofUi::getListClass()`).
+   Le nom est servi avant les colonnes qui suivent leur contenu, car une piste en fr ne reçoit que ce qu'elles laissent.
+   Il garde 17.75rem, un nom de 32 caractères, quand la liste a cette place en plus de 50rem, ce que prennent au plus
+   étroit les autres colonnes avec un montant à cinq chiffres ; en deçà, il prend ce qui reste, sans pousser la liste
+   hors de l'écran. */
+.proof-list {
+	--proof-list-check: ;
+	--proof-list-name: minmax(min(17.75rem, 100% - 50rem), 1.4fr);
+	--proof-list-state: ;
+	--proof-list-folder: ;
+	--proof-list-target: ;
+	grid-template-columns: var(--proof-list-check) auto var(--proof-list-name) var(--proof-list-state) auto auto auto var(--proof-list-folder) var(--proof-list-target) auto;
+}
+
+.proof-list-with-check {
+	--proof-list-check: auto;
+}
+
+.proof-list-with-state {
+	--proof-list-state: auto;
+}
+
+/* Le dossier prend sa largeur tant qu'il est court, et 14rem au plus : en auto, le nom d'un dossier libre, jusqu'à
+   50 caractères, prend sa place entière avant que la colonne du nom, en fr, ne reçoive ce qui reste, et la réduisait
+   à quelques pixels. 14rem garde entier le plus long dossier fixe, « Locations et crédit-bail », quand le nom a
+   déjà sa place ; sinon le dossier se coupe avant le nom. */
+.proof-list-with-folder {
+	--proof-list-folder: fit-content(14rem);
+}
+
+.proof-list-with-target {
+	--proof-list-target: minmax(0, 1fr);
+}
+
+.proof-list:not(.proof-list-with-state) .proof-list-state,
+.proof-list:not(.proof-list-with-folder) .proof-list-folder,
+.proof-list:not(.proof-list-with-target) .proof-list-target {
+	display: none;
+}
+
+/* Les dossiers s'empilent en deux colonnes : une carte dépliée sur ses fichiers ne laisse pas de trou
+   à côté d'elle, ce que ferait une grille dont chaque rangée prend la hauteur de sa plus haute carte.
+   L'écart sous chaque carte est porté par son enveloppe, la carte restant celle du design system. */
+#proof-folders {
+	columns: 2;
+	column-gap: var(--space-lg);
+}
+
+/* break-inside ne suffit pas : Chrome fragmente encore la carte qui ouvre une colonne, et le compteur
+   du titre y passait seul à la ligne. En bloc en ligne, la carte se met en page d'un seul tenant. */
+#proof-folders > .proof-folders-item {
+	display: inline-block;
+	vertical-align: top;
+	width: 100%;
+	break-inside: avoid;
+	padding-bottom: var(--space-lg);
+}
+
+@media not all and (min-width: 768px) {
+
+	#proof-folders {
+		columns: 1;
+	}
+
+	#proof-folders > .proof-folders-item {
+		padding-bottom: var(--space-md);
+	}
+
+}
+
+/* Un fichier glissé au-dessus d'une carte la marque comme la zone de dépôt qu'elle ouvre. */
+#proof-folders .proof-folder-over {
+	border-color: var(--accounting);
+	background-color: var(--background-even);
+}
+
+/* La colonne des montants se voile comme une colonne t-highlight des tables du livre journal, de
+   l'en-tête à la dernière ligne ; étiré par le voile, le montant se recentre dans sa ligne. */
+.proof-list {
+	--util-table-veil: var(--secondary-highlight);
+}
+
+/* Dans la table seulement, à partir de 768 px : dans la carte, le socle place le montant et l'état. */
+@media (min-width: 768px) {
+
+	.proof-list-amount {
+		align-content: center;
+	}
+
+	.proof-list-state {
+		text-align: center;
+	}
+
+}
+
+/* De 768 à 1599 px, la date de dépôt et le dossier quittent la table avec leurs pistes, et le nom garde 17.75rem tant
+   que la liste a 29rem pour le reste : les 50rem de la tête moins la date de dépôt, 7rem, et le dossier, 14rem au
+   plus. Avec eux, la table ne laisse au nom que 78 px à 768 px, trois caractères par ligne. La date de dépôt se lit sur
+   la fiche, et dans l'intertitre de son mois. */
+@media (min-width: 768px) {
+
+	@media not all and (min-width: 1600px) {
+
+		.proof-list .proof-list-date,
+		.proof-list .proof-list-folder {
+			display: none;
+		}
+
+		.proof-list {
+			--proof-list-name: minmax(min(17.75rem, 100% - 29rem), 1.4fr);
+			grid-template-columns: var(--proof-list-check) auto var(--proof-list-name) var(--proof-list-state) auto auto var(--proof-list-target) auto;
+		}
+
+	}
+
+}
+
+.proof-name {
+	overflow-wrap: anywhere;
+}
+
+/* La colonne Dossier de la liste, masquée quand aucun rang de la page n'est rangé (`ProofUi::getListTable()`) : ses
+   cellules restent, une réponse redessinant un rang sans savoir quelles colonnes sa liste montre. */
+#proof-list .proof-list-no-folder .proof-list-folder {
+	display: none;
+}
+
+
+/* L'étiquette d'un justificatif sur une opération porte le nom du fichier, souvent long : il se coupe
+   pour garder les étiquettes sur la ligne, et se lit en entier dans le titre de son menu. */
+.proof-tag {
+	max-width: 100%;
+}
+
+.proof-tag-name {
+	display: inline-block;
+	vertical-align: bottom;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Une seule mesure pour les deux noms coupés du package. Le nom d'un justificatif sur son étiquette, et le menu du
+   dossier dans la liste : un dossier libre a jusqu'à 50 caractères, et 14rem garde entier le plus long dossier fixe,
+   « Locations et crédit-bail », plutôt que de prendre la place du nom du justificatif. */
+.proof-tag-name,
+#proof-list .proof-list-folder-link.dropdown-toggle {
+	max-width: 14rem;
+}
+
+/* La colonne Dossier, en td-min-content, se règle sur la plus petite largeur de son menu, que l'ellipse ramènerait à
+   quelques lettres : le menu demande la largeur de son nom entier, dans la limite de 14rem. */
+#proof-list .proof-list-folder-link {
+	width: max-content;
+}
+
+/* Dans la carte, sous 768 px, le dossier d'un rang se lit sans s'ouvrir : le toucher de la carte ouvre la fiche, et
+   « Ranger dans » vit dans la barre de sélection et sur la fiche. La flèche du menu, que lime.css pose par
+   .dropdown-toggle:after, part avec. */
+@media not all and (min-width: 768px) {
+
+	#proof-list .proof-list-folder-link {
+		pointer-events: none;
+		color: inherit;
+	}
+
+	#proof-list .proof-list-folder-link::after {
+		display: none;
+	}
+
+}
+
+/* La colonne de la flamme et du panier ne prend de place que si un rang de la page en porte un. Elle se lit sur les
+   repères et non dans le PHP : la réponse d'un geste allume ou éteint une flamme sans redessiner la liste
+   (`ReconciliateUi::getRefresh()`), et le nœud de la flamme reste dans la cellule, vide. */
+#proof-list table:not(:has(> tbody > tr > .proof-list-suggestion > .proof-list-marks > :not(:empty))) .proof-list-suggestion {
+	display: none;
+}
+
+#proof-list .proof-list-marks {
+	display: flex;
+	gap: var(--space-xxs);
+}
+
+#proof-list .proof-list-marks > :empty {
+	display: none;
+}
+
+/* Dans la carte, sous 768 px, la cellule du nom s'efface pour que ses lignes deviennent des parts de la carte, comme
+   celle du client d'une facture (invoice.css) : le nom sur la première rangée, à côté du montant et de la flèche, ce
+   qui le suit sur la seconde, avec la date et le dossier. La flamme d'une suggestion se range entre le nom et le
+   montant, comme elle précède la date et le montant au bureau. */
+@media not all and (min-width: 768px) {
+
+	#proof-list .proof-list-subject {
+		display: contents;
+	}
+
+	/* Une carte sans flamme ni panier ne garde pas la cellule, que la carte n'efface que vide (`:empty`) */
+	#proof-list .proof-list-suggestion:not(:has(> .proof-list-marks > :not(:empty))) {
+		display: none;
+	}
+
+	#proof-list .proof-list-subject > * {
+		order: 5;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	#proof-list .proof-list-subject > .proof-list-name {
+		order: 1;
+		flex: 1 1 0;
+	}
+
+	#proof-list .proof-list-suggestion {
+		order: 2;
+	}
+
+	/* Les lignes du nom glissent avec les autres cellules de la carte ouverte (util-list-swiped), le décalage du socle
+	   ne se posant que sur les cellules. */
+	#proof-list tr.util-list-swiped > .proof-list-subject > * {
+		transform: translateX(var(--util-list-swipe-x, 0px));
+		transition: transform var(--duration-md) var(--ease-out);
+	}
+
+	#proof-list tr.util-list-dragging > .proof-list-subject > * {
+		transition: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		#proof-list tr.util-list-swiped > .proof-list-subject > * {
+			transition-duration: 0.01ms;
+		}
+
+	}
+
+}
+
+/* Les tables du rattachement, sur la fiche et dans le panneau d'une ligne. En table-layout fixed, les
+   colonnes ne dépendent plus de leur contenu : les trois onglets de la fiche gardent les mêmes
+   largeurs, et un libellé bancaire long se replie au lieu d'élargir la table. Les propositions de la
+   fiche prennent la même grille que la liste qui les suit, leurs colonnes tombant sous les siennes. */
+#proof-attach .proof-candidates,
+#panel-proof-attach .proof-candidates,
+#proof-proposed .proof-proposed-grid {
+	table-layout: fixed;
+	width: 100%;
+}
+
+/* Sans candidate, la fiche ne montre que la recherche. La table reste dans la page, une recherche
+   remplit son corps. */
+#proof-attach .proof-candidates:has(> tbody:empty) {
+	display: none;
+}
+
+/* La grille des opérations bancaires (`ProofUi::getCashflowTable()`) aligne sa ligne sur la ligne de base
+   de ses cellules : la pastille de confiance et le bouton, plus hauts qu'une ligne de texte, la feraient
+   descendre sous le montant, qui reste en haut de sa colonne voilée. */
+:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow) > .util-table-row > :is(.proof-cashflow-confidence, .proof-cashflow-reasons, .bank-cashflow-list-gear) {
+	align-self: start;
+}
+
+/* La pastille, plus haute qu'une ligne de texte, garderait sinon l'interligne du texte au-dessus
+   d'elle : elle se pose plus bas que le montant. */
+:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow) > .util-table-row > .proof-cashflow-confidence {
+	line-height: 1;
+}
+
+/* L'indice et ses cinq critères prennent la place de la saisie comptable de la liste des opérations
+   (`.bank-cashflow-list-grid`, bank/cashflow.css). Ces colonnes n'appartiennent qu'à la fiche, et à celle
+   d'une facture électronique qui les reprend (`InvoicingUi::getCashflowTable()`) : la grille se redéfinit
+   ici avec elles, plutôt que dans la liste qui ne les affiche jamais. Au téléphone, les
+   cinq critères partent et l'indice garde sa colonne, plus bas, ou suit les repères de la carte. */
+@media (min-width: 768px) {
+
+	:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow) {
+		grid-template-columns:
+			[date] auto
+			[state] auto
+			[memo] minmax(0, 1fr)
+			[amounts amount debit] auto
+			[credit] auto
+			[confidence] auto
+			[reasons] repeat(5, auto)
+			[gear] auto;
+	}
+
+	:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow) > * > .proof-cashflow-confidence {
+		grid-column: confidence;
+	}
+
+	:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow) > * > .proof-cashflow-reasons {
+		grid-column: reasons / span 5;
+		display: grid;
+		grid-template-columns: subgrid;
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow) > * > .proof-cashflow-reasons > * {
+		padding: 0 0.25rem;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+}
+
+/* Au téléphone, l'indice garde sa colonne, à droite du montant : sans lui, la recherche ne dit plus
+   quelle opération concorde. Les rangées gardent les aires de la grille bancaire (bank/cashflow.css), et
+   l'indice prend une piste ajoutée avant la roue. La roue et le libellé rejoignent la dernière ligne par
+   son numéro : un nom de ligne `gear` se résoudrait sur l'aire du même nom, qui s'arrête avant elle. La grille
+   de la fiche d'un justificatif n'en est pas : elle passe en cartes de la liste des opérations (util-list-cards),
+   où l'indice suit les repères (`ProofUi::getCashflowRows()`). */
+@media screen {
+
+	@media not all and (min-width: 768px) {
+
+		:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow):not(.util-list-cards) {
+			grid-template-columns: [check] auto [date] auto [state] auto [amount] minmax(0, 1fr) [confidence] auto [gear] auto;
+		}
+
+		:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow):not(.util-list-cards) > .util-table-row > .proof-cashflow-confidence {
+			grid-row: 1;
+			grid-column: confidence;
+		}
+
+		:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow):not(.util-list-cards) > .util-table-row > .bank-cashflow-list-gear {
+			grid-column: -2 / -1;
+		}
+
+		:is(#proof-candidates-cashflow, #invoicing-candidates-cashflow):not(.util-list-cards) > .util-table-row > .bank-cashflow-list-memo {
+			grid-column-end: -1;
+		}
+
+	}
+
+}
+
+#panel-proof-attach .proof-candidates-control {
+	width: 3rem;
+}
+
+#proof-attach .proof-candidates-action,
+#proof-proposed .proof-candidates-action {
+	width: 8.5rem;
+}
+
+@media not all and (min-width: 768px) {
+
+	#proof-attach .proof-candidates-action,
+	#proof-proposed .proof-candidates-action {
+		width: 3.5rem;
+	}
+
+}
+
+#panel-proof-attach .proof-candidates-date {
+	width: 6.5rem;
+}
+
+/* Sur la fiche, la date ouvre la ligne et prend la marge de première colonne. */
+#proof-attach .proof-candidates-date,
+#proof-proposed .proof-candidates-date {
+	width: 7.5rem;
+}
+
+#proof-attach .proof-candidates-amount,
+#panel-proof-attach .proof-candidates-amount,
+#proof-proposed .proof-candidates-amount {
+	width: 8rem;
+}
+
+#proof-attach .proof-candidates-confidence,
+#proof-proposed .proof-candidates-confidence {
+	width: 6rem;
+}
+
+#proof-attach .proof-candidates-reason,
+#proof-proposed .proof-candidates-reason {
+	width: 2rem;
+}
+
+@media not all and (min-width: 576px) {
+
+	#proof-attach .proof-candidates-confidence,
+	#proof-proposed .proof-candidates-confidence {
+		width: 3rem;
+	}
+
+	#proof-attach .proof-candidates-reason,
+	#proof-proposed .proof-candidates-reason {
+		width: 1.5rem;
+	}
+
+}
+
+/* La pastille de l'indice sort du flux, comme au rapprochement (reconciliate.css) : en fs-2, elle
+   grandirait la ligne. */
+#proof-attach .proof-candidates td.proof-candidates-confidence {
+	position: relative;
+}
+
+#proof-attach .proof-candidates td.proof-candidates-confidence .reconciliate-confidence {
+	position: absolute;
+	top: 50%;
+	left: calc(50% - (1em + 1px) / 2);
+	transform: translateY(-50%);
+}
+
+/* Une liste vide n'a pas de colonnes à nommer. La recherche ne remplace que le corps de la table, qui
+   garde donc son en-tête pour le jour où elle trouve. */
+#proof-attach .proof-candidates:has(.proof-candidates-empty) thead {
+	display: none;
+}
+
+#proof-attach .proof-candidates td,
+#panel-proof-attach .proof-candidates td {
+	overflow-wrap: anywhere;
+}
+
+#proof-attach .proof-candidates td.proof-candidates-date,
+#panel-proof-attach .proof-candidates td.proof-candidates-date,
+#proof-attach .proof-candidates td:last-child:not([colspan]),
+#panel-proof-attach .proof-candidates td:last-child:not([colspan]) {
+	overflow-wrap: normal;
+	white-space: nowrap;
+}
+
+#panel-proof-attach .proof-candidates-proof {
+	cursor: pointer;
+}
+
+/* L'écart de montant ne vaut que pour ce qu'on s'apprête à rattacher (R-52) */
+#proof-attach-to .proof-candidates-proof:not(:has(input[type="checkbox"]:checked)) .proof-amount-gap {
+	display: none;
+}
+
+/* Le panneau d'une ligne ne liste rien d'office (PA-2) : sa table attend sans ligne qu'une recherche ou
+   un dépôt la remplisse, et sans ligne à regarder il n'a ni aperçu (PA-3) ni pied (PA-5). */
+#panel-proof-attach .proof-attach-hand .proof-candidates:not(:has(tbody tr)) {
+	display: none;
+}
+
+#panel-proof-attach .panel-footer:has(> .proof-attach-submit.hide) {
+	display: none;
+}
+
+/* La ligne regardée, celle dont l'aperçu est à côté, éteint son lien « Aperçu ». Le fond sélectionné
+   reste à la case cochée : les deux ensemble ont été pris pour une seule sélection (relevé le
+   2026-10-05). */
+#panel-proof-attach .proof-candidates-look {
+	width: 5rem;
+}
+
+#panel-proof-attach .proof-candidates-looked .proof-candidates-preview-link {
+	color: var(--text);
+	font-weight: bold;
+	text-decoration: none;
+	cursor: default;
+}
+
+/* Le lien d'un doublon passe sous le refus. */
+:is(#proof-deposit, .proof-attach-deposit) .proof-deposit-link {
+	display: block;
+	font-size: 0.875rem;
+}
+
+/* Le justificatif en cours ouvre la zone, dont l'appel s'est retiré, sauf sous les fichiers déjà reçus. */
+#proof-deposit .util-drop-list:has(> :not(.hide)) + .proof-deposit-current {
+	margin-top: var(--space-md);
+}
+
+#proof-read-preview .util-previews-item[data-content],
+#panel-proof-attach .util-previews-item[data-content] {
+	cursor: pointer;
+}
+
+[data-proof-side] .proof-pages-open {
+	max-height: 50vh;
+}
+
+/* La fenêtre du document (`ProofUi::getPreviewPanel()`) : le PDF prend la largeur du panneau, et le document,
+   PDF ou page d'une photo, s'arrête à la hauteur de l'écran, moins l'en-tête du panneau et la ligne du
+   téléchargement, pour se lire sans faire défiler la fenêtre. */
+#panel-proof-preview {
+	--preview-pdf-height: calc(100dvh - 12rem);
+}
+
+#panel-proof-preview .proof-pages-open {
+	max-height: calc(100dvh - 12rem);
+}
+
+.proof-complete-ht {
+	padding: var(--space-xs) 0;
+	font-weight: bold;
+}
+
+/* Un écran tactile n'a que le sélecteur du système, qui propose déjà la photo à côté des fichiers : le
+   dépôt de la fiche des justificatifs et celui de la tête de « Mes justificatifs » l'ouvrent sans passer par
+   le panneau (`ProofDeposit.open()`), et « Prendre une photo » ne paraît pas dans la zone de dépôt. Chaque
+   règle ne fait que cacher : le geste montré garde l'affichage que lui donne son composant, bouton de la
+   tête (`.util-page-header-aside .btn`, en `inline-flex` à hauteur fixe) ou disque (`util-disc-link`),
+   qu'un `display` posé ici écraserait. */
+@media not (pointer: coarse) {
+
+	.btn.proof-deposit-touch,
+	#proof-record .proof-deposit-touch {
+		display: none;
+	}
+
+}
+
+@media (pointer: coarse) {
+
+	.btn.proof-deposit-pointer,
+	#proof-record .proof-deposit-pointer,
+	#proof-deposit .proof-deposit-pointer {
+		display: none;
+	}
+
+}
+
+/* Le cachet de l'offre sur la ligne Statut d'un justificatif non lu est plus haut qu'une ligne : il se
+   centre sur « Non lu », et le libellé Statut sur la ligne qu'il agrandit. */
+#proof-read-presentation .util-record-value > .util-stamp {
+	vertical-align: middle;
+}
+
+#proof-read-presentation .util-record-label:has(+ .util-record-value > .util-stamp) {
+	align-self: center;
+}
+
+/* La fiche à branches pose la précision d'une valeur à sa suite à partir de 768 px, écartée d'un column-gap. Celle du
+   montant, sa TVA, et celle du SIREN, son SIRET, restent dessous à toutes les largeurs (décidé le 2026-11-08) :
+   la pile qui les porte avec leur valeur est le seul enfant de la valeur, et la rangée a la même forme que la
+   valeur se corrige par un champ rapide ou non. Elle se cale en haut pour la même raison qu'un champ rapide
+   dans une valeur (`.util-record-value > .util-quick`, component.css). */
+#proof-read-presentation .proof-read-stack {
+	display: inline-block;
+	vertical-align: top;
+}
+
+/* Les échéances d'une pièce : la date, le montant aligné à droite, puis la coche d'une échéance réglée, dans
+   une colonne qui garde sa largeur quand la coche manque, pour que des montants inégaux restent alignés. */
+#proof-read-presentation .proof-installments {
+	--proof-installments-check: 1rem;
+	display: grid;
+	grid-template-columns: auto auto var(--proof-installments-check);
+	column-gap: .75rem;
+}
+
+/* Autoliquidée, la pièce ne facture aucune TVA : l'interrupteur du champ rapide masque les taux, et leur marge avec
+   eux. Les champs masqués partent encore avec le formulaire, et `Proof::properties()` les remplace. */
+.proof-vat-quick:has(.field-switch-on) .proof-vat-quick-rates {
+	display: none;
+}
+
+/* Dans la feuille de la seule TVA, les taux viennent avant l'interrupteur : « Ajouter un taux » ferme leur bloc, et
+   s'écarte plus de la rubrique qui suit que de ses taux. */
+.proof-vat-quick-rates:first-child {
+	margin-bottom: var(--space-md);
+}
+
+/* L'adresse de dépôt de la fiche (`ProofAddressUi::getRecordItem()`) ne se coupe qu'avant l'arobase : au téléphone,
+   le début masqué tient sur une ligne, @domaine sur la suivante, et « Copier » dessous. */
+.proof-address-domain {
+	white-space: nowrap;
+}
+
+/* « Copier » est plus haut que la ligne de texte : ses marges négatives le gardent dans la hauteur de la ligne, et la
+   rangée de l'adresse garde celle d'une rangée de texte, comme dans la fiche des opérations bancaires. */
+.proof-address-copy {
+	margin-block: calc((1lh - var(--btn-height)) / 2);
+}
+
+/* L'affiche d'une structure sans l'offre se pose sur la forme de la liste, une seule colonne de rangées. */
+.proof-locked .util-locked-poster {
+	--util-locked-poster-columns: 1;
+}

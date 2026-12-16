@@ -1,0 +1,12 @@
+/**
+ * Les lignes de tarif de la page Cotisation, sur le modèle des postes de permanence (`duty.css`).
+ *
+ * ⚠️ Une feuille de package reste chargée après qu'on a quitté l'écran qui l'a demandée : tout
+ * sélecteur ci-dessous est borné par `amap-membership-price-line`.
+ */
+
+/* Les deux champs se partagent l'input-group, où .form-control vaut flex: 1 : sans piste propre, le
+   montant prendrait la moitié de la ligne pour six chiffres, et le nom autant. */
+.amap-membership-price-line div.input-group > .amap-membership-price-amount {
+	flex: 0 0 7rem;
+}

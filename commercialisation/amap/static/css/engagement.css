@@ -1,0 +1,30 @@
+.amap-engagement h2 {
+	font-size: 1.15rem;
+	margin: 6mm 0 2mm;
+}
+
+.amap-engagement-facts,
+.amap-engagement-payments {
+	width: 100%;
+}
+
+.amap-engagement-facts td:first-child {
+	width: 45mm;
+	color: var(--color-neutral);
+}
+
+/* Trois colonnes de mois : une saison de trente dates tient en un tiers de page au lieu d'une page
+   entière, et un mois ne se coupe pas d'une colonne à l'autre. */
+.amap-engagement-months {
+	columns: 3;
+	column-gap: 6mm;
+}
+
+.amap-engagement-month {
+	break-inside: avoid;
+	margin-bottom: 3mm;
+}
+
+.amap-engagement-day {
+	font-variant-numeric: tabular-nums;
+}

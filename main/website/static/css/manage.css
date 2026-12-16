@@ -1,0 +1,160 @@
+.website-info-description {
+	font-weight: normal;
+}
+
+/* Le bandeau d'une page, qui ouvre son rang au téléphone (util-table-stack-lead-cell) : sa largeur, que le socle lit
+   pour décaler la seconde rangée. */
+.website-page-table {
+	--website-page-banner: 12rem;
+}
+
+/* Sous 768 px, une page se lit sur deux rangées : son bandeau en vignette et son titre, puis son adresse, coupée dans
+   sa cellule, son statut et son contenu. Le rang entier ouvre le panneau de la page, une actualité son formulaire. */
+@media (max-width: 767px) {
+
+	.website-page-table {
+		--website-page-banner: 4.5rem;
+		--util-table-stack-lead: var(--website-page-banner);
+	}
+
+	.website-page-wrapper > .website-page-table > tbody > .website-page-row > .website-page-url {
+		flex: 1 1 0;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.website-page-wrapper > .website-page-table > tbody > .website-page-row > .website-page-status {
+		order: 6;
+	}
+
+	.website-page-wrapper > .website-page-table > tbody > .website-page-row > .website-page-content,
+	.website-news-wrapper > .website-news-table > tbody > tr > .website-page-content {
+		order: 7;
+	}
+
+	/* Le menu du bandeau reste un geste au-dessus du rang qui s'ouvre. */
+	.website-page-wrapper > .website-page-table > tbody > .website-page-row > .website-page-banner {
+		position: relative;
+		z-index: var(--link-cover-gesture-layer);
+	}
+
+	/* Sous la couverture du rang, le nombre de mots du contenu n'est plus un lien : il se lit en texte. */
+	.website-content-size {
+		color: inherit;
+	}
+
+}
+
+/* Au bureau, une adresse longue garde sa ligne et réclame la largeur ; le titre, qui passe à la ligne, se réduirait
+   sans ce plancher à quelques lettres par ligne. */
+@media (min-width: 768px) {
+
+	.website-page-wrapper > .website-page-table > tbody > .website-page-row > .website-page-title {
+		min-width: 10rem;
+	}
+
+}
+
+.website-menu-editor-list {
+	list-style-type: none;
+	padding: 0;
+	margin: 0;
+}
+
+.website-menu-editor-item {
+	list-style-type: none;
+}
+
+/* Pas d'util-stack sur la liste : sa grille donnerait à la colonne la largeur de l'adresse insécable d'une entrée, au lieu
+   de la couper en ellipse. */
+.website-menu-editor-item + .website-menu-editor-item {
+	margin-top: var(--space-xs);
+}
+
+.website-menu-editor-target {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* L'adresse touche le bord de sa ligne, qui la rogne : au clavier, la ligne laisse passer les 4 px de l'anneau. */
+.website-menu-editor-target:has(> a:focus-visible) {
+	overflow: clip;
+	overflow-clip-margin: 4px;
+}
+
+.website-menu-editor-buttons {
+	display: flex;
+	gap: 0.5rem;
+	max-width: none;
+}
+
+.website-menu-editor-children .website-menu-editor-add-child {
+	display: none;
+}
+
+.website-menu-editor-add {
+	margin-top: 1rem;
+}
+
+/* Create */
+div.webpage-write-url {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-column-gap: 1rem;
+	align-items: baseline;
+}
+
+@media (max-width: 991px) {
+
+	div.webpage-write-url {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+div.webpage-write-url label {
+	text-align: right;
+	white-space: nowrap;
+}
+
+div.website-code {
+	margin-left: 1rem;
+	padding-left: 1rem;
+	border-left: 2px solid var(--primary);
+	margin-bottom: 2rem;
+}
+
+/* Le titre de la page éditée, tel que le site le montre et dans sa police. Un aperçu et non un titre de
+ * l'écran, dont la tête porte déjà le sien : il en prend la taille sans en prendre le rang. */
+.website-update-content-title {
+	margin-bottom: 0;
+	font-family: var(--customTitleFont);
+	font-size: 2.5rem;
+	font-size-adjust: var(--customTitleFontAdjust, none);
+	font-weight: lighter;
+}
+
+@media (max-width: 575px) {
+
+	.website-update-content-title {
+		font-size: 2rem;
+	}
+
+}
+
+@media (max-width: 449px) {
+
+	.website-update-content-title {
+		font-size: 1.75rem;
+	}
+
+}
+
+/* Un pre ne revient pas à la ligne, et cet enregistrement dépasse la largeur d'un téléphone : il
+ * revient à la ligne dans son bloc, et se copie toujours d'un tenant. */
+.website-domain-dns {
+	white-space: pre-wrap;
+}

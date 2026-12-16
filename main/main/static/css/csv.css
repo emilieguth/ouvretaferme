@@ -1,0 +1,61 @@
+tr.csv-error {
+	border-top: 2px solid var(--danger);
+	border-left: 2px solid var(--danger);
+	border-right: 2px solid var(--danger);
+}
+
+tr.csv-error + tr {
+	border-bottom: 2px solid var(--danger);
+	border-left: 2px solid var(--danger);
+	border-right: 2px solid var(--danger);
+}
+
+tr.csv-warning {
+	border-top: 2px solid var(--warning);
+	border-left: 2px solid var(--warning);
+	border-right: 2px solid var(--warning);
+}
+
+tr.csv-warning + tr {
+	border-bottom: 2px solid var(--warning);
+	border-left: 2px solid var(--warning);
+	border-right: 2px solid var(--warning);
+}
+
+/* La description d'une colonne du fichier passe à la ligne au bureau plutôt que d'élargir le tableau. Sous
+   768 px, le rang devient une carte (util-table-stack) et la description en prend toute la largeur. */
+.csv-description {
+	--csv-description-max-width: 25rem;
+}
+
+@media (min-width: 768px) {
+
+	.csv-description {
+		max-width: var(--csv-description-max-width);
+	}
+
+}
+
+/* Le nom d'une colonne garde sinon la marge haute que le navigateur donne à `pre` (1 em), et que le socle ne
+   retire pas : les cellules partageant leur ligne de base, il descendrait le texte de tout le rang, dont la
+   dernière ligne d'une cellule longue collerait alors au filet du rang suivant. */
+.csv-column {
+	margin-top: 0;
+}
+
+/* La cellule du sujet porte td-min-content, qui tient son contenu sur une ligne : sans borne, un nom très long
+   pousserait la fin du tableau hors de main, qui la rogne au-dessus de 992 px, là où util-overflow-lg ne défile pas.
+   Sous 768 px, la carte (util-table-stack) donne au nom la place qui reste. */
+.csv-customers-subject {
+	--csv-customers-subject-max-width: 15rem;
+}
+
+@media (min-width: 768px) {
+
+	.csv-customers-subject {
+		width: max-content;
+		max-width: var(--csv-customers-subject-max-width);
+		white-space: normal;
+	}
+
+}

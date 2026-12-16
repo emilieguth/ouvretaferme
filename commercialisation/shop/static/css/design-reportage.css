@@ -1,0 +1,448 @@
+
+body[data-template~="shop-reportage"] {
+
+	--radius: 0;
+	--radius-sheet: var(--radius);
+	--radius-lg: 0;
+
+	--shop-reportage-ink: #1c1c1e;
+	--shop-reportage-line: color-mix(in srgb, var(--background) 60%, #d3d3d6);
+	--border: var(--shop-reportage-line);
+
+	--shop-reportage-control-line: color-mix(in srgb, var(--shop-reportage-ink) 45%, transparent);
+
+	--shop-reportage-ground: color-mix(in srgb, var(--background) 40%, white);
+
+	background-color: var(--shop-reportage-ground);
+	background-attachment: fixed;
+	color: var(--shop-reportage-ink);
+
+}
+
+
+body[data-template~="shop-reportage"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: #fffffff2;
+	box-shadow: none;
+	border-bottom: 1px solid var(--shop-reportage-line);
+}
+
+body[data-template~="shop-reportage"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-reportage"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-reportage"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-reportage-ink);
+}
+
+
+body[data-template~="shop-reportage"] header:not(:empty) {
+	margin-top: 2rem;
+	margin-bottom: 3rem;
+}
+
+body[data-template~="shop-reportage"] .shop-header-image .shop-logo-view {
+	background-color: white;
+	background-size: 74%;
+	background-repeat: no-repeat;
+	border: 1px solid var(--shop-reportage-line);
+}
+
+body[data-template~="shop-reportage"] .shop-header-content h1 {
+	font-size: 3.5rem;
+	font-weight: 300;
+	letter-spacing: -0.02em;
+	line-height: 1.05;
+	color: var(--shop-reportage-ink);
+	margin-bottom: 1.25rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-reportage"] .shop-header-content h1 {
+		font-size: 2.25rem;
+	}
+
+}
+
+body[data-template~="shop-reportage"] .shop-header-description {
+	color: color-mix(in srgb, var(--shop-reportage-ink) 72%, transparent);
+	max-width: 42rem;
+}
+
+body[data-template~="shop-reportage"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+body[data-template~="shop-reportage"] .shop-banner {
+	padding: 6rem var(--container-padding) 2.5rem;
+}
+
+body[data-template~="shop-reportage"] .shop-banner .shop-header {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+body[data-template~="shop-reportage"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #0000005e 50%, #000000b3 100%);
+}
+
+body[data-template~="shop-reportage"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-reportage"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-reportage"] .shop-banner {
+		padding: 3rem var(--container-padding) 1.25rem;
+	}
+
+}
+
+
+body[data-template~="shop-reportage"] .shop-header-flow h3,
+body[data-template~="shop-reportage"] main .util-title h3,
+body[data-template~="shop-reportage"] main .util-title h2,
+body[data-template~="shop-reportage"] main > .container > h2,
+body[data-template~="shop-reportage"] .sale-confirmation-container > h2,
+body[data-template~="shop-reportage"] .sale-confirmation-container > h3,
+body[data-template~="shop-reportage"] .shop-payment h4 {
+	color: var(--shop-reportage-ink);
+	font-weight: 400;
+	font-size: 0.95rem;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-reportage"] .shop-header-date-days a {
+	background-color: white;
+	border: 1px solid var(--shop-reportage-line);
+	color: var(--shop-reportage-ink);
+	padding: 0.875rem 1.75rem;
+}
+
+body[data-template~="shop-reportage"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.5rem;
+	font-weight: 300;
+}
+
+body[data-template~="shop-reportage"] .shop-header-date-days a:hover {
+	background-color: white;
+	color: var(--shop-reportage-ink);
+	border-color: var(--shop-reportage-ink);
+}
+
+body[data-template~="shop-reportage"] .shop-header-date-days a.selected {
+	background-color: var(--shop-reportage-ink);
+	border-color: var(--shop-reportage-ink);
+	color: white;
+}
+
+body[data-template~="shop-reportage"] .shop-header-block {
+	border: 1px solid var(--shop-reportage-line);
+	background-color: white;
+}
+
+
+body[data-template~="shop-reportage"] #shop-menu-list {
+	background-color: var(--shop-reportage-ground);
+	border: none;
+	border-top: 1px solid var(--shop-reportage-ink);
+	border-bottom: 1px solid var(--shop-reportage-line);
+	border-radius: 0;
+	padding: 0;
+	column-gap: 0;
+	color: var(--shop-reportage-ink);
+}
+
+body[data-template~="shop-reportage"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-reportage-ink);
+	border-right: none;
+	border-radius: 0;
+	font-weight: 500;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-reportage"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-reportage"] .shop-menu-items a.shop-menu-item:hover {
+	background-color: transparent;
+	color: var(--shop-accent-text);
+}
+
+body[data-template~="shop-reportage"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: transparent;
+	color: var(--shop-accent-text);
+	box-shadow: inset 0 -0.125rem 0 var(--secondary);
+}
+
+body[data-template~="shop-reportage"] .shop-menu-item-count {
+	background-color: transparent;
+	color: color-mix(in srgb, var(--shop-reportage-ink) 45%, transparent);
+	padding: 0;
+}
+
+
+body[data-template~="shop-reportage"] .shop-title-group {
+	color: var(--shop-reportage-ink);
+	font-size: 1rem;
+	font-weight: 500;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	border-top: 0.125rem solid var(--shop-reportage-ink);
+	border-bottom: none;
+	padding-top: 0.875rem;
+	padding-bottom: 0;
+	margin-bottom: 2.5rem;
+}
+
+body[data-template~="shop-reportage"] .shop-title-group-label {
+	letter-spacing: 0;
+	text-transform: none;
+	font-weight: normal;
+	color: color-mix(in srgb, var(--shop-reportage-ink) 50%, transparent);
+}
+
+
+body[data-template~="shop-reportage"] .shop-product {
+	background-color: transparent;
+	border: none;
+	box-shadow: none;
+	color: var(--shop-reportage-ink);
+}
+
+body[data-template~="shop-reportage"] .shop-product-name-link {
+	color: var(--shop-reportage-ink);
+	font-size: 0.95rem;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-reportage"] .shop-product-buy-price {
+	color: var(--shop-reportage-ink);
+	font-size: 1.1rem;
+	font-weight: 300;
+}
+
+
+body[data-template~="shop-reportage"] .shop-product-origin,
+body[data-template~="shop-reportage"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-reportage-ink) 62%, transparent);
+	font-size: 0.72rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+
+body[data-template~="shop-reportage"] .shop-product-additional,
+body[data-template~="shop-reportage"] .shop-product-description {
+	color: color-mix(in srgb, var(--shop-reportage-ink) 75%, transparent);
+	line-height: 1.7;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+body[data-template~="shop-reportage"] .shop-product-buy-packaging,
+body[data-template~="shop-reportage"] .shop-product-buy-info {
+	background-color: transparent;
+	border: none;
+	padding-left: 0;
+	color: color-mix(in srgb, var(--shop-reportage-ink) 62%, transparent);
+	font-size: 0.7rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-reportage"] .shop-product-volume {
+	background-color: var(--shop-reportage-ink);
+	border: none;
+	color: var(--background);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-reportage"] .shop-header-image-promotion {
+	background-color: var(--shop-reportage-ink);
+	border-radius: 0;
+	font-size: 0.7rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+
+body[data-template~="shop-reportage"] .shop-product-number .btn,
+body[data-template~="shop-reportage"] .shop-display-grid .shop-product-number .btn {
+	border: 1px solid var(--shop-reportage-control-line);
+	border-radius: 0;
+	height: 2.75rem;
+	padding: 0;
+	background-color: transparent;
+	color: var(--shop-reportage-ink);
+	font-weight: normal;
+	transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+body[data-template~="shop-reportage"] .shop-product-number .btn:hover,
+body[data-template~="shop-reportage"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--shop-reportage-ink);
+	border-color: var(--shop-reportage-ink);
+	color: white;
+}
+
+
+body[data-template~="shop-reportage"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 3rem;
+	column-gap: 2rem;
+}
+
+@media (max-width: 1199px) {
+
+	body[data-template~="shop-reportage"] .shop-display-grid .shop-product-list {
+		column-gap: 1.5rem;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	body[data-template~="shop-reportage"] .shop-display-grid .shop-product-list {
+		--shop-product-gap: 2rem;
+		column-gap: 1.25rem;
+	}
+
+}
+
+body[data-template~="shop-reportage"] .shop-display-grid .shop-product {
+	--shop-card-image: 16rem;
+	padding-bottom: 0;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-reportage"] .shop-display-grid .shop-product {
+		--shop-card-image: 15rem;
+	}
+
+}
+
+body[data-template~="shop-reportage"] .shop-display-grid .shop-product > * {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+body[data-template~="shop-reportage"] .shop-display-grid .shop-product-image {
+	padding-top: 0;
+	border-radius: 0;
+	background-color: color-mix(in srgb, var(--background) 35%, #ececef);
+}
+
+body[data-template~="shop-reportage"] .shop-display-grid .shop-header-image-quality {
+	--shop-marks-scale: 1.15;
+	top: auto;
+	bottom: 0.75rem;
+	left: 0.75rem;
+}
+
+body[data-template~="shop-reportage"] .shop-display-grid .shop-header-image-promotion {
+	top: 0;
+	right: auto;
+	bottom: auto;
+	left: 0;
+}
+
+
+body[data-template~="shop-reportage"] .shop-display-grid .shop-product-name {
+	border-top: 1px solid var(--shop-reportage-line);
+	padding-top: 0.875rem;
+	margin-top: 1rem;
+}
+
+body[data-template~="shop-reportage"] .shop-display-grid .shop-product-buy {
+	padding-top: 1rem;
+}
+
+
+body[data-template~="shop-reportage"] .shop-display-line .shop-product-list {
+	grid-gap: 0;
+}
+
+body[data-template~="shop-reportage"] .shop-display-line .shop-product {
+	border-bottom: 1px solid var(--shop-reportage-line);
+	padding: 1.25rem 0;
+	align-items: center;
+}
+
+body[data-template~="shop-reportage"] .shop-display-line .shop-product > * {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+body[data-template~="shop-reportage"] .shop-display-line .shop-product-image {
+	border-radius: 0;
+	background-color: color-mix(in srgb, var(--background) 35%, #ececef);
+}
+
+
+body[data-template~="shop-reportage"] .shop-display-line .shop-header-image-quality {
+	--shop-marks-scale: 0.6;
+}
+
+
+body[data-template~="shop-reportage"] .shop-product-ordered {
+	background-color: #fffffff2;
+	box-shadow: none;
+	border-top: 1px solid var(--shop-reportage-ink);
+}
+
+body[data-template~="shop-reportage"] .shop-product-ordered-icon {
+	background-color: var(--shop-reportage-ink);
+}
+
+body[data-template~="shop-reportage"] .shop-product-ordered .btn {
+	border-radius: 0;
+	padding-left: 1.75rem;
+	padding-right: 1.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	font-size: 0.85rem;
+}
+
+
+body[data-template~="shop-reportage"] {
+	--shop-surface: #fff;
+	--shop-surface-line: var(--shop-reportage-line);
+	--shop-flow-background: var(--shop-reportage-ink);
+	--shop-flow-color: #fff;
+}
+
+body[data-template~="shop-reportage"] .basket-flow {
+	border-radius: 0;
+}
+
+body[data-template~="shop-reportage"] .basket-flow h4,
+body[data-template~="shop-reportage"] .basket-flow h2 {
+	font-weight: 400;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	font-size: 0.9rem;
+}
+
+body[data-template~="shop-reportage"] .shop-block,
+body[data-template~="shop-reportage"] .shop-payment {
+	border: 1px solid var(--shop-reportage-line);
+	box-shadow: none;
+}
+
+body[data-template~="shop-reportage"] .basket-buttons .btn,
+body[data-template~="shop-reportage"] .shop-payment-submit .btn {
+	border-radius: 0;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+

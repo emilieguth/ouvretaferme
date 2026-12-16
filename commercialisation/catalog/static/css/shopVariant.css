@@ -1,0 +1,305 @@
+body.shop-family-sheet-open {
+	overflow: hidden;
+}
+
+.shop-family-sheet:not([hidden]) {
+	position: fixed;
+	inset: 0;
+	z-index: 1102;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+}
+
+.shop-family-sheet-scrim {
+	position: absolute;
+	inset: 0;
+	background-color: rgba(0, 0, 0, 0.35);
+}
+
+.shop-family-sheet-panel {
+	position: relative;
+	max-height: 88%;
+	display: flex;
+	flex-direction: column;
+	background-color: #fff;
+	color: var(--text);
+	border-radius: var(--radius) var(--radius) 0 0;
+	box-shadow: 0 -0.375rem 1.75rem rgba(0, 0, 0, 0.22);
+}
+
+@media (min-width: 768px) {
+
+	/* `:not([hidden])` et non `.shop-family-sheet` seul : la règle de base porte déjà cette
+	   pseudo-classe, qui pèse un attribut. Sans elle ici, le centrage perdait la cascade contre
+	   son propre `justify-content: flex-end` et la feuille restait collée en bas, coupée. */
+	.shop-family-sheet:not([hidden]) {
+		justify-content: center;
+		align-items: center;
+	}
+
+	.shop-family-sheet-panel {
+		width: 34rem;
+		max-width: calc(100vw - 2rem);
+		border-radius: var(--radius);
+	}
+
+	/* Le pied porte un fond à lui, sans quoi les lignes défileraient sous un bandeau transparent : il
+	   repeint donc les coins bas du panneau, qui restaient carrés sous un haut rond. Il reprend le
+	   rayon plutôt que le panneau ne rogne ses enfants — un `overflow` sur le panneau ferait de lui
+	   le conteneur de défilement à la place de `.shop-family-sheet-rows`, et bornerait tout élément
+	   collant qu'une ligne viendrait à porter. */
+	.shop-family-sheet-foot {
+		border-radius: 0 0 var(--radius) var(--radius);
+	}
+
+}
+
+/* Boutique intégrée : l'iframe prend la hauteur de tout son contenu, donc une feuille fixe couvrirait
+   la page entière et se poserait tout en bas. La feuille couvre la page de la même façon, mais son
+   panneau se place à la hauteur de la carte qui l'ouvre (`CatalogShopVariant.placeEmbed()`) et
+   prend la hauteur de ses lignes, sans défilement à lui. */
+.shop-family-sheet.shop-family-sheet-embed:not([hidden]) {
+	position: absolute;
+	display: block;
+}
+
+.shop-family-sheet-embed .shop-family-sheet-panel {
+	position: absolute;
+	left: 0;
+	right: 0;
+	max-height: none;
+	margin: 0 auto;
+	border-radius: var(--radius);
+}
+
+.shop-family-sheet-embed .util-sheet-grab {
+	display: none;
+}
+
+.shop-family-sheet-grab {
+	position: absolute;
+	top: 0.3125rem;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 2.125rem;
+	height: 0.25rem;
+	border-radius: 0.125rem;
+	background-color: var(--muted-light);
+}
+
+@media (min-width: 768px) {
+
+	.shop-family-sheet-grab {
+		display: none;
+	}
+
+}
+
+/* Une classe à nous et non `.shop-product-image` : les vingt thèmes habillent celle-là — bande
+   d'image d'une carte, avec leur hauteur, leur rayon et leurs transformations au survol — et la
+   reprendre ici les inviterait dans un en-tête qui n'est pas une carte. Le chemin de l'image, lui,
+   est bien celui de la carte : `getVignetteUrl()` puis `getDefaultVignette()` en repli.
+   2,5 rem parce que le bloc du titre en occupe 2,8 : la vignette tient dans la hauteur que
+   l'en-tête a déjà, et n'enlève donc rien à la liste des formats, qui se partage le reste du
+   panneau. En rem et non en pixels pour que le rapport tienne quand la racine change. */
+.shop-family-sheet-vignette {
+	flex-shrink: 0;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: var(--radius);
+	background-position: center center;
+	background-size: cover;
+	overflow: hidden;
+}
+
+.shop-family-sheet-vignette-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-intermediate);
+	background-color: var(--background-elevate);
+}
+
+/* L'appareil photo est dimensionné par `font-size` : sans valeur ici il suivrait le texte de
+   l'en-tête, alors qu'il occupe une vignette de taille fixe. Les règles qui le dimensionnent sur une
+   carte sont bornées par `.shop-display-*`, que le conteneur des feuilles ne porte pas. */
+.shop-family-sheet-vignette-empty .shop-product-image-placeholder {
+	font-size: 1.125rem;
+	opacity: 0.5;
+}
+
+/* Le repli dessiné porte sa taille en style en ligne, que rien ne peut reprendre depuis une
+   feuille : il est borné par sa vignette plutôt que redimensionné. */
+.shop-family-sheet-vignette .plant-vignette,
+.shop-family-sheet-vignette .plant-vignette svg {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+.shop-family-sheet-subtitle {
+	color: var(--text-intermediate);
+	font-size: 0.8rem;
+}
+
+.shop-family-sheet-rows {
+	overflow-y: auto;
+}
+
+.shop-family-row {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 0.125rem 0.75rem;
+	padding: var(--space-sm) var(--util-sheet-edge);
+	border-bottom: 1px solid var(--border-light);
+}
+
+/* La ligne porte `.shop-product` pour que le panier la compte, et reste donc une carte de son thème :
+   le châssis prend la même surface qu'elle par `--shop-surface`, si bien que les couleurs de premier
+   plan du thème tombent sur le fond pour lequel il les a écrites. */
+
+/* Ce que le thème lui donne d'une carte et qu'une ligne jointive ne peut pas porter : les coins
+   ronds festonnent le bord du panneau et mordent la liste derrière lui, l'ombre se voit entre deux
+   lignes. Quatre classes et non deux : les vingt thèmes atteignent la ligne par
+   `body[data-template~="shop-x"] .shop-product`, et `bulles` y ajoute `:hover` — le poids doit
+   passer devant sans `!important`. Les règles de thème qui portent `.shop-display-*` ne comptent
+   pas : le conteneur des feuilles ne prend pas ces classes, justement pour cela. */
+.shop-family-sheet .shop-family-sheet-panel .shop-family-row.shop-product {
+	border-radius: 0;
+	box-shadow: none;
+	/* Troisième façon dont un thème dessine une carte : un `outline` tracé en dehors d'elle, qui sur
+	   une liste jointive cercle la ligne au panier et sort du panneau par ses coins arrondis. */
+	outline: none;
+	/* Un seul filet, celui qui sépare de la ligne suivante (décidé le 2026-09-10) : douze thèmes
+	   encadrent la carte des quatre côtés, ce qui double le trait entre deux lignes, et six la
+	   laissent sans bord du tout, ce qui efface le séparateur. Style, largeur et couleur de repli se
+	   posent donc ensemble ; la couleur du thème revient par la règle scopée plus bas, qui pèse un
+	   attribut de plus. */
+	border-style: solid;
+	border-width: 0 0 1px;
+	border-color: var(--border-light);
+}
+
+/* Le pied ferme la liste avec son propre bord haut : un filet sous la dernière ligne les doublerait. */
+.shop-family-sheet .shop-family-sheet-panel .shop-family-row.shop-product:last-child {
+	border-bottom-width: 0;
+}
+
+.shop-family-row > * {
+	padding: 0;
+}
+
+.shop-family-row-name {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-weight: bold;
+}
+
+/* Le panneau est rendu hors de `.shop-display-grid` et `.shop-display-line`, qui donnent sa taille
+   au complément sur une carte : sans cette règle, il hérite de celle du nom du format. */
+.shop-family-row-name .shop-product-additional {
+	font-size: 0.8rem;
+}
+
+.shop-family-row-vignette {
+	flex: none;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background-size: cover;
+	background-position: center;
+}
+
+.shop-family-row > .shop-product-description {
+	grid-column: 1;
+	margin: 0;
+}
+
+.shop-family-row-price {
+	grid-column: 1;
+}
+
+/* Sur une carte, les paliers se rangent dans la zone nommée `volumes` de sa grille ; la ligne n'a pas
+   de zone nommée, et ce nom y ouvrirait une colonne de plus. */
+.shop-family-row > .shop-product-volumes {
+	grid-area: auto;
+	grid-column: 1;
+}
+
+.shop-family-row-infos {
+	grid-column: 1;
+}
+
+.shop-family-row-number {
+	grid-column: 2;
+	grid-row: 1 / span 4;
+}
+
+/* Sans description, le prix est le deuxième rang : le -/+ s'y aligne au lieu de flotter entre le nom
+   et le prix. La liste de composition ne prend pas de rang, elle est un menu déroulant. */
+.shop-family-row-short .shop-family-row-number {
+	grid-row: 2;
+}
+
+.shop-family-row.shop-product-off .shop-family-row-number {
+	display: none;
+}
+
+.shop-family-sheet-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	border-top: 1px solid var(--border);
+	background-color: #fff;
+}
+
+.shop-family-sheet-total {
+	color: var(--text-intermediate);
+	font-size: 0.8rem;
+}
+
+/* La liaison aux jetons du thème, et elle se scope comme tout le package : `--shop-surface` et
+   `--shop-surface-line` ne sont déclarés que sous `body[data-template~="shop-custom"]`
+   (`shop/static/css/shop.css:196`), et les neuf consommateurs du dépôt vivent tous dans cette
+   portée. La feuille, elle, se rend sur toute boutique : sans ce dédoublement, le thème par défaut
+   — dont le `data-template` ne porte pas `shop-custom` — recevrait un jeton indéfini et un panneau
+   transparent. Mesuré le 2026-09-09 sur `ventes-vendredi` en `classique`. */
+/* La surface du thème est peinte PAR-DESSUS le fond plein du panneau, au lieu de le remplacer : un
+   panneau modal ne se lit pas au travers, et `--shop-surface` vaut `transparent` sur un thème dont
+   les cartes reposent à nu sur la page. Un `var()` de repli ne l'attrape pas — il ne joue que sur un
+   jeton absent, pas sur un jeton transparent. */
+body[data-template~="shop-custom"] .shop-family-sheet-panel,
+body[data-template~="shop-custom"] .shop-family-sheet-foot {
+	background-image: linear-gradient(var(--shop-surface), var(--shop-surface));
+}
+
+body[data-template~="shop-custom"] .shop-family-sheet-head {
+	border-bottom-color: var(--shop-surface-line);
+}
+
+body[data-template~="shop-custom"] .shop-family-sheet-foot {
+	border-top-color: var(--shop-surface-line);
+}
+
+/* Seule autorité sur la couleur du séparateur, et il lui faut ce poids pour l'être : la règle qui
+   pose le filet ci-dessus pèse quatre classes, et douze thèmes atteignent la ligne par un `border`
+   raccourci qui emporte la couleur avec lui. */
+body[data-template~="shop-custom"] .shop-family-sheet .shop-family-sheet-panel .shop-family-row {
+	border-bottom-color: var(--shop-surface-line);
+}
+
+/* La poignée garde sa teinte propre et ne suit pas `--shop-surface-line` : ce jeton dit ce qui sépare
+   deux cartes, et quatre thèmes le posent à `transparent` — ils déclarent une liste sans filets, pas
+   une feuille sans prise. Sous 768 px la poignée est la seule marque qui dise que le panneau se tire,
+   et un thème qui refuse les traits ne demande pas qu'elle disparaisse. */
+
+/* Le compte se lit sur le bouton, qui n'est primaire que lorsqu'un format est pris : le badge
+   n'apparaît donc que sur fond de marque, et `badge` y force déjà le blanc. Un voile blanc
+   suffit, quelle que soit la teinte que le thème donne au bouton. */
+.shop-family-open > .shop-family-open-count {
+	margin-left: 0.5rem;
+	background-color: rgba(255, 255, 255, 0.25);
+}

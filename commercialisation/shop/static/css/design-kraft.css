@@ -1,0 +1,454 @@
+
+body[data-template~="shop-kraft"] {
+
+	--radius: 0.125rem;
+	--radius-sheet: var(--radius);
+	--radius-lg: 0.25rem;
+
+	--shop-kraft-ink: #4a3a28;
+	--shop-kraft-paper: color-mix(in srgb, var(--background) 32%, #d9c3a0);
+	--shop-kraft-sheet: color-mix(in srgb, var(--background) 16%, #f6efe2);
+	--shop-kraft-line: #4a3a2833;
+	--border: var(--shop-kraft-line);
+
+	background:
+		repeating-linear-gradient(58deg, #00000008 0 1px, transparent 1px 7px),
+		repeating-linear-gradient(-62deg, #ffffff0f 0 1px, transparent 1px 5px),
+		var(--shop-kraft-paper);
+	background-attachment: fixed;
+	color: var(--shop-kraft-ink);
+
+}
+
+
+body[data-template~="shop-kraft"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: #f6efe2f2;
+	box-shadow: none;
+	border-bottom: 1px solid var(--shop-kraft-line);
+}
+
+body[data-template~="shop-kraft"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-kraft"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-kraft"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-kraft-ink);
+}
+
+
+body[data-template~="shop-kraft"] header:not(:empty) {
+	margin-top: 2.5rem;
+	margin-bottom: 2.5rem;
+}
+
+body[data-template~="shop-kraft"] .shop-header-image .shop-logo-view {
+	background-color: var(--shop-kraft-sheet);
+	background-size: 74%;
+	background-repeat: no-repeat;
+	border-radius: 50%;
+	border: 0.125rem solid var(--shop-kraft-ink);
+}
+
+body[data-template~="shop-kraft"] .shop-header-content h1 {
+	font-size: 2.9rem;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	line-height: 1.1;
+	color: var(--shop-kraft-ink);
+	margin-bottom: 0.875rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-kraft"] .shop-header-content h1 {
+		font-size: 2.1rem;
+	}
+
+}
+
+body[data-template~="shop-kraft"] .shop-header-description {
+	color: color-mix(in srgb, var(--shop-kraft-ink) 85%, transparent);
+}
+
+body[data-template~="shop-kraft"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+body[data-template~="shop-kraft"] .shop-banner {
+	border: none;
+	border-bottom: 0.1875rem solid var(--shop-kraft-ink);
+	padding: 5rem var(--container-padding) 2rem;
+}
+
+body[data-template~="shop-kraft"] .shop-banner .shop-header {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+body[data-template~="shop-kraft"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #00000066 50%, #000000bf 100%);
+}
+
+body[data-template~="shop-kraft"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-kraft"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+@media (max-width: 575px) {
+
+
+	body[data-template~="shop-kraft"] .shop-banner {
+		padding: 2.5rem var(--container-padding) 1.25rem;
+	}
+
+}
+
+
+body[data-template~="shop-kraft"] .shop-header-flow h3,
+body[data-template~="shop-kraft"] main .util-title h3,
+body[data-template~="shop-kraft"] main .util-title h2,
+body[data-template~="shop-kraft"] main > .container > h2,
+body[data-template~="shop-kraft"] .sale-confirmation-container > h2,
+body[data-template~="shop-kraft"] .sale-confirmation-container > h3,
+body[data-template~="shop-kraft"] .shop-payment h4 {
+	color: var(--shop-kraft-ink);
+	font-weight: 700;
+	font-size: 1.05rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-kraft"] .shop-header-date-days a {
+	background-color: var(--shop-kraft-sheet);
+	border: 0.125rem solid var(--shop-kraft-ink);
+	color: var(--shop-kraft-ink);
+	padding: 0.75rem 1.5rem;
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-kraft"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.4rem;
+	font-weight: 700;
+}
+
+body[data-template~="shop-kraft"] .shop-header-date-days a:hover {
+	background-color: var(--shop-kraft-sheet);
+	color: var(--shop-kraft-ink);
+	border-color: var(--shop-accent-solid);
+}
+
+body[data-template~="shop-kraft"] .shop-header-date-days a.selected {
+	background-color: var(--shop-accent-solid);
+	border-color: var(--shop-accent-solid);
+	color: white;
+}
+
+body[data-template~="shop-kraft"] .shop-header-block {
+	border: 0.125rem solid var(--shop-kraft-ink);
+	background-color: var(--shop-kraft-sheet);
+}
+
+
+body[data-template~="shop-kraft"] #shop-menu-list {
+	background-color: var(--shop-kraft-sheet);
+	border: 0.125rem solid var(--shop-kraft-ink);
+	border-radius: var(--radius);
+	padding: 0.25rem;
+	column-gap: 0.125rem;
+	color: var(--shop-kraft-ink);
+}
+
+body[data-template~="shop-kraft"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-kraft-ink);
+	border-right: none;
+	border-radius: var(--radius);
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-kraft"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-kraft"] .shop-menu-items a.shop-menu-item:hover {
+	background-color: #4a3a2814;
+}
+
+body[data-template~="shop-kraft"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-kraft-ink);
+	color: var(--shop-kraft-sheet);
+}
+
+body[data-template~="shop-kraft"] .shop-menu-item-count {
+	background-color: #4a3a281f;
+}
+
+
+body[data-template~="shop-kraft"] .shop-title-group {
+	color: var(--shop-kraft-ink);
+	font-size: 1.15rem;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	border-bottom: 0.125rem dashed var(--shop-kraft-ink);
+	padding-bottom: 0.5rem;
+	margin-bottom: 1.75rem;
+}
+
+body[data-template~="shop-kraft"] .shop-title-group-label {
+	letter-spacing: 0;
+	text-transform: none;
+	font-weight: normal;
+	color: color-mix(in srgb, var(--shop-kraft-ink) 60%, transparent);
+}
+
+
+body[data-template~="shop-kraft"] .shop-product {
+	background-color: var(--shop-kraft-sheet);
+	border: 0.125rem solid var(--shop-kraft-ink);
+	box-shadow: 0.1875rem 0.1875rem 0 #4a3a2826;
+	color: var(--shop-kraft-ink);
+}
+
+body[data-template~="shop-kraft"] .shop-product-name-link {
+	color: var(--shop-kraft-ink);
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+body[data-template~="shop-kraft"] .shop-product-additional,
+body[data-template~="shop-kraft"] .shop-product-description {
+	color: color-mix(in srgb, var(--shop-kraft-ink) 75%, transparent);
+}
+
+
+body[data-template~="shop-kraft"] .shop-product-origin,
+body[data-template~="shop-kraft"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-kraft-ink) 80%, transparent);
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-kraft"] .shop-product-buy-packaging,
+body[data-template~="shop-kraft"] .shop-product-buy-info {
+	background-color: transparent;
+	border: 1px dashed var(--shop-kraft-ink);
+	border-radius: var(--radius);
+	color: color-mix(in srgb, var(--shop-kraft-ink) 85%, transparent);
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-kraft"] .shop-product-volume {
+	background-color: var(--shop-kraft-ink);
+	border: 1px dashed var(--shop-kraft-ink);
+	border-radius: var(--radius);
+	color: var(--shop-kraft-paper);
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-kraft"] .shop-header-image-promotion {
+	background-color: var(--shop-kraft-ink);
+	border-radius: var(--radius);
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+
+body[data-template~="shop-kraft"] .shop-product-number .btn,
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product-number .btn {
+	border: 0.125rem solid var(--shop-kraft-ink);
+	border-radius: var(--radius);
+	height: 2.75rem;
+	padding: 0;
+	background-color: transparent;
+	color: var(--shop-kraft-ink);
+	font-weight: 700;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+body[data-template~="shop-kraft"] .shop-product-number .btn:hover,
+body[data-template~="shop-kraft"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--shop-accent-solid);
+	border-color: var(--shop-accent-solid);
+	color: white;
+}
+
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 1.75rem;
+	column-gap: 1.5rem;
+}
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product {
+	padding-bottom: 0.875rem;
+}
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product-image {
+	padding-top: 0;
+	border-radius: 0;
+	margin: 0.625rem 0.625rem 0;
+	border: 1px solid var(--shop-kraft-line);
+	background-color: #4a3a280d;
+}
+
+
+/* La pastille chevauche le bas de la photo. Le prix est rendu dans le bloc de
+   texte, sous la photo : ce bloc devient donc son repère, et la pastille
+   remonte de sa demi hauteur pour s'asseoir sur la limite entre les deux.
+   Le repère est posé ici explicitement plutôt que laissé à la carte : le prix
+   est enfoui de trois niveaux, un seul ancêtre positionné en chemin suffirait
+   à décaler la pastille, et la carte est de surcroît une sous-grille dont un
+   enfant absolu s'est déjà échappé jusqu'au produit de la rangée suivante.
+   Compter depuis la carte supposait en outre que la photo mesure exactement
+   --shop-card-image, ce qu'aucune règle ne garantit. */
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product-content {
+	position: relative;
+}
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product-buy-price {
+	position: absolute;
+	top: -2.75rem;
+	right: 0.25rem;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	text-align: center;
+	width: 5.5rem;
+	height: 5.5rem;
+	padding: 0.25rem;
+	border-radius: 50%;
+	border: 0.125rem solid var(--shop-accent-solid);
+	box-shadow: inset 0 0 0 0.1875rem var(--shop-kraft-sheet), inset 0 0 0 0.25rem var(--shop-accent-solid);
+	background-color: color-mix(in srgb, var(--shop-kraft-sheet) 82%, transparent);
+	color: var(--shop-accent-text);
+	font-size: 0.9rem;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	transform: rotate(-8deg);
+}
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product:nth-child(even) .shop-product-buy-price {
+	transform: rotate(6deg);
+}
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product-buy-price .price-without-discount {
+	color: color-mix(in srgb, var(--shop-accent-text) 55%, transparent);
+}
+
+
+/* La réserve à droite tient le nom hors du médaillon : elle vaut donc sa largeur
+   plus son propre retrait (5.5rem + 0.25rem), et un peu d'air. Plus étroite, la
+   fin d'un nom un peu long passait sous le disque. */
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-product-name {
+	margin-top: 1rem;
+	padding-right: 6rem;
+}
+
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-header-image-quality {
+	--shop-marks-scale: 1.15;
+	top: auto;
+	bottom: 0.625rem;
+	left: 0.625rem;
+}
+
+body[data-template~="shop-kraft"] .shop-display-grid .shop-header-image-promotion {
+	top: 0.625rem;
+	right: auto;
+	bottom: auto;
+	left: 0.625rem;
+}
+
+
+body[data-template~="shop-kraft"] .shop-display-line .shop-product-list {
+	grid-gap: 0.5rem;
+}
+
+body[data-template~="shop-kraft"] .shop-display-line .shop-product {
+	padding: 0.625rem;
+}
+
+body[data-template~="shop-kraft"] .shop-display-line .shop-product-buy-price {
+	color: var(--shop-accent-text);
+	font-size: 1.15rem;
+	font-weight: 700;
+	justify-self: end;
+	white-space: nowrap;
+}
+
+body[data-template~="shop-kraft"] .shop-display-line .shop-product-image {
+	border: 1px solid var(--shop-kraft-line);
+	background-color: #4a3a280d;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-kraft"] .shop-display-line .shop-product-buy-price {
+		justify-self: start;
+	}
+
+}
+
+
+body[data-template~="shop-kraft"] .shop-product-ordered {
+	background-color: var(--shop-kraft-sheet);
+	box-shadow: none;
+	border-top: 0.125rem solid var(--shop-kraft-ink);
+}
+
+body[data-template~="shop-kraft"] .shop-product-ordered-icon {
+	background-color: var(--shop-accent-solid);
+}
+
+body[data-template~="shop-kraft"] .shop-product-ordered .btn {
+	border-radius: var(--radius);
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+	font-weight: 700;
+}
+
+
+body[data-template~="shop-kraft"] {
+	--shop-surface: var(--shop-kraft-sheet);
+	--shop-surface-line: var(--shop-kraft-ink);
+	--shop-flow-background: var(--shop-kraft-ink);
+	--shop-flow-color: var(--shop-kraft-sheet);
+}
+
+body[data-template~="shop-kraft"] .basket-flow {
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-kraft"] .basket-flow h4,
+body[data-template~="shop-kraft"] .basket-flow h2 {
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	font-size: 0.95rem;
+}
+
+body[data-template~="shop-kraft"] .shop-block,
+body[data-template~="shop-kraft"] .shop-payment {
+	border: 0.125rem solid var(--shop-kraft-ink);
+	box-shadow: 0.1875rem 0.1875rem 0 #4a3a2826;
+}
+
+body[data-template~="shop-kraft"] .basket-buttons .btn,
+body[data-template~="shop-kraft"] .shop-payment-submit .btn {
+	border-radius: var(--radius);
+	font-weight: 700;
+}

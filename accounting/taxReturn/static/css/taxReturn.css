@@ -1,0 +1,296 @@
+/* Le compte, son libellé qui prend la place restante, puis le solde */
+#tax-return .tax-return-unclassified {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* Une case saisie manuellement (R66) : une teinte pâle de la section, comme util-deck-selected dans
+   component.css. --secondary-light seul est un ton moyen dans la comptabilité, sur lequel le calcul
+   barré ne se lit plus. La règle du socle `table:not(.table-unstyled):not(.tr-even) tbody td` peint
+   toutes les cellules, et tr-even une ligne sur deux dans le panneau des lignes de détail, qui s'ouvre
+   hors de #tax-return : il leur faut au moins cette spécificité. */
+#tax-return table.vat-cerfa tbody td.tax-return-manual,
+#panel-tax-return-lines table.tr-even tbody td.tax-return-manual {
+	background-color: color-mix(in srgb, var(--secondary-light) 12%, white);
+	white-space: nowrap;
+}
+
+/* La case ne passe pas à la ligne entre le calcul barré et la valeur, mais la date et l'auteur de la
+   saisie, dessous, prennent la largeur de la colonne. */
+#tax-return td.tax-return-manual .tax-return-manual-entry,
+#panel-tax-return-lines td.tax-return-manual .tax-return-manual-entry {
+	white-space: normal;
+}
+
+#panel-tax-return-lines .tax-return-amount,
+#panel-tax-return-detail .tax-return-amount {
+	width: 10rem;
+}
+
+/* Les tableaux de la liasse à l'écran. La liasse rendue en PDF porte aussi #tax-return, et pdf.css tient seul sa
+   mise en page : chaque règle s'arrête donc à :not(.tax-return-pdf). */
+#tax-return:not(.tax-return-pdf) table.vat-cerfa {
+	/* La colonne d'un tableau qui se saisit a la largeur du champ ouvert : ouvrir une case ne déplace aucune
+	   colonne (planche de l'incrément 3, seconde version). Le plus large des champs, hectares et ares avec
+	   leur bouton, demande 17rem une fois la cellule rembourrée. */
+	--tax-return-column: 17rem;
+}
+
+#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts {
+	/* vat.css donne aux cases 100 px dont 2rem de marge : un montant de sept chiffres n'y tient pas sur une ligne */
+	--tax-return-figures: 7.5rem;
+}
+
+/* Les parts du cadre F ne demandent qu'un montant, et leurs quatre colonnes tiennent avec le nom de
+   l'associé : leur case ouverte garde la largeur de la planche de l'incrément 3 plutôt que celle des hectares */
+#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts.tax-return-partners {
+	--tax-return-column: 11rem;
+}
+
+/* Le 2146, le 2147 et le cadre A de la 2150 ne se saisissent qu'en montants, et dans une partie de leurs colonnes : seules celles-là
+   prennent la largeur du champ ouvert d'un montant, et les autres gardent celle d'un montant comme au 2144, sans quoi
+   trois ou quatre colonnes larges écrasent les libellés. Une colonne se saisit sur toutes ses lignes ou sur aucune, son
+   rang dans la ligne la désigne donc. */
+#tax-return:not(.tax-return-pdf) :is(#tax-return-result, #tax-return-fixed-assets-increases, #tax-return-fixed-assets-decreases, #tax-return-receivables2150) {
+	--tax-return-column: 14rem;
+}
+
+#tax-return:not(.tax-return-pdf) :is(#tax-return-result, #tax-return-fixed-assets-increases, #tax-return-fixed-assets-decreases, #tax-return-receivables2150) td.vat-cerfa-input {
+	width: var(--tax-return-figures);
+}
+
+#tax-return:not(.tax-return-pdf) :is(#tax-return-result, #tax-return-fixed-assets-increases, #tax-return-fixed-assets-decreases, #tax-return-receivables2150) td.vat-cerfa-input.text-end {
+	padding-right: var(--space-xs);
+}
+
+#tax-return:not(.tax-return-pdf) :is(#tax-return-result, #tax-return-fixed-assets-increases, #tax-return-fixed-assets-decreases, #tax-return-receivables2150) tr > td.vat-cerfa-input.text-end:last-child {
+	padding-right: var(--space-md);
+}
+
+@media (min-width: 1600px) {
+	#tax-return:not(.tax-return-pdf) :is(#tax-return-result, #tax-return-fixed-assets-increases, #tax-return-fixed-assets-decreases, #tax-return-receivables2150) tr > td.vat-cerfa-input.text-end:last-child {
+		padding-right: var(--space-lg);
+	}
+}
+
+#tax-return:not(.tax-return-pdf) :is(#tax-return-result td:is(:nth-child(5), :nth-child(7)), #tax-return-fixed-assets-increases td:nth-child(5), #tax-return-fixed-assets-decreases td:nth-child(3), #tax-return-receivables2150 td:nth-child(7)).vat-cerfa-input {
+	width: var(--tax-return-column);
+}
+
+#tax-return:not(.tax-return-pdf) :is(#tax-return-result td:is(:nth-child(5), :nth-child(7)), #tax-return-fixed-assets-increases td:nth-child(5), #tax-return-fixed-assets-decreases td:nth-child(3), #tax-return-receivables2150 td:nth-child(7)).vat-cerfa-input.text-end:not(:has(.util-quick-inline-open)) {
+	padding-right: calc((var(--tax-return-column) - var(--tax-return-figures)) / 2);
+}
+
+#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts td {
+	padding-top: var(--space-xs);
+	padding-bottom: var(--space-xs);
+}
+
+#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts td.vat-cerfa-input {
+	width: var(--tax-return-figures);
+	padding-left: var(--space-xs);
+	padding-right: var(--space-xs);
+}
+
+/* La règle d'au-dessus écrase aussi la marge que reboot.css laisse au bord du tableau : la dernière colonne la retrouve,
+   à chacune de ses largeurs */
+#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts tr > td:last-child {
+	padding-right: var(--space-md);
+}
+
+@media (max-width: 575px) {
+	#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts {
+		--tax-return-figures: 6rem;
+	}
+}
+
+@media (min-width: 1600px) {
+	#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts tr > td:last-child {
+		padding-right: var(--space-lg);
+	}
+}
+
+/* Une case de tableau en texte se saisit aussi à la largeur de son champ ouvert. Écrite après la largeur des cases
+   de montants, qu'elle remplace à spécificité égale. */
+#tax-return:not(.tax-return-pdf) table.vat-cerfa:has(.util-quick-inline) td.vat-cerfa-input {
+	width: var(--tax-return-column);
+}
+
+/* Les chiffres d'une case fermée tiennent dans un bloc de la largeur d'une case de montant, centré sous le
+   titre. La case n'a pas d'enfant commun à tous ses contenus (texte nu, lien, util-quick-inline) sur lequel
+   centrer ce bloc : la marge se déduit des deux largeurs, hors de l'échelle des espacements. */
+#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts:has(.util-quick-inline) td.vat-cerfa-input.text-end {
+	padding-right: calc((var(--tax-return-column) - var(--tax-return-figures)) / 2);
+}
+
+/* Le champ ouvert reprend toute la case : écrite après la marge d'une case fermée, qu'elle remplace à spécificité égale */
+#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts td.vat-cerfa-input.text-end:has(.util-quick-inline-open) {
+	padding-right: var(--space-xs);
+}
+
+/* Le 2149 se saisit sur quatre de ses lignes et dans ses quatre colonnes, le cadre B de la 2150 dans deux colonnes
+   sur toutes ses lignes : réserver la largeur d'un champ ouvert dans chacune écraserait les libellés. Leurs cases
+   gardent la largeur d'un montant, et un champ ouvert élargit sa colonne le temps de la saisie. Les renvois de la 2150
+   suivent, pour garder la largeur d'un montant comme ceux du 2144, que rien ne saisit. */
+#tax-return:not(.tax-return-pdf) :is(#tax-return-provisions2149, #tax-return-debts2150, .tax-return-notes2150) td.vat-cerfa-input {
+	width: var(--tax-return-figures);
+}
+
+#tax-return:not(.tax-return-pdf) :is(#tax-return-provisions2149, #tax-return-debts2150, .tax-return-notes2150) td.vat-cerfa-input.text-end {
+	padding-right: var(--space-xs);
+}
+
+#tax-return:not(.tax-return-pdf) :is(#tax-return-provisions2149, #tax-return-debts2150, .tax-return-notes2150) tr > td.vat-cerfa-input.text-end:last-child {
+	padding-right: var(--space-md);
+}
+
+@media (min-width: 1600px) {
+	#tax-return:not(.tax-return-pdf) :is(#tax-return-provisions2149, #tax-return-debts2150, .tax-return-notes2150) tr > td.vat-cerfa-input.text-end:last-child {
+		padding-right: var(--space-lg);
+	}
+}
+
+/* Le filet pointillé de vat.css sépare les lignes : un total se détache par un filet plein, posé sur la
+   première ligne en gras d'un groupe pour que les totaux qui se suivent restent groupés. Un groupe peut
+   commencer un tbody, et le précédent finir par un total ou non. */
+#tax-return:not(.tax-return-pdf) table.vat-cerfa.tax-return-amounts :is(tbody:not(:has(> tr:last-child.tr-bold)) + tbody > tr.tr-bold:first-child, tr:not(.tr-bold) + tr.tr-bold) > * {
+	border-top: 1px solid var(--muted);
+}
+
+/* Les tableaux en texte prennent la marge resserrée des tableaux de montants, sans leurs largeurs */
+#tax-return:not(.tax-return-pdf) table.vat-cerfa:not(.tax-return-amounts) td {
+	padding-top: var(--space-xs);
+	padding-bottom: var(--space-xs);
+}
+
+/* La nature garde une largeur lisible, comme le nom d'un associé, et un libellé sans espace se coupe */
+#tax-return:not(.tax-return-pdf) :is(#tax-return-fixed-assets, #tax-return-disposals, #tax-return-disposals2033) td.tax-return-nature {
+	min-width: 14rem;
+	overflow-wrap: anywhere;
+}
+
+/* Le cadre III du 2033-C aligne huit colonnes de montants, dont trois souvent vides : la nature et ses annotations
+   y gardent la largeur qui les tient sur peu de lignes */
+#tax-return:not(.tax-return-pdf) #tax-return-disposals2033 td.tax-return-nature {
+	min-width: 24rem;
+}
+
+/* Les numéros se lisent comme la fin de l'en-tête de leur colonne, collés aux titres */
+#tax-return:not(.tax-return-pdf) :is(#tax-return-fixed-assets, #tax-return-disposals) thead tr.tax-return-columns th {
+	padding-top: 0;
+}
+
+#tax-return table.vat-cerfa .tax-return-share {
+	width: 7rem;
+}
+
+/* Sous 575 px, les quatre colonnes du cadre F se resserrent jusqu'à casser « à renseigner » en deux
+   lignes qui débordent de leur bordure, et la colonne du capital casse « 600 parts » dès 767 px */
+#tax-return-shares .util-not-auto,
+#tax-return-associates .tax-return-associate-shares {
+	white-space: nowrap;
+}
+
+/* Le nom de l'associé ou de la filiale garde une largeur lisible, et un nom sans espace se coupe plutôt
+   que d'élargir le tableau, seul à défiler sous 575 px */
+#tax-return table.tax-return-partners td.tax-return-partner,
+#tax-return-associates td.tax-return-partner {
+	min-width: 14rem;
+	overflow-wrap: anywhere;
+}
+
+/* vat.css fixe les cases d'un vat-cerfa à 100 px : la valeur d'aujourd'hui (R123) s'y couperait en trois lignes */
+#tax-return table.vat-cerfa .tax-return-today {
+	white-space: nowrap;
+}
+
+/* vat.css fixe tout champ d'un vat-cerfa à 94 px : le groupe porte la largeur, ses champs la suivent */
+#tax-return table.vat-cerfa .tax-return-amount {
+	width: 10rem;
+}
+
+#tax-return table.vat-cerfa .tax-return-area {
+	width: 12rem;
+}
+
+#tax-return table.vat-cerfa .tax-return-area input {
+	width: 4rem;
+	min-width: 0;
+	flex: none;
+}
+
+#tax-return table.vat-cerfa input.tax-return-workforce {
+	width: 6rem;
+}
+
+/* Les cases texte et date de la page 1 : la largeur du champ de la planche (16rem), que vat.css
+   ramènerait à 94 px comme tout champ d'un vat-cerfa */
+#tax-return table.vat-cerfa input.tax-return-text,
+#tax-return table.vat-cerfa input.tax-return-date {
+	width: 16rem;
+}
+
+/* Une provision vide ne montre rien : le lien qui ouvre la saisie prend toute la cellule, sans quoi
+   il n'aurait aucune surface à cliquer */
+#tax-return td.tax-return-optional a.util-quick,
+#panel-tax-return-lines td.tax-return-optional a.util-quick,
+#panel-tax-return-detail td.tax-return-optional a.util-quick {
+	display: block;
+	min-height: 1.5rem;
+}
+
+/* La fiche d'un associé ne montre que les champs de son type, et le département de naissance que
+   pour une naissance en France : les deux se basculent par une classe du formulaire, sans requête */
+#tax-return-associate-form.tax-return-associate-natural .tax-return-associate-legal,
+#tax-return-associate-form.tax-return-associate-legal .tax-return-associate-natural,
+#tax-return-associate-form:not(.tax-return-associate-france) .tax-return-associate-department {
+	display: none;
+}
+
+#tax-return-associate-form.tax-return-associate-mrs .tax-return-associate-born-mr,
+#tax-return-associate-form:not(.tax-return-associate-mrs) .tax-return-associate-born-mrs {
+	display: none;
+}
+
+/* La naissance se lit comme une phrase : la date, « à », la commune et le département sur une ligne,
+   qui passe à la ligne quand la commune n'a plus la place de lire « Commune ou code postal » */
+#tax-return-associate-form .tax-return-associate-birth {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+#tax-return-associate-form .tax-return-associate-birth > input[name="birthDate"] {
+	width: auto;
+}
+
+#tax-return-associate-form .tax-return-associate-birth > .input-group {
+	flex: 1 1 16rem;
+	width: auto;
+}
+
+/* L'autocomplete textuel pose après son champ un conteneur toujours vide, qui prendrait un écart du flex */
+#tax-return-associate-form .tax-return-associate-birth > .autocomplete-items {
+	display: none;
+}
+
+#tax-return-associate-form .tax-return-associate-department {
+	flex: 0 0 9rem;
+}
+
+/* vat.css réduit la colonne des repères à 1 % : un repère en deux mots (« 7 bis ») y passerait à la ligne */
+#tax-return table.vat-cerfa td.vat-cerfa-identifier {
+	white-space: nowrap;
+}
+
+/* L'adresse du cadre A, comme celle du cadre H, tient sur plusieurs lignes : centré par défaut, son libellé tomberait au milieu d'elle.
+   Le rang de l'interrupteur, plus haut que son libellé, reste centré. */
+#tax-return table.tax-return-identification tr:not(:has(.field-switch)) td {
+	vertical-align: top;
+}
+
+/* TaxReturnControl.show() fait défiler jusqu'à la cible d'un contrôle : elle s'arrête sous la barre collée */
+#tax-return [id^="tax-return-"] {
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}

@@ -1,0 +1,1044 @@
+{
+    "format": 1,
+    "valides": {
+        "compte-lecture": [
+            {
+                "number": 1,
+                "nature": "php",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "avant le code",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 2,
+                "nature": "script",
+                "servers": [],
+                "posts": null,
+                "moment": null,
+                "writes": null,
+                "alone": true
+            },
+            {
+                "number": 3,
+                "nature": "geste",
+                "servers": [
+                    "poste"
+                ],
+                "posts": "liste",
+                "moment": "avant le code",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 4,
+                "nature": "mysql",
+                "servers": [
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 5,
+                "nature": "secret",
+                "servers": [
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 6,
+                "nature": "mysql",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 7,
+                "nature": "secret",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 8,
+                "nature": "crontab",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": true
+            },
+            {
+                "number": 9,
+                "nature": "crontab",
+                "servers": [
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 10,
+                "nature": "geste",
+                "servers": [
+                    "poste"
+                ],
+                "posts": "un",
+                "moment": "après le code",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 11,
+                "nature": "geste",
+                "servers": [
+                    "poste"
+                ],
+                "posts": "un",
+                "moment": "après le code",
+                "writes": false,
+                "alone": false
+            }
+        ],
+        "relecture-par-fichier": [
+            {
+                "number": 1,
+                "nature": "configure",
+                "servers": [
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 2,
+                "nature": "configure",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 3,
+                "nature": "configure",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            }
+        ],
+        "bac-a-sable-crontab": [
+            {
+                "number": 1,
+                "nature": "crontab",
+                "servers": [
+                    "bac à sable"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": true,
+                "alone": false
+            }
+        ],
+        "chaque-poste": [
+            {
+                "number": 1,
+                "nature": "geste",
+                "servers": [
+                    "poste"
+                ],
+                "posts": "tous",
+                "moment": "hors mise en production",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 2,
+                "nature": "système",
+                "servers": [
+                    "poste"
+                ],
+                "posts": "liste",
+                "moment": "hors mise en production",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 3,
+                "nature": "geste",
+                "servers": [
+                    "poste"
+                ],
+                "posts": "un",
+                "moment": "après le code",
+                "writes": false,
+                "alone": false
+            }
+        ],
+        "derniere-ligne": [
+            {
+                "number": 1,
+                "nature": "php",
+                "servers": [
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 2,
+                "nature": "php",
+                "servers": [
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": true,
+                "alone": true
+            }
+        ],
+        "ecart": [
+            {
+                "number": 1,
+                "nature": "php",
+                "servers": [
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": false,
+                "alone": false
+            }
+        ],
+        "jouable-en-dev": [
+            {
+                "number": 1,
+                "nature": "php",
+                "servers": [
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "hors mise en production",
+                "writes": true,
+                "alone": true
+            },
+            {
+                "number": 2,
+                "nature": "php",
+                "servers": [
+                    "dev",
+                    "production"
+                ],
+                "posts": null,
+                "moment": "avant les scripts",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 3,
+                "nature": "configure",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            }
+        ],
+        "mycelium-crontab": [
+            {
+                "number": 1,
+                "nature": "crontab",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": true
+            }
+        ],
+        "script-et-suite": [
+            {
+                "number": 1,
+                "nature": "script",
+                "servers": [],
+                "posts": null,
+                "moment": null,
+                "writes": null,
+                "alone": true
+            },
+            {
+                "number": 2,
+                "nature": "php",
+                "servers": [
+                    "production",
+                    "démo",
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": true
+            },
+            {
+                "number": 3,
+                "nature": "crontab",
+                "servers": [
+                    "production",
+                    "bac à sable"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": true
+            },
+            {
+                "number": 4,
+                "nature": "php",
+                "servers": [
+                    "production",
+                    "démo",
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 5,
+                "nature": "php",
+                "servers": [
+                    "production",
+                    "démo",
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": true
+            }
+        ],
+        "route-action-et-guillemets": [
+            {
+                "number": 1,
+                "nature": "configure",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": true
+            },
+            {
+                "number": 2,
+                "nature": "php",
+                "servers": [
+                    "production",
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 3,
+                "nature": "configure",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            }
+        ],
+        "migrate-et-remplace": [
+            {
+                "number": 1,
+                "nature": "migrate",
+                "servers": [
+                    "production",
+                    "démo",
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": true
+            },
+            {
+                "number": 2,
+                "nature": "secret",
+                "servers": [
+                    "production",
+                    "dev"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 3,
+                "nature": "système",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 4,
+                "nature": "système",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": false,
+                "alone": false
+            },
+            {
+                "number": 5,
+                "nature": "mysql",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            },
+            {
+                "number": 6,
+                "nature": "mysql",
+                "servers": [
+                    "production"
+                ],
+                "posts": null,
+                "moment": "après le code",
+                "writes": true,
+                "alone": false
+            }
+        ]
+    },
+    "refuses": {
+        "refus-aucune-etape": [
+            {
+                "code": "aucune-etape",
+                "line": 1
+            },
+            {
+                "code": "titre-ancien",
+                "line": 9
+            },
+            {
+                "code": "titre-ancien",
+                "line": 15
+            },
+            {
+                "code": "titre-ancien",
+                "line": 21
+            }
+        ],
+        "refus-bloc-non-ferme": [
+            {
+                "code": "bloc-non-ferme",
+                "line": 16
+            }
+        ],
+        "refus-blocs": [
+            {
+                "code": "bloc-manquant",
+                "line": 9
+            },
+            {
+                "code": "bloc-manquant",
+                "line": 16
+            },
+            {
+                "code": "environnement-ecrit",
+                "line": 18
+            },
+            {
+                "code": "cle-interdite",
+                "line": 30
+            },
+            {
+                "code": "controle-sans-verdict",
+                "line": 32
+            },
+            {
+                "code": "bloc-en-double",
+                "line": 36
+            },
+            {
+                "code": "bloc-interdit",
+                "line": 40
+            },
+            {
+                "code": "retour-bloc",
+                "line": 44
+            },
+            {
+                "code": "bloc-interdit",
+                "line": 57
+            },
+            {
+                "code": "bloc-interdit",
+                "line": 61
+            },
+            {
+                "code": "bloc-interdit",
+                "line": 65
+            },
+            {
+                "code": "cle-manquante",
+                "line": 69
+            },
+            {
+                "code": "bloc-manquant",
+                "line": 87
+            }
+        ],
+        "refus-cles": [
+            {
+                "code": "cle-manquante",
+                "line": 9
+            },
+            {
+                "code": "nature",
+                "line": 15
+            },
+            {
+                "code": "cle-interdite",
+                "line": 21
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 26
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 27
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 28
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 29
+            },
+            {
+                "code": "cle-interdite",
+                "line": 38
+            },
+            {
+                "code": "cle-interdite",
+                "line": 39
+            },
+            {
+                "code": "fenetre",
+                "line": 43
+            },
+            {
+                "code": "cle-interdite",
+                "line": 45
+            },
+            {
+                "code": "cle-interdite",
+                "line": 46
+            },
+            {
+                "code": "cle-interdite",
+                "line": 47
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 48
+            },
+            {
+                "code": "cle-manquante",
+                "line": 54
+            },
+            {
+                "code": "cle-manquante",
+                "line": 54
+            },
+            {
+                "code": "cle-manquante",
+                "line": 54
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 60
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 61
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 62
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 75
+            },
+            {
+                "code": "cle-interdite",
+                "line": 87
+            },
+            {
+                "code": "cle-interdite",
+                "line": 101
+            },
+            {
+                "code": "cle-interdite",
+                "line": 102
+            },
+            {
+                "code": "cle-interdite",
+                "line": 120
+            }
+        ],
+        "refus-controle-attrape": [
+            {
+                "code": "controle-attrape",
+                "line": 22
+            },
+            {
+                "code": "controle-attrape",
+                "line": 25
+            },
+            {
+                "code": "controle-attrape",
+                "line": 28
+            }
+        ],
+        "refus-crontab": [
+            {
+                "code": "crontab-serveur",
+                "line": 19
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 21
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 22
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 28
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 31
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 34
+            },
+            {
+                "code": "bloc-interdit",
+                "line": 37
+            },
+            {
+                "code": "cle-interdite",
+                "line": 49
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 59
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 78
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 79
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 80
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 81
+            }
+        ],
+        "refus-crontab-chemin": [
+            {
+                "code": "crontab-ligne",
+                "line": 21
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 22
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 23
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 24
+            },
+            {
+                "code": "crontab-ligne",
+                "line": 25
+            }
+        ],
+        "refus-ecriture": [
+            {
+                "code": "cle-en-retrait",
+                "line": 17
+            },
+            {
+                "code": "cle-en-retrait",
+                "line": 18
+            },
+            {
+                "code": "bloc-vide",
+                "line": 33
+            },
+            {
+                "code": "controle-sans-verdict",
+                "line": 33
+            },
+            {
+                "code": "bloc-balise",
+                "line": 37
+            },
+            {
+                "code": "environnement-ecrit",
+                "line": 49
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 56
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 57
+            },
+            {
+                "code": "bloc-vide",
+                "line": 69
+            },
+            {
+                "code": "titre-etape",
+                "line": 74
+            }
+        ],
+        "refus-postes": [
+            {
+                "code": "valeur-de-cle",
+                "line": 12
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 24
+            },
+            {
+                "code": "cle-manquante",
+                "line": 28
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 39
+            },
+            {
+                "code": "cle-interdite",
+                "line": 47
+            },
+            {
+                "code": "controle-poste",
+                "line": 56
+            },
+            {
+                "code": "controle-sans-verdict",
+                "line": 85
+            }
+        ],
+        "refus-structure": [
+            {
+                "code": "numero",
+                "line": 21
+            },
+            {
+                "code": "titre-etape",
+                "line": 25
+            },
+            {
+                "code": "titre-hors-etape",
+                "line": 27
+            },
+            {
+                "code": "titre-ancien",
+                "line": 29
+            },
+            {
+                "code": "cle-en-double",
+                "line": 37
+            },
+            {
+                "code": "cle-inconnue",
+                "line": 38
+            },
+            {
+                "code": "cle-mal-formee",
+                "line": 39
+            },
+            {
+                "code": "valeur-nom",
+                "line": 40
+            },
+            {
+                "code": "texte-dans-etape",
+                "line": 42
+            },
+            {
+                "code": "bloc-etiquette",
+                "line": 44
+            },
+            {
+                "code": "cle-apres-bloc",
+                "line": 52
+            }
+        ],
+        "refus-valeurs": [
+            {
+                "code": "valeur-non-declaree",
+                "line": 13
+            },
+            {
+                "code": "valeur-inutilisee",
+                "line": 14
+            },
+            {
+                "code": "valeur-inutilisee",
+                "line": 15
+            },
+            {
+                "code": "valeur-origine",
+                "line": 15
+            },
+            {
+                "code": "cle-manquante",
+                "line": 20
+            },
+            {
+                "code": "valeur-etape",
+                "line": 25
+            },
+            {
+                "code": "valeur-etape",
+                "line": 26
+            },
+            {
+                "code": "valeur-non-declaree",
+                "line": 27
+            },
+            {
+                "code": "controle-valeur",
+                "line": 34
+            },
+            {
+                "code": "cle-manquante",
+                "line": 38
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 44
+            },
+            {
+                "code": "valeur-hors-chaine",
+                "line": 57
+            },
+            {
+                "code": "valeur-hors-chaine",
+                "line": 71
+            },
+            {
+                "code": "valeur-sans-echo",
+                "line": 94
+            }
+        ],
+        "refus-arguments": [
+            {
+                "code": "valeur-de-cle",
+                "line": 15
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 24
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 33
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 42
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 51
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 60
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 69
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 78
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 87
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 95
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 103
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 111
+            },
+            {
+                "code": "valeur-origine",
+                "line": 122
+            }
+        ],
+        "refus-controle-date": [
+            {
+                "code": "controle-manquant",
+                "line": 11
+            },
+            {
+                "code": "controle-manquant",
+                "line": 25
+            },
+            {
+                "code": "controle-manquant",
+                "line": 37
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 58
+            }
+        ],
+        "refus-remplace": [
+            {
+                "code": "valeur-de-cle",
+                "line": 16
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 17
+            },
+            {
+                "code": "cle-en-double",
+                "line": 19
+            },
+            {
+                "code": "remplace-melange",
+                "line": 20
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 21
+            },
+            {
+                "code": "bloc-manquant",
+                "line": 31
+            },
+            {
+                "code": "bloc-interdit",
+                "line": 41
+            },
+            {
+                "code": "cle-interdite",
+                "line": 50
+            },
+            {
+                "code": "bloc-interdit",
+                "line": 66
+            },
+            {
+                "code": "bloc-manquant",
+                "line": 76
+            },
+            {
+                "code": "valeur-de-cle",
+                "line": 81
+            }
+        ],
+        "refus-secret-bac-a-sable": [
+            {
+                "code": "secret-bac-a-sable",
+                "line": 14
+            },
+            {
+                "code": "secret-bac-a-sable",
+                "line": 33
+            },
+            {
+                "code": "valeur-inutilisee",
+                "line": 36
+            }
+        ]
+    }
+}

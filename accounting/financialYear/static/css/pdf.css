@@ -1,0 +1,123 @@
+@page {
+	margin-top: 1cm;
+	margin-left: 1cm;
+	margin-right: 1cm;
+}
+
+html {
+	margin: 0;
+	padding: 0;
+	-webkit-print-color-adjust: exact;
+	font-family: "Open Sans", sans-serif;
+	font-weight: 400;
+	color: #212529;
+	line-height: 1;
+	font-size: 0.25cm !important;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+.pdf-document-header {
+	overflow: hidden;
+	margin: 0.5cm auto;
+	border-radius: 0.15cm;
+	border: 1px solid var(--secondary);
+	background-color: color-mix(in srgb, var(--accounting) 16%, transparent);
+	padding: .25cm 0 .5cm;
+	font-size: 12px;
+	align-content: center;
+	text-align: center;
+}
+body:not(.landscape) table .pdf-document-header {
+	width: 19cm;
+}
+body.landscape table .pdf-document-header {
+	width: 27cm;
+}
+
+.pdf-document-wrapper {
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+}
+
+.pdf-structure-subtitle {
+	font-weight: bold;
+	font-size: 0.6cm;
+	margin-left: 0.2cm;
+}
+.pdf-structure-subtitle div {
+	font-size: 0.4cm;
+	font-weight: normal;
+}
+.pdf-structure-title {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5cm;
+	align-items: center;
+}
+.pdf-structure-title > div:first-child {
+	display: flex;
+	gap: 0.25cm;
+	align-items: center;
+}
+.pdf-structure-site {
+	text-align: end;
+}
+.pdf-structure-site img {
+	width: auto;
+	height: 0.75cm;
+	margin-bottom: 0.125cm;
+}
+.pdf-structure-document-title {
+	background-color: var(--background);
+	border-radius: 0.15cm;
+	text-align: center;
+	padding: 0.5cm 0; margin: 0.25cm 0;
+}
+.pdf-structure-document-title h2 {
+	font-weight: bold;
+	margin: 0;
+}
+.tr-bold > th,
+.tr-bold > td {
+	font-weight: bold!important;
+}
+
+thead > tr > td {
+	background-color: white !important;
+	color: black;
+}
+
+tr.overview_group-title th,
+tr.overview_group-title td {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: #1a1a1a;
+	border-bottom: 1px solid #1a1a1a;
+	padding-top: 0.35cm;
+}
+
+tr.overview_group-total td,
+tr.overview_group-total th {
+	font-weight: 600;
+	background-color: #f6f8f8;
+}
+
+th.no-border-left {
+	border-left: 0 !important;
+}
+tr.pdf-tr-muted {
+	font-style: italic;
+	color: var(--muted);
+}
+tr.pdf-tr-muted.pdf-tr-ml-1 > td:first-child {
+	padding-left: 0.5cm;
+}
+
+tr.pdf-tr-summary > td {
+	border-top: 1px solid #1a1a1a;
+	padding-top: 0.25cm !important;
+}

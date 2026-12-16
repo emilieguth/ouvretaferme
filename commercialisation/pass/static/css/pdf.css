@@ -1,0 +1,19 @@
+/* La feuille de distribution d'une date (`DeliveryUi::getPdf()`), chargée par elle seule. */
+
+/* Un client et ses abonnements du jour ne se coupent pas entre deux pages : la case se coche d'un regard */
+.pass-sheet-pdf-client {
+	break-inside: avoid;
+}
+
+.pass-sheet-pdf-check {
+	width: 18mm;
+	text-align: center;
+}
+
+.pass-sheet-pdf-box {
+	display: inline-block;
+	width: 6mm;
+	height: 6mm;
+	border: 1px solid var(--text);
+	border-radius: 1mm;
+}

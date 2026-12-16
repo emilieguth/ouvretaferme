@@ -1,0 +1,436 @@
+/* Les colonnes de la liste : le châssis vient de util-table, les rangs les
+   héritent en subgrid. Le chevron, le nom borné, le relevé d'usage qui prend la
+   place restante, et les étoiles au bord droit, prises à leur contenu. */
+#variety-rating {
+	grid-template-columns: 2.5rem minmax(0, 22rem) minmax(0, 1fr) max-content;
+}
+
+/* L'évaluation qui suit la clôture d'une série : le nom à sa longueur, les étoiles contre lui, seul geste de la
+   ligne, puis le relevé d'usage. Ses étoiles ouvrent les critères sous elle, sans tiroir. */
+.variety-rate {
+	padding: 0;
+}
+
+/* Posée dans un panneau, la liste n'y dessine pas de tableau : ni les rangs ni l'intitulé d'espèce n'ont de fond. */
+.variety-rate-table {
+	grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr);
+	--background-odd: transparent;
+}
+
+.variety-rate .variety-line {
+	cursor: default;
+}
+
+/* Les critères d'une variété attendent ses étoiles : fermés, ils ne s'affichent ni ne se postent. Ouverts, ils
+   prennent la forme du tiroir (`.variety-drawer`), sous leur ligne, et gardent leurs étoiles près de leur libellé. */
+.variety-rate-criteria {
+	margin-bottom: 1rem;
+}
+
+.variety-rate-criteria[disabled] {
+	display: none;
+}
+
+.variety-rate-criteria .variety-rating-criteria {
+	width: fit-content;
+}
+
+/* Sans accord au partage, la liste attend l'interrupteur : grisée comme une ligne désactivée (`tr.tr-disabled`). */
+.variety-rate:disabled {
+	opacity: 0.5;
+}
+
+.variety-rate-consent {
+	margin-top: 1rem;
+}
+
+/* Le sélecteur est posé contre la liste qu'il filtre. Sans cette largeur il
+   occuperait la ligne entière, un input-group valant 100 % par défaut. */
+.variety-rating-tools {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 0.5rem;
+}
+
+.variety-rating-tools .input-group {
+	width: auto;
+}
+
+/* Le groupe d'une espèce ne doit pas rompre la chaîne de subgrid : sa bande et
+   ses lignes restent des rangs de la grille, le conteneur ne sert qu'à les tenir
+   ensemble. */
+.variety-plant {
+	display: contents;
+}
+
+/* Une espèce dont toutes les variétés ont été ignorées n'a plus rien à annoncer. */
+.variety-plant:not(:has(.variety-line)) {
+	display: none;
+}
+
+/* Le coin arrondi de la grille est posé sur son premier enfant ; le conteneur
+   d'espèce ne dessine rien, la bande le porte à sa place. */
+#variety-rating .variety-plant:first-child .variety-line-plant {
+	border-top-left-radius: var(--radius);
+	border-top-right-radius: var(--radius);
+}
+
+/* util-table-title porte la largeur, la hauteur, les gouttières et le filet : la
+   bande d'espèce n'ajoute que ce que le plan de culture lui donne en propre, son
+   nom en capitales (series.css, .series-item-title), et son fond sur la page des
+   variétés. Dans le panneau qui suit la clôture, l'espèce n'est qu'un intitulé
+   au-dessus de ses lignes, un tableau n'ayant pas sa place dans un bloc. */
+.variety-line-plant {
+	display: flex;
+	align-items: center;
+}
+
+#variety-rating .variety-line-plant {
+	background-color: #7771;
+}
+
+.variety-line-plant div.plant-vignette {
+	margin: -1.3rem 0.75rem -1rem 0;
+}
+
+/* util-table-title donne déjà la voix et la couleur d'un intertitre : le nom
+   d'espèce n'ajoute que les capitales. */
+.variety-line-plant-name {
+	text-transform: uppercase;
+}
+
+/* Le rang aligne son texte sur la ligne de base ; ici un chevron, un nom, un
+   relevé d'usage et cinq étoiles, qui se centrent. Toute la ligne ouvre son
+   tiroir, d'où le curseur. */
+.variety-line {
+	align-items: center;
+	cursor: pointer;
+}
+
+.variety-line-toggle {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	color: var(--muted);
+}
+
+/* Le nom est ce à quoi on reconnaît sa variété, parenthèse comprise : il passe à la
+   ligne plutôt que de se couper. */
+.variety-line-name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* La ligne dont le tiroir est ouvert forme un seul bloc avec lui : même fond, même
+   liseré, et plus de filet entre les deux. Le liseré est une ombre intérieure et non
+   une bordure, qui décalerait les pistes de subgrid de la ligne par rapport à celles
+   des autres lignes. */
+.variety-line:has(+ .variety-drawer) {
+	background-color: var(--secondary-highlight);
+	box-shadow: inset 0.5rem 0 0 var(--color-neon);
+	border-bottom: 0;
+	font-weight: bold;
+}
+
+/* Le chevron suit le tiroir, il n'a pas d'état propre à tenir. La rotation porte
+   sur l'icône et non sur son lien : le lien est plus étroit que l'icône, qu'il
+   laisse déborder, et le pivoter descendrait le chevron d'une demi-icône. */
+.variety-line-toggle > svg {
+	transition: transform 0.15s ease-out;
+}
+
+.variety-line:has(+ .variety-drawer) .variety-line-toggle > svg {
+	transform: rotate(90deg);
+}
+
+/* Ce que la structure a cultivé de la variété : une indication, pas le sujet de
+   la ligne, donc au gris du texte secondaire et sur un seul rang. */
+.variety-line-usage {
+	overflow: hidden;
+	color: var(--muted);
+	font-size: 0.875rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Tiroir ouvert, la croix de fermeture prend la place des étoiles : la note se
+   donne alors dans le tiroir. La cellule reste alignée à droite, et la piste garde
+   sa largeur, prise sur les lignes notées. */
+.variety-line-rating {
+	display: flex;
+	justify-content: flex-end;
+}
+
+/* Les retraits et la hauteur de ligne des étoiles qu'elle remplace
+   (util-rating-input-sm au bureau, util-rating-input au téléphone), pour que la
+   croix tombe sur leur bord droit et ne hausse pas la ligne quand le tiroir s'ouvre. */
+.variety-line-close {
+	display: none;
+	padding: 0 0.1875rem;
+	color: var(--muted);
+	line-height: 1.15rem;
+	cursor: pointer;
+}
+
+.variety-line:has(+ .variety-drawer) .variety-line-stars {
+	display: none;
+}
+
+.variety-line:has(+ .variety-drawer) .variety-line-close {
+	display: block;
+}
+
+/* Les variétés au-delà des premières, servies mais repliées. */
+.variety-line-rest {
+	display: none;
+}
+
+.is-expanded .variety-line-rest {
+	display: grid;
+}
+
+.is-expanded .variety-line-more {
+	display: none;
+}
+
+.variety-line-more {
+	padding: 0.5rem 1rem 0.5rem 3.25rem;
+	border-bottom: 1px dashed var(--border);
+	font-size: 0.9rem;
+}
+
+/* Le tiroir, ouvert sous sa ligne, sur le blanc de la grille : c'est le même
+   objet que la ligne, pas un panneau posé dessus. Les critères ouverts après la
+   clôture d'une série en prennent la forme. */
+.variety-drawer,
+.variety-rate-criteria {
+	padding: 0.5rem 1rem 1.25rem 2.5rem;
+	background-color: var(--secondary-highlight);
+	border-bottom: 1px dashed var(--border);
+	border-left: 0.5rem solid var(--color-neon);
+}
+
+.variety-drawer form {
+	margin-bottom: 0;
+}
+
+/* Enregistrer d'un côté, supprimer de l'autre : les deux boutons voisins se
+   choisissaient l'un pour l'autre, alors que l'un défait ce que l'autre écrit. */
+.variety-rating-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
+}
+
+/*
+ * Les notes d'un côté, ce qui décrit la variété de l'autre : sur un grand écran
+ * le tiroir tient alors dans une hauteur d'écran, sans repousser la liste hors
+ * de vue.
+ */
+.variety-drawer-columns {
+	display: grid;
+	gap: 0 3rem;
+}
+
+@media (min-width: 992px) {
+
+	.variety-drawer-columns {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+}
+
+/* Les intitulés des champs se lisent comme les titres des critères en face : même
+   graisse, et le champ posé juste dessous. En block parce qu'un label est en ligne,
+   où une marge basse ne pousserait rien. */
+.variety-drawer .form-control-label {
+	display: block;
+	margin-bottom: 0.25rem;
+	font-weight: bold;
+}
+
+/* Le fond, le rayon et le padding viennent de util-block-inside. */
+.variety-rating-usage {
+	margin-top: 0.75rem;
+	margin-bottom: 1.5rem;
+	font-size: 0.875rem;
+}
+
+/* La phrase est déjà sur la ligne au-dessus, où la colonne d'usage la porte ;
+   elle ne revient ici que sur les écrans qui n'ont pas cette colonne. */
+.variety-rating-usage-headline {
+	display: none;
+	margin-bottom: 0.25rem;
+	font-weight: bold;
+}
+
+/* Frise de l'année : une barre par action, aux couleurs du plan de culture. */
+.variety-rating-timeline-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.25rem;
+}
+
+.variety-rating-timeline-label {
+	flex-shrink: 0;
+	width: 8rem;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/*
+ * Une cellule par semaine plutôt qu'une barre continue : les séries échelonnées
+ * et les légumes d'hiver récoltés à cheval sur deux années n'ont pas de période
+ * continue, l'intensité dit à quelle fréquence la semaine est concernée.
+ */
+/*
+ * La grille des mois est portée par le fond de la piste, calée sur les douze
+ * cellules de l'axe : les semaines colorées sont des enfants, elles passent donc
+ * par-dessus les traits.
+ */
+.variety-rating-timeline-track {
+	display: flex;
+	flex-grow: 1;
+	height: 0.75rem;
+	border-radius: var(--radius);
+	overflow: hidden;
+	background-color: var(--background);
+	background-image: repeating-linear-gradient(
+		to right,
+		transparent 0,
+		transparent calc(100% / 12 - 1px),
+		var(--border) calc(100% / 12 - 1px),
+		var(--border) calc(100% / 12)
+	);
+}
+
+/* Pas de gap : il ferait des stries blanches au milieu d'une période continue. */
+.variety-rating-timeline-week {
+	flex: 1 1 0;
+}
+
+.variety-rating-timeline-months {
+	position: relative;
+}
+
+.variety-rating-timeline-months {
+	display: flex;
+	flex-grow: 1;
+	color: var(--muted);
+	font-size: 0.75rem;
+}
+
+.variety-rating-timeline-months > span {
+	flex: 1 1 0;
+	text-align: center;
+}
+
+.variety-rating-criteria {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	margin: 0;
+}
+
+.variety-rating-criterion {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+/* La note globale n'est pas un critère comme les autres : on l'en détache. */
+.variety-rating-criterion-overall {
+	margin-top: 0.25rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--border);
+}
+
+.variety-rating-criteria-title {
+	font-weight: bold;
+}
+
+.variety-rating-criteria-title.is-separated {
+	margin-top: 0.25rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--border);
+}
+
+.variety-rating-criterion-label {
+	flex-grow: 1;
+	min-width: 0;
+}
+
+@media (max-width: 767px) {
+
+	/* Trois pistes seulement : le relevé d'usage ne tient pas à côté d'un nom de
+	   variété et de cinq étoiles, et c'est lui qui cède. */
+	#variety-rating {
+		grid-template-columns: 2.5rem minmax(0, 1fr) max-content;
+	}
+
+	.variety-rate-table {
+		grid-template-columns: minmax(0, 1fr) max-content;
+	}
+
+	.variety-line-usage {
+		display: none;
+	}
+
+	/* La piste des étoiles se dimensionne sur les lignes notées : sur les autres, elle
+	   ne porte rien tant que le tiroir est fermé, et le nom la reprend pour tenir sur
+	   un rang au lieu de passer à la ligne devant du vide. */
+	.variety-line:not(:has(.variety-line-stars, + .variety-drawer)) .variety-line-name {
+		grid-column: 2 / -1;
+	}
+
+	.variety-line:not(:has(.variety-line-stars, + .variety-drawer)) .variety-line-rating {
+		display: none;
+	}
+
+	.variety-rating-usage-headline {
+		display: block;
+	}
+
+	.variety-line-close {
+		padding: 0.5rem 0.25rem;
+		font-size: 1.25rem;
+		line-height: 2rem;
+	}
+
+	.variety-drawer,
+	.variety-rate-criteria {
+		padding: 1rem 0.75rem;
+	}
+
+	/* Le libellé d'action mangeait le tiers de la frise : sur un écran étroit la
+	   barre des semaines compte davantage que le nom entier de l'intervention. */
+	.variety-rating-timeline-label {
+		width: 5rem;
+		font-size: 0.75rem;
+	}
+
+	.variety-line-plant,
+	.variety-line-more {
+		padding-left: 0.5rem;
+		padding-right: 0.5rem;
+	}
+
+	.variety-line-more {
+		padding-left: 2.75rem;
+	}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.variety-line-toggle > svg {
+		transition: none;
+	}
+
+}

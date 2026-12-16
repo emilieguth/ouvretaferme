@@ -1,0 +1,108 @@
+#company-onboarding .onboarding-step > form,
+#company-onboarding [data-onboarding-block],
+#company-onboarding [data-onboarding-block] > form {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+}
+
+#company-onboarding .company-onboarding-subtitle {
+	font-size: 1.15rem;
+}
+
+#company-onboarding .company-onboarding-details {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+}
+
+#company-onboarding .company-onboarding-annotation {
+	margin: 0.25rem 0 0;
+}
+
+#company-onboarding .company-onboarding-siren {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+#company-onboarding .company-onboarding-siren .form-control {
+	max-width: 14rem;
+}
+
+#company-onboarding .company-onboarding-underline {
+	text-decoration: underline;
+}
+
+#company-onboarding .preview-block {
+	border: 1px solid var(--border-light);
+	border-radius: var(--radius);
+	background: white;
+	padding: 0.75rem 0.9rem;
+}
+
+#company-onboarding .preview-block h4 {
+	margin: 0 0 0.35rem;
+	font-size: 0.85rem;
+	font-weight: 700;
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+#company-onboarding .preview-block h4 .ok {
+	color: var(--production);
+}
+
+#company-onboarding .preview-block ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.85rem;
+	color: var(--text-intermediate);
+}
+
+#company-onboarding .preview-block li {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.6rem;
+	padding: 0.1rem 0;
+}
+
+#company-onboarding .preview-block li span:last-child {
+	text-align: right;
+	color: var(--text);
+}
+
+#company-onboarding .company-onboarding-mascot {
+	margin-top: auto;
+	/* Annule le gap du flex parent (onboarding.css, .onboarding-preview) : la poule se pose
+	   sur le bloc info, elle ne flotte pas au-dessus. */
+	margin-bottom: -0.875rem;
+	align-self: center;
+	padding-top: 1rem;
+}
+
+#company-onboarding .company-onboarding-mascot svg {
+	width: 5.5rem;
+	display: block;
+}
+
+/* La mascotte reprend la poussée vers le bas : sans cette surcharge, les deux margin-top
+   auto (mascotte et tip) se partagent le vide et la poule flotte à mi-hauteur. */
+#company-onboarding .onboarding-tip {
+	margin-top: 0;
+}
+
+@media (max-width: 991px) {
+
+	#company-onboarding .company-onboarding-mascot {
+		display: none;
+	}
+
+}
+
+/* Le refus du livre des recettes contredit la phrase qui suit les tuiles : elle s'efface tant qu'il est affiché */
+#company-onboarding [data-wrapper~="accountingMode"].form-error-wrapper + [data-onboarding-cash-receipts] {
+	display: none;
+}

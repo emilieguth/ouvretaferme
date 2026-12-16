@@ -1,0 +1,91 @@
+Associate:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  thirdParty: ?thirdParty\ThirdParty # Facultatif (W9) : les données de la liasse restent sur l'associé
+  type: enum(NATURAL, LEGAL)
+  title: ?enum(MRS, MR)
+  lastName: ?text8(1, 100) @collate(general)
+  usageName: ?text8(1, 100) @collate(general)
+  firstNames: ?text8(1, 200) @collate(general)
+  birthDate: ?date
+  birthCity: ?text8(1, 100) @collate(general)
+  birthDepartment: ?text8(1, 3)
+  birthCountry: ?user\Country
+  legalCategory: ?int16(1000, 9999) # Catégorie juridique (au sens INSEE) sur 4 chiffres
+  legalName: ?text8(1, 200) @collate(general)
+  siren: ?text8(9, 9)
+  street1: text8(1, 200)
+  street2: ?text8(1, 200)
+  postcode: text8(1, 20)
+  city: text8(1, 100) @collate(general)
+  country: user\Country
+  quality: enum(MANAGER, PARTNER)
+  capitalShare: decimal(5, 2, 0, 100)
+  shares: int32(0, null)
+  profitShare: decimal(5, 2, 0, 100)
+  compensation: ?int32(0, null)
+  interest: ?int32(0, null) # Intérêts statutaires versés à l'associé sur l'exercice (Y15)
+  youngFarmerAllowance: ?int32(0, null) # Abattement de l'article 73 B du CGI, propre à l'associé qui a reçu les aides
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  updatedAt: datetime = SPECIAL(now)
+  updatedBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["financialYear"],
+    ["thirdParty"]
+  ]
+
+Deposit:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  depositedOn: date # Date du dépôt sur impots.gouv, entre la fin de l'exercice et aujourd'hui
+  photo: json # La liasse affichée au geste, contrôles compris, avec sa version de format
+  withdrawnAt: ?datetime # Retour au brouillon ; NULL sur le dépôt en vigueur
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  updatedAt: datetime = SPECIAL(now)
+  updatedBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["financialYear"]
+  ]
+
+Entry:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  code: text8(1, 20) # Case de la liasse (FM, FN, HA…) ou groupe de lignes de détail (FP, FR, provisions pour le cadre C du 2139-E)
+  key: ?text8(1, 20) # Ligne pré-calculée d'un groupe (longLoss, notDeductible, longGain) ; NULL pour une case ou une ligne libre
+  associate: ?taxReturn\Associate # Part d'un associé saisie à la main (cadre F) ; NULL pour une case ou une ligne
+  label: ?text8(1, 200) @collate(general) # Libellé d'une ligne libre
+  value: ?int32 # Euros entiers, surfaces en ares, cases à cocher en 0 ou 1 ; NULL pour une case texte et pour l'effectif. Négatif pour la seule part d'un associé dans un déficit
+  workforce: ?decimal(6, 2, 0, 9999.99) # Effectif moyen du personnel (HA), moyenne des effectifs à la fin de chaque trimestre
+  text: ?text8(1, 255) @collate(general) # Case texte de la page 1 ou du cadre H
+  computed: ?int32 # Valeur calculée au moment de la saisie manuelle d'une case pré-calculée
+  computedText: ?text8(1, 255) @collate(general) # Texte calculé au moment de la saisie manuelle d'une case texte pré-calculée
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  updatedAt: datetime = SPECIAL(now)
+  updatedBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["financialYear", "associate"]
+  ]
+
+Subsidiary:
+  id: serial32
+  financialYear: financialYear\FinancialYear
+  legalCategory: int16(1000, 9999) # Catégorie juridique (au sens INSEE) sur 4 chiffres
+  legalName: text8(1, 200) @collate(general)
+  siren: text8(9, 9)
+  share: decimal(5, 2, 0, 100)
+  shares: ?int32(0, NULL) # Nombre de parts ou d'actions détenues, que demandent la 2154, la 2139-D et le 2033-G
+  street1: text8(1, 200)
+  street2: ?text8(1, 200)
+  postcode: text8(1, 20)
+  city: text8(1, 100) @collate(general)
+  country: user\Country
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  updatedAt: datetime = SPECIAL(now)
+  updatedBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["financialYear"]
+  ]

@@ -1,0 +1,1761 @@
+/*
+ * Frise des trois temps de la campagne d'évaluation des variétés.
+ *
+ * Le motif lui-même est générique (`util-campaign` dans component.css) : ne reste
+ * ici que ce qui appartient à cet écran, la bande colorée qui sort du gabarit pour
+ * occuper toute la largeur, comme le bloc d'état d'une facture électronique. Elle
+ * annonce la campagne, elle n'est pas un encart parmi d'autres.
+ */
+.plant-campaign {
+	margin-bottom: 2rem;
+	margin-left: calc(-1 * var(--container-padding));
+	margin-right: calc(-1 * var(--container-padding));
+	padding: 1.5rem 1rem;
+	background-color: var(--color-bg-vert-bleu);
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * Bibliothèque de cultures : le plan de culture agrégé d'une espèce.
+ *
+ * Tout se lit sur un seul axe, les 52 semaines de l'année, partagé par le
+ * calendrier et par les créneaux. C'est ce qui permet de comparer d'un coup
+ * d'œil un créneau à un autre, et un créneau à la pratique générale : deux axes
+ * de largeurs différentes auraient obligé à convertir mentalement.
+ *
+ * Trois couleurs, une par conduite : plantation, semis direct, récolte. Ce sont
+ * celles des interventions correspondantes dans le reste du produit, pour qu'une
+ * même notion ne change pas de couleur d'un écran à l'autre.
+ * ---------------------------------------------------------------------------
+ */
+
+/* Lue par PlantCommunity.selectTab() : la barre revient sous l'en-tête collant, pas dessous. */
+#community-tabs,
+#community-tabs-create {
+	scroll-margin-top: var(--mainSticky);
+}
+
+.community-crop {
+	/*
+	 * Les trois couleurs sont celles que le produit donne déjà aux interventions
+	 * correspondantes (`work\Action` de référence : plantation, semis direct,
+	 * récolte). Une culture plantée et une culture semée en place se retrouvent
+	 * ainsi de la même couleur ici et dans le planning.
+	 */
+	--community-gutter: 11rem;
+	--community-seedling: #C2005E;
+	--community-planting: #099A89;
+	--community-sowing: #0D7A11;
+	--community-harvest: #3076BD;
+	margin-top: 2rem;
+}
+
+/*
+ * Les chiffres de l'espèce se détachent du bandeau de filtres qui les précède et
+ * des onglets qui les suivent : `util-figures-line` ne pose aucune marge verticale, elle
+ * reste au contexte.
+ */
+.community-crop > .util-figures-line {
+	margin-block: var(--space-lg);
+}
+
+/* La ligne de « Ce que les fermes… » et de la recherche d'une espèce garde l'écart du titre qu'elle était avec les filtres. */
+.community-home-title {
+	margin-bottom: var(--space-md);
+}
+
+/* ------------------------------------------------------- filtres, spécifique */
+
+.community-filter-help,
+.community-filter-missing {
+	margin-top: 0.5rem;
+	font-size: 0.8125rem;
+	color: var(--color-neutral);
+	max-width: 28rem;
+}
+
+/* --------------------------------------------------------------------- blocs */
+
+.community-block {
+	margin-top: 2.5rem;
+}
+
+/* Une barre de mois ne dépasse pas 2 rem (décidé le 2026-11-05), sur la grille comme en rangs. La liste des espèces de l'accueil (`CommunityHomeUi::getTable()`) borne ses mois de même au téléphone, sur sa propre grille (arrivée, plus bas). */
+.community-varieties,
+.community-home-plants {
+	--community-variety-months-width: calc(12 * 2rem + 11 * 2px);
+}
+
+/*
+ * Le nom d'une variété ne passe pas à la ligne (décidé le 2026-11-05) : sa colonne prend la largeur du plus long, que
+ * la barre des mois rend sur sa marge jusqu'à 8 rem.
+ */
+.community-varieties {
+	--community-variety-months-min: 8rem;
+	grid-template-columns: max-content max-content var(--community-months-track,) var(--community-greenhouse-track,) var(--community-ratings-track,) max-content;
+}
+
+/*
+ * Une colonne vide prendrait sa part de la place partagée entre les colonnes (plus bas) et doublerait un écart : la part
+ * sous abri, les avis et la conduite de l'accueil n'ont une piste que si la table les écrit. Sans la propriété, la piste
+ * disparaît de la liste.
+ */
+.community-varieties.has-months {
+	--community-months-track: minmax(var(--community-variety-months-min), var(--community-variety-months-width));
+}
+
+:is(.community-varieties, .community-home-plants).has-greenhouse {
+	--community-greenhouse-track: max-content;
+}
+
+.community-varieties.has-ratings {
+	--community-ratings-track: max-content;
+}
+
+.community-home-plants.has-action {
+	--community-action-track: max-content;
+}
+
+/*
+ * Les deux tableaux de la bibliothèque se répartissent de même (retour du 2026-11-12, « mieux équilibrer l'affichage
+ * des colonnes sur la ligne ») : chaque colonne prend la largeur de son contenu, les mois vont jusqu'à leurs 2 rem par
+ * barre, puis la place qui reste se partage à parts égales entre les colonnes. Donnée au nom, ou au nom et à une marge
+ * devant le chevron, elle faisait un ou deux grands vides dans la ligne. Au téléphone, les listes s'empilent
+ * (`util-table-stack`) et le partage ne s'applique pas.
+ */
+@media (min-width: 768px) {
+
+	:is(.community-varieties, .community-home-plants) {
+		justify-content: space-between;
+	}
+
+	/* Sans `subgrid`, chaque ligne recalcule ses pistes (repli de reboot.css) : sans le partage, elle se tasserait à gauche. */
+	@supports not (grid-template-columns: subgrid) {
+
+		:is(.community-varieties, .community-home-plants) > :is(.util-table-head, .util-table-row) {
+			justify-content: inherit;
+		}
+
+	}
+
+	/* Des nombres calés à droite, de chiffres de même largeur, pour que les jauges partent toutes du même bord. */
+	:is(.community-varieties, .community-home-plants) .community-structures-count {
+		min-width: 3ch;
+		text-align: end;
+		font-variant-numeric: tabular-nums;
+	}
+
+}
+
+/* La jauge des fermes s'allonge jusqu'à 8 rem quand la ligne en a la place (retour du 2026-11-12). */
+@media (min-width: 992px) {
+
+	:is(.community-varieties, .community-home-plants) .community-structures-share {
+		--community-structures-gauge: 8rem;
+	}
+
+}
+
+.community-block-note {
+	margin-top: 0.75rem;
+	font-size: 0.8125rem;
+	color: var(--color-neutral);
+}
+
+/*
+ * Sans cette remise à zéro, une ligne de jetons de variétés impose sa largeur
+ * naturelle à la colonne `1fr` qui la contient et pousse toute la grille des 52
+ * semaines vers la droite au lieu de passer à la ligne.
+ */
+.community-slot-varieties {
+	min-width: 0;
+}
+
+/* ----------------------------------------------------------- axe des mois */
+
+/*
+ * L'axe et les pistes partagent la même grille de 52 colonnes ; c'est elle qui
+ * garantit qu'une barre de la semaine 20 tombe bien sous « mai ».
+ */
+.community-axis-months,
+.community-chart-track {
+	display: grid;
+	grid-template-columns: repeat(52, 1fr);
+}
+
+/*
+ * Pas de décalage propre : l'axe est toujours posé dans un conteneur déjà aligné
+ * sur la piste — le corps d'une bande du calendrier, ou la seconde colonne de la
+ * ligne d'en-tête des créneaux. Une marge de gouttière ici le poussait d'une
+ * largeur d'intitulé, soit sept semaines, et faisait pointer la fin juin sur la
+ * semaine 31.
+ */
+.community-axis {
+	border-top: 1px solid var(--border);
+}
+
+.community-axis-month {
+	padding: 0.25rem 0;
+	/* Le plus petit corps admis : à 1 rem, « mars » ne tient plus dans ses quatre semaines à 768 px. Les traits des mois
+	   sont ceux du fond du calendrier (`CommunityUi::getGridStyle()`). */
+	font-size: 0.9rem;
+	text-align: center;
+	color: var(--color-neutral);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- calendrier */
+
+/* L'encart d'une ligne de créneau : la piste d'une courbe tombe sur les semaines de sa frise. */
+.community-chart {
+	margin: var(--space-sm) 0;
+	padding: 0 var(--space-sm);
+	border: 1px solid transparent;
+}
+
+.community-chart-row {
+	display: flex;
+	align-items: flex-end;
+	gap: 0;
+}
+
+/*
+ * En `padding` : l'écart appartient à la bande du dessous, et la souris qui descend de
+ * l'implantation aux récoltes ne sort d'aucune des deux (`PlantCommunity.listenCohorts()`).
+ */
+.community-chart-row + .community-chart-row {
+	padding-top: 1.5rem;
+}
+
+.community-chart-label {
+	width: var(--community-gutter, 9rem);
+	flex-shrink: 0;
+	padding-right: 0.75rem;
+	text-align: right;
+}
+
+.community-chart-title {
+	font-size: 0.8125rem;
+	font-weight: bold;
+	color: var(--color-text-main);
+}
+
+/* L'effectif dit sur quoi la bande est calculée, donc ce qu'elle vaut. */
+.community-chart-scale {
+	font-size: 0.75rem;
+	color: var(--color-neutral);
+}
+
+.community-chart-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.community-chart-track {
+	position: relative;
+	height: 6rem;
+	border-bottom: 1px solid var(--border);
+}
+
+/*
+ * Le SVG est étiré à la bande sans conserver ses proportions : le tracé est posé
+ * en semaines (0-52) et en pourcents (0-100), et c'est la boîte qui lui donne sa
+ * taille réelle. Le trait est donc mis à l'échelle lui aussi, d'où le
+ * `vector-effect` qui lui rend une épaisseur constante.
+ */
+.community-curve {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 1;
+}
+
+.community-curve-line {
+	fill: none;
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+	stroke-linejoin: round;
+}
+
+/*
+ * L'aire d'une courbe est opaque, de sa teinte mêlée au fond de la page : les traits des mois passent dessous au lieu
+ * de la rayer. Les cohortes tracées par-dessus gardent leur transparence, l'aire de l'espèce cache déjà les traits.
+ */
+.community-curve-area {
+	stroke: none;
+}
+
+.community-chart-row.is-seedling .community-curve-line {
+	stroke: var(--community-seedling);
+}
+
+.community-chart-row.is-seedling .community-curve-area {
+	fill: color-mix(in srgb, var(--community-seedling) 15%, var(--background-body));
+}
+
+.community-chart-row.is-implantation .community-curve-line {
+	stroke: var(--community-planting);
+}
+
+.community-chart-row.is-implantation .community-curve-area {
+	fill: color-mix(in srgb, var(--community-planting) 15%, var(--background-body));
+}
+
+/*
+ * En semis direct, la bande d'implantation prend la couleur du semis : c'est la
+ * même conduite que dans le planning, elle ne doit pas changer de couleur ici.
+ */
+.community-crop.is-sowing .community-chart-row.is-implantation .community-curve-line {
+	stroke: var(--community-sowing);
+}
+
+.community-crop.is-sowing .community-chart-row.is-implantation .community-curve-area {
+	fill: color-mix(in srgb, var(--community-sowing) 15%, var(--background-body));
+}
+
+.community-chart-row.is-harvest .community-curve-line {
+	stroke: var(--community-harvest);
+}
+
+.community-chart-row.is-harvest .community-curve-area {
+	fill: color-mix(in srgb, var(--community-harvest) 15%, var(--background-body));
+}
+
+/*
+ * Une zone par semaine d'implantation : son survol montre la cohorte de récolte de
+ * cette semaine, que la courbe lissée ne peut pas isoler.
+ */
+.community-chart-weeks {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: grid;
+	grid-template-columns: repeat(52, 1fr);
+}
+
+/*
+ * La semaine gardée par le JS porte `util-column-hover` (component.css). Le survol en reprend la
+ * déclaration à l'identique, en `background-image` : sur la semaine à la fois survolée et gardée, les
+ * deux règles posent la même couche au lieu de superposer deux teintes.
+ */
+.community-chart-week:hover {
+	background-image: linear-gradient(var(--background-column-hover), var(--background-column-hover));
+}
+
+/*
+ * Survol d'une semaine d'implantation : la courbe de l'espèce passe en gris et reste
+ * en place comme repère, la cohorte de cette semaine se trace par-dessus à sa propre
+ * échelle. La semaine survolée garde son fond (`util-column-hover`) quand la souris descend
+ * lire la bande des récoltes, que `:hover` seul ne couvrirait plus.
+ */
+.community-chart.has-cohort .community-chart-row.is-harvest .community-chart-track > .community-curve .community-curve-line {
+	stroke: var(--border);
+}
+
+.community-chart.has-cohort .community-chart-row.is-harvest .community-chart-track > .community-curve .community-curve-area {
+	fill: color-mix(in srgb, var(--border) 25%, var(--background-body));
+}
+
+.community-cohort {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.community-chart-row.is-harvest .community-cohort .community-curve-line {
+	stroke: var(--community-harvest);
+	stroke-width: 2.5;
+}
+
+.community-chart-row.is-harvest .community-cohort .community-curve-area {
+	fill: color-mix(in srgb, var(--community-harvest) 18%, transparent);
+}
+
+.community-cohort-scale {
+	color: var(--community-harvest);
+	font-weight: bold;
+}
+
+/* ----------------------------------------------------------------- créneaux */
+
+/* La ligne d'en-tête ne porte que l'axe, sur la gouttière et l'encart des lignes. */
+.community-slot.is-header {
+	display: grid;
+	grid-template-columns: var(--community-gutter) minmax(0, 1fr);
+	padding: 0 var(--space-sm);
+	border: 1px solid transparent;
+}
+
+.community-slot.is-header .community-axis {
+	grid-column: 2;
+	min-width: 0;
+}
+
+/* ------------------------------------------------- repères */
+
+/*
+ * Le point de la médiane, centré sur sa semaine. Le liseré clair le détache de la
+ * barre ou du trait qu'il borne.
+ */
+.community-range-median {
+	position: relative;
+	height: 100%;
+}
+
+.community-range-median::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 0.625rem;
+	height: 0.625rem;
+	transform: translate(-50%, -50%);
+	border-radius: 50%;
+	border: 2px solid var(--background-light);
+	box-sizing: content-box;
+}
+
+.community-range-median.is-seedling::before {
+	background-color: var(--community-seedling);
+}
+
+.community-range-median.is-implantation::before {
+	background-color: var(--community-planting);
+}
+
+.community-crop.is-sowing .community-range-median.is-implantation::before {
+	background-color: var(--community-sowing);
+}
+
+.community-range-median.is-harvest::before {
+	background-color: var(--community-harvest);
+}
+
+/* ------------------------------------------------- vue experte */
+
+/*
+ * Une ligne par créneau, sous l'axe qu'elle partage avec les courbes : même gouttière et même encart
+ * que la tête de l'axe (`.community-slot.is-header`), pour que la frise tombe sur les semaines
+ * des courbes. Le clic ouvre le pli et désigne la cohorte (`PlantCommunity.listenLines()`).
+ */
+.community-line {
+	display: grid;
+	grid-template-columns: var(--community-gutter) minmax(0, 1fr);
+	align-items: center;
+	padding: var(--space-xxs) var(--space-sm);
+	border: 1px solid transparent;
+	border-top: 1px dashed var(--border);
+	background-color: var(--community-line-background, transparent);
+	cursor: pointer;
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+/* Le fond de la ligne passe sous le nombre de semaines et autour des repères, qui s'en détachent par lui. */
+.community-line .community-delay > span {
+	background-color: var(--community-line-background, var(--background-light));
+}
+
+.community-line .community-range-median::before {
+	border-color: var(--community-line-background, var(--background-light));
+}
+
+.community-line.is-open {
+	--community-line-background: var(--background-surface);
+}
+
+/* Le mois dont les courbes tracent la cohorte, à la couleur de son implantation. */
+.community-line.is-selected {
+	--surface-focus-ink: var(--text);
+	--community-line-background: color-mix(in srgb, var(--community-planting) 10%, var(--background-light));
+}
+
+.community-crop.is-sowing .community-line.is-selected {
+	--community-line-background: color-mix(in srgb, var(--community-sowing) 10%, var(--background-light));
+}
+
+/*
+ * La tête d'un créneau du Calendrier (`CommunityUi::getLineHead()`) : une piste
+ * par élément, de même largeur sur toutes les lignes, pour que les mois, les fermes et les parts se lisent en colonnes.
+ * La gouttière est la somme des pistes, de leurs écarts et de la marge qui la sépare de la frise. La piste de l'abri
+ * part quand aucun créneau n'écrit sa part.
+ */
+.community-slots {
+	--community-line-month: 6rem;
+	--community-line-count: 9.5rem;
+	--community-line-greenhouse-width: 5rem;
+	--community-line-greenhouse: 0rem;
+	--community-line-chevron: 1.25rem;
+	--community-gutter: calc(var(--community-line-month) + var(--community-line-count) + var(--community-line-greenhouse) + var(--community-line-chevron) + 3 * var(--space-sm));
+}
+
+.community-slots.has-greenhouse {
+	--community-line-greenhouse: calc(var(--community-line-greenhouse-width) + var(--space-sm));
+}
+
+.community-line-head {
+	display: grid;
+	grid-template-columns: var(--community-line-month) var(--community-line-count) minmax(var(--community-line-chevron), 1fr);
+	align-items: center;
+	gap: 0 var(--space-sm);
+	padding-right: var(--space-sm);
+}
+
+.community-slots.has-greenhouse .community-line-head {
+	grid-template-columns: var(--community-line-month) var(--community-line-count) var(--community-line-greenhouse-width) minmax(var(--community-line-chevron), 1fr);
+}
+
+.community-line-month {
+	font-size: 1rem;
+}
+
+.community-line-head > .community-structures-share {
+	display: flex;
+	justify-content: space-between;
+}
+
+.community-line-count,
+.community-line-greenhouse {
+	color: var(--color-neutral);
+	white-space: nowrap;
+}
+
+.community-line-head > .util-deck-chevron {
+	grid-column: -2;
+	justify-self: end;
+}
+
+.community-line.is-open > .community-line-head > .util-deck-chevron {
+	transform: rotate(180deg);
+}
+
+.community-line-fold {
+	display: none;
+	grid-column: 2;
+	padding: var(--space-sm) 0;
+	cursor: auto;
+	/* « Créer une série » prend le fond de sa ligne, comme un nombre de semaines : le trait d'un mois passe sous son libellé. */
+	--button-outline-background: var(--community-line-background, var(--background-light));
+}
+
+.community-line.is-open > .community-line-fold {
+	display: block;
+}
+
+.community-line-durations {
+	display: none;
+}
+
+/* Comme « Créer une série », il prend le fond de sa ligne : le trait d'un mois passe sous lui. */
+.community-line.has-hidden-delay .community-line-durations {
+	display: block;
+	width: fit-content;
+	margin-bottom: var(--space-xs);
+	background-color: var(--community-line-background, var(--background-light));
+}
+
+/*
+ * Les traits des mois et des semaines, d'un seul tenant de l'axe à la dernière ligne (`CommunityUi::getGridStyle()`) : posés
+ * une fois en fond du calendrier, et repris par chaque ligne par-dessus son fond, sur la seule largeur de la frise. Ils
+ * passent sous ce que portent les lignes, un nombre, un point ou une variété, qui les coupent.
+ */
+.community-slots,
+.community-slots > .community-line,
+.community-slots > .community-slot.is-header {
+	background-image: var(--community-grid-months), var(--community-grid-weeks);
+	background-origin: border-box;
+	background-position: calc(1px + var(--space-sm) + var(--community-gutter)) 0;
+	background-size: calc(100% - 2 * (1px + var(--space-sm)) - var(--community-gutter)) 100%;
+	background-repeat: no-repeat;
+}
+
+/*
+ * L'axe des mois reste collé sous l'en-tête pendant qu'on descend les créneaux, sur son fond et ses traits pour que les
+ * lignes passent dessous. Le calendrier ne défile donc pas en largeur : il deviendrait le conteneur de l'axe, qui ne
+ * collerait plus à la page.
+ */
+.community-slots > .community-slot.is-header {
+	/* Les repères d'une ligne se positionnent pour se superposer entre eux : sans couche, ils se peindraient par-dessus l'axe. */
+	--community-axis-layer: 1;
+	position: sticky;
+	top: var(--mainSticky);
+	z-index: var(--community-axis-layer);
+	background-color: var(--background-body);
+}
+
+/*
+ * La cohorte d'un créneau se trace par-dessus les courbes de l'espèce, passées en gris, à la même
+ * échelle qu'elles : sa part de l'espèce se lit à sa hauteur. Son effectif remplace celui de la bande.
+ */
+.community-line-cohort {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.community-line-cohort:not(.is-shown),
+.community-line-cohort-scale:not(.is-shown),
+.community-chart.has-month:not(.has-cohort) .community-chart-scale:not(.community-line-cohort-scale):not(.community-cohort-scale) {
+	display: none;
+}
+
+/* La semaine touchée dans les courbes (`listenCohorts()`) l'emporte sur le mois : deux cohortes se croiseraient dans la bande des récoltes. */
+.community-chart.has-cohort .community-line-cohort,
+.community-chart.has-cohort .community-line-cohort-scale {
+	display: none;
+}
+
+.community-line-cohort-scale {
+	color: var(--color-text-main);
+}
+
+.community-chart.has-month:not(.has-cohort) .community-chart-track > .community-curve .community-curve-line {
+	stroke: var(--border);
+}
+
+.community-chart.has-month:not(.has-cohort) .community-chart-track > .community-curve .community-curve-area {
+	fill: color-mix(in srgb, var(--border) 25%, var(--background-body));
+}
+
+.community-chart-row.is-implantation .community-line-cohort .community-curve-line {
+	stroke: var(--community-planting);
+}
+
+.community-chart-row.is-implantation .community-line-cohort .community-curve-area {
+	fill: color-mix(in srgb, var(--community-planting) 15%, transparent);
+}
+
+.community-crop.is-sowing .community-chart-row.is-implantation .community-line-cohort .community-curve-line {
+	stroke: var(--community-sowing);
+}
+
+.community-crop.is-sowing .community-chart-row.is-implantation .community-line-cohort .community-curve-area {
+	fill: color-mix(in srgb, var(--community-sowing) 15%, transparent);
+}
+
+.community-chart-row.is-harvest .community-line-cohort .community-curve-line {
+	stroke: var(--community-harvest);
+}
+
+.community-chart-row.is-harvest .community-line-cohort .community-curve-area {
+	fill: color-mix(in srgb, var(--community-harvest) 15%, transparent);
+}
+
+/* --------------------------------------------------------- étapes et délais */
+
+/*
+ * Le lien de la semaine survolée au début de récolte de sa cohorte (`CommunityUi::getCohortDelay()`) occupe sa propre
+ * voie, en haut de la piste des récoltes, par-dessus les courbes.
+ */
+.community-steps {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 2;
+}
+
+/*
+ * Deux fois plus de colonnes que de semaines : les délais courent d'un milieu de
+ * semaine à l'autre, pas d'un bord à l'autre, et une demi-semaine est la plus
+ * petite unité qu'ils aient à placer.
+ */
+.community-steps-delays {
+	display: grid;
+	grid-template-columns: repeat(104, 1fr);
+}
+
+/*
+ * Un trait tendu entre deux repères : ce n'est pas une période pendant laquelle
+ * il se passe quelque chose, c'est la distance entre deux moments. Les repères
+ * qui la bornent sont posés par les étapes elles-mêmes, pas par ce trait.
+ */
+.community-delay {
+	position: relative;
+	grid-row: 1;
+	height: 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.community-delay::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	border-top: 1px dotted var(--muted);
+}
+
+.community-delay > span {
+	position: relative;
+	padding: 0 0.25rem;
+	background-color: var(--background-light);
+	font-size: 0.6875rem;
+	color: var(--color-neutral);
+	white-space: nowrap;
+}
+
+/* ------------------------------------------------- légende des frises */
+
+.community-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.25rem;
+	margin-bottom: 1rem;
+	font-size: 0.8125rem;
+	color: var(--color-neutral);
+}
+
+.community-legend-item::before {
+	content: '';
+	display: inline-block;
+	width: 0.75rem;
+	height: 0.75rem;
+	margin-right: 0.375rem;
+	border-radius: 2px;
+	vertical-align: -1px;
+}
+
+.community-legend-item.is-seedling::before {
+	background-color: var(--community-seedling);
+}
+
+/* Le lien garde le ton des entrées voisines de la légende, qui ne se cliquent pas. */
+a.community-legend-item {
+	color: inherit;
+}
+
+/* Le semis en pépinière se barre d'un clic : sa pastille reste, pour qu'on sache quoi rallumer. */
+a.community-legend-item.is-hidden {
+	text-decoration: line-through;
+	opacity: 0.5;
+}
+
+.community-legend-item.is-implantation::before {
+	background-color: var(--community-planting);
+}
+
+.community-crop.is-sowing .community-legend-item.is-implantation::before {
+	background-color: var(--community-sowing);
+}
+
+.community-legend-item.is-harvest::before {
+	background-color: var(--community-harvest);
+}
+
+/* Les durées s'écrivent sur les traits pointillés entre deux étapes : la légende les nomme par ce trait. */
+.community-legend-item.is-weeks::before {
+	height: 0;
+	border-top: 1px dotted var(--muted);
+	border-radius: 0;
+	vertical-align: 0.25em;
+}
+
+/* ----------------------------------------------------------------- variétés */
+
+.community-slot-varieties {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+}
+
+.community-variety {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+	border-radius: 2rem;
+	border: 1px solid var(--border);
+	background-color: #fff;
+	font-size: 0.8125rem;
+}
+
+a.community-variety {
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+a.community-variety[data-dropdown-display] {
+	background-color: color-mix(in srgb, var(--primary) 12%, white);
+}
+
+@media (min-width: 768px) {
+
+	a.community-variety:hover {
+		background-color: color-mix(in srgb, var(--primary) 12%, white);
+	}
+
+}
+
+/*
+ * Seule la première lettre est forcée : `capitalize` mettrait une majuscule à
+ * chaque mot et rendrait « Verte Des Maraîchers », qui n'est le nom de personne.
+ */
+.community-variety-name::first-letter {
+	text-transform: uppercase;
+}
+
+/*
+ * Le nombre de structures est collé au nom : c'est ce qui distingue une variété
+ * que tout le monde utilise d'une que trois structures ont essayée, et sans lui
+ * la liste se lirait comme un classement sans échelle.
+ */
+.community-variety-count {
+	padding: 0 0.375rem;
+	border-radius: 2rem;
+	background-color: var(--color-bg-vert-bleu);
+	color: var(--primary);
+	font-weight: bold;
+	font-size: 0.75rem;
+}
+
+/* --------------------------------------------------------------- téléphone */
+
+/*
+ * Le calendrier se lit de janvier à décembre sans défiler de côté : l'axe des mois n'écrit plus que leurs initiales, et
+ * les lignes passent leur tête sur trois rangées. La fiche d'une variété a sa propre mise en page : tout se borne au
+ * graphique de l'espèce et aux créneaux.
+ *
+ * Les corps passent à 0,9 rem : de 360 à 449 px, le rem ne vaut que 12 px (`reboot.css`).
+ */
+@media (max-width: 767px) {
+
+	.community-chart .community-chart-label {
+		padding: 0 var(--space-xs) 0 0;
+		text-align: left;
+	}
+
+	.community-chart .community-chart-track {
+		margin-bottom: var(--space-sm);
+	}
+
+	.community-slot.is-header {
+		padding-bottom: var(--space-xxs);
+	}
+
+	.community-slots .community-steps span,
+	.community-slots .community-variety-name,
+	.community-slots .community-variety-count,
+	.community-chart .community-chart-title,
+	.community-chart .community-chart-scale,
+	.community-legend-item,
+	.community-block-note {
+		font-size: 0.9rem;
+	}
+
+	/* Un mois n'a la place que de son initiale (`data-letter`), écrite à la place de son nom. */
+	.community-axis-months > .community-axis-month {
+		font-size: 0;
+	}
+
+	.community-axis-months > .community-axis-month::before {
+		content: attr(data-letter);
+		font-size: 0.9rem;
+	}
+
+	/* Seuls les traits des mois restent : ceux des semaines feraient une trame serrée sous les frises. */
+	.community-slots,
+	.community-slots > .community-line,
+	.community-slots > .community-slot.is-header {
+		background-image: var(--community-grid-months);
+	}
+
+	/*
+	 * Les lignes gardent leur gouttière, réduite à 8 rem, pour que chaque frise reste sur sa ligne sous l'axe : la tête y
+	 * passe sur trois rangées, le mois et le chevron, les fermes et leur jauge, la part sous abri. L'axe et les courbes
+	 * prennent la même gouttière, faute de quoi leurs semaines glisseraient sous celles des lignes.
+	 */
+	.community-slots {
+		--community-gutter: 8rem;
+	}
+
+	.community-line {
+		padding: var(--space-xs) var(--space-sm);
+	}
+
+	.community-line-head,
+	.community-slots.has-greenhouse .community-line-head {
+		grid-template-columns: minmax(0, 1fr) var(--community-line-chevron);
+		padding-right: var(--space-xs);
+	}
+
+	.community-line-head > .community-line-month {
+		grid-row: 1;
+		grid-column: 1;
+	}
+
+	.community-line-head > .util-deck-chevron {
+		grid-row: 1;
+		grid-column: 2;
+	}
+
+	.community-line-head > :is(.community-structures-share, .community-line-greenhouse) {
+		grid-column: 1 / -1;
+	}
+
+	/* La rangée de la part sous abri reste réservée sur un créneau qui la tait, pour que toutes les têtes gardent la même hauteur. */
+	.community-line-greenhouse {
+		min-height: 1lh;
+	}
+
+	.community-line-head > .community-structures-share > .util-progress {
+		width: 1.75rem;
+	}
+
+	.community-line-fold {
+		grid-column: 1 / -1;
+		padding: var(--space-xs) 0 0;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	.community-crop {
+		--community-gutter: 6rem;
+	}
+
+}
+
+/* ------------------------------------------------ arrivée */
+
+.community-home-plants.is-harvest .util-bars {
+	color: var(--community-harvest);
+}
+
+.community-home-plants .community-month-selected {
+	color: var(--production-dark);
+}
+
+/* Sur l'accueil, les mois gardent au moins 16 rem. Le partage de la place est celui des variétés (plus haut). */
+@media (min-width: 768px) {
+
+	.community-home-plants {
+		--community-home-months-min: 16rem;
+		grid-template-columns: max-content max-content minmax(var(--community-home-months-min), var(--community-variety-months-width)) var(--community-action-track,) var(--community-greenhouse-track,) max-content;
+	}
+
+}
+
+/* Une barre de mois ne dépasse pas 2 rem à aucune largeur (décidé le 2026-11-05). */
+.community-home-plants .community-variety-months {
+	max-width: var(--community-variety-months-width);
+}
+
+/* Au téléphone, une espèce tient en deux rangées : son nom et ses fermes, puis ses mois et, sous les fermes, sa part sous abri (retours du 2026-11-06). Les mois prennent ce qui reste de la largeur. */
+@media (max-width: 767px) {
+
+	/* Le chevron se centre sur la hauteur de la carte, au bord de la piste des fermes : ce qui partage cette piste lui laisse sa place. */
+	.community-home-plants {
+		--community-home-chevron-room: calc(1em + var(--space-sm));
+	}
+
+	.community-home-plants.util-table-stack > .util-table-row > .community-home-chevron {
+		grid-column: 3;
+		grid-row: 1 / span 2;
+		justify-self: end;
+		align-self: center;
+		padding: 0 var(--space-md) 0 0;
+		color: var(--muted);
+	}
+
+	.community-home-plants.util-table-stack > .util-table-row > :is(.community-home-structures, .community-home-greenhouse) {
+		padding-right: calc(var(--space-md) + var(--community-home-chevron-room));
+	}
+
+	.community-home-plants.util-table-stack > .util-table-row > .community-variety-months {
+		grid-column: 2;
+		grid-row: 2;
+		padding-right: var(--space-sm);
+	}
+
+	/* Sans part sous abri, les mois reprennent sa place, jusqu'au chevron. */
+	.community-home-plants.util-table-stack:not(.has-greenhouse) > .util-table-row > .community-variety-months {
+		grid-column: 2 / 4;
+		padding-right: calc(var(--space-md) + var(--community-home-chevron-room));
+	}
+
+	.community-home-plants.util-table-stack > .util-table-row > .community-home-greenhouse {
+		grid-column: 3;
+		grid-row: 2;
+		align-self: center;
+		padding-left: 0;
+	}
+
+}
+
+/* ------------------------------------------------ filtres d'un panneau */
+
+/*
+ * Les sélecteurs d'un panneau d'onglet se suivent et passent à la ligne ensemble
+ * quand la place manque.
+ */
+.community-block-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+}
+
+/* ------------------------------------------------------ couleur d'un mode */
+
+/*
+ * Plein champ et sous abri se disent par leur couleur, celle que le produit leur
+ * donne déjà (reboot.css). Chaque bloc qui porte un mode la reçoit en variable, et
+ * ses enfants la lisent sans savoir de quel mode il s'agit.
+ */
+.conduct-mode-open-field {
+	--conduct-mode: var(--open-field);
+	--conduct-mode-background: var(--open-field-background);
+}
+
+.conduct-mode-greenhouse {
+	--conduct-mode: var(--greenhouse);
+	--conduct-mode-background: var(--greenhouse-background);
+}
+
+.conduct-mode-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 1.5rem 0 0.75rem;
+	font-weight: bold;
+	color: var(--conduct-mode);
+}
+
+.conduct-mode-title::before {
+	content: '';
+	flex-shrink: 0;
+	width: 0.625rem;
+	height: 0.625rem;
+	border-radius: 50%;
+	background-color: var(--conduct-mode);
+}
+
+.conduct-mode-title small {
+	font-weight: normal;
+	color: var(--muted);
+}
+
+/* ------------------------------- vue d'ensemble experte, rangs × écartement */
+
+.conduct-overview {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem 2.5rem;
+}
+
+/*
+ * Une case porte au plus deux ronds, plein champ puis sous abri. Le nombre de
+ * colonnes vient des écartements que l'espèce porte, posé par l'UI.
+ */
+.conduct-map {
+	flex: 0 1 36rem;
+	min-width: 0;
+	display: grid;
+	grid-template-columns: max-content repeat(var(--conduct-map-columns), minmax(0, 1fr));
+	align-items: center;
+	border-top: 1px solid var(--border);
+}
+
+.conduct-map > * {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.375rem;
+	min-height: 3.75rem;
+	padding: 0.375rem 0.25rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.conduct-map > :not(:first-child, .conduct-map-rows) {
+	border-left: 1px solid var(--border);
+}
+
+.conduct-map > .conduct-map-head {
+	min-height: 0;
+	font-size: 0.75rem;
+	color: var(--muted);
+}
+
+.conduct-map > .conduct-map-rows {
+	justify-content: flex-end;
+	padding-right: 0.5rem;
+	font-size: 0.8125rem;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+/*
+ * Un rond plus large que sa case déborde sur la voisine, dont le trait de gauche se peint
+ * après lui : le rond passe au-dessus pour que le trait reste dessous.
+ */
+.conduct-map-dot {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	font-size: 0.6875rem;
+	font-weight: bold;
+	color: var(--background-surface);
+	background-color: var(--conduct-mode);
+}
+
+.conduct-overview-legend {
+	flex: 1 1 14rem;
+	max-width: 20rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	font-size: 0.8125rem;
+}
+
+.conduct-overview-legend .conduct-mode-title {
+	margin: 0;
+}
+
+/* ------------------------------------------------ la carte d'une conduite */
+
+/*
+ * Une rangée de mode porte au plus trois cartes. util-cards-3 passe à deux colonnes
+ * sous 1200 px (component.css), ce qui laisserait la troisième seule sur sa ligne
+ * entre 992 et 1199 px ; le dessin est assez bas pour tenir en trois colonnes.
+ */
+@media (min-width: 992px) {
+
+	.conduct-cards.util-cards-3 {
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+}
+
+/*
+ * La popularité est la raison pour laquelle une conduite est dans la liste : elle
+ * se voit avant de se lire. La barre prend toute la largeur et le nombre la clôt,
+ * en deux pistes et non en rangée souple — posé en flex, le nombre poussait
+ * l'origine de la barre de huit pixels d'une carte à l'autre selon son nombre de
+ * chiffres, et une barre dont l'origine se déplace ne compare plus rien.
+ */
+.conduct-share {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) max-content;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.conduct-share .util-progress-part {
+	background-color: var(--conduct-mode);
+}
+
+.conduct-share-value {
+	font-weight: bold;
+	color: var(--conduct-mode);
+}
+
+/* Une précision sur la densité, pas une seconde valeur : elle prend sa propre ligne sous le chiffre,
+   pour ne pas se couper derrière lui quand la carte est étroite. */
+.conduct-density-note {
+	display: block;
+}
+
+/* Sous la moyenne d'un mode, l'unité est la seule légende du chiffre et départage la densité du
+   rendement : elle se lit à la taille du texte courant, plus petite que le chiffre, qui garde le poids. */
+.conduct-summary > .util-figures-line-item > .util-figure-value small {
+	font-size: 1rem;
+}
+
+/* Au téléphone, un mode tient sur la ligne de ses deux chiffres (décidé le 2026-11-06) : son nom seul au-dessus laissait la ligne vide à sa droite. */
+@media (max-width: 767px) {
+
+	.community-conduct-summary > :is(.conduct-mode-open-field, .conduct-mode-greenhouse) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-xs) var(--space-md);
+	}
+
+	.community-conduct-summary .conduct-mode-title {
+		margin-bottom: 0;
+	}
+
+	.community-conduct-summary .conduct-summary {
+		flex: 1 1 auto;
+		margin: 0;
+	}
+
+}
+
+/* Sous cette largeur, les deux modes passent l'un sous l'autre : leurs noms partagent une colonne, à la largeur du plus long, pour que leurs chiffres tombent l'un sous l'autre. */
+@media (max-width: 575px) {
+
+	.community-conduct-summary {
+		grid-template-columns: max-content minmax(0, 1fr);
+		column-gap: var(--space-md);
+	}
+
+	.community-conduct-summary > :is(.conduct-mode-open-field, .conduct-mode-greenhouse) {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+	}
+
+}
+
+/* ---------------------------------------------------------- fiche d'une variété */
+
+/* La fiche garde sa teinte quelle que soit l'entrée : ouverte à son adresse, la page n'a pas le gabarit de la production. */
+.community-variety-sheet {
+	--secondary: var(--production);
+	--secondary-light: var(--production-light);
+	--secondary-neutral: var(--production-neutral);
+	--secondary-tint: color-mix(in srgb, var(--production-neutral) 30%, white);
+}
+
+/* `util-bars-axis` écrit en 0,625 rem, soit 7,5 px sur la racine de 12 px d'un téléphone. */
+.community-variety-months-axis {
+	font-size: 0.9rem;
+}
+
+.community-variety-panel > .community-block:first-child {
+	margin-top: 0;
+}
+
+/* La fiche s'ouvre sur sa fiche en branches, juste sous le filet de la tête : la marge d'une bibliothèque en page n'a
+   rien à séparer ici */
+.community-crop.community-variety-panel {
+	margin-top: 0;
+}
+
+/* L'espèce dans la fiche en branches, sa vignette devant son nom */
+.community-variety-plant {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xs);
+	font-weight: 600;
+}
+
+/*
+ * Les créneaux de la fiche se lisent sur une seule frise de l'année (`CommunityUi::getSheetSlots()`) : les mois en tête,
+ * puis le créneau du mois choisi. La couleur de l'implantation suit l'action, comme partout dans la bibliothèque : les
+ * mois d'implantation de l'accueil et des variétés populaires prennent la même (`community-variety-bars`).
+ */
+:is(.community-variety-slots, .community-home-plants, .community-varieties) {
+	--community-variety-implantation: var(--community-planting);
+}
+
+.community-crop.is-sowing :is(.community-variety-slots, .community-home-plants, .community-varieties) {
+	--community-variety-implantation: var(--community-sowing);
+}
+
+.community-variety-action {
+	color: var(--community-variety-implantation);
+}
+
+/* Un texte de la frise ne descend pas sous 12 px, à la racine de 12 px d'un téléphone comme ailleurs */
+.community-variety-slots {
+	--community-variety-text: max(var(--font-size-floor), 12px);
+	--community-variety-ring-width: 1.5rem;
+	--community-variety-mark-width: 0.75rem;
+	--community-variety-dot-layer: 1;
+}
+
+/*
+ * La grille des mois (`CommunityUi::getVarietyGrid()`) : une rangée de jour en tête, les barres, les noms des mois, puis
+ * l'axe. La colonne d'un mois, un lien, couvre les trois premières et se teinte à la couleur de l'implantation ; l'axe
+ * court sous elle sur toute l'année, hors de sa teinte, et se survole comme elle.
+ */
+.community-variety-grid {
+	--util-months-grid-ink: var(--community-variety-implantation);
+	--util-months-grid-column-rows: top / axis;
+	--bars-height: var(--space-xxl);
+	grid-template-rows: [top] calc(var(--community-variety-text) + var(--space-sm)) [bars] auto [months] auto [axis] auto;
+	margin-top: var(--space-xs);
+}
+
+/* Le nombre de fermes du mois visé ou choisi, en clair au-dessus de sa barre (retour du 2026-12-07) : la colonne porte la
+   hauteur de sa barre (--bar), et la rangée de tête garde une ligne pour le mois le plus suivi. Sous la souris, le mois
+   survolé est le seul à l'écrire, même quand le choix est sur un autre. Au doigt, le mois choisi l'écrit, un pas
+   d'espacement au-dessus de sa barre (retour 67). Plus large qu'un mois, le nombre déborde de part et d'autre de sa
+   colonne sans l'élargir (util-months-grid-column borne sa piste), vers l'intérieur pour janvier et décembre. */
+.community-variety-value {
+	grid-row: bars;
+	align-self: end;
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+	column-gap: 0.25em;
+	height: 0;
+	translate: 0 calc(-1 * var(--bar) * var(--bars-height) - var(--space-xs));
+	font-size: var(--community-variety-text);
+	line-height: 1;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	visibility: hidden;
+}
+
+/* Janvier et décembre, les douze premiers enfants de la grille (`CommunityUi::getVarietyGrid()`), restent centrés tant que
+   leur nombre tient dans la colonne, et s'appuient sinon sur le bord de la grille (safe). safe se rabat sur le début de
+   la ligne : décembre l'inverse (rtl), et y remet le mot « fermes » après le nombre. */
+.community-variety-grid > .util-months-grid-column:first-child > .community-variety-value {
+	justify-content: safe center;
+}
+
+.community-variety-grid > .util-months-grid-column:nth-child(12) > .community-variety-value {
+	direction: rtl;
+	justify-content: safe center;
+}
+
+.community-variety-grid > .util-months-grid-column:nth-child(12) > .community-variety-value > span {
+	order: -1;
+}
+
+.util-months-grid-column.selected > .community-variety-value {
+	visibility: visible;
+}
+
+@media (hover: hover) {
+
+	.community-variety-grid:has(> a.util-months-grid-column:hover) > a.util-months-grid-column:not(:hover) > .community-variety-value {
+		visibility: hidden;
+	}
+
+	.community-variety-grid > a.util-months-grid-column:hover > .community-variety-value {
+		visibility: visible;
+	}
+
+}
+
+.community-variety-grid > .community-variety-bars {
+	grid-row: bars;
+}
+
+.community-variety-grid > .community-variety-axis {
+	--annotation-font-size: var(--community-variety-text);
+	grid-row: axis;
+	padding-block: var(--space-xs);
+	pointer-events: auto;
+}
+
+/* Le nom du mois dans sa colonne, dans l'encre discrète au repos, à l'encre du texte sur le mois choisi. La case porte
+   la taille du texte de la frise. */
+.util-months-grid-column > .community-variety-cell {
+	grid-row: months;
+}
+
+.util-months-grid-column.selected .community-variety-month {
+	color: var(--text);
+}
+
+.community-variety-cell {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-xxs);
+	margin-top: var(--space-xxs);
+	padding: var(--space-xxs) 0 var(--space-xs);
+	color: var(--text);
+	font-size: var(--community-variety-text);
+}
+
+.community-variety-month {
+	color: var(--muted);
+}
+
+/* Le nombre de fermes de chaque mois en barres fines au-dessus des mois, à la teinte de l'implantation (piste C du tour 3,
+   décidée le 2026-12-06) : le mois choisi en plein (`util-bars-selected`). Les mois d'implantation de l'accueil et des
+   variétés populaires prennent la même teinte. */
+.community-variety-bars {
+	color: var(--community-variety-implantation);
+}
+
+/* Le nom du mois, entre les barres et l'axe, abrégé au large et réduit à son initiale au téléphone. Sur l'espèce, la
+   colonne de droite reste à côté de la grille de 768 à 991 px, et ne lui laisse pas la place de « Juil » à côté
+   d'« Août » : l'initiale y tient jusqu'à 992 px. */
+@media not all and (min-width: 768px) {
+
+	.community-variety-month-rest {
+		display: none;
+	}
+
+}
+
+@media not all and (min-width: 992px) {
+
+	.community-variety-slots.is-plant .community-variety-month-rest {
+		display: none;
+	}
+
+}
+
+/* Sur une variété, le titre de la fiche, et à sa droite la légende des modes qui nomme les anneaux, dessous au téléphone
+   (`util-action`) */
+.community-variety-head {
+	margin-bottom: var(--space-xs);
+}
+
+/* L'onglet du calendrier de semis ou de plantation éloigne sa fiche des onglets d'un pas de l'échelle. */
+.tab-panel > .community-variety-slots {
+	margin-top: var(--space-md);
+}
+
+/* L'abri garde une seule couleur sur la fiche : celle de ses anneaux et de sa légende. */
+.community-variety-panel .badge-greenhouse {
+	--badge-tint: var(--greenhouse-light);
+}
+
+/* Sur une variété, la légende des étapes, sous l'axe */
+.community-variety-slots > .community-legend {
+	margin: var(--space-xs) 0 0;
+}
+
+/* 23 rem au lieu de --side-width, la largeur des colonnes de droite : à 20 rem, « Plant autoproduit » passe sur deux
+   lignes dans le bloc de création, et la colonne garde la largeur qu'elle avait avant le jeton (demande du 2026-12-07). */
+.community-variety-layout {
+	--aside-width: 23rem;
+}
+
+/* Sur l'espèce, la colonne de droite, à côté de la grille et des variétés du mois : les légendes des modes et des
+   étapes, puis le bloc de création. Sous 768 px, les deux colonnes se fondent (util-layout-aside-merge-sm-down), et
+   les légendes viennent sous la grille, avant la phrase des semaines, les variétés et le bloc. Ces quatre blocs ne
+   sont pas ceux d'une fiche : la feuille garde leur échelle à elle, en chiffres, hors des rangs nommés du socle
+   (util-layout-aside, component.css).
+   Les entrées des deux légendes vont en file sous la grille, une par ligne dans la colonne de droite. */
+.community-variety-legends {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs) var(--space-md);
+	margin-bottom: var(--space-md);
+}
+
+.community-variety-legends > .community-legend {
+	margin: 0;
+}
+
+@media (min-width: 768px) {
+
+	.community-variety-legends,
+	.community-variety-legends > :is(.util-legend, .community-legend) {
+		flex-direction: column;
+		flex-wrap: nowrap;
+		align-items: flex-start;
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	.community-variety-legends {
+		order: 1;
+	}
+
+	.community-variety-weeks {
+		order: 2;
+	}
+
+	.community-variety-popular {
+		order: 3;
+	}
+
+	.community-variety-create {
+		order: 4;
+	}
+
+}
+
+/* Le groupe des variétés du mois que la frise montre. Au téléphone, où aucun survol ne fait passer d'un mois à l'autre,
+   les autres se retirent. */
+@media not all and (min-width: 768px) {
+
+	.community-variety-popular > [data-variety-slot]:not(.is-shown) {
+		display: none;
+	}
+
+}
+
+/* Dès 768 px, les variétés de chaque mois se superposent dans une seule case, celles des mois que la frise ne montre
+   pas invisibles : le bloc garde la hauteur de la plus longue liste et ne pousse pas ce qui le suit au survol d'un mois
+   à l'autre (retour du 2026-12-07). Elles partagent aussi les mêmes colonnes, que chaque groupe et chaque tableau
+   reprennent en subgrid : le plus long nom de l'espèce, quel que soit son mois, règle la colonne des noms pour tous,
+   et le nombre de fermes ne bouge pas d'un mois à l'autre. */
+@media (min-width: 768px) {
+
+	.community-variety-popular {
+		display: grid;
+		grid-template-columns: minmax(max-content, 1fr) max-content max-content;
+	}
+
+	/* align-self garde à une liste courte la hauteur de ses lignes, que la case de la plus longue étirerait. */
+	.community-variety-popular > [data-variety-slot] {
+		grid-row: 1;
+		grid-column: 1 / -1;
+		align-self: start;
+		display: grid;
+		grid-template-columns: subgrid;
+	}
+
+	.community-variety-popular > [data-variety-slot]:not(.is-shown) {
+		visibility: hidden;
+	}
+
+	.community-variety-popular > [data-variety-slot] > * {
+		grid-column: 1 / -1;
+	}
+
+	.community-variety-popular .community-varieties {
+		grid-template-columns: subgrid;
+	}
+
+}
+
+/* Les semaines du créneau en une phrase, au téléphone, où la frise tait ses numéros */
+.community-variety-weeks {
+	--annotation-font-size: var(--community-variety-text);
+	margin-top: var(--space-xs);
+}
+
+@media (min-width: 576px) {
+
+	.community-variety-weeks {
+		display: none;
+	}
+
+}
+
+/* L'axe : la pépinière et l'implantation en point suivi d'un pointillé jusqu'à l'étape suivante, la récolte en plage
+   du socle, centrée sur un axe à plat, dont les colonnes des mois portent les filets, et la règle des semaines au pied
+   de l'axe, le début de chaque mois plus marqué (retour du 2026-12-07). */
+.community-variety-rail {
+	--util-rail-height: 1.5rem;
+	--util-rail-inset: 0.5rem;
+	--util-rail-reach: 0.5rem;
+	--util-rail-marks-ground: var(--background-surface);
+	--util-rail-steps: 52;
+	--util-rail-ruler-major: 12;
+	cursor: pointer;
+}
+
+/* L'axe se prend au clavier pour se verrouiller : il porte l'anneau du socle, à l'encre que component.css donne à la
+   colonne d'un mois (--focus-ink). */
+.community-variety-rail:focus-visible {
+	--focus-ink: color-mix(in srgb, var(--domain, var(--secondary)) 75%, var(--background-surface));
+	outline: 3px solid var(--surface-focus-ink, var(--focus-ink));
+	outline-offset: 3px;
+}
+
+/* Le cadre de la frise verrouillée, en pointillé fin comme la limite des barres (util-bars-limit), autour de la période
+   et de ses points : le liseré déborde de la période d'un demi-rem de chaque côté, la marge que la piste laisse à ce
+   qui dépasse (--util-rail-reach). */
+.community-variety-frame {
+	display: none;
+	position: absolute;
+	top: 0.125rem;
+	bottom: 0.125rem;
+	margin-left: -0.5rem;
+	padding-inline: calc(0.5rem - 1px);
+	box-sizing: content-box;
+	border: 1px dashed var(--text);
+	border-radius: var(--radius);
+	pointer-events: none;
+}
+
+.community-variety-rail.is-locked .community-variety-frame {
+	display: block;
+}
+
+/* Au téléphone, une semaine tient en six pixels : la règle ne garde que les mois. */
+@media not all and (min-width: 576px) {
+
+	.community-variety-rail {
+		--util-rail-steps: 12;
+	}
+
+}
+
+.community-variety-marks > .util-rail-marks {
+	--annotation-font-size: var(--community-variety-text);
+}
+
+.community-variety-ranges {
+	position: absolute;
+	inset: 0;
+}
+
+.community-variety-dot {
+	position: absolute;
+	top: 50%;
+	width: 0.75rem;
+	height: 0.75rem;
+	border-radius: 50%;
+	transform: translate(-50%, -50%);
+	z-index: var(--community-variety-dot-layer);
+}
+
+.community-variety-dot.is-seedling {
+	background-color: var(--community-seedling);
+}
+
+.community-variety-dot.is-implantation {
+	background-color: var(--community-variety-implantation);
+}
+
+.community-variety-line {
+	position: absolute;
+	top: 50%;
+	border-top: 2px dotted color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.community-variety-harvest {
+	color: var(--community-harvest);
+}
+
+/* Au téléphone, l'axe tait ses numéros et ses durées, que la phrase des semaines remplace : la légende ne les annonce
+   plus. */
+@media not all and (min-width: 576px) {
+
+	.community-variety-marks,
+	.community-variety-slots .community-legend > .is-weeks {
+		display: none;
+	}
+
+}
+
+.community-variety-panel-track {
+	position: relative;
+	height: 2.25rem;
+}
+
+.community-variety-panel-marks {
+	position: absolute;
+	inset: 0;
+	align-items: center;
+}
+
+.community-variety-panel-harvest {
+	grid-row: 1;
+	height: 0.5rem;
+	background-color: var(--community-harvest);
+	border-radius: 2px;
+}
+
+.community-structures-share {
+	--community-structures-gauge: 3rem;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+.community-structures-share > .util-progress {
+	width: var(--community-structures-gauge);
+}
+
+/* La piste arrondie coupe ce qui la dépasse : une part plus étroite que sa hauteur, sans arrondi propre, s'y rognerait en croissant. */
+.community-structures-share .util-progress-part {
+	border-radius: inherit;
+}
+
+.community-variety-panel-marks .community-delay {
+	container-type: inline-size;
+}
+
+/*
+ * Le nombre tient entre les deux repères qui bornent son trait, un point ou la barre de récolte : un point avance
+ * sur le trait de son rayon, liseré compris, que la marge couvre. Les seuils ci-dessous sont la largeur du libellé
+ * en Open Sans à 0,9 rem, son fond et ses deux marges : « 4 » 2,02 rem, « 12 » 2,53 rem. Sous ce seuil, le trait
+ * reste seul.
+ *
+ * Le trait qui porte l'unité (`getSlotMarks()`) la garde à toutes les largeurs (décidé le 2026-11-08), sur la ligne
+ * même où se lisent ses nombres. Sous « 4 sem. » 4,26 rem ou « 12 sem. » 4,77 rem,
+ * son libellé ne tient plus entre les repères et se pose au-dessus d'eux, centré sur le trait : laissé sur le
+ * trait, il passait sous le point qui l'ouvre, et « 10 sem. » se lisait « 0 sem. ». Il prend la hauteur que la
+ * tête donne à la ligne sous 768 px, où elle tient sur deux ou trois rangées face à la frise.
+ */
+.community-variety-panel-marks .community-delay > span {
+	margin: 0 var(--space-xs);
+	font-size: 0.9rem;
+}
+
+@container (width < 2.05rem) {
+
+	.community-variety-panel-marks .community-delay:not(.is-two-digits, :has(.community-delay-unit)) > span {
+		display: none;
+	}
+
+}
+
+@container (width < 2.55rem) {
+
+	.community-variety-panel-marks .community-delay.is-two-digits:not(:has(.community-delay-unit)) > span {
+		display: none;
+	}
+
+}
+
+@container (width < 4.3rem) {
+
+	.community-variety-panel-marks .community-delay:not(.is-two-digits) > span:has(.community-delay-unit) {
+		position: absolute;
+		left: 50%;
+		bottom: calc(50% + 0.3125rem + 2px);
+		margin: 0;
+		line-height: 1;
+		transform: translateX(-50%);
+	}
+
+}
+
+@container (width < 4.8rem) {
+
+	.community-variety-panel-marks .community-delay.is-two-digits > span:has(.community-delay-unit) {
+		position: absolute;
+		left: 50%;
+		bottom: calc(50% + 0.3125rem + 2px);
+		margin: 0;
+		line-height: 1;
+		transform: translateX(-50%);
+	}
+
+}
+
+@media (min-width: 768px) {
+
+	/* Seule dans sa rangée, une colonne prendrait toute la fiche : deux tuiles pour « 3 » ou un critère loin de ses étoiles. */
+	.community-variety-panel .util-figures,
+	.community-variety-panel .util-board-column:only-child .util-rows {
+		max-width: 36rem;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	/* Une variété tient en deux rangées, comme une espèce de l'accueil : son nom et ses fermes, puis ses mois et, sous les fermes, sa part sous abri. */
+	.community-varieties.util-table-stack > .util-table-row > .community-variety-months {
+		grid-column: 2;
+		grid-row: 2;
+		max-width: var(--community-variety-months-width);
+		padding-right: var(--space-sm);
+	}
+
+	.community-varieties.util-table-stack:not(.has-greenhouse) > .util-table-row > .community-variety-months {
+		grid-column: 2 / -1;
+	}
+
+	.community-varieties.util-table-stack > .util-table-row > .community-varieties-greenhouse {
+		grid-column: 3;
+		grid-row: 2;
+		align-self: center;
+		padding-left: 0;
+	}
+
+}

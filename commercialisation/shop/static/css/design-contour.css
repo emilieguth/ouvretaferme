@@ -1,0 +1,442 @@
+
+body[data-template~="shop-contour"] {
+
+	--radius: 0.375rem;
+	--radius-sheet: var(--radius);
+	--radius-lg: 0.5rem;
+
+	--shop-contour-ink: color-mix(in srgb, var(--secondary) 30%, #14161c);
+	--shop-contour-line: color-mix(in srgb, var(--shop-contour-ink) 42%, transparent);
+
+	--shop-contour-hair: 0.0625rem;
+	--shop-contour-rule: 0.09375rem;
+	--shop-contour-strong: 0.1875rem;
+
+	--shop-contour-mark: 1rem;
+
+	--border: var(--shop-contour-line);
+
+	--shop-contour-ground: color-mix(in srgb, var(--background) 45%, #fbfaf8);
+
+	background-color: var(--shop-contour-ground);
+	color: var(--shop-contour-ink);
+
+}
+
+
+body[data-template~="shop-contour"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: transparent;
+	border-bottom: var(--shop-contour-rule) solid var(--shop-contour-line);
+	box-shadow: none;
+	backdrop-filter: blur(0.5rem);
+}
+
+body[data-template~="shop-contour"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-contour"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-contour"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-contour-ink);
+}
+
+body[data-template~="shop-contour"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link:hover {
+	background-color: var(--shop-contour-ink);
+	color: white;
+}
+
+
+body[data-template~="shop-contour"] header:not(:empty) {
+	margin-top: 2.5rem;
+	margin-bottom: 2.5rem;
+}
+
+body[data-template~="shop-contour"] .shop-header-image .shop-logo-view {
+	background-color: transparent;
+	background-size: 72%;
+	background-repeat: no-repeat;
+	border: var(--shop-contour-rule) solid var(--shop-contour-line);
+	border-radius: var(--radius-lg);
+}
+
+body[data-template~="shop-contour"] .shop-header-content h1 {
+	font-size: 2.75rem;
+	font-weight: 500;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+	color: var(--shop-contour-ink);
+	margin-bottom: 1rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-contour"] .shop-header-content h1 {
+		font-size: 2rem;
+	}
+
+}
+
+body[data-template~="shop-contour"] .shop-header-content h1 .shop-header-title-lead {
+	color: color-mix(in srgb, var(--shop-contour-ink) 55%, transparent);
+}
+
+body[data-template~="shop-contour"] .shop-header-description {
+	color: color-mix(in srgb, var(--shop-contour-ink) 75%, transparent);
+}
+
+body[data-template~="shop-contour"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+
+body[data-template~="shop-contour"] .shop-banner {
+	border-bottom: var(--shop-contour-rule) solid var(--shop-contour-line);
+	padding: 4.5rem var(--container-padding) 1.5rem;
+}
+
+body[data-template~="shop-contour"] .shop-banner .shop-header {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+body[data-template~="shop-contour"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #00000066 55%, #000000b3 100%);
+}
+
+body[data-template~="shop-contour"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-contour"] .shop-banner .shop-header-content h1 .shop-header-title-lead,
+body[data-template~="shop-contour"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+
+body[data-template~="shop-contour"] .shop-header-flow h3,
+body[data-template~="shop-contour"] main .util-title h3,
+body[data-template~="shop-contour"] main .util-title h2,
+body[data-template~="shop-contour"] main > .container > h2,
+body[data-template~="shop-contour"] .sale-confirmation-container > h2,
+body[data-template~="shop-contour"] .sale-confirmation-container > h3,
+body[data-template~="shop-contour"] .shop-payment h4 {
+	color: var(--shop-contour-ink);
+	font-weight: 600;
+}
+
+body[data-template~="shop-contour"] .shop-header-date-days a {
+	background-color: transparent;
+	border: var(--shop-contour-rule) solid var(--shop-contour-line);
+	color: var(--shop-contour-ink);
+	padding: 0.75rem 1.5rem;
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-contour"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.4rem;
+	font-weight: 600;
+}
+
+body[data-template~="shop-contour"] .shop-header-date-days a:hover {
+	background-color: transparent;
+	border-color: var(--shop-contour-ink);
+	color: var(--shop-contour-ink);
+}
+
+body[data-template~="shop-contour"] .shop-header-date-days a.selected {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-contour"] .shop-header-block {
+	background-color: transparent;
+	border: var(--shop-contour-rule) solid var(--shop-contour-line);
+}
+
+
+body[data-template~="shop-contour"] #shop-menu-list {
+	background-color: var(--shop-contour-ground);
+	border: var(--shop-contour-rule) solid var(--shop-contour-line);
+	border-radius: var(--radius-lg);
+	padding: 0.25rem;
+	column-gap: 0.25rem;
+	color: var(--shop-contour-ink);
+}
+
+body[data-template~="shop-contour"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-contour-ink);
+	border-right: none;
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-contour"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-contour"] .shop-menu-items a.shop-menu-item:hover {
+	background-color: color-mix(in srgb, var(--shop-contour-ink) 8%, transparent);
+}
+
+body[data-template~="shop-contour"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-contour-ink);
+	color: white;
+}
+
+body[data-template~="shop-contour"] .shop-menu-item-count {
+	background-color: transparent;
+	border: var(--shop-contour-rule) solid currentColor;
+}
+
+
+
+body[data-template~="shop-contour"] .shop-title-group {
+	color: var(--shop-contour-ink);
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	border-bottom: var(--shop-contour-strong) solid var(--shop-contour-ink);
+	padding-bottom: 0.75rem;
+	margin-bottom: 1.5rem;
+}
+
+body[data-template~="shop-contour"] .shop-title-group-label {
+	font-weight: normal;
+	color: color-mix(in srgb, var(--shop-contour-ink) 55%, transparent);
+}
+
+
+body[data-template~="shop-contour"] .shop-product {
+	background-color: transparent;
+	box-shadow: none;
+	color: var(--shop-contour-ink);
+	transition: border-color 0.15s, background-color 0.15s;
+}
+
+
+body[data-template~="shop-contour"] .shop-display-grid .shop-product {
+	background-image:
+		linear-gradient(var(--shop-contour-ink), var(--shop-contour-ink)),
+		linear-gradient(var(--shop-contour-ink), var(--shop-contour-ink)),
+		linear-gradient(var(--shop-contour-ink), var(--shop-contour-ink)),
+		linear-gradient(var(--shop-contour-ink), var(--shop-contour-ink)),
+		linear-gradient(var(--shop-contour-ink), var(--shop-contour-ink)),
+		linear-gradient(var(--shop-contour-ink), var(--shop-contour-ink)),
+		linear-gradient(var(--shop-contour-ink), var(--shop-contour-ink)),
+		linear-gradient(var(--shop-contour-ink), var(--shop-contour-ink));
+	background-size:
+		var(--shop-contour-mark) var(--shop-contour-rule),
+		var(--shop-contour-rule) var(--shop-contour-mark),
+		var(--shop-contour-mark) var(--shop-contour-rule),
+		var(--shop-contour-rule) var(--shop-contour-mark),
+		var(--shop-contour-mark) var(--shop-contour-rule),
+		var(--shop-contour-rule) var(--shop-contour-mark),
+		var(--shop-contour-mark) var(--shop-contour-rule),
+		var(--shop-contour-rule) var(--shop-contour-mark);
+	background-position:
+		left top, left top,
+		right top, right top,
+		left bottom, left bottom,
+		right bottom, right bottom;
+	background-repeat: no-repeat;
+	background-origin: border-box;
+}
+
+
+
+body[data-template~="shop-contour"] .shop-product[data-has="1"] {
+	background-color: color-mix(in srgb, var(--secondary) 10%, transparent);
+	outline: var(--shop-contour-hair) solid color-mix(in srgb, var(--secondary) 45%, transparent);
+	outline-offset: 0.25rem;
+}
+
+body[data-template~="shop-contour"] .shop-product-name-link {
+	color: var(--shop-contour-ink);
+	font-size: 1.05rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+
+body[data-template~="shop-contour"] .shop-product-buy-price {
+	font-size: 1.1rem;
+	font-weight: 600;
+	color: var(--shop-contour-ink);
+	display: inline-block;
+	border-bottom: var(--shop-contour-strong) solid color-mix(in srgb, var(--secondary) 55%, transparent);
+	padding-bottom: 0.125rem;
+}
+
+body[data-template~="shop-contour"] .shop-product-additional,
+body[data-template~="shop-contour"] .shop-product-origin,
+body[data-template~="shop-contour"] .shop-product-description,
+body[data-template~="shop-contour"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-contour-ink) 75%, transparent);
+}
+
+
+body[data-template~="shop-contour"] .shop-product-buy-packaging,
+body[data-template~="shop-contour"] .shop-product-buy-info {
+	background-color: transparent;
+	border: var(--shop-contour-hair) solid var(--shop-contour-line);
+	color: var(--shop-contour-ink);
+	font-size: 0.72rem;
+}
+
+body[data-template~="shop-contour"] .shop-product-volume {
+	background-color: var(--shop-contour-ink);
+	border: var(--shop-contour-hair) solid var(--shop-contour-ink);
+	color: var(--background);
+}
+
+
+body[data-template~="shop-contour"] .shop-header-image-promotion {
+	background-color: var(--shop-accent-solid);
+	color: white;
+	border-radius: var(--radius);
+	font-weight: 600;
+}
+
+
+body[data-template~="shop-contour"] .shop-product-number .btn,
+body[data-template~="shop-contour"] .shop-display-grid .shop-product-number .btn {
+	background-color: transparent;
+	border: var(--shop-contour-rule) solid var(--shop-contour-line);
+	border-radius: 50%;
+	color: var(--shop-contour-ink);
+	font-weight: 600;
+	height: 2.75rem;
+	padding: 0;
+}
+
+body[data-template~="shop-contour"] .shop-product-number .btn:hover,
+body[data-template~="shop-contour"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-contour"] input.shop-product-number-display {
+	background-color: transparent;
+	border: var(--shop-contour-rule) solid var(--shop-contour-line);
+}
+
+body[data-template~="shop-contour"] .shop-product-number-value {
+	--input-group-unit-background: transparent;
+}
+
+body[data-template~="shop-contour"] .shop-product-number-value div.input-group > .input-group-unit {
+	border-width: var(--shop-contour-rule);
+	border-left-width: 0;
+}
+
+
+body[data-template~="shop-contour"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 1.25rem;
+	column-gap: 1.25rem;
+}
+
+body[data-template~="shop-contour"] .shop-display-grid .shop-product {
+	padding-bottom: 0.75rem;
+}
+
+
+body[data-template~="shop-contour"] .shop-display-grid .shop-product-image {
+	padding-top: 0;
+	margin: 0.375rem 0.375rem 0;
+	border-radius: var(--radius);
+	outline: var(--shop-contour-hair) solid var(--shop-contour-line);
+}
+
+body[data-template~="shop-contour"] .shop-display-grid .shop-product-name {
+	margin-top: 0.75rem;
+}
+
+body[data-template~="shop-contour"] .shop-display-grid .shop-header-image-quality {
+	top: 0.75rem;
+	left: 0.75rem;
+}
+
+body[data-template~="shop-contour"] .shop-display-grid .shop-header-image-promotion {
+	top: auto;
+	bottom: 0.75rem;
+	left: 0.75rem;
+	right: auto;
+}
+
+
+body[data-template~="shop-contour"] .shop-display-line .shop-product-list {
+	grid-gap: 0.5rem;
+}
+
+body[data-template~="shop-contour"] .shop-display-line .shop-product {
+	padding: 0.625rem;
+}
+
+body[data-template~="shop-contour"] .shop-display-line .shop-product-image {
+	border: var(--shop-contour-rule) solid var(--shop-contour-line);
+}
+
+body[data-template~="shop-contour"] .shop-display-line .shop-product-buy-price {
+	justify-self: end;
+	white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-contour"] .shop-display-line .shop-product-buy-price {
+		justify-self: start;
+	}
+
+}
+
+
+body[data-template~="shop-contour"] .shop-product-ordered {
+	background-color: var(--shop-contour-ink);
+	border-top: none;
+	box-shadow: none;
+	color: white;
+}
+
+body[data-template~="shop-contour"] .shop-product-ordered-icon {
+	background-color: var(--secondary);
+}
+
+
+body[data-template~="shop-contour"] .shop-product-ordered .btn-outline-secondary {
+	border-color: #ffffff8c;
+	color: white;
+}
+
+body[data-template~="shop-contour"] .shop-product-ordered .btn-outline-secondary:hover {
+	background-color: #ffffff1f;
+	border-color: white;
+	color: white;
+}
+
+
+body[data-template~="shop-contour"] {
+	--shop-surface: transparent;
+	--shop-surface-line: var(--shop-contour-line);
+
+	/* Le thème ne peint rien, il trace : ses blocs sont transparents. Un champ ne
+	   peut pas l'être — il n'y aurait plus rien pour désigner l'endroit où l'on
+	   écrit —, il garde donc un fond blanc sous son filet. */
+	--shop-field-ground: #fff;
+	--shop-flow-background: var(--shop-contour-ink);
+	--shop-flow-color: #fff;
+}
+
+body[data-template~="shop-contour"] .shop-block,
+body[data-template~="shop-contour"] .shop-payment {
+	background-color: transparent;
+	border: var(--shop-contour-rule) solid var(--shop-contour-line);
+	border-radius: var(--radius-lg);
+	box-shadow: none;
+}
+
+body[data-template~="shop-contour"] .basket-flow {
+	border-radius: var(--radius-lg);
+}
+
+body[data-template~="shop-contour"] .basket-buttons .btn,
+body[data-template~="shop-contour"] .shop-payment-submit .btn {
+	border-radius: var(--radius);
+	font-weight: 600;
+}

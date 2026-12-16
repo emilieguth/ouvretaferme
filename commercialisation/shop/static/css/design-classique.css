@@ -1,0 +1,43 @@
+
+body[data-template~="shop-classique"] {
+	background: color-mix(in srgb, var(--background) 40%, white);
+}
+
+
+body[data-template~="shop-classique"] .shop-product {
+	background-color: white;
+	box-shadow: 1px 1px 1px var(--border);
+}
+
+body[data-template~="shop-classique"] .shop-product-name-link {
+	color: var(--secondary);
+}
+
+
+body[data-template~="shop-classique"] .shop-header-image-promotion {
+	background-color: #000a;
+	color: white;
+}
+
+
+body[data-template~="shop-classique"] .shop-product-buy-packaging {
+	border: 2px solid #bbb3;
+}
+
+body[data-template~="shop-classique"] .shop-product-buy-info {
+	background-color: #bbb3;
+}
+
+
+body[data-template~="shop-classique"] .shop-title-group {
+	color: var(--secondary);
+}
+
+
+/* La pastille de mise en avant accroche son bord ici : le châssis ne pose que
+   sa mécanique. */
+
+body[data-template~="shop-classique"] .shop-display-grid .shop-header-image-promotion {
+	left: 0.5rem;
+	right: auto;
+}

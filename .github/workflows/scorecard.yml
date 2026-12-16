@@ -1,0 +1,58 @@
+---
+# OpenSSF Scorecard : note publique des pratiques de sécurité du dépôt, publiée sur api.scorecard.dev.
+# D'après examples/scorecard.yml de ossf/scorecard-action v2.6.0. Chaque action est épinglée par son commit.
+
+name: 'Scorecard'
+
+'on':
+  # Critère Branch-Protection : seule la branche par défaut est lue.
+  branch_protection_rule:
+  # Critère Maintained : une passe chaque semaine, même sans export.
+  schedule:
+    - cron: '15 14 * * 0'
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+cache-mode: none
+
+jobs:
+  analysis:
+    name: 'Scorecard'
+    runs-on: ubuntu-latest
+    if: ${{ github.event.repository.default_branch == github.ref_name }}
+    permissions:
+      security-events: write
+      id-token: write
+
+    steps:
+      - name: 'Checkout'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 'Analyse'
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5  # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - name: 'Résultats en artefact'
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: SARIF
+          path: results.sarif
+          retention-days: 5
+
+      - name: 'Résultats dans Code scanning'
+        if: ${{ always() }}
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3  # v4.39.6
+        with:
+          sarif_file: results.sarif

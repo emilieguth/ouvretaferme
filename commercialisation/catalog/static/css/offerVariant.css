@@ -1,0 +1,32 @@
+table.offer-family-table tbody.product-family tr.tr-title > * {
+	border-bottom: 1px dashed var(--border);
+}
+
+table.offer-family-table tbody.product-family:not(.product-family-open) + tbody.product-family-variants {
+	display: none;
+}
+
+table.offer-family-table tbody.product-family a.product-family-toggle {
+	white-space: nowrap;
+}
+
+table.offer-family-table tbody.product-family a.product-family-toggle .asset-icon-chevron-up,
+table.offer-family-table tbody.product-family.product-family-open a.product-family-toggle .asset-icon-chevron-down {
+	display: none;
+}
+
+table.offer-family-table tbody.product-family.product-family-open a.product-family-toggle .asset-icon-chevron-up {
+	display: inline-block;
+}
+
+.date-products.date-products-family {
+	background-color: var(--background-odd);
+}
+
+.date-products.date-products-family .date-products-info {
+	align-self: center;
+}
+
+.date-products.item-create-product[data-family] .date-products-info {
+	padding-left: 2rem;
+}

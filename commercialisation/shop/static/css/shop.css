@@ -1,0 +1,881 @@
+body[data-template~="shop"] {
+	background: var(--background);
+
+	/* L'application force overflow-y: scroll sur le corps pour garder une barre
+	   de défilement en permanence. Le corps devient alors le conteneur de
+	   défilement de tout ce qu'il contient, et une barre collante posée à
+	   l'intérieur ne colle plus à rien : c'est la fenêtre qui défile, pas lui.
+	   Les boutiques, qui ont un menu collant, lui rendent son comportement
+	   ordinaire. */
+	overflow-y: visible;
+
+	/* La barre de navigation ne reste pas à l'écran sur le domaine des boutiques
+	   — elle défile avec la page. Le menu se colle donc tout en haut, et le
+	   repérage du rayon en cours, qui lit ce même jeton, compare à la même
+	   valeur. Il porte son unité : offer.css l'additionne dans un calc(), où un
+	   zéro nu invaliderait la déclaration. */
+	--nav-main-sticked: 0rem;
+}
+
+/* Sous un autre hôte, la barre est celle de l'hôte, collée comme sur son accueil (base-layout, template-base.css) :
+   le menu se colle sous elle. Le jeton est une hauteur de barre, que le repérage du rayon en cours lit sur le body
+   (menu.js) : il prend donc --nav-main, que base-layout pose sur le body, et non --mainSticky, qui est la position
+   d'arrêt de ce qui colle dans `> main`. */
+body[data-template~="shop-hosted"] {
+	--nav-main-sticked: var(--nav-main);
+}
+
+/* L'accueil de l'hôte garde toujours sa barre de défilement (root.css) : sans elle, une boutique courte décalerait
+   la barre de la moitié de sa largeur au passage de l'accueil. Posée sur html, qui défile, et non sur le body, elle
+   laisse le menu collant. */
+html:has(> body[data-template~="shop-hosted"]) {
+	overflow-y: scroll;
+}
+
+body[data-template~="shop"]:not([data-template~="shop-hosted"]) .root-nav-actions {
+	justify-content: end;
+}
+
+body[data-template~="shop"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: white;
+	box-shadow: 0 0 1rem rgba(0, 0, 0, 0.1);
+}
+
+body[data-template~="shop"]:not([data-template~="shop-hosted"]) #root-nav a:not(.btn):hover {
+	text-decoration: none;
+}
+
+/* Sous un autre hôte, le texte garde la racine de l'accueil, que ces quatre tailles écartent : un même site garde
+   une même échelle. Elles ne montent que par min-width : une fenêtre de 991,5 px, sous un zoom, tombe entre
+   deux paliers à deux bornes et reprendrait la racine de l'accueil. */
+html:has(> body[data-template~="shop"]:not([data-template~="shop-hosted"])) {
+	font-size: 13px;
+}
+
+@media (min-width: 450px) {
+
+	html:has(> body[data-template~="shop"]:not([data-template~="shop-hosted"])) {
+		font-size: 14px;
+	}
+
+}
+
+@media (min-width: 992px) {
+
+	html:has(> body[data-template~="shop"]:not([data-template~="shop-hosted"])) {
+		font-size: 15px;
+	}
+
+}
+
+@media (min-width: 1400px) {
+
+	html:has(> body[data-template~="shop"]:not([data-template~="shop-hosted"])) {
+		font-size: 16px;
+	}
+
+}
+
+/* Sous un autre hôte, le contenu garde la colonne de l'accueil (base-layout, template-base.css), au bord gauche du
+   logotype. */
+body[data-template~="shop"]:not([data-template~="shop-hosted"]) .container {
+	max-width: 1400px;
+}
+
+/* `lime.js` ne descend jamais `--screen-width` sous 320 px, plancher d'une fenêtre de téléphone : une iframe
+   que le site hôte pose dans une colonne plus étroite ferait déborder `.container` à droite. */
+body[data-template~="shop-embedded"] {
+	--screen-width: 100vw;
+	display: block;
+	overflow-y: hidden;
+}
+
+body[data-template~="shop-embedded"] > nav,
+body[data-template~="shop-embedded"] > header,
+body[data-template~="shop-embedded"] > footer {
+	display: none;
+}
+
+body[data-template~="shop-embedded"] > main > div.container {
+	margin-top: 0.5rem;
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+}
+
+/* Châssis propre au package boutique.
+ *
+ * Le repo veut normalement qu'on réutilise les composants de component.css
+ * plutôt que d'en réécrire le châssis. Les boutiques y dérogent, et c'est
+ * assumé : elles sont thématisables, donc leur châssis est une variable du
+ * produit, pas une constante. S'appuyer sur .util-block reviendrait à
+ * repeindre un composant partagé par toute l'application depuis une douzaine
+ * de thèmes, et à rendre ceux-ci tributaires de son évolution. Le même
+ * raisonnement vaudra pour le templating des sites internet.
+ *
+ * shop-block, shop-info et shop-summary reprennent donc le dessin de
+ * .util-block, .util-info et .util-presentation — c'est ce qui donne au thème
+ * historique un rendu inchangé — mais ils appartiennent au package et peuvent
+ * être entièrement redéfinis par un thème. */
+
+.shop-block {
+	background: white;
+	box-shadow: var(--box);
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	margin-bottom: 1rem;
+	padding: 1rem;
+}
+
+.shop-block > *:last-child {
+	margin-bottom: 0;
+}
+
+.shop-info {
+	border-left: 4px solid var(--secondary);
+	color: var(--secondary);
+	margin-bottom: 1.5rem;
+	padding: 0.5rem 1rem;
+	line-height: 1.6;
+}
+
+.shop-info p:last-child {
+	margin-bottom: 0;
+}
+
+
+dl.shop-summary {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	grid-column-gap: 1rem;
+	grid-row-gap: 0.5rem;
+	grid-auto-rows: min-content;
+	align-content: baseline;
+}
+
+dl.shop-summary dt {
+	color: var(--muted);
+	padding: 0;
+	margin: 0;
+}
+
+dl.shop-summary dd {
+	font-weight: bold;
+	padding: 0;
+	margin: 0;
+}
+
+dl.shop-summary dd a:not(.btn) {
+	color: inherit;
+}
+
+@media not all and (min-width: 576px) {
+
+	dl.shop-summary {
+		grid-template-columns: auto 1fr;
+	}
+
+}
+
+@media (min-width: 576px) {
+
+	dl.shop-summary-1 {
+		grid-template-columns: auto 1fr;
+	}
+
+	dl.shop-summary-2,
+	dl.shop-summary-3 {
+		grid-template-columns: auto 1fr auto 1fr;
+	}
+
+}
+
+/* Tunnel de commande des boutiques à thème : le châssis ci-dessus est piloté
+   par quatre propriétés que chaque thème n'a plus qu'à renseigner. */
+
+
+body[data-template~="shop"] {
+	--muted: #55555d;
+
+	--success: #10774a;
+
+	/* Un aplat d'accent pâle sous du texte blanc ne se lit pas : partout où la
+	   couleur de la structure sert de fond à du blanc — pastilles de prix, barre
+	   du menu —, c'est cette variante assombrie qu'il faut. Le thème historique
+	   a le même besoin que les autres, le jeton vit donc au niveau de la
+	   boutique et non des seuls thèmes personnalisés. */
+	--shop-accent-solid: color-mix(in srgb, var(--secondary) 78%, black);
+
+	/* La couleur de la structure n'est tenue qu'à 3:1 contre le blanc : en encre
+	   sur le fond teinté d'un bloc d'information, titre et lien, il lui faut la
+	   même variante assombrie que les thèmes donnent à leurs prix. */
+	--secondary-on-light: color-mix(in srgb, var(--secondary) 62%, black);
+}
+
+body[data-template~="shop-custom"] {
+
+	/* La couleur contrastante sert à la fois d'aplat et d'encre. En aplat elle
+	   est toujours lisible — le framework impose une teinte foncée — mais en
+	   encre sur fond clair elle peut tomber sous le seuil dès qu'une structure
+	   choisit une nuance pâle. Les thèmes écrivent donc leurs prix et leurs
+	   titres avec cette variante assombrie. */
+	--shop-accent-text: color-mix(in srgb, var(--secondary) 62%, black);
+
+	--shop-surface: #fff;
+	--shop-surface-line: var(--border);
+	--shop-flow-background: var(--secondary);
+	--shop-flow-color: #fff;
+
+	/* Un champ se pose presque toujours sur un bloc, dont il reprend la surface :
+	   sur un thème clair le liseré suffit à le détacher. Un thème qui peint ses
+	   blocs dans la même valeur que ses champs redéclare ce jeton, sans quoi le
+	   champ disparaîtrait dans le bloc qui le porte. */
+	--shop-field-ground: var(--shop-surface);
+	--input-group-unit-background: var(--shop-field-ground);
+	--field-focus-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--secondary) 30%, transparent);
+
+	/* Le chevron d'une liste déroulante est une image gravée, sa couleur ne peut
+	   donc pas suivre l'encre : un thème qui retourne son texte fournit ici sa
+	   propre gravure. */
+	--shop-field-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* Le bloc des étapes et celui de la confirmation partagent cette classe. Les
+   thèmes clairs lui donnent un fond discret : le liseré d'accent est ce qui le
+   fait repérer dans la page, sans le rendre criard. */
+
+body[data-template~="shop-custom"] .basket-flow {
+	background-color: var(--shop-flow-background);
+	color: var(--shop-flow-color);
+	border-left: 0.25rem solid var(--secondary);
+}
+
+body[data-template~="shop-custom"] .shop-block,
+body[data-template~="shop-custom"] .shop-info,
+body[data-template~="shop-custom"] div.shop-identification > *,
+body[data-template~="shop-custom"] #shop-basket-address-form {
+	background-color: var(--shop-surface);
+	border-color: var(--shop-surface-line);
+	color: var(--text);
+}
+
+/* Les champs de formulaire venaient tels quels du châssis de l'application :
+   fond blanc et liseré noir transparent, écrits pour une page blanche. Ils
+   suivent maintenant la surface du thème, comme les blocs qui les entourent.
+   `.form-control` et pas `input` : la classe habille aussi des conteneurs qui
+   n'en sont pas — le groupe de boutons radio du formulaire d'inscription —, et
+   c'est bien elle que le châssis peint en blanc. */
+
+body[data-template~="shop-custom"] .form-control,
+body[data-template~="shop-custom"] .btn.btn-form {
+	background-color: var(--shop-field-ground);
+	border-color: var(--shop-surface-line);
+	color: var(--text);
+}
+
+body[data-template~="shop-custom"] .form-control:focus {
+	background-color: var(--shop-field-ground);
+	border-color: var(--secondary);
+	box-shadow: var(--field-focus-shadow);
+}
+
+body[data-template~="shop-custom"] .form-control::placeholder {
+	color: var(--muted);
+}
+
+body[data-template~="shop-custom"] select.form-control {
+	background-image: var(--shop-field-chevron);
+}
+
+/* Cases à cocher et boutons radio restent dessinés par le navigateur : seule
+   leur couleur d'état est reprise, pour qu'ils ne soient pas le seul bleu
+   système au milieu de la couleur de la structure. */
+body[data-template~="shop-custom"] input[type="checkbox"],
+body[data-template~="shop-custom"] input[type="radio"] {
+	accent-color: var(--secondary);
+}
+
+body[data-template~="shop-custom"] .shop-payment h4 {
+	color: var(--text);
+}
+
+body[data-template~="shop-custom"] a.shop-payment:hover {
+	border-color: var(--secondary);
+}
+
+body[data-template~="shop-custom"] .shop-payment-cancel {
+	color: var(--secondary);
+}
+
+
+body[data-template~="shop-custom"] .btn-outline-secondary {
+	color: var(--shop-accent-text);
+}
+
+/* Sauf dans la barre de panier, que certains thèmes peignent en sombre : le
+   bouton y suit la couleur de la barre (cf. offer.css). */
+body[data-template~="shop-custom"] .shop-product-ordered .btn-outline-secondary {
+	color: inherit;
+}
+
+
+/* La pastille de mise en avant est un aplat plein dans tous les thèmes, l'accent
+   de la boutique ou l'encre du thème. Son texte est donc blanc une fois
+   pour toutes : chaque feuille n'a plus qu'à choisir son fond, et aucune ne
+   laisse l'encre de la carte s'y appliquer, illisible sur un fond sombre. */
+
+body[data-template~="shop-custom"] .shop-header-image-promotion {
+	color: white;
+}
+
+
+/* L'icône d'un titre de rayon est un tracé, coloré par défaut à l'encre du texte
+   courant. Sur les thèmes qui posent le titre en bandeau plein, elle restait
+   sombre sur sombre : elle suit maintenant la couleur du titre, quelle qu'elle
+   soit. */
+
+body[data-template~="shop"] .shop-title-group .category-vignette svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+
+body[data-template~="shop-custom"] #shop-basket-summary-list,
+body[data-template~="shop-custom"] .sale-confirmation-container > dl.shop-summary,
+body[data-template~="shop-custom"] .sale-confirmation-container > table {
+	background-color: var(--shop-surface);
+	border: 1px solid var(--shop-surface-line);
+	border-radius: var(--radius);
+	padding: 0.75rem 1rem;
+}
+
+@media not all and (min-width: 576px) {
+
+	body[data-template~="shop-custom"] .sale-confirmation-container > dl.shop-summary {
+		padding-left: 0.5rem;
+		padding-right: 0.5rem;
+	}
+
+
+	body[data-template~="shop-custom"] #shop-basket-summary-list {
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+
+	body[data-template~="shop"] #shop-basket-submit .btn-lg {
+		display: block;
+		white-space: normal;
+	}
+
+
+	/* Le tableau du récapitulatif porte stick-xs, qui sur écran étroit l'élargit
+	   à la largeur de l'écran et le décale de la marge du conteneur pour le
+	   coller aux bords de la page. Posé dans le bloc du récapitulatif, ce
+	   débord le fait sortir par la gauche de son propre cadre — très visible
+	   sur les thèmes qui bordent leurs blocs. Le bloc porte déjà ses bords : le
+	   tableau reprend simplement sa largeur. */
+
+	body[data-template~="shop"] .sale-confirmation-container > table,
+	body[data-template~="shop"] #shop-basket-summary-list > table {
+		display: block;
+		overflow-x: auto;
+		width: 100%;
+		transform: none;
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+}
+
+/* Sous 400px, le récapitulatif prend toute la largeur de l'écran : la marge du
+   conteneur coûte plus qu'elle ne rapporte quand chaque ligne porte déjà un nom
+   de produit, deux boutons et deux montants. Bords latéraux et arrondis tombent
+   avec elle — un bloc collé aux bords qui garde ses coins ronds a l'air cassé.
+
+   C'est le bloc qui déborde, et non le tableau : il porte le fond et la bordure
+   du thème, qui doivent déborder avec lui. */
+
+@media not all and (min-width: 400px) {
+
+	body[data-template~="shop"] #shop-basket-summary-list {
+		margin-left: calc(-1 * var(--container-padding));
+		margin-right: calc(-1 * var(--container-padding));
+		border-right-width: 0;
+		border-left-width: 0;
+		border-radius: 0;
+	}
+
+}
+
+body[data-template~="shop-custom"] #shop-basket-summary-list tr,
+body[data-template~="shop-custom"] .sale-confirmation-container tr {
+	border-color: var(--shop-surface-line);
+}
+
+
+body[data-template~="shop-custom"] #shop-basket-summary-list th,
+body[data-template~="shop-custom"] .sale-confirmation-container th {
+	color: var(--muted);
+	font-size: 0.85rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+
+body[data-template~="shop-custom"] .sale-confirmation-container .util-block {
+	background-color: var(--shop-surface);
+	border: 1px solid var(--shop-surface-line);
+	border-radius: var(--radius);
+	box-shadow: none;
+}
+
+body[data-template~="shop-custom"] .shop-basket-summary-structure {
+	background-color: color-mix(in srgb, var(--secondary) 6%, transparent);
+}
+
+body[data-template~="shop-custom"] .shop-summary dt {
+	color: var(--text);
+}
+
+
+body[data-template~="shop"] header:not(:empty) {
+	margin-top: 1.5rem;
+	margin-bottom: 2rem;
+}
+
+/* Bandeau facultatif : il enveloppe l'en-tête, dont le contenu s'y incruste.
+   Chaque thème peut en reprendre la main, mais le rendu par défaut doit déjà
+   tenir debout — et l'en-tête doit tenir tout autant sans bandeau. */
+
+.shop-banner {
+	background-position: center center;
+	background-size: cover;
+	border-radius: var(--radius);
+	padding: 2.5rem 1.5rem 1.5rem;
+	position: relative;
+	overflow: hidden;
+}
+
+
+body[data-template~="shop-banner-full"][data-template~="shop-banner-on"] header:has(.shop-banner) .container {
+	max-width: none;
+	padding-left: 0;
+	padding-right: 0;
+}
+
+body[data-template~="shop-banner-full"][data-template~="shop-banner-on"] header:has(.shop-banner) {
+	margin-top: 0;
+}
+
+
+body[data-template~="shop-banner-full"][data-template~="shop-banner-on"] .shop-banner {
+	border-radius: 0;
+}
+
+.shop-banner::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to bottom, #0000004d 0, #000000b3 100%);
+}
+
+.shop-banner > * {
+	position: relative;
+}
+
+.shop-banner,
+.shop-banner .shop-header-content h1,
+.shop-banner .shop-header-description {
+	color: white;
+}
+
+@media not all and (min-width: 576px) {
+
+	.shop-banner {
+		padding: 1.5rem 1rem 1rem;
+	}
+
+}
+
+.shop-header {
+	display: grid;
+	grid-gap: 1rem 2rem;
+}
+
+.shop-header-with-logo {
+	grid-template-columns: auto 1fr;
+}
+
+@media not all and (min-width: 576px) {
+
+	.shop-header-with-logo {
+		grid-template-columns: 1fr;
+		align-items: center;
+	}
+
+}
+
+.shop-header-image:not(:empty) {
+	width: 8rem;
+}
+
+@media not all and (min-width: 576px) {
+
+	.shop-header-image {
+		justify-self: center;
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	.shop-header-content {
+		text-align: center;
+	}
+
+}
+
+@media (min-width: 576px) {
+
+	.shop-header-content {
+		align-self: center;
+	}
+
+}
+
+.shop-header-content h1 {
+	margin-bottom: 0.5rem;
+	font-size: 3rem;
+}
+
+@media not all and (min-width: 450px) {
+
+	.shop-header-content h1 {
+		font-size: 2.5rem;
+	}
+
+}
+
+.shop-header-date {
+	grid-area: date;
+	display: grid;
+	grid-column-gap: 1rem;
+	grid-template-columns: 1fr 1fr;
+	max-width: 45rem;
+}
+
+@media not all and (min-width: 576px) {
+
+	.shop-header-date {
+		grid-column-gap: var(--container-xs-padding);
+	}
+
+}
+
+
+.shop-header-flow {
+	margin-bottom: 2rem;
+}
+
+/* Shop.fitDates() cache les tuiles qui ne tiennent pas : overflow ne fait que rattraper
+   le cadre qui précède sa première mesure, sans barre de défilement. */
+
+.shop-header-date-days {
+	display: flex;
+	column-gap: 1rem;
+	overflow: hidden;
+}
+
+.shop-header-date-days a {
+	flex: 0 0 auto;
+	text-decoration: none;
+	border-radius: var(--radius);
+	padding: 1rem;
+	text-align: center;
+	color: var(--secondary);
+}
+
+.shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.4rem;
+	letter-spacing: -0.1px;
+	white-space: nowrap;
+}
+
+.shop-header-date-days a .shop-header-date-day-name {
+	font-size: 0.9rem;
+	margin-bottom: var(--space-xxs);
+	white-space: nowrap;
+}
+
+.shop-header-date-days a .shop-header-date-day-opening {
+	font-size: 0.9rem;
+	margin-top: 0.25rem;
+	white-space: nowrap;
+}
+
+body.shop-date-sheet-open {
+	overflow: hidden;
+}
+
+.shop-date-sheet-group {
+	margin: 0;
+	padding: var(--space-lg) var(--util-sheet-edge) 0;
+	font-size: 1.1rem;
+	font-weight: normal;
+}
+
+.shop-date-sheet-month {
+	padding: var(--space-md) var(--util-sheet-edge) var(--space-xxs);
+}
+
+.shop-date-sheet-item {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	row-gap: 0.125rem;
+	min-height: var(--touch-target);
+	padding: var(--space-xs) var(--util-sheet-edge);
+	color: var(--text);
+	text-decoration: none;
+	border-bottom: 1px solid var(--border);
+}
+
+body[data-touch="no"] .shop-date-sheet-item:hover {
+	text-decoration: none;
+	background-color: color-mix(in srgb, var(--secondary) 6%, white);
+}
+
+.shop-date-sheet-item.selected {
+	background-color: color-mix(in srgb, var(--secondary) 12%, white);
+}
+
+.shop-date-sheet-item-day {
+	font-weight: bold;
+}
+
+.shop-date-sheet-item-status {
+	font-size: 0.9rem;
+}
+
+.shop-header-date-days a:hover,
+.shop-header-date-days a.selected {
+	background-color: var(--secondary);
+	color: white;
+}
+
+.shop-header-block {
+	display: grid;
+	grid-template-columns: 1fr;
+	align-content: center;
+	padding: 1rem;
+	margin: 0;
+	border-radius: var(--radius);
+	border: 2px solid var(--border);
+}
+
+.shop-header-date-day,
+.shop-header-date-content {
+	line-height: 1.2;
+	font-size: 1.1rem;
+	font-weight: lighter;
+}
+
+.shop-header-block h4 {
+	font-size: 1.2rem;
+	font-weight: 500;
+	margin: 0 0 1rem;
+}
+
+@media not all and (min-width: 450px) {
+
+	.shop-header-block h4 {
+		font-size: 1.2rem;
+	}
+
+}
+
+.shop-header-period {
+	line-height: 1.4;
+	font-size: 0.9rem;
+}
+
+.shop-header-period > div {
+	padding: 0 0.5rem;
+}
+
+.shop-header-description {
+	color: var(--text);
+	text-align: left;
+	margin-bottom: 1rem;
+}
+
+.shop-header-description-full-link {
+	text-align: center;
+}
+
+@media not all and (min-width: 576px) {
+
+	.shop-header-description {
+		background: transparent;
+		margin-top: 1rem;
+	}
+
+	.shop-header-description .reador > p:first-child {
+		text-align: center;
+	}
+
+	.shop-header-description:not(.shop-header-description-full) .reador > *:not(:first-child) {
+		display: none;
+	}
+
+	.shop-header-description.shop-header-description-full .shop-header-description-full-link {
+		display: none;
+	}
+
+}
+
+@media (min-width: 576px) {
+
+	.shop-header-description-full-link {
+		display: none;
+	}
+
+}
+
+div.shop-identification {
+	display: grid;
+	grid-template-columns: 2fr 3fr;
+	grid-gap: 1rem;
+	margin-top: 1rem;
+}
+
+@media not all and (min-width: 992px) {
+
+	div.shop-identification {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+div.shop-identification > * {
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 1rem;
+}
+
+div.shop-widget-wrapper {
+	display: grid;
+	grid-gap: 1.5rem;
+	grid-template-columns: 1fr 1fr;
+	margin-bottom: 2rem;
+}
+
+@media not all and (min-width: 768px) {
+
+	div.shop-widget-wrapper {
+		grid-template-columns: 1fr;
+		grid-gap: 1rem;
+	}
+
+}
+
+div.shop-widget {
+	padding: 1rem;
+	background-color: white;
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--radius);
+}
+body:not([data-template*="base"]) div.shop-widget {
+	box-shadow: var(--box);
+}
+body[data-template*="base"] div.shop-widget {
+	box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.06);
+}
+
+div.shop-widget-structure {
+	margin-bottom: 1rem;
+	font-size: 1.2rem;
+}
+
+div.shop-widget-structure a {
+	color: var(--text);
+}
+
+div.shop-widget-structure .structure-logo-view {
+	margin-right: 0.5rem;
+}
+
+div.shop-widget > h4 {
+	flex: 1;
+}
+
+div.shop-widget > h4 a {
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+}
+
+div.shop-widget .shop-header-date {
+	max-width: 100%;
+}
+
+div.shop-widget-order {
+	margin-top: 1rem;
+}
+
+
+a.shop-share-range-department {
+	color: var(--text);
+}
+
+
+
+body[data-template~="shop"] .shop-block.shop-order-current {
+	border-left: 0.25rem solid var(--secondary);
+}
+
+.shop-order-current h3 {
+	margin-bottom: 0.25rem;
+}
+
+.shop-order-current-intro {
+	color: var(--muted);
+	margin-bottom: 0;
+}
+
+.shop-order-current-sale {
+	margin-top: 1.25rem;
+}
+
+.shop-order-current ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+	gap: 0.5rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.shop-order-current ul li {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	background-color: color-mix(in srgb, var(--secondary) 6%, transparent);
+	border-radius: var(--radius);
+	padding: 0.4rem 0.75rem;
+	line-height: 1.3;
+}
+
+.shop-order-current-footer {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin-top: 1.25rem;
+}
+
+.shop-order-current-note {
+	color: var(--muted);
+	font-size: 0.9rem;
+	margin-bottom: 0;
+}

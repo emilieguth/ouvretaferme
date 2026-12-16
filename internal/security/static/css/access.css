@@ -1,0 +1,5 @@
+/* Le chemin d'un balayage est souvent une suite d'octets échappés sans espace : sans point de césure,
+   il élargit le tableau au-delà de son cadre et pousse les dernières colonnes hors de l'écran. */
+.security-access-path {
+	overflow-wrap: anywhere;
+}

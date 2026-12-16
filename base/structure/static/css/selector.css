@@ -1,0 +1,36 @@
+/* Le sélecteur de structure, ouvert par le nom de la structure (`StructureTemplate::getSelector()`). La feuille
+   vit hors de template-structure.css parce que le constructeur de `SelectorUi` la charge partout où il rend, y
+   compris sur l'hôte de circuitscourts par `local\SelectorUi`, qui n'y emprunte que le carré du logo. */
+
+/* La liste a la largeur d'un nom long et s'arrête avant le bas de l'écran, où elle défile. La largeur se pose sur
+   ce que la liste porte, et non sur la liste, dont `.dropdown-list` tient déjà la marge des bords.
+   39rem est la hauteur de la liste la plus haute qu'on veut voir sans défiler, mesurée à 38,75rem au plus
+   (décidé le 2026-11-15) : la recherche, deux intertitres et six lignes en tête, puis les deux replis. */
+.structure-selector {
+	--dropdown-list-max-height: min(39rem, calc(100dvh - 2rem));
+}
+
+.structure-selector-entries {
+	width: min(24rem, calc(100vw - 2 * var(--space-xs)));
+	padding-bottom: var(--space-xs);
+}
+
+/* Le carré du logo d'une structure (`StructureUi::getDropdownItem()`) : « Accueil » part du bord des noms, et sa
+   ligne a leur hauteur. */
+.structure-selector-home-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
+.structure-selector-search {
+	padding: var(--space-xxs) var(--space-sm) var(--space-xs);
+}
+
+.structure-selector-group {
+	display: flex;
+	align-items: center;
+	column-gap: var(--space-xs);
+}

@@ -1,0 +1,63 @@
+{
+    "name": "lcobucci/jwt",
+    "description": "A simple library to work with JSON Web Token and JSON Web Signature",
+    "license": [
+        "BSD-3-Clause"
+    ],
+    "type": "library",
+    "keywords": [
+        "JWT",
+        "JWS"
+    ],
+    "authors": [
+        {
+            "name": "Luís Cobucci",
+            "email": "lcobucci@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+        "ext-openssl": "*",
+        "ext-sodium": "*",
+        "psr/clock": "^1.0"
+    },
+    "require-dev": {
+        "infection/infection": "^0.35",
+        "lcobucci/clock": "^3.7",
+        "lcobucci/coding-standard": "^12.1",
+        "phpbench/phpbench": "^1.7",
+        "phpstan/extension-installer": "^1.4.3",
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "lcobucci/clock": ">= 3.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Lcobucci\\JWT\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Lcobucci\\JWT\\Tests\\": "tests"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "infection/extension-installer": true,
+            "ocramius/package-versions": true,
+            "phpstan/extension-installer": true
+        },
+        "platform": {
+            "php": "8.4.99"
+        },
+        "preferred-install": "dist",
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,79 @@
+/* Le jour, puis dans une seconde colonne de même largeur d'une ligne à l'autre ce qui le distingue
+   (écran des distributions) : ils s'alignent d'une date à la suivante. Les deux partagent la cellule
+   du nom : `util-deck-row` est un flex sans `flex-wrap`, et `util-deck-row-name` y est en `flex: 1`
+   de base nulle, donc une colonne posée à côté de lui prend sa largeur de contenu et ne lui laisse
+   que le reste (mesuré sur la planche : 232 px aux porteurs, 43 px à la date, qui tombait sur trois
+   lignes). La première colonne tient sur une ligne le plus long jour qui porte son année,
+   « Dimanche 30 novembre 2026 » (215 px mesurés en gras). */
+.amap-row-split {
+	display: grid;
+	grid-template-columns: 14rem minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-xs) var(--space-md);
+	width: 100%;
+}
+
+.amap-row-split > :first-child {
+	font-weight: 600;
+}
+
+/* Les quatre colonnes du tableau des adhérents, dans le panneau des ventes comme dans celui du
+   geste. Les deux chiffres sont bornés, le nom prend le reste, et la vente a de quoi porter un motif de refus sans
+   que le nom se replie. */
+.amap-adherents {
+	grid-template-columns: minmax(0, 1fr) 6rem 7rem minmax(0, 13rem);
+}
+
+@media (max-width: 767px) {
+
+	.amap-adherents {
+		grid-template-columns: minmax(0, 1fr) 5rem 6rem;
+	}
+
+	.amap-adherents > .util-table-head > :nth-child(4) {
+		display: none;
+	}
+
+	.amap-adherents > .util-table-row > :nth-child(4) {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+
+	/* Une cellule vide garderait sa rangée et aérerait le tableau d'un cran pour rien : la colonne
+	   `Vente` reste muette sur l'adhérent qu'il reste à servir et dont aucune vente n'existe. */
+	.amap-adherents > .util-table-row > :nth-child(4):empty {
+		display: none;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	.amap-row-split {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-xxs);
+	}
+
+}
+
+/* Le panneau d'« Annuler » : le nom prend ce que le montant laisse. */
+.amap-cancel-subscriptions {
+	grid-template-columns: minmax(0, 1fr) max-content;
+}
+
+/* Le bilan du contrat archivé (`BalanceUi::getProducerBalance()`). « Ce qui reste » prend la place qui reste,
+   ses phrases disant chaque somme. Sous 768 px, `util-table-stack` dispose le rang en carte : ces
+   pistes n'y servent plus. */
+@media (min-width: 768px) {
+
+	.amap-producer-balance {
+		grid-template-columns: minmax(0, 1.5fr) repeat(2, max-content) minmax(0, 2fr);
+	}
+
+	/* Sans la cagnotte ni « Ce qui reste », pour le référent (`Contract::canReadWallets()`). Une seule
+	   classe, écrite après la précédente pour l'emporter sur la table qui porte les deux. */
+	.amap-producer-balance-without-wallets {
+		grid-template-columns: minmax(0, 1fr) max-content;
+	}
+
+}

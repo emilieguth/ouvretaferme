@@ -1,0 +1,46 @@
+/* Le pavé de saisie d'un article (KeypadUi), sur le pavé du socle (main/main/static/css/keypad.css) : la tête de sa
+   feuille et le rang de chaque case. L'étal le pose dans la feuille d'une ligne du bon, la vente dans la saisie rapide
+   d'un article, et le panneau « Modifier un article » en prend les cases sans les touches. Chaque pavé d'un article
+   porte `item-write`, qui borne ces règles aux écrans de l'article : la feuille reste chargée après eux. */
+
+/* La vignette et le nom du produit dans la tête de la feuille, la croix au bout */
+.selling-keypad-title {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+/* Trois rangs à toutes les lignes, pour que les touches ne bougent pas d'un produit à l'autre : le colisage et Vendu, le
+   prix unitaire et le prix remisé, le montant seul, chaque case sur une moitié de rang ou sur le rang entier.
+   Le colisage se lit à gauche de Vendu (recette du 2026-11-29), qui le précède dans la page, où le pavé s'ouvre sur le
+   premier champ libre : le remplissage dense du socle le remonte sur le rang de Vendu, posé à droite comme le prix
+   remisé (`item-write-field`). */
+.item-write .util-keypad-fields > .item-write-field {
+	grid-column: 2;
+}
+
+/* Le colisage absent laisse à sa place le bouton qui le pose, à la hauteur des cases */
+.item-write .util-keypad-fields > :is(.item-write-packaging-field, .item-write-packaging-link) {
+	grid-column: 1;
+	--btn-min-height: var(--touch-target);
+}
+
+/* Le prix unitaire prend le rang que le prix remisé ne partage pas avec lui, ni le bouton qui le déplie quand le pavé n'a
+   pas de touche Remise */
+.item-write .util-keypad-fields > .selling-keypad-price {
+	grid-column: 1 / -1;
+}
+
+.item-write .util-keypad-fields > .selling-keypad-price:has(~ :is([data-price-discount="field"], [data-price-discount="link"]):not(.hide)) {
+	grid-column: 1;
+}
+
+.item-write .util-keypad-fields > [data-price-discount="link"] {
+	grid-column: 2;
+	--btn-min-height: var(--touch-target);
+}
+
+/* Le prix remisé déplié prend la place du bouton, qui garde l'état de la case (`PriceInitial`) */
+.item-write .util-keypad-fields > [data-price-discount="link"][data-visible="1"] {
+	display: none;
+}

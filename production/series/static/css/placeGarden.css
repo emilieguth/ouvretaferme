@@ -1,0 +1,1683 @@
+#zone-content-garden {
+	padding-bottom: 2rem;
+
+	/* La largeur d'une planche, la même pour toutes quel que soit le nombre de
+	   séries qu'elle porte. Réglage unique du jardin. */
+	--garden-col-width: 6rem;
+
+	/* La colonne de gauche, qui porte l'échelle des mois. Le PHP la pose dans la
+	   grille par cette variable : la valeur ne vit qu'ici. */
+	--garden-gutter-width: 3.5rem;
+
+	/* Hauteur d'une ligne de mois : elle fixe celle des colonnes et du cadre
+	   d'arrivée, qui doivent rester alignés au pixel. */
+	--garden-month-height: 2.7885rem;
+}
+
+.garden-plot {
+	/* Nommé parce que la largeur minimale du jardin doit compter ce châssis :
+	   la carte est en border-box, sa marge intérieure entre dans le calcul. */
+	--garden-plot-padding: 0.75rem;
+
+	max-width: 100%;
+	padding: 0.625rem var(--garden-plot-padding);
+}
+
+.zone-wrapper:not(.zone-wrapper-outside) .garden-plot-outside {
+	display: none;
+}
+
+.garden-plot-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-weight: 700;
+	margin-bottom: 0.5rem;
+}
+
+/* Le défilement horizontal du jardin ne remonte pas au navigateur : arrivé au
+   bord, un balayage vers la droite déclenchait le retour de l'historique sur
+   téléphone, et la page se rechargeait au milieu d'un geste. */
+.garden-scroll {
+	overflow-x: auto;
+	overflow-y: hidden;
+	max-width: 100%;
+	scrollbar-width: thin;
+	overscroll-behavior-x: contain;
+}
+
+/* Deux rangées partagées par toutes les colonnes : le nom d'une planche qui se
+   replie sur deux lignes grandissait son en-tête seul, et les mois du rail ne
+   tombaient plus en face des lignes du corps. La sous-grille aligne les en-têtes
+   sur le plus haut. */
+.garden-grid {
+	position: relative;
+	display: grid;
+	grid-template-columns: var(--garden-columns);
+	grid-template-rows: auto auto;
+	min-width: min-content;
+}
+
+.garden-rail,
+.garden-col {
+	display: grid;
+	grid-template-rows: subgrid;
+	grid-row: 1 / span 2;
+}
+
+/* En-tête d'une colonne : la planche, sa largeur, son état */
+/* La largeur vient de --col-width, posée par le rendu sur chaque colonne, et non
+   d'un style en ligne : la règle de repli d'une planche écartée par un filtre
+   doit pouvoir la surcharger, ce qu'un style en ligne lui interdirait. */
+.garden-col {
+	border-left: 1px solid var(--border);
+	min-width: 0;
+	width: var(--col-width, var(--garden-col-width));
+}
+
+.garden-col-head {
+	min-height: 2.75rem;
+	padding: 0.125rem 0.375rem 0.25rem;
+	font-size: 0.75rem;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	gap: 0.0625rem;
+}
+
+.garden-col-name {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	font-weight: 600;
+}
+
+.garden-col-name a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.0625rem 0.375rem;
+	border-radius: 999px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.garden-col-name a:hover {
+	background-color: var(--background-odd);
+	color: var(--secondary);
+}
+
+.garden-col-name .place-bed-panel::after {
+	content: '';
+	flex: none;
+	width: 0.75rem;
+	height: 0.75rem;
+	background-color: var(--secondary);
+	opacity: 0.9;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.garden-col-width {
+	color: var(--muted);
+	font-size: 0.625rem;
+}
+
+.garden-col-width-alert {
+	color: var(--warning);
+	font-weight: 600;
+}
+
+.garden-rail-body,
+.garden-col-body {
+	position: relative;
+	height: calc(var(--garden-months) * var(--garden-month-height));
+}
+
+.garden-col-body {
+	background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+	background-size: 100% calc(100% / var(--garden-months));
+	border-top: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+}
+
+.garden-month {
+	position: absolute;
+	left: 0;
+	right: 0.375rem;
+	text-align: right;
+	font-size: 0.625rem;
+	color: var(--muted);
+	line-height: 1;
+	transform: translateY(-0.5em);
+}
+
+.garden-month-first {
+	color: var(--text);
+	font-weight: 600;
+}
+
+.garden-month-past {
+	opacity: 0.55;
+}
+
+.garden-col:has(input[name^="beds"]:checked),
+.garden-col.selected {
+	background-color: var(--info);
+}
+
+#zone-content-garden .garden-col[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) {
+	min-width: 0;
+	width: 0.875rem;
+	flex: none;
+	border-left: 1px dashed #c8c8cc;
+	background: repeating-linear-gradient(135deg, #f7f7f8 0 4px, #efeff1 4px 8px);
+	cursor: pointer;
+	overflow: hidden;
+}
+
+#zone-content-garden .garden-col[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .garden-col-head {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	color: #9a9aa0;
+	font-size: 0.5625rem;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+#zone-content-garden .garden-col[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .garden-col-width,
+#zone-content-garden .garden-col[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .garden-col-body > *,
+#zone-content-garden .garden-col[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .garden-col-head > *:not(.garden-col-name) {
+	display: none;
+}
+
+#zone-content-garden .garden-col[data-hide="1"]:not(.selected):not(.place-hidden-unfolded) .garden-col-body {
+	background: none;
+	border-color: transparent;
+}
+
+#zone-content-garden [data-hide="1"]:not(.selected):not(.garden-col) {
+	display: none;
+}
+
+/* Une planche que la série armée ne peut pas recevoir prend la teinte du danger, comme dans la Liste (place.css). */
+#zone-content-garden .garden-col[data-hide="1"][data-hidden-by]:not([data-hidden-by=""]):not(.selected):not(.place-hidden-unfolded) {
+	background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 10%, var(--background-surface)) 0 4px, color-mix(in srgb, var(--danger) 20%, var(--background-surface)) 4px 8px);
+}
+
+#zone-content-garden .garden-col[data-hide="1"][data-hidden-by]:not([data-hidden-by=""]):not(.selected):not(.place-hidden-unfolded) .garden-col-head {
+	color: var(--danger);
+}
+
+
+/* Un bloc de culture : aplat de la couleur de sa famille */
+.place-garden-block {
+	position: absolute;
+	left: 2px;
+	right: 2px;
+	border-radius: 5px;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding: 0.5rem 0.375rem 0.25rem;
+	font-size: 0.75rem;
+	line-height: 1.25;
+	/* clip plutôt que hidden : la marge laisse sortir les pastilles centrées sur
+	   les coins, le texte reste rogné au-delà. */
+	overflow: clip;
+	overflow-clip-margin: 12px;
+	text-align: center;
+	text-decoration: none;
+	color: white;
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+	z-index: 2;
+}
+
+/* La place sur l'axe du temps de ce que le Plan y pose, mois, années, blocs, récolte, « + Ajouter », fantôme et aperçu :
+   PlaceGardenUi n'écrit que --from et --size, en part de l'axe, que la feuille pose en hauteur. L'écran, le papier et le
+   panneau de placement les lisent de même.
+   Enregistrées sans héritage : chaque bloc porte les siennes, et ses enfants n'ont pas à recopier sa liste de variables
+   à chaque recalcul de style. */
+@property --from {
+	syntax: "<length-percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@property --size {
+	syntax: "<length-percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+/* Le corps du bloc, que le nom au corps réduit rend à ses enfants (« Les points de suspension »). Enregistrée pour que
+   1em se calcule au bloc qui la pose, et passe en pixels aux enfants : sans cela, elle se calculerait chez l'enfant qui
+   la lit, sur le corps déjà réduit du nom. */
+@property --place-block-font {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+#zone-content-garden .garden-month,
+#zone-content-garden .garden-rail-body > .soil-year,
+#zone-content-garden .place-garden-block,
+#zone-content-garden div.place-garden-block-harvest,
+#zone-content-garden .place-preview-garden {
+	top: var(--from);
+	height: var(--size);
+}
+
+#zone-content-garden .garden-col-body > .place-pose {
+	top: var(--from);
+	height: var(--size);
+}
+
+/* Un nom plus long que la planche s'y coupe au lieu d'en sortir : la surface
+   libre étant toujours la dernière colonne, un mot qui déborde de la sienne
+   élargit toute la grille et fait apparaître une barre de défilement. */
+.place-garden-block b {
+	font-weight: 600;
+	overflow-wrap: break-word;
+	min-width: 0;
+}
+
+.place-garden-block-not-season {
+	z-index: 1;
+}
+
+/* Survolé, un bloc d'une autre saison passe devant ceux de sa saison sans
+   atteindre ceux de la saison affichée, à 10 au moins (getGardenDepth()) : il
+   leur prendrait le clic. */
+.place-garden-block-not-season:not(.place-hidden):hover {
+	z-index: 5 !important;
+}
+
+/* Le survol ne doit pas toucher à la couleur du texte : les liens du framework
+   la reprennent à leur compte, et le libellé devient illisible sur l'aplat. */
+.place-garden-block:hover,
+.place-garden-block:focus,
+.place-garden-block:hover b {
+	color: white;
+}
+
+/* Le survol remonte le bloc au premier plan — sauf s'il est à l'arrière-plan,
+   où ce serait exactement le contraire de ce qu'on lui a demandé : il repassait
+   devant et captait le clic destiné au bloc qu'il recouvre.
+   Même exclusion pour une autre saison : elle est là pour situer, pas pour être
+   manipulée, et le va-et-vient entre son z-index de repos et 300 la faisait
+   apparaître puis disparaître au passage de la souris. */
+.place-garden-block:not(.place-hidden):not(.place-garden-block-not-season):hover,
+.place-garden-block:not(.place-hidden):not(.place-garden-block-not-season).place-hovered {
+	box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7), 0 2px 8px rgba(0, 0, 0, 0.25);
+	text-decoration: none;
+}
+
+/* La planche que le survol a retenue passe devant les autres. Elle seule : la
+   classe est posée par la machine à état du survol, pas par :hover, qui
+   désignerait aussi les blocs qu'on ne fait que traverser. */
+/* L'etiquette est a 340, mais elle vit DANS le bloc : au repos celui-ci est a 2,
+   donc tout son contenu passait sous le bouton Poser, a 320. C'est le bloc qu'il
+   faut monter, pas l'etiquette. */
+.place-garden-block.place-selected {
+	z-index: 330;
+}
+
+/* Le bloc ×n monte avec la série survolée sous lui, qui est transparente (SeriesGroup, place.js). Un bloc qui
+   s'ouvre au survol (« Un bloc trop court pour son nom ») monte aussi, sous :hover cette fois, puisqu'il s'ouvre sous
+   :hover : juste après un défilement, la machine ne le retient pas encore (placeScrolled), et le bloc posé dessous
+   cachait la fin de son nom. Un bloc d'une autre saison reste derrière ceux de la saison affichée. */
+.place-garden-block.place-hover-front:not(.place-hidden),
+.place-garden-block-group.place-garden-block-group-hover,
+body:not(.bed-dragging, .bed-resizing, .place-arming) .place-garden-block.place-truncated:hover:not(.place-hidden, .place-garden-block-not-season) {
+	z-index: 300 !important;
+}
+
+/* !important contre la profondeur que le PHP pose en ligne ; sous le survol, pour
+   qu'un voisin survolé remonte encore. */
+.place-garden-block.place-front:not(.place-hidden) {
+	z-index: 299 !important;
+}
+
+/* Ce qui recouvre le bloc survolé s'efface au lieu que le survolé remonte : il
+   garde sa profondeur, donc les blocs posés devant restent cliquables. Poser un
+   z-index ici rendrait injoignable le bloc qu'on voit pourtant par-dessus. */
+.place-garden-block.place-covering {
+	opacity: 0.85;
+}
+
+.place-garden-block .place-handle {
+	right: -10px;
+	top: 50%;
+	width: 18px;
+	height: 52px;
+	margin-top: -26px;
+}
+
+.place-garden-block .place-handle-start {
+	right: auto;
+	left: -10px;
+}
+
+.place-garden-block:hover ~ .place-nodate-block {
+	opacity: 0.35;
+}
+
+/* Le hachurage d'une pérenne est translucide : la couleur d'espèce ou de
+   famille posée en ligne se voit au travers. Deux bandes, une claire une
+   sombre, pour que le motif se lise aussi bien sur un fond pâle que sur un
+   fond foncé. */
+.place-garden-block-perennial {
+	background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 8px, transparent 8px 16px);
+}
+
+/* Le fantôme de la série qu'on place : cible de dépôt */
+/* Le fantôme est un repère, pas une cible : il est posé en 400, au-dessus du
+   bouton Poser qui vit en 320, et lui prenait donc le clic. Il a l'arrondi du
+   bloc que la série deviendra, l'anneau de la série courante et un fond blanc
+   translucide, comme celui de la Liste (place.css). Il a l'épaisseur d'une voie,
+   celle de la série une fois ajoutée, et entoure « + Ajouter », centré sur la
+   colonne (.place-pose). */
+.place-garden-block-placeholder {
+	left: calc(50% - (var(--garden-col-width) - 5px) / 2);
+	right: auto;
+	width: calc(var(--garden-col-width) - 5px);
+	justify-content: center;
+	border-radius: var(--radius);
+	background-color: color-mix(in srgb, var(--background-light) 67%, transparent);
+	color: var(--target-paint, var(--production));
+	opacity: 1;
+	z-index: 400;
+}
+
+.garden-plot.place-fold-search {
+	padding: 0;
+	flex: 1 1 100%;
+}
+
+.garden-plot .plot-folded {
+	border-bottom: 0;
+	border-radius: var(--radius);
+}
+
+@media (max-width: 767px) {
+
+	.garden-plot {
+		flex: 1 1 100%;
+	}
+
+}
+
+
+/* Un emplacement plein, réduit à son bandeau */
+.garden-plot .plot-folded {
+	cursor: pointer;
+	gap: 0.625rem;
+	/* Les tailles de la tête dépliée, qui porte le même nom */
+	font-size: 1rem;
+
+	> * {
+		flex-shrink: 0;
+		white-space: nowrap;
+	}
+
+	> .plot-folded-info {
+		font-size: var(--font-size-floor);
+	}
+
+	/* Seul un nom long se coupe : la pastille, le compte et le chevron gardent leur largeur */
+	> .plot-folded-name {
+		display: flex;
+		gap: var(--space-xxs);
+		flex-shrink: 1;
+		min-width: 0;
+
+		> * {
+			flex-shrink: 0;
+		}
+
+		/* La parcelle et le jardin se coupent chacun à proportion de sa longueur, aucun des deux ne disparaît */
+		> .plot-title-zone:first-child,
+		> :last-child {
+			flex-shrink: 1;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+	}
+
+}
+
+.plot-folded-chevron {
+	color: var(--muted);
+	display: flex;
+	margin-left: auto;
+}
+
+/* Une série posée sur des planches voisines se lit comme un seul bloc */
+.place-garden-block-merged {
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+	right: auto;
+	left: 2px;
+	width: calc(var(--span, 1) * var(--garden-col-width) - 6px);
+}
+
+/* Une voie a l'épaisseur d'un bloc seul : 2px de chaque côté, dans un corps de colonne d'un pixel plus étroit que sa
+   piste. Aucun trait ne sépare les voies d'une même planche, seul le bord de la colonne la borne (décidé le 2026-12-05). */
+.place-garden-block-lane {
+	right: auto;
+	left: calc(var(--lane, 0) * var(--garden-col-width) + 2px);
+	width: calc(var(--garden-col-width) - 5px);
+}
+
+
+/* Sélection de la planche seule dans un groupe fusionné */
+.place-selected-bed {
+	outline-style: solid;
+}
+
+/* La surface libre : une colonne à part, en fin d'emplacement */
+.garden-col-fill {
+	background-color: var(--background-odd);
+	border-left: 2px solid var(--border);
+}
+
+.garden-col-fill .garden-col-name b {
+	font-size: 0.7rem;
+	font-weight: 600;
+	color: var(--muted);
+}
+
+
+/* Les semaines des interventions (PlaceUi::getSoilActionsBars()) : le temps descend, leurs traits se posent donc le long du
+   bord droit du bloc plutôt qu'en pied, à leur part de sa hauteur. Le trait de la Liste (place.css) vaut aussi au Plan, les
+   deux feuilles chargées ensemble : sa place en largeur et son décalage se défont ici. Leur couche garde la hauteur
+   intérieure du bloc fermé, qu'il dépasse ouvert au survol : --place-rest-height (place.js) la mesure bordures
+   comprises, d'un pixel en haut et en bas. */
+.place-garden-block div.place-grid-series-timeline-weeks {
+	inset: 0 0 auto auto;
+	width: 100%;
+	height: calc(var(--place-rest-height, calc(100% + 2px)) - 2px);
+}
+
+.place-garden-block div.place-grid-series-timeline-week {
+	top: var(--from);
+	height: var(--size);
+	right: -0.1rem;
+	left: auto;
+	bottom: auto;
+	width: calc(0.3rem + 2px);
+	min-height: 0.2rem;
+	transform: none;
+}
+
+/* La mini-carte de l'emplacement : une barre par planche, celles à l'écran en
+   clair. Posée dans la carte du jardin et non dans la grille, sinon elle
+   défilerait avec ce qu'elle est censée situer. */
+.garden-plot {
+	position: relative;
+}
+
+/* La tête est la course de l'étiquette, qui y colle au bord de la partie visible du jardin (« L'étiquette collée »,
+   plus bas). L'étiquette porte le nom de la série. */
+.place-garden-block-head {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	min-width: 0;
+	min-height: 0;
+}
+
+.place-garden-block-label {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-width: 0;
+	max-width: 100%;
+}
+
+
+/* Au-delà de quatre voies, la colonne défile pour atteindre les suivantes */
+.garden-col-scroll .garden-col-body {
+	overflow-x: auto;
+}
+
+/* La jauge tient sur une planche, jamais sur le bloc : pendant un
+   agrandissement le bloc s'étire, elle doit rester sur la sienne. Le plafond
+   la retient quand le bloc est plus étroit qu'une colonne pleine, sans quoi
+   elle en sort de 3 px et fait défiler la grille. */
+.place-garden-block .place-fill {
+	right: auto;
+	width: calc(var(--garden-col-width) - 0.75rem);
+	max-width: calc(100% - 0.75rem);
+}
+
+.place-garden-block .place-bed-part {
+	left: calc(var(--part, 0) * var(--garden-col-width) - 2px);
+	width: var(--garden-col-width);
+	top: 0;
+	bottom: 0;
+}
+
+.place-garden-block .place-fill-part {
+	left: calc(var(--part, 0) * var(--garden-col-width) + 5px);
+	width: calc(var(--garden-col-width) - 17px);
+}
+
+/* Une seule ligne dans l'en-tête d'une surface libre : le repli du texte
+   n'existait que pour un récapitulatif qui n'y est plus. */
+.garden-col-fill .garden-col-width {
+	font-size: 0.625rem;
+	line-height: 1.25;
+}
+
+/* Le récapitulatif d'une surface libre vide, dans son corps inoccupé. */
+.garden-fill-summary {
+	position: absolute;
+	top: 0.5rem;
+	left: 0.25rem;
+	right: 0.25rem;
+	color: var(--muted);
+	font-size: 0.625rem;
+	line-height: 1.3;
+	text-align: center;
+}
+
+/* Un mode de culture différent se signale par le fond, il ne retire plus la
+   cible : on peut poser partout, quitte à assumer le mode. */
+#zone-content-garden .garden-col[data-mismatch="1"] .garden-col-body {
+	background-color: var(--background-odd);
+}
+
+#zone-content-garden .garden-col[data-mismatch="1"] .garden-col-head {
+	opacity: 0.55;
+}
+
+.place-garden-block.place-selected {
+	box-shadow: inset 0 0 0 3px white, 0 0 0 2px var(--primary);
+}
+
+.place-garden-block.place-selected.place-selected-bed {
+	box-shadow: inset 0 0 0 3px white, 0 0 0 2px var(--primary), 0 0 0 4px white;
+}
+
+.garden-printing #zone-content-garden {
+	--garden-col-width: 5rem;
+	--garden-month-height: 1.5rem;
+}
+
+.garden-plot-part {
+	font-weight: 400;
+	color: var(--muted);
+}
+
+.garden-printing .garden-scroll {
+	overflow: visible;
+}
+
+.garden-printing .garden-grid {
+	width: min-content;
+}
+
+.garden-printing .garden-plots {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0.75rem;
+}
+
+.garden-printing .place-garden-block {
+	box-shadow: none;
+}
+
+/* Le papier trace les semaines d'un trait opaque en couleur nommée : un dégradé translucide (--soil-rule) ou d'une
+   couleur calculée par color-mix(), répété sur chaque semaine de chaque colonne, passe en image dans le PDF. Mesuré sur
+   le Plan de la 77 : 10,4 Mo en --soil-rule, 7,1 Mo en color-mix() opaque, 3,7 Mo en couleur nommée. */
+#zone-container.garden-printing #zone-content-garden .garden-col-body {
+	background-image: linear-gradient(to bottom, var(--border-light) 1px, transparent 1px);
+	background-size: 100% calc(100% * 7 / var(--garden-days));
+}
+
+.garden-printing .zone-wrapper {
+	margin-bottom: 1rem;
+}
+
+.garden-printing .garden-plot {
+	break-inside: avoid;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: none;
+	margin-bottom: 0;
+}
+
+.garden-printing .place-garden-block {
+	font-size: 0.85rem;
+	padding-bottom: 1.25rem;
+}
+
+.garden-printing .place-fill {
+	height: 1rem;
+	bottom: 2px;
+	font-size: 0.7rem;
+}
+
+/* La colonne du papier est étroite : la vignette passe au-dessus du nom dès qu'ils ne tiennent pas côte à côte, et le nom
+   garde toute la largeur du bloc au lieu d'être coupé à chaque lettre */
+.garden-printing .place-garden-block-label {
+	flex-wrap: wrap;
+}
+
+/* Le papier ne défile pas : la pastille de l'année se pose à la place de janvier, centrée sur son trait comme le nom
+   du mois, comme à l'écran sur l'axe continu ; celle d'une année commencée avant janvier passe au-dessus du rail, dans
+   sa tête vide, au lieu de couvrir le premier mois imprimé */
+#zone-container.garden-printing #zone-content-garden .garden-rail-body > .soil-year > span {
+	position: relative;
+	top: 0;
+	margin-top: 0;
+	line-height: 1;
+	transform: translateY(-50%);
+}
+
+#zone-container.garden-printing #zone-content-garden .garden-rail-body > .garden-month:not(.garden-month-first):first-child ~ .soil-year:nth-child(1 of .soil-year) > span {
+	transform: translateY(calc(-100% - var(--garden-month-height) / 2));
+}
+
+.garden-printing .garden-rail-body > .garden-month-first {
+	visibility: hidden;
+}
+
+.garden-printing-zone {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+	break-after: avoid;
+}
+
+.garden-printing-zone h2 {
+	margin: 0;
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
+.garden-printing .garden-col-name .place-bed-panel::after,
+.garden-printing .plot-folded-chevron,
+.garden-printing .place-lock {
+	display: none;
+}
+
+/* Le repère d'une intervention garde la hauteur de sa semaine (PlaceGardenUi::getGardenTask()) : ni hauteur minimale ni
+   marge intérieure, qui à elles seules couvriraient plusieurs semaines sur une colonne de papier */
+.garden-printing .place-garden-block.place-garden-block-task {
+	min-height: 0;
+	padding: 0;
+}
+
+.place-garden-block.place-garden-block-task {
+	z-index: 300;
+	min-height: 1.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	border: 1px dashed var(--dark);
+	border-radius: 0.25rem;
+	background-color: var(--background);
+	color: var(--dark);
+	font-size: 0.7rem;
+	font-weight: 700;
+	box-shadow: none;
+}
+
+.place-garden-block.place-garden-block-task .place-garden-block-name {
+	padding: 0 0.25rem;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#zone-container:not(.garden-printing) #zone-content-garden .garden-plots > .garden-plot:not(.place-fold-search) {
+	flex: 0 1 auto;
+	min-width: min(calc(
+		var(--garden-gutter-width)
+		+ var(--plot-columns, 1) * var(--garden-col-width)
+		+ 2 * var(--garden-plot-padding) + 2px
+	), 100%);
+}
+
+#zone-container:not(.garden-printing) #zone-content-garden .garden-grid {
+	justify-content: start;
+}
+
+/* Une colonne du Plan n'a pas la place de la saison à droite du bouton : le cadre, de la largeur d'une voie comme le
+   fantôme, la range en bas. Un intervalle de deux saisons est plus large qu'une colonne : il passe à la ligne après
+   son tiret. La saison est déjà au plancher des textes : elle passe en texte secondaire, maigre et gris, pour peser
+   moins que le + (décidé le 2026-12-05). */
+.garden-col-body > .place-pose {
+	left: calc(50% - (var(--garden-col-width) - 5px) / 2);
+	width: calc(var(--garden-col-width) - 5px);
+	flex-direction: column;
+}
+
+.garden-col-body .place-pose-rotation {
+	color: var(--muted);
+	font-weight: normal;
+	text-align: center;
+	white-space: normal;
+}
+
+/* Le Plan, comme la Liste (place.css), à l'écran comme dans le PDF (garden-printing) : le quadrillage sur un fond
+   presque blanc, et chaque série en deux tons de sa couleur, la culture puis la récolte, sous une étiquette claire,
+   que l'écran éclaircit (plus bas, « À l'écran, le Plan nomme ses séries sur un fond »). Quand le membre affiche les
+   semaines des interventions, le trait de la récolte remplace son ton.
+   Aucun filtre ni aucune ombre de plus par bloc, hors celle du voile du nom (place.css) : un plan en compte plusieurs
+   centaines. */
+#zone-container #zone-content-garden {
+
+	.garden-col {
+		border-left-color: var(--soil-edge);
+	}
+
+	.garden-col-body {
+		background-color: var(--soil-ground);
+		background-image: linear-gradient(to bottom, var(--soil-rule) 1px, transparent 1px);
+		border-color: var(--soil-edge);
+	}
+
+	.place-garden-block:is(.place-garden-block-season, .place-garden-block-not-season, .place-garden-block-group) {
+		border: 1px solid color-mix(in srgb, var(--soil-paint) var(--soil-harvest), var(--background-surface));
+		border-radius: var(--radius);
+		background-color: color-mix(in srgb, var(--soil-paint) var(--soil-tint), var(--background-surface));
+		color: var(--text);
+
+		&:not(.place-selected) {
+			box-shadow: none;
+		}
+
+		/* Positionnés, la tête et ses vignettes passent au-dessus de la bande de récolte qui les précède. */
+		.place-garden-block-head {
+			position: relative;
+		}
+
+		.place-garden-block-name {
+			max-width: 100%;
+			padding: 0 var(--space-xxs);
+			border-radius: 0.25rem;
+			background-color: var(--soil-label);
+			font-weight: normal;
+		}
+
+		.place-fill {
+			--block-ink: var(--text);
+		}
+
+	}
+
+	/* Le survol garde les deux tons et le texte à son encre : seul le liseré change. */
+	.place-garden-block:is(.place-garden-block-season, .place-garden-block-not-season, .place-garden-block-group):not(.place-hidden):not(.place-selected):is(:hover, .place-hovered, .place-garden-block-group-hover) {
+		border-color: var(--primary);
+		box-shadow: none;
+		color: var(--text);
+
+		.place-garden-block-name {
+			color: var(--text);
+		}
+
+	}
+
+	/* Choisi, le bloc garde aussi son encre : la règle commune du survol et de la mise au point écrit en blanc, pour les
+	   aplats, et le blanc ne se lit pas sur la teinte claire. */
+	.place-garden-block:is(.place-garden-block-season, .place-garden-block-not-season, .place-garden-block-group).place-selected {
+		color: var(--text);
+
+		.place-garden-block-name {
+			color: var(--text);
+		}
+
+	}
+
+	/* Le bloc ×n est posé sur le bloc qu'on survole : il n'est pas un voisin à effacer (placeCoveringPaint()). */
+	.place-garden-block-group.place-covering {
+		opacity: 1;
+	}
+
+	/* La hachure d'une pérenne est plus claire que son fond, la récolte plus foncée : les deux ne se confondent pas. */
+	.place-garden-block-perennial {
+		background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--background-surface) 35%, transparent) 0 8px, transparent 8px 16px);
+	}
+
+	.place-garden-block-more {
+		margin-left: var(--space-xxs);
+		color: var(--muted);
+	}
+
+	/* Les points de suspension d'un nom coupé se dessinent dans la police de l'élément qui coupe, sans autre réglage :
+	   le nom prend un corps réduit, que ses enfants ramènent à celui du bloc, et la marque se resserre d'autant. Le
+	   plancher de 7,5 px, qui agit dès que le corps du bloc passe sous 10,7 px, garde les trois points distincts : en
+	   dessous, rendus en Open Sans gras sur un écran sans haute densité et au zoom de 100 % de la toile, deux d'entre
+	   eux se touchaient selon leur position au pixel près (mesuré le 2026-12-06). */
+	.place-garden-block {
+		--place-block-font: 1em;
+	}
+
+	.place-garden-block-name {
+		font-size: max(0.7em, 7.5px);
+
+		> * {
+			font-size: var(--place-block-font);
+		}
+
+	}
+
+	/* Hors Assoler, le bloc ×n se montre et les blocs de ses séries restent dessous, transparents : ils gardent le
+	   survol et le clic, qui ouvre la fiche de la série de la planche cliquée (putGardenGroups()). En Assoler, ou dès
+	   qu'une de ses séries est à l'arrière-plan, écartée par un filtre ou sélectionnée (place.js, SeriesGroup), ce groupe
+	   s'efface et chacune de ses séries reprend son bloc. */
+	.place-garden-block-group {
+		display: none;
+		pointer-events: none;
+	}
+
+	body:not([data-place-editing="1"]) & {
+
+		.place-garden-block-group:not(.place-garden-block-group-split) {
+			display: flex;
+		}
+
+		.place-garden-block-grouped:not(.place-garden-block-grouped-split) {
+			opacity: 0;
+		}
+
+	}
+
+}
+
+/* La hauteur de douze mois, la fenêtre du Plan sur l'axe continu, enregistrée pour être lue en pixels par
+   soilWindow.js */
+@property --garden-window {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+/* L'axe continu du Plan : trente-six mois, de janvier de l'année qui précède la saison à décembre de celle qui la suit
+   (PlaceUi::setContinuous()). Chaque jardin montre la hauteur de douze mois, sous la tête collée de ses colonnes, et
+   fait défiler ses mois en hauteur (soilWindow.js) ; la frise de la barre choisit combien de mois tiennent dans cette
+   hauteur, par --soil-span (place.css), qui ne descend que par la chaîne écrite ici. La tête des colonnes a une hauteur
+   fixe : le défileur doit faire la hauteur de la tête et de la fenêtre, et la tête restait sinon libre de grandir. */
+#zone-container:not(.garden-printing) #zone-content-garden[data-soil-axis="continuous"] {
+
+	--soil-span: 3;
+	--garden-window: calc(12 * var(--garden-month-height));
+	--garden-head: 3.5rem;
+
+	.zone-wrapper,
+	.garden-plots,
+	.garden-plot,
+	.garden-scroll,
+	.garden-grid,
+	.garden-rail,
+	.garden-col,
+	.garden-rail-body,
+	.garden-col-body {
+		--soil-span: inherit;
+	}
+
+	/* Un jardin loin de l'écran (soilWindow.js, data-soil-far) garde la hauteur de douze mois : un mois franchi par la
+	   frise ne remet en page que les jardins proches */
+	.garden-scroll[data-soil-far] {
+		--soil-span: 3;
+	}
+
+	/* Un jardin par rangée, sur toute la largeur, séparé du suivant comme les cartes de la Liste */
+	.garden-plots {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-lg);
+	}
+
+	.garden-plots > .garden-plot:not(.place-fold-search) {
+		min-width: 0;
+	}
+
+	/* Un jardin loin de l'écran n'est ni recalculé ni mis en page : sur trente-six mois, le Plan d'une grande structure
+	   compte 18 000 nœuds, dont un changement de style recalculait 122 ms au lieu de 14 (lot-5b/performance.md du
+	   chantier assolement-grille). Avant son premier affichage, un jardin compte pour la hauteur de sa tête, de sa
+	   fenêtre et de son titre, et ensuite pour celle qu'il avait. Un jardin replié par la recherche, ou le hors-jardin,
+	   qui l'est le plus souvent, garderait cette hauteur loin de l'écran au lieu de celle de son bandeau. */
+	.garden-plot:not(.place-fold-search, .garden-plot-outside) {
+		content-visibility: auto;
+		contain-intrinsic-block-size: auto calc(var(--garden-head) + var(--garden-window) + 5rem);
+	}
+
+	.garden-plot-title {
+		flex-wrap: wrap;
+		row-gap: var(--space-xxs);
+	}
+
+	/* Le texte de la tête au plancher, comme dans la carte de la Liste (plot.css) */
+	.garden-plot-title .plot-title-info {
+		font-size: var(--font-size-floor);
+	}
+
+	/* Une parcelle par bloc, séparée de la suivante, qui n'a plus de bandeau pour l'en distinguer */
+	.zone-wrapper + .zone-wrapper {
+		margin-top: var(--space-lg);
+	}
+
+	/* Le hors-jardin vide d'une parcelle n'est plus caché derrière un bouton du bandeau de la parcelle, qui n'est plus
+	   rendu : il se montre replié, et le déplier l'affiche (SeriesPlace.unfoldPlot()) */
+	.zone-wrapper:not(.zone-wrapper-outside) .garden-plot-outside {
+		display: block;
+		padding: 0;
+
+		> *:not(.plot-folded) {
+			display: none;
+		}
+
+		> .plot-folded {
+			display: flex;
+		}
+
+	}
+
+	/* Le temps défile par la frise, Aujourd'hui et les chevrons d'année, et non par une barre : la molette fait défiler
+	   la page. Les planches gardent leur barre fine, que la frise ne remplace pas. */
+	.garden-scroll {
+		height: calc(var(--garden-head) + var(--garden-window));
+	}
+
+	.garden-grid {
+		grid-template-rows: var(--garden-head) auto;
+	}
+
+	/* La tête reste en haut du jardin quand ses mois défilent, au-dessus des blocs (300 et plus) et d'une colonne qui
+	   porte une série sélectionnée (430) */
+	.garden-col-head {
+		position: sticky;
+		top: 0;
+		z-index: var(--garden-head-layer);
+		min-height: 0;
+		overflow: hidden;
+		background-color: var(--background-surface);
+	}
+
+	/* Aucune ligne de la tête ne cède sa place aux autres. */
+	.garden-col-head > * {
+		flex-shrink: 0;
+	}
+
+	.garden-col-name {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.garden-rail-body,
+	.garden-col-body {
+		height: calc(var(--soil-span) * var(--garden-window));
+	}
+
+	/* Les mois, puis les semaines à partir de 24 px par mois, et le jour d'un trait de la couleur de la production, tous
+	   dans le fond de la colonne : aucun nœud par colonne. Le jour passe sous les blocs. */
+	.garden-col-body {
+		--garden-week-rule: color-mix(in srgb, var(--soil-rule) 55%, transparent);
+		background-image:
+			linear-gradient(var(--production), var(--production)),
+			linear-gradient(to bottom, var(--soil-rule) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--garden-week-rule) 1px, transparent 1px);
+		background-size: 100% 2px, 100% calc(100% / var(--garden-months)), 100% calc(100% * 7 / var(--garden-days));
+		background-position: 0 var(--soil-now, -1rem), 0 0, 0 var(--garden-monday);
+		background-repeat: no-repeat, repeat-y, repeat-y;
+	}
+
+	&[data-soil-weeks="decade"] .garden-scroll:not([data-soil-far]) .garden-col-body {
+		--garden-week-rule: transparent;
+	}
+
+	.garden-month-past {
+		opacity: 1;
+	}
+
+	/* Janvier est marqué par la pastille de son année */
+	.garden-month-first {
+		visibility: hidden;
+	}
+
+	/* Sous 14 px de haut par mois, seul le premier mois de chaque trimestre garde son nom */
+	&[data-soil-months="quarter"] .garden-scroll:not([data-soil-far]) .garden-month:not(:nth-child(3n + 1)) {
+		visibility: hidden;
+	}
+
+}
+
+div.place-garden-block-harvest {
+	position: absolute;
+	left: 0;
+	right: 0;
+	background-color: color-mix(in srgb, var(--soil-paint) var(--soil-harvest), var(--background-surface));
+}
+
+div.place-garden-block-harvest-start {
+	border-top-left-radius: inherit;
+	border-top-right-radius: inherit;
+}
+
+div.place-garden-block-harvest-stop {
+	border-bottom-left-radius: inherit;
+	border-bottom-right-radius: inherit;
+}
+
+/* Sans color-mix, une déclaration qui le porte avec var() tombe au calcul, et le bloc resterait sans couleur : la
+   série reprend alors sa couleur pleine, la récolte se lit par sa bande plus foncée, ou par son trait quand le membre
+   affiche les semaines des interventions. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+
+	#zone-container #zone-content-garden .place-garden-block:is(.place-garden-block-season, .place-garden-block-not-season, .place-garden-block-group) {
+		background-color: var(--soil-paint);
+		border-color: var(--soil-paint);
+	}
+
+	div.place-garden-block-harvest {
+		background-color: rgba(0, 0, 0, 0.2);
+	}
+
+}
+
+/* À l'écran, le Plan nomme ses séries sur un fond à moitié transparent, la culture plus claire, la récolte un peu plus
+   foncée qu'elle, mêlées au fond par color-mix() seul : une couleur relative, qui les saturait, plantait Safari sous
+   iOS 16 (RelativeColorSentinel). Le PDF (garden-printing) et les Rotations gardent leurs tons et leur pastille
+   pleine, la Liste prend ce traitement (place.css). Une couleur trop sombre pour l'encre du nom à 55 %
+   (PlaceGardenUi::SOIL_HARVEST) pose une récolte plus claire sur son bloc (PlaceGardenUi::getGardenBlock(), calculée
+   par SeriesUi::getReadableHarvest()). */
+#zone-container:not(.garden-printing) #zone-content-garden {
+
+	.place-garden-block:is(.place-garden-block-season, .place-garden-block-not-season, .place-garden-block-group) {
+		--soil-tint: 36%;
+		--soil-harvest: 55%;
+
+		/* Le nom garde le gras de son élément <b> sur son voile (place.css, « Le voile du nom »). Sa hauteur de ligne
+		   est celle de la police : plus serrée, la ligne coupe le texte d'un côté seulement, et la pastille se décale. */
+		.place-garden-block-name {
+			line-height: normal;
+			font-weight: bold;
+		}
+
+		/* Le cadenas se cale sur sa ligne sans la marge qui l'aligne sur un texte (.asset-icon, reboot.css), qui
+		   déborderait de la ligne et décentrerait le nom dans sa pastille */
+		.place-lock {
+			margin-top: 0;
+			vertical-align: top;
+		}
+
+		.place-garden-block-head {
+			z-index: var(--garden-block-name-layer);
+		}
+
+	}
+
+	/* Le nom seul porte le gras : la valeur du remplissage, écrite à même le bloc, reprend le poids du texte. Sur sa
+	   pastille, au bloc sélectionné, elle garde le sien (place.css). */
+	.place-garden-block:not(.place-selected) .place-fill-value {
+		font-weight: normal;
+	}
+
+	.place-garden-block-more {
+		color: inherit;
+	}
+
+}
+
+/* À l'écran, la culture et la récolte se mêlent au blanc en oklab, et non en srgb : un blanc dont a et b manquent
+   (none) laisse au bloc toute la saturation de son espèce, que le mélange en srgb divisait par trois, et un gris reste
+   gris. Une couleur sombre ou rouge sort plus foncée qu'en srgb : SeriesUi::getHarvestTone() fait le même calcul pour
+   la part lisible de la récolte. Le blanc s'écrit en clair et non par --background-surface, qui ne peut pas porter
+   none. Un navigateur qui ne lit pas ce mélange garde celui en srgb. La Liste fait de même (place.css).
+   Toute la saturation de l'espèce rendait les rouges, les oranges et les verts vifs criards : un second mélange au
+   blanc neutre, oklab(1 0 0), n'en garde que --soil-chroma (PlaceGardenUi::SOIL_CHROMA). Le premier mélange prend
+   une part de couleur divisée par --soil-chroma, et le bloc garde la clarté qu'il aurait sans ce second mélange. Une
+   part au-dessus de --soil-chroma passerait 100 % dans le premier mélange, que le navigateur plafonne : la culture,
+   la récolte et la part lisible restent dessous. */
+@supports (color: color-mix(in oklab, red 50%, oklab(1 none none))) {
+
+	#zone-container:not(.garden-printing) #zone-content-garden .place-garden-block:is(.place-garden-block-season, .place-garden-block-not-season, .place-garden-block-group) {
+		--soil-chroma: 0.8;
+		background-color: color-mix(in oklab, color-mix(in oklab, var(--soil-paint) calc(var(--soil-tint) / var(--soil-chroma)), oklab(1 none none)) calc(var(--soil-chroma) * 100%), oklab(1 0 0));
+		border-color: color-mix(in oklab, color-mix(in oklab, var(--soil-paint) calc(var(--soil-harvest) / var(--soil-chroma)), oklab(1 none none)) calc(var(--soil-chroma) * 100%), oklab(1 0 0));
+
+		div.place-garden-block-harvest {
+			background-color: color-mix(in oklab, color-mix(in oklab, var(--soil-paint) calc(var(--soil-harvest) / var(--soil-chroma)), oklab(1 none none)) calc(var(--soil-chroma) * 100%), oklab(1 0 0));
+		}
+
+	}
+
+}
+
+/* Un bloc trop court pour son nom et sa longueur ne les pose jamais l'un sur l'autre : le nom tient sur une ligne,
+   coupé de points de suspension, et la jauge passe à côté de lui. Quand les deux ne tiennent plus ensemble, le bloc
+   garde sa longueur en mode assoler et dans le panneau d'assolement d'une série, où elle est le geste de l'écran, et
+   son nom en dehors ; une planche pleine, dont la jauge n'apparaît qu'à la sélection, garde son nom. La hauteur du bloc
+   en décide, et la jauge quitte le bas du bloc pour se ranger sous le nom. Les bornes portent sur le bloc sans ses
+   marges intérieures. */
+#zone-container #zone-content-garden .place-garden-block {
+	container: garden-block-axis / size;
+}
+
+/* La place que la tête laisse à la jauge, en pied (« L'étiquette collée »), avec 0,25 rem d'air au-dessus. La jauge,
+   posée à 0,5 rem du pied, monte à 2 rem du bas du bloc ; retenue, elle prend au moins 2 rem (place.css) et monte à
+   2,5 rem ; pleine et retenue, elle empile son crayon sur son chiffre et monte à près de 2,9 rem. Une réserve de 2 rem
+   partout laissait le nom du bloc retenu sur sa jauge, au repos comme ouvert au survol. */
+#zone-container #zone-content-garden .place-garden-block {
+	--place-fill-reserve: var(--space-xl);
+
+	&.place-selected:has(> .place-fill) {
+		--place-fill-reserve: calc(var(--space-xl) + var(--space-sm));
+	}
+
+	&.place-selected:has(> .place-fill-full.place-fill-live) {
+		--place-fill-reserve: calc(var(--space-xxl) + var(--space-xxs));
+	}
+
+}
+
+/* Un bloc trop court pour son nom s'ouvre sous la souris, par-dessus ses voisins, et le montre en entier. Seul s'ouvre
+   celui dont le nom ou la longueur ne tient pas (place-truncated, posée par placeTruncatedPaint() dans place.js), et il
+   s'ouvre sur l'axe de ses lettres. Un nom écrit à l'horizontale et coupé en largeur élargit le bloc de ce qu'il manque
+   au nom, à droite, ou à gauche au bord de la partie visible (--place-open-width et --place-open-before,
+   placeTruncatedWiden()), décidé le 2026-12-06. Sinon, et pour ce que la largeur ne montre pas, le bloc prend la plus
+   petite hauteur où tout tient (--place-open-height), et les règles qui lisent sa hauteur lui donnent la mise en page
+   d'un bloc fermé de cette hauteur, ce que le repos montre déjà d'un bloc assez haut : il s'allonge alors dans le sens
+   du temps. Il se referme dès qu'un glisser, un étirement ou une pose commence. Le bloc retenu en mode Assoler s'ouvre
+   aussi (décidé le 2026-12-06), en hauteur seulement : ses poignées changent ses planches, sur ses bords de côté, que
+   l'ouverture ne déplace pas ; elles restent à mi-hauteur du bloc fermé, et la prise de l'une le referme. En Large, il
+   montre aussi sa longueur, celle d'une planche pleine comprise hors mode Assoler ou retenue, comme la Liste : la jauge
+   reste en pied, et la tête lui réserve sa place, que la hauteur du bloc ouvert compte. Dense n'a pas la largeur
+   d'écrire une jauge. Le bloc ×n ne reçoit pas le pointeur, qui passe aux blocs transparents de ses séries : il
+   s'ouvre quand l'un d'eux est survolé (place-garden-block-group-hover, SeriesGroup), et eux restent fermés, sans quoi
+   le bloc qu'on ne voit pas déborderait de celui qu'on voit et prendrait les clics des blocs voisins. */
+@media (hover: hover) {
+
+	body:not(.bed-dragging, .bed-resizing, .place-arming) #zone-container #zone-content-garden .place-garden-block:not(.place-actions-kept, .place-dragged, .place-hidden, body:not([data-place-editing="1"]) .place-garden-block-grouped:not(.place-garden-block-grouped-split)).place-truncated:is(:hover, .place-garden-block-group-hover) {
+		min-height: var(--place-open-height);
+		min-width: var(--place-open-width);
+		margin-left: calc(-1 * var(--place-open-before, 0px));
+
+		> .place-handle {
+			top: calc(var(--place-rest-height) / 2);
+		}
+
+		/* La poignée de début mord sur le bord gauche du bloc, à la hauteur où s'ouvre la jauge : celle-ci s'en écarte */
+		&.place-selected > .place-fill:not(.place-fill-part) {
+			left: var(--space-sm);
+			max-width: calc(100% - 2 * var(--space-sm));
+		}
+
+	}
+
+	body:not(.bed-dragging, .bed-resizing, .place-arming) #zone-container #zone-content-garden:not([data-garden-density="dense"]) .place-garden-block:not(.place-actions-kept, .place-dragged, .place-hidden, body:not([data-place-editing="1"]) .place-garden-block-grouped:not(.place-garden-block-grouped-split)).place-truncated:is(:hover, .place-garden-block-group-hover):is(:has(> .place-fill:not(.place-fill-full)), .place-selected:has(> .place-fill)) > .place-garden-block-head {
+		padding-bottom: var(--place-fill-reserve);
+	}
+
+	body:not([data-place-editing="1"], .bed-dragging, .bed-resizing, .place-arming) #zone-container #zone-content-garden:not([data-garden-density="dense"]) .place-garden-block:not(.place-actions-kept, .place-dragged, .place-hidden, body:not([data-place-editing="1"]) .place-garden-block-grouped:not(.place-garden-block-grouped-split)).place-truncated:is(:hover, .place-garden-block-group-hover) {
+
+		> .place-fill-full {
+			display: flex;
+		}
+
+		&:has(> .place-fill-full) > .place-garden-block-head {
+			padding-bottom: var(--place-fill-reserve);
+		}
+
+	}
+
+}
+
+@container garden-block-axis (height < 4.5rem) {
+
+	#zone-content-garden .place-garden-block-head {
+		flex-wrap: nowrap;
+		min-width: 0;
+		white-space: nowrap;
+	}
+
+	#zone-content-garden .place-garden-block-name {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	#zone-content-garden .place-garden-block > .place-fill:not(.place-fill-part) {
+		position: relative;
+		flex: none;
+		left: auto;
+		right: auto;
+		bottom: auto;
+		flex-direction: row;
+		margin-top: auto;
+	}
+
+}
+
+@container garden-block-axis (1.5rem <= height < 2.375rem) {
+
+	body:is([data-place-editing="1"], .place-update-open) #zone-content-garden .place-garden-block:not(.place-selected):has(> .place-fill:not(.place-fill-full)) > .place-garden-block-head,
+	body:not([data-place-editing="1"], .place-update-open) #zone-content-garden .place-garden-block:not(.place-selected) > .place-fill {
+		display: none;
+	}
+
+}
+
+/* Sélectionnée, la jauge porte aussi son crayon et prend près de 2 rem : le bloc la garde seule tant qu'elle y tient, puis son nom */
+@container garden-block-axis (2rem <= height < 3rem) {
+
+	#zone-content-garden .place-garden-block.place-selected:has(> .place-fill) > .place-garden-block-head {
+		display: none;
+	}
+
+}
+
+@container garden-block-axis (height < 2rem) {
+
+	#zone-content-garden .place-garden-block.place-selected > .place-fill:not(.place-fill-part) {
+		display: none;
+	}
+
+}
+
+@container garden-block-axis (height < 1.5rem) {
+
+	#zone-content-garden .place-garden-block > .place-fill:not(.place-fill-part) {
+		display: none;
+	}
+
+}
+
+@container garden-block-axis (height < 0.8rem) {
+
+	#zone-content-garden .place-garden-block > .place-garden-block-head {
+		display: none;
+	}
+
+}
+
+/* L'étiquette collée. Un bloc qui commence avant la partie visible du jardin garde son nom, son cadenas et ses
+   vignettes au bord de ce qu'on voit, sous la tête des colonnes, et ils ne sortent jamais du bloc (décidé le
+   2026-11-28). Elle colle dans la tête du bloc, qui s'arrête où commence la jauge, en pied, où la tête lui réserve sa
+   place dès qu'elle quitte le flux. Le navigateur la place à chaque image du défilement, à la molette ou par la frise,
+   sans une ligne de JS : un écouteur de défilement réécrirait chaque bloc à chaque image. */
+#zone-container:not(.garden-printing) #zone-content-garden[data-soil-axis="continuous"] {
+
+	.place-garden-block-label {
+		position: sticky;
+		top: calc(var(--garden-head) + 0.5rem);
+	}
+
+}
+
+@container garden-block-axis (height >= 4.5rem) {
+
+	/* Une planche pleine ne montre sa jauge qu'au bloc retenu : réservée partout, la place ôtait l'étiquette d'un bloc
+	   dont il ne reste qu'une ligne à l'écran. Dense ne pose aucune jauge : la réserve y coupait le nom d'un bloc qui le
+	   montrait en entier une fois ouvert au survol, sans changer de taille. */
+	#zone-content-garden:not([data-garden-density="dense"]) .place-garden-block:is(:has(> .place-fill:not(.place-fill-full)), .place-selected:has(> .place-fill)) > .place-garden-block-head {
+		padding-bottom: var(--place-fill-reserve);
+	}
+
+}
+
+/* La toile du Plan sur l'axe continu (gardenCanvas.js) : chaque jardin y a sa place en x/y, que le script pose en left
+   et top, et la toile prend la taille de ses jardins. Le zoom est une échelle de la toile, posée par le script avec la
+   hauteur que la toile occupe une fois réduite (.garden-canvas). Un plan plus large que la page défile de côté, sa
+   barre au pied de la toile, et « Tout voir » le ramène dans la largeur : un cadre haut comme l'écran gardait la barre
+   à portée, mais ajoutait une barre verticale à celle de la page. La toile est hors du flux, sinon sa largeur avant
+   réduction compterait encore dans le défilement. Une carte loin de l'écran, comptée pour sa hauteur estimée, n'ouvre
+   pas de défilement en hauteur. Le défilement de côté s'arrête à la toile, au lieu de chaque jardin (.garden-scroll). */
+.garden-canvas {
+	position: relative;
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	/* Deux doigts zooment la toile (SeriesGardenCanvas.pinchStart()) et jamais la page, même en Assoler, où la toile reste
+	   à 100 % ; un doigt seul la fait défiler sur les deux axes */
+	touch-action: pan-x pan-y;
+}
+
+#zone-container:not(.garden-printing) #zone-content-garden.garden-canvas-plane {
+
+	position: absolute;
+	top: 0;
+	left: 0;
+	padding-bottom: 0;
+	transform-origin: 0 0;
+
+	.zone-wrapper,
+	.garden-plots {
+		display: contents;
+	}
+
+	/* Un jardin de la toile a la largeur de ses planches et ne défile pas de côté, mais il reste un défileur, en hauteur
+	   par la frise, comme sa liste des séries sans dates : le doigt posé sur l'un d'eux y commence son geste, et en
+	   contain le geste de côté n'atteindrait jamais la toile. */
+	.garden-scroll,
+	.place-nodate-list {
+		overscroll-behavior-x: auto;
+	}
+
+	/* La carte a la largeur de ses planches (Large comme Dense), repliée ou non : la toile se mesure sur elle */
+	.garden-plots > .garden-plot.garden-plot {
+		position: absolute;
+		isolation: isolate;
+		margin: 0;
+		width: calc(var(--garden-gutter-width) + var(--plot-columns, 1) * var(--garden-col-width) + 2 * var(--garden-plot-padding) + 2px);
+		min-width: 0;
+		max-width: none;
+	}
+
+	/* Un jardin de peu de planches, en Large comme en Dense, garde la largeur de son nom sur une ligne et de la pastille
+	   « Plein champ » : sinon son titre se coupe mot à mot. Aucun jeton de largeur ne le dit. L'attribut de l'axe passe la
+	   règle de l'axe continu, qui remet la largeur minimale à 0. */
+	&[data-soil-axis="continuous"] .garden-plots > .garden-plot.garden-plot {
+		min-width: 15rem;
+	}
+
+	/* Le temps d'une mesure de la toile (SeriesGardenCanvas.measure()), toutes les cartes sont en page, ou seule celle
+	   que le serveur vient de rendre */
+	&.garden-canvas-measuring .garden-plots > .garden-plot.garden-plot,
+	.garden-plots > .garden-plot.garden-plot-measuring {
+		content-visibility: visible;
+	}
+
+	/* Le défileur a la hauteur de sa tête et de sa fenêtre, et la carte sa largeur : ses planches ne changent pas la taille
+	   de la carte, et la mesure ne les met pas en page */
+	&.garden-canvas-measuring .garden-plots > .garden-plot > .garden-scroll,
+	.garden-plots > .garden-plot.garden-plot-measuring > .garden-scroll {
+		content-visibility: hidden;
+	}
+
+}
+
+/* Déverrouillée, la carte se glisse de partout : les blocs ne répondent plus, et le doigt ne fait pas défiler la page */
+.garden-canvas-unlocked #zone-content-garden .garden-plot {
+	cursor: grab;
+	touch-action: none;
+
+	.garden-scroll {
+		pointer-events: none;
+	}
+
+	&.garden-plot-dragged {
+		z-index: var(--garden-canvas-drag-layer);
+		cursor: grabbing;
+	}
+
+	/* Choisie d'un clic, la carte porte l'anneau de sélection du socle, une fois et demie plus épais et dans le vert le
+	   plus sombre, pour se voir sur la grille et parmi les cartes (décidé le 2026-12-05). Il est tracé en dedans : une
+	   carte posée au bord de la toile, qui défile et coupe ce qui la dépasse, le garderait sinon entamé. */
+	&.garden-plot-selected {
+		--garden-plot-ring: calc(var(--selection-ring) * 1.5);
+		outline: var(--garden-plot-ring) solid var(--production-dark);
+		outline-offset: calc(-1 * var(--garden-plot-ring));
+	}
+
+}
+
+/* En mode Organiser, une grille fine sur le fond de la toile montre que les cartes se déplacent. Elle suit le zoom
+   (--garden-scale, SeriesGardenCanvas.paintScale()) et le défilement de la toile, sans descendre sous --space-xs, où
+   « Tout voir » d'un grand plan en ferait une trame ; c'est un repère, les cartes ne s'y alignent pas. */
+#zone-container .garden-canvas.garden-canvas-unlocked {
+	--garden-grid: max(var(--space-xs), calc(var(--space-lg) * var(--garden-scale, 1)));
+	background-image:
+		linear-gradient(to right, var(--soil-rule) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--soil-rule) 1px, transparent 1px);
+	background-size: var(--garden-grid) var(--garden-grid);
+	background-attachment: local;
+}
+
+/* La souris fait glisser le plan depuis le fond de la toile, et depuis une carte verrouillée, en lecture comme en
+   Assoler, ses blocs compris hors d'Assoler, sauf celui de la fiche ouverte quand il change lui-même de planche
+   (SeriesGardenCanvas.panRefused()). */
+@media (hover: hover) and (pointer: fine) {
+
+	#zone-container .garden-canvas {
+		cursor: grab;
+	}
+
+	/* La tête de colonne fait défiler le plan quand on la glisse, et son nom ouvre son menu d'un clic */
+	#zone-container .garden-canvas:not(.garden-canvas-unlocked) .garden-col-head {
+		cursor: pointer;
+	}
+
+}
+
+#zone-container .garden-canvas-panning,
+#zone-container .garden-canvas-panning * {
+	cursor: grabbing;
+	user-select: none;
+}
+
+/* Dense : des planches de deux rem et demi et des mois plus bas qu'en Large, le nom des planches à la verticale comme
+   celui d'une planche masquée, sans leur largeur ni le remplissage, que la colonne n'a pas la place d'écrire. */
+#zone-container:not(.garden-printing) #zone-content-garden[data-soil-axis="continuous"][data-garden-density="dense"] {
+	--garden-month-height: 1.925rem;
+	--garden-col-width: 2.5rem;
+	/* Juste ce que demandent la pastille d'année, la plus large de la colonne, et son retrait : « sept. » y tient
+	   aussi. Aucun jeton de largeur ne le dit. */
+	--garden-gutter-width: 3rem;
+	/* Le nom vertical d'une planche et son chevron, sans coupure */
+	--garden-head: 4.25rem;
+}
+
+/* Le papier en Dense (PlaceGardenUi::getPrinting()) : des planches de moitié moins larges que les siennes en Large, et
+   des mois un peu moins hauts, que le nom d'un mois, à la taille plancher de Dense, remplit encore sans chevaucher
+   le suivant. */
+#zone-container.garden-printing #zone-content-garden[data-garden-density="dense"] {
+	--garden-col-width: 2.5rem;
+	--garden-month-height: 1.25rem;
+}
+
+/* Le reste de Dense vaut à l'écran comme sur le papier */
+:is(#zone-container:not(.garden-printing) #zone-content-garden[data-soil-axis="continuous"], #zone-container.garden-printing #zone-content-garden)[data-garden-density="dense"] {
+
+	.garden-plot {
+		--garden-plot-padding: var(--space-xs);
+	}
+
+	.garden-month {
+		font-size: var(--font-size-floor);
+	}
+
+	/* Un cadre Dense n'a pas la place de « Ajouter » à côté de sa saison de rotation dans une colonne : il ne montre que
+	   le +, et le mot reste lu par le lecteur d'écran. */
+	.place-pose-name {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Un cadre trop court pour sa saison de rotation n'en montre que l'icône, et la saison reste lue par le lecteur
+	   d'écran. Un intervalle de deux saisons (data-rotation-span, PlaceGardenUi::getPoseRotation()) y renonce plus tôt
+	   qu'une saison seule. Les seuils sont la hauteur que demande chacune dans une colonne. */
+	.garden-col-body > .place-pose {
+		container: place-pose / size;
+	}
+
+	/* L'icône garde la taille de la saison qu'elle remplace (place.css) */
+	.place-pose-rotation .asset-icon {
+		font-size: 0.9rem;
+	}
+
+	@container place-pose (height < 4.75rem) {
+
+		.place-pose[data-rotation-span] .place-pose-rotation {
+			font-size: 0;
+		}
+
+	}
+
+	@container place-pose (height < 3rem) {
+
+		.place-pose-rotation {
+			font-size: 0;
+		}
+
+	}
+
+	/* Dans une colonne, la saison de rotation passe sous son icône, en lignes serrées, sans retrait de côté : la colonne
+	   n'a pas la largeur d'une année et d'un retrait. Le + se cale en haut du cadre et la saison en bas, pour que le +
+	   soit à la même place dans chaque cadre, qu'il ait une saison de rotation ou non (décidé le 2026-12-05). */
+	.garden-col-body > .place-pose {
+		justify-content: space-between;
+		gap: 0;
+		padding: 0;
+	}
+
+	/* Le + et la saison se tiennent loin du bord du cadre quand il en a la hauteur ; un cadre court ne l'a pas en plus du
+	   + et de l'icône. */
+	@container place-pose (height >= 3rem) {
+
+		.place-pose-label {
+			margin-top: var(--space-xs);
+		}
+
+		.place-pose-rotation {
+			margin-bottom: var(--space-xs);
+		}
+
+	}
+
+	.garden-col-body .place-pose-rotation {
+		flex-direction: column;
+		gap: 0;
+		line-height: 1;
+	}
+
+	.garden-col-body .place-pose-label {
+		line-height: 1;
+	}
+
+	/* La poignée d'étirement d'un bloc sélectionné (place.css), à cheval sur son bord, de la largeur d'un trait :
+	   à sa largeur d'ailleurs, elle couvrait la moitié d'un bloc de 2,5rem, son nom et sa couleur. */
+	.place-garden-block .place-handle {
+		right: calc(var(--space-xs) / -2);
+		width: var(--space-xs);
+	}
+
+	.place-garden-block .place-handle-start {
+		right: auto;
+		left: calc(var(--space-xs) / -2);
+	}
+
+	/* Le + seul garde au moins la taille de la saison qu'il surmonte */
+	.place-pose-label {
+		font-size: var(--font-size-floor);
+	}
+
+	.garden-col-width,
+	.garden-fill-summary,
+	.place-fill {
+		display: none;
+	}
+
+	.garden-col-head {
+		padding: var(--space-xxs) 0;
+		align-items: center;
+		justify-content: flex-end;
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		font-size: var(--font-size-floor);
+		white-space: nowrap;
+	}
+
+	/* Le nom tient dans la hauteur de la tête. « Surface libre » y passe sur deux lignes, un mot par ligne, plutôt que
+	   d'être coupé (décidé le 2026-12-05) : la colonne en a la largeur. */
+	.garden-col-name {
+		justify-content: flex-start;
+		max-inline-size: 100%;
+	}
+
+	.garden-col-fill-name {
+		inline-size: min-content;
+		line-height: 1.1;
+		text-align: center;
+		white-space: normal;
+	}
+
+	.place-garden-block-label {
+		max-height: 100%;
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+	}
+
+	.place-garden-block-name {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* Le cadenas se couche avec les lettres, sur l'axe du nom : une image reste debout dans une écriture verticale, et
+	   le quart de tour lui donne le sens des lettres, que l'étiquette retourne ensuite avec elles */
+	.place-lock {
+		transform: rotate(90deg);
+	}
+
+	/* Un bloc posé sur plusieurs planches écrit son nom sur plusieurs lignes au lieu de le couper sur une seule (décidé
+	   le 2026-12-05) : étroit, en colonnes verticales, où chaque mot garde la hauteur du bloc ; à partir de 5,5rem de
+	   large (trois planches au zoom de 100 %), à l'horizontale comme en Large, où les mots courants tiennent dans la
+	   largeur. Un bloc trop court pour une colonne passe aussi à l'horizontale, où le début de son nom se lit. Un mot
+	   plus long que sa ligne n'est pas coupé en deux, la règle commune (.place-garden-block b) le casserait sans tiret.
+	   Le compte ×n reste d'un tenant. */
+	.place-garden-block-merged {
+
+		.place-garden-block-name {
+			white-space: normal;
+			overflow-wrap: normal;
+		}
+
+		@container garden-block-axis (width >= 5.5rem) or (height < 2.5rem) {
+
+			.place-garden-block-label,
+			.place-lock {
+				writing-mode: horizontal-tb;
+				transform: none;
+			}
+
+		}
+
+		/* Sous deux lignes de haut, le nom reste sur une ligne coupée de points de suspension, sans quoi la seconde
+		   ligne passe sous le bord du bloc sans que rien ne dise qu'il manque une partie du nom. */
+		@container garden-block-axis (height < 2.5rem) {
+
+			.place-garden-block-name {
+				white-space: nowrap;
+			}
+
+		}
+
+		.place-garden-block-more {
+			white-space: nowrap;
+		}
+
+	}
+
+}
+
+/* Le zoom ne passe jamais à la ligne : la valeur reste entre ses loupes */
+#zone-soil-bar .zone-soil-bar-zoom {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--space-xs);
+	white-space: nowrap;
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+	<!-- Les icônes du prévisionnel, au trait (tour 13, B) : leurs couleurs sont les jetons de reboot.css, hérités par le <use> qui les montre. -->
+	<symbol id="cible" viewBox="0 0 32 32">
+		<circle cx="15" cy="17" r="13" stroke-width="2" style="fill:var(--commercialisation-neutral);stroke:var(--commercialisation-light)"/>
+		<circle cx="15" cy="17" r="8.2" stroke-width="2" style="fill:var(--background-surface);stroke:var(--commercialisation-light)"/>
+		<circle cx="15" cy="17" r="3.6" style="fill:var(--commercialisation-light)"/>
+		<path d="M15.6 16.4 27 5" stroke-width="2" stroke-linecap="round" style="stroke:var(--commercialisation-dark)"/>
+		<path d="M24.5 3.5 27 5l1.5 2.5M27 5l1-4M27 5l4-1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--commercialisation-dark);fill:none"/>
+	</symbol>
+	<symbol id="plante" viewBox="0 0 32 32">
+		<path d="M3.5 29h25" stroke-width="2.2" stroke-linecap="round" style="stroke:var(--soil)"/>
+		<path d="M16 28V13" stroke-width="2" stroke-linecap="round" style="stroke:var(--production-dark)"/>
+		<path d="M16 20c-1-6-5.8-9.2-12.4-8.8.5 6.4 5.3 9.8 12.4 8.8z" stroke-width="2" stroke-linejoin="round" style="fill:var(--production-neutral);stroke:var(--production-light)"/>
+		<path d="M16 16c.7-6.8 5.5-10.5 12.6-10.4-.2 7-5.2 10.9-12.6 10.4z" stroke-width="2" stroke-linejoin="round" style="fill:var(--production-neutral);stroke:var(--production-light)"/>
+		<path d="M15 18.8c-2.4-2.2-5-3.8-8.2-4.8M17 15c2.4-2.8 5.2-5 8.8-6.4" stroke-width="1.2" stroke-linecap="round" style="stroke:var(--production-light);fill:none"/>
+	</symbol>
+	<symbol id="graine" viewBox="0 0 32 32">
+		<path d="M3.5 29h25" stroke-width="2.2" stroke-linecap="round" style="stroke:var(--soil)"/>
+		<path d="M10.2 9.3C14 6.6 19 9.3 22.4 14C25.8 18.9 25.1 23.6 21.8 25.9C18.5 28.2 13.9 27.2 10.5 22.4C7.2 17.6 6.4 11.9 10.2 9.3z" stroke-width="2" stroke-linejoin="round" style="fill:var(--production-neutral);stroke:var(--production-light)"/>
+		<path d="M11.5 12.6C12.1 17.5 15.2 22 19 24" stroke-width="1.2" stroke-linecap="round" style="stroke:var(--production-light);fill:none"/>
+	</symbol>
+</svg>

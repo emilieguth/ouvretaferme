@@ -1,0 +1,176 @@
+Department:
+  id: serial32
+  icon: ?text8(1, 50) @charset(ascii)
+  name: text8(1, 50) @collate(general)
+  shop: shop\Shop
+  catalogs: ?json = PHP([])
+  position: int8(0, null)
+  INDEX: [
+    ["shop"]
+  ]
+
+Date:
+  id: serial32
+  createdAt: datetime = SPECIAL(now)
+  shop: shop\Shop
+  type: enum(PRIVATE, PRO)
+  structure: structure\Structure
+  status: enum(ACTIVE, INACTIVE, CLOSED) = ACTIVE
+  orderStartAt: ?datetime
+  orderEndAt: ?datetime
+  orderEndEmailedAt: ?date
+  openCampaign: ?selling\Campaign
+  description: ?editor24
+  points: json = PHP([])
+  catalogs: ?json = PHP([])
+  deliveryDate: ?date
+  INDEX: [
+    ["status", "deliveryDate"],
+    ["shop", "deliveryDate"],
+    ["orderEndAt"],
+    ["structure", "deliveryDate"],
+    ["openCampaign"]
+  ]
+
+Design:
+  id: serial32
+  fqn: fqn
+  name: text8(1, null)
+  free: bool = FALSE
+
+Point:
+  id: serial32
+  name: text8(1, null)
+  structure: structure\Structure
+  type: enum(HOME, PLACE)
+  mode: ?enum(TOUR, SHIPPING)
+  zone: ?text16(1, null)
+  description: ?text8(1, null)
+  place: ?text8(1, null)
+  address: ?text16
+  paymentCard: ?bool
+  paymentTransfer: ?bool
+  paymentOffline: ?bool
+  paymentWallet: ?bool
+  orderMin: ?int(0, NULL)
+  shipping: ?decimal(8, 2, 0.0, null)
+  shippingUntil: ?int(0, NULL)
+  slotStart: ?time
+  slotEnd: ?time
+  status: enum(ACTIVE, DELETED) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["structure", "name"]
+  ]
+
+Range:
+  id: serial32
+  shop: shop\Shop
+  structure: structure\Structure
+  catalog: catalog\Catalog
+  department: ?shop\Department
+  status: enum(AUTO, MANUAL)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  UNIQUE: [
+    ["shop", "catalog"]
+  ]
+  
+Redirect:
+  fqn: fqn
+  shop: shop\Shop
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["fqn", "shop"]
+  ]
+
+Share:
+  id: serial32
+  shop: shop\Shop
+  structure: structure\Structure
+  label: ?text8(1, 50)
+  paymentMethod: ?payment\Method
+  position: int8(0, null)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  UNIQUE: [
+    ["structure", "shop"]
+  ]
+
+Shop:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  fqn: fqn
+  structure: structure\Structure
+  logo: ?textFixed(30, 30) @charset(ascii)
+  banner: ?textFixed(30, 30) @charset(ascii)
+  email: ?email
+  type: enum(PRIVATE, PRO)
+  shared: bool
+  sharedGroup: ?enum(STRUCTURE, DEPARTMENT, PRODUCT)
+  sharedExport: ?enum(SALE, CUSTOMER)
+  openingFrequencySeveral: bool = FALSE
+  openingDelivery: ?editor24
+  hasPoint: bool = TRUE
+  hasPayment: bool = TRUE
+  paymentCard: bool = FALSE
+  paymentTransfer: bool = FALSE
+  paymentTransferHow: ?text8(1, null)
+  paymentOffline: bool = TRUE
+  paymentOfflineHow: ?text8(1, null)
+  paymentWallet: bool = FALSE
+  paymentMethod: ?payment\Method
+  description: ?editor24
+  terms: ?editor24
+  termsField: bool = FALSE
+  limitCustomers: json = PHP([])
+  limitGroups: json = PHP([])
+  orderMin: ?int(0, NULL)
+  shipping: ?decimal(8, 2, 0.01, null)
+  shippingUntil: ?int(0, NULL)
+  customColor: color = PHP(\shop\ShopSetting::COLOR_DEFAULT)
+  customBackground: color = PHP(\shop\ShopSetting::BACKGROUND_DEFAULT)
+  customTitleFont: ?text8
+  customFont: ?text8
+  customTabs: bool = FALSE
+  customDisplay: enum(LINE, GRID)
+  customDesign: shop\Design = PHP(\shop\ShopSetting::DESIGN_DEFAULT_ID)
+  embedOnly: bool = FALSE
+  embedUrl: ?url
+  anonymous: bool = FALSE
+  approximate: bool = FALSE
+  productInput: enum(PLUS_MINUS, TEXT)
+  outOfStock: enum(SHOW, HIDE) = SHOW
+  datesNotOpen: enum(NEXT, ALL, HIDE) = NEXT
+  accurateStock: bool = FALSE
+  preserveCategory: bool = TRUE
+  comment: bool = FALSE
+  commentCaption: ?text8
+  emailNewSale: bool = FALSE
+  emailEndDate: bool = TRUE
+  emailOpen: bool = FALSE
+  emailOpenWeekday: ?int8(1, 7)
+  emailOpenTime: ?time
+  emailOpenAt: ?datetime
+  status: enum(OPEN, CLOSED, DELETED) = OPEN
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  UNIQUE: [
+    ["fqn"]
+  ]
+  INDEX: [
+    ["structure", "name"],
+    ["emailOpen"]
+  ]
+
+ShopInvite:
+  id: serial32
+  structure: structure\Structure
+  invite: structure\Invite
+  shop: shop\Shop
+  UNIQUE: [
+    ["invite"]
+  ]
+  INDEX: [
+    ["shop"]
+  ]

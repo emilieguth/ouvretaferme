@@ -1,0 +1,3404 @@
+/* Le cadre : la teinte de l'univers où se pose la navigation, la colonne au bureau, à gauche de la
+   feuille qui porte l'écran. Sans colonne, sous 1100 px ou dans une fenêtre basse, la barre de la
+   structure prend la couleur de la marque, et seul le filet de la météo du Bureau lit encore celui du
+   cadre (`pilotage.css`). Il se calcule sur `<body>`, où `--domain` suit l'univers survolé dans la
+   colonne et dans la rangée des univers : `main` fixe le sien à l'univers de l'écran, et le filet de
+   la feuille, qui le lirait, garderait sa couleur pendant le survol. Une propriété personnalisée
+   hérite de sa valeur déjà résolue, si bien que chaque nœud lit ici la couleur de `<body>`. */
+body[data-template~="structure"] {
+	--structure-cadre: color-mix(in srgb, color-mix(in srgb, var(--domain-light) var(--frame-tint), var(--background-surface)), #000 var(--frame-shade));
+	--structure-cadre-filet: color-mix(in srgb, color-mix(in srgb, var(--domain-light) var(--frame-line-tint), var(--background-surface)), #000 var(--frame-shade));
+	background-color: var(--structure-cadre);
+}
+
+/* La feuille et le pied qui la prolonge prennent le même fond à toutes les largeurs, que la tête et tout
+   ce qui se pose sur le fond du corps lisent dans `--background-body` pour s'y joindre sans couture. */
+body[data-template~="structure"] > main,
+body[data-template~="structure"] > footer,
+body[data-template~="structure"] > footer div.util-footer {
+	--background-body: var(--background-paper);
+	background-color: var(--background-paper);
+}
+
+/* Ce qui est plus large que la feuille s'arrête à son bord au lieu de faire défiler la page de côté.
+   Seul l'axe horizontal est coupé : une fenêtre ouverte près du bas de la feuille, comme la durée du
+   temps de travail, la dépasse vers le bas et doit rester visible. `clip`, et non `hidden`, laisse
+   l'autre axe en `visible` et ne fait pas de la feuille un conteneur de défilement, qui retiendrait
+   les éléments collants. */
+body[data-template~="structure"] > main {
+	overflow-x: clip;
+}
+
+/* L'univers de l'écran, à toutes les largeurs : le fond clair de la colonne, des barres du haut et du
+   bas en part, comme l'entrée choisie. Chaque nœud qui pose `--domain` pose aussi `--domain-light`, sa
+   couleur claire, d'où se tirent le cadre et tout ce qui en reprend la teinte (`--frame-shade`,
+   `reboot.css`). Le gris des pages sans univers n'a pas de couleur claire et se reprend tel quel. Sur
+   `<body>` s'ajoute `--domain-dark`, le fond du menu sombre. */
+body[data-template~="structure"] {
+	--domain: var(--primary);
+	--domain-light: var(--primary);
+	--domain-dark: var(--primary);
+}
+
+body[data-template~="structure"][data-template~="structure-production"] {
+	--domain: var(--production);
+	--domain-light: var(--production-light);
+	--domain-dark: var(--production-dark);
+}
+
+body[data-template~="structure"][data-template~="structure-commercialisation"] {
+	--domain: var(--commercialisation);
+	--domain-light: var(--commercialisation-light);
+	--domain-dark: var(--commercialisation-dark);
+}
+
+body[data-template~="structure"][data-template~="structure-accounting"] {
+	--domain: var(--accounting);
+	--domain-light: var(--accounting-light);
+	--domain-dark: var(--accounting-dark);
+}
+
+body[data-template~="structure"][data-template~="structure-settings"] {
+	--domain: var(--settings);
+	--domain-light: var(--settings-light);
+	--domain-dark: var(--settings-dark);
+}
+
+/* Un groupe n'a pas d'univers : sa couleur en tient lieu, dans les mêmes nuances qu'un univers tire de la
+   sienne (`reboot.css`). `--community` est posée sur `<body>` par l'en-tête du groupe
+   (`StructureNavTemplate::getBodyColor()`). Ses liens prennent la couleur du groupe, comme ceux d'un
+   univers prennent la sienne : `--secondary` vaut sinon la couleur de Vente, un univers qu'un groupe
+   n'a pas. Elle se pose sur `<body>` et non sur `:root` comme celle d'un univers : la couleur du
+   groupe n'arrive que sur `<body>`. La puce d'un menu est une image à couleur écrite, qu'une couleur
+   enregistrée ne peut pas remplir : elle prend la puce neutre. */
+body[data-template~="structure"][data-template~="community"] {
+	--domain: color-mix(in srgb, var(--community), black var(--selection-shade));
+	--domain-light: var(--community);
+	--domain-dark: color-mix(in srgb, var(--community), black 45%);
+	--secondary: var(--domain);
+	--secondary-light: var(--domain-light);
+	--util-chip-caret-secondary: var(--util-chip-caret);
+}
+
+/* Les voiles, les rangs retenus et le filet d'un groupe suivent sa couleur comme ses liens. Le neutre
+   prend 26 % de --community, la médiane des neutres d'univers, réglés entre 24 et 29 % de leur couleur
+   claire (reboot.css), pour qu'un survol se distingue d'une ligne paire. Les survols se calculent sur :root avec
+   le neutre qu'ils y trouvent : ils se redéclarent ici, où la couleur du groupe est connue. Sans
+   color-mix(), ces jetons gardent ceux de :root. */
+@supports (color: color-mix(in srgb, white, black)) {
+
+	body[data-template~="structure"][data-template~="community"] {
+		--secondary-neutral: color-mix(in srgb, var(--community) 26%, white);
+		--secondary-hover: color-mix(in srgb, var(--secondary-neutral) 45%, white);
+		--secondary-selected: color-mix(in srgb, var(--secondary-neutral) 70%, white);
+		--secondary-unread: var(--secondary-hover);
+		--secondary-unread-hover: color-mix(in srgb, var(--secondary-neutral) 65%, white);
+		--secondary-tint: color-mix(in srgb, var(--secondary-neutral) 30%, white);
+		--secondary-highlight: color-mix(in srgb, var(--secondary) 2.75%, transparent);
+		--background-hover: var(--secondary-highlight);
+	}
+
+}
+
+/* Au-dessus du téléphone, l'univers survolé ou touché prend la place de celui de l'écran : la colonne et
+   le déroulant de la tablette montrent ses onglets, dans sa couleur. Le panneau du téléphone pose le
+   sien nœud par nœud, plus bas dans cette feuille. */
+@media (min-width: 768px) and (min-height: 600px) {
+
+	/* Hors du téléphone, le « + » ferme la rangée des univers (`getStructureSections()`). */
+	.structure-bar .structure-nav-section-entry {
+		display: none;
+	}
+
+	body[data-template~="structure"][data-template~="structure-section-home"] {
+		--domain: var(--primary);
+		--domain-light: var(--primary);
+		--domain-dark: var(--primary);
+	}
+
+	body[data-template~="structure"][data-template~="structure-section-production"] {
+		--domain: var(--production);
+		--domain-light: var(--production-light);
+		--domain-dark: var(--production-dark);
+	}
+
+	body[data-template~="structure"][data-template~="structure-section-commercialisation"] {
+		--domain: var(--commercialisation);
+		--domain-light: var(--commercialisation-light);
+		--domain-dark: var(--commercialisation-dark);
+	}
+
+	body[data-template~="structure"][data-template~="structure-section-accounting"] {
+		--domain: var(--accounting);
+		--domain-light: var(--accounting-light);
+		--domain-dark: var(--accounting-dark);
+	}
+
+	body[data-template~="structure"][data-template~="structure-section-settings"] {
+		--domain: var(--settings);
+		--domain-light: var(--settings-light);
+		--domain-dark: var(--settings-dark);
+	}
+
+}
+
+/* Les jetons des univers, dans la colonne, la tablette et la barre du bas du téléphone : chacun plein
+   de la couleur claire de son univers, celui de l'univers ouvert foncé. Paramètres a son jeton à la
+   tablette et au téléphone ; la colonne le pose à son pied, sans jeton (`a.structure-nav-settings`). */
+:is(#structure-nav-sections, .structure-bar) .structure-nav-section {
+	--structure-jeton: var(--primary);
+}
+
+:is(#structure-nav-sections, .structure-bar) .structure-nav-section-production {
+	--structure-jeton: var(--production-light);
+}
+
+:is(#structure-nav-sections, .structure-bar) .structure-nav-section-commercialisation {
+	--structure-jeton: var(--commercialisation-light);
+}
+
+:is(#structure-nav-sections, .structure-bar) .structure-nav-section-accounting {
+	--structure-jeton: var(--accounting-light);
+}
+
+:is(#structure-nav-sections, .structure-bar) .structure-nav-section-settings {
+	--structure-jeton: var(--settings-light);
+}
+
+/* Le jeton « Menu » d'un groupe (`CommunityTemplate::getBar()`) est à sa couleur, comme sa colonne, et chaque jeton
+   de la communauté, que `forum.css` passe ensuite à la couleur de sa rubrique. */
+:is(#structure-nav-sections, .structure-bar) .structure-nav-section-community,
+body[data-template~="forum"] :is(#structure-nav-sections, .structure-bar) .structure-nav-section {
+	--structure-jeton: var(--community);
+}
+
+/* Sans compte, la barre du haut montre « Inscription » et « Connexion » (`StructureNavTemplate::getNavAccount()`) :
+   elles prennent la couleur de son texte, comme le nom qu'elles suivent. La couleur des liens ne se lit pas sur son
+   fond sombre. */
+body > nav .structure-nav-account > a.nav-item {
+	color: inherit;
+}
+
+/* La rangée des rubriques d'un groupe n'a cours qu'à la tablette (plus bas). */
+#structure-nav .structure-tabs-fold {
+	display: none;
+}
+
+/* Le jeton du « + » (`EntryUi::getCreate()`, `EntryUi::getCreateBar()`) est un carré arrondi, qui ne se lit pas
+   comme un univers de plus. À côté égal, un carré pèse un quart de plus qu'un rond : réduit à 0,9, il pèse
+   autant. `scale` le réduit sans toucher sa boîte, qui reste sur la ligne des jetons. Son plein et son survol
+   sont ceux de `btn-primary`. */
+:is(#structure-nav-sections, .structure-bar) .structure-nav-section-entry .structure-nav-section-icon {
+	border-radius: var(--radius);
+	scale: 0.9;
+}
+
+/* Le point « nouveau » d'un jeton, en haut à droite, comme celui d'une icône (`util-icon-dot`) : l'anneau blanc le
+   détache de la teinte du jeton. Sa phrase, sans place à l'écran, reste lue par qui ne le voit pas. */
+.structure-nav-section-icon.structure-nav-section-dot {
+	position: relative;
+}
+
+.structure-nav-section-icon.structure-nav-section-dot::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background-color: var(--secondary);
+	box-shadow: 0 0 0 0.125rem white;
+}
+
+/* Le jeton qui porte un compteur (`util-counter`) en est le support : la position du compteur sur son coin haut droit
+   est celle de `util-counter-corner` (component.css). */
+.structure-nav-section-icon:has(> .util-counter) {
+	position: relative;
+}
+
+body[data-template~="structure"] #root-nav {
+	z-index: var(--structure-nav-top-layer);
+	font-weight: normal;
+	color: var(--text);
+}
+
+/* Le menu, de la colonne aux barres, au compte et aux notifications, s'écrit en DM Sans. Ce qui s'y
+   distingue prend 500, ou la police des titres en 600, jamais un gras que le navigateur simulerait :
+   une graisse de DM Sans au-delà de 500 se charge d'abord dans `font-dm-sans.css`. */
+body[data-template~="structure"] #root-nav,
+body[data-template~="structure"] > header {
+	font-family: var(--font-text);
+}
+
+/* Le nom de la structure garde l'encre de la barre ou de la colonne, qu'il ouvre la liste des structures
+   ou qu'il soit, en démo, un lien nu à côté du bouton qui la quitte : la couleur des liens ne s'y
+   lirait pas. */
+body[data-template~="structure"] .structure-nav-title > a:not(.btn) {
+	color: inherit;
+}
+
+body > nav ul > li > form > button {
+	color: black;
+}
+
+
+.structure-nav-actions {
+	list-style-type: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	justify-content: space-between;
+}
+
+.structure-nav-actions > * {
+	display: flex;
+	align-items: center;
+	padding: 0;
+}
+
+body > nav .nav-item {
+	display: flex;
+	align-items: center;
+	height: 100%;
+	padding: 0 1rem;
+	transition: background-color 0.5s;
+}
+
+@media not all and (min-width: 576px) {
+
+	body > nav .nav-item {
+		padding: 0 0.5rem;
+	}
+
+}
+
+/* Un nom fait d'un seul mot plus large que sa place se coupe où il faut, à tous les paliers : entier,
+   il pousserait la cloche hors de l'écran, et au bureau la coupe à trois lignes ne pose ses points
+   de suspension qu'à un retour à la ligne. */
+.structure-nav-name {
+	overflow-wrap: anywhere;
+}
+
+/* Le geste « Choisir ma ferme » de la communauté tient dans sa rangée, qui descend sous la largeur du nom. C'est
+   un lien : il prend l'encre de la barre ou de la colonne, pas la couleur des liens. */
+.structure-nav-title-farm {
+	min-width: 0;
+}
+
+.structure-nav-title-farm > .badge {
+	max-width: 100%;
+	color: var(--structure-nav-ink);
+}
+
+/* À gauche de la cloche, le même retrait à tous les paliers ; sa droite dépend de ce qui la suit,
+   le bord de la colonne au bureau, le compte en dessous. */
+.structure-nav-actions .notification-bell > a.nav-item {
+	padding-left: var(--space-xs);
+}
+
+.structure-nav-actions a.nav-item:hover {
+	background-color: color-mix(in srgb, var(--domain) 8%, transparent);
+}
+
+.structure-nav-actions > * > a.nav-icon {
+	font-weight: 500;
+}
+
+@media not all and (min-width: 768px) {
+
+	.structure-nav-actions > * > a.nav-icon {
+		font-size: 0.9rem;
+	}
+
+}
+
+body > nav a:active:not(.dropdown-item),
+body > nav a:hover:not(.dropdown-item) {
+	text-decoration: none;
+}
+
+body .structure-nav-title {
+	display: flex;
+	align-items: center;
+	line-height: 1.2;
+	z-index: 1;
+}
+
+body[data-template~="structure"] > main .container {
+	max-width: initial;
+	margin-left: 0;
+	margin-right: 0;
+}
+
+/* Le pied appartient à la feuille : il en prolonge le fond, séparé du contenu par le filet du cadre,
+   sans bande grise ni coup de pinceau. Le filet se pose à distance du contenu, que la page finisse
+   sur du texte ou sur le cadre d'une carte. */
+body[data-template~="structure"] > footer {
+	padding-top: var(--space-xxl);
+}
+
+body[data-template~="structure"] > footer div.util-footer {
+	margin-top: 0;
+	padding-top: var(--space-xl);
+	border-top: 1px solid var(--structure-cadre-filet);
+}
+
+body[data-template~="structure"] > footer div.util-footer .util-separator-top {
+	display: none;
+}
+
+
+#structure-nav {
+	padding: 0;
+}
+
+.structure-tab {
+	display: flex;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	text-decoration: none;
+	color: inherit;
+	letter-spacing: 0.1px;
+	font-weight: 500;
+}
+
+.structure-tab.disabled {
+	opacity: 0.33;
+}
+
+.structure-tab.structure-tab-subtitle {
+
+	border-radius: 1.5rem;
+	font-family: var(--font-title);
+	font-size: 0.9rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	padding: 0.5rem 1rem;
+	line-height: 1;
+
+}
+
+a.structure-tab.structure-tab-subtitle:hover {
+	text-decoration: none !important;
+}
+
+@media (max-height: 799px), not all and (min-width: 400px) {
+
+	div.structure-tab {
+		padding-right: 0;
+	}
+
+	@media not all and (min-width: 400px) {
+
+		.structure-tab {
+			padding-left: 0.5rem;
+			padding-right: 0.5rem;
+		}
+
+	}
+
+}
+
+/* `a:hover` (`reboot.css`) souligne un lien survolé : une entrée du menu ne se souligne pas, son survol
+   est un fond. */
+a.structure-tab:hover {
+	text-decoration: none;
+}
+
+/* L'entrée choisie est pleine de la couleur du jeton de l'univers ouvert, à l'encre blanche, dans la
+   colonne et dans le déroulant de la tablette : l'entrée et son complément lisent l'encre du groupe. Au
+   téléphone, le groupe s'étale dans la feuille : l'entrée y porte le plein
+   seule, dans son bloc plus bas dans cette feuille. La couleur se calcule sur place depuis
+   `--domain-light`, que la barre du bas et son panneau posent nœud par nœud : une propriété qui la
+   porterait serait figée sur l'élément qui la déclare (`--selection-shade`, `reboot.css`). */
+@media (min-width: 768px) and (min-height: 600px) {
+
+	.structure-tab-wrapper:not(:has(.structure-subnav-item.selected)) > a.structure-tab.selected,
+	#structure-nav a.structure-subnav-item.selected {
+		background-color: color-mix(in srgb, var(--domain-light), black var(--selection-shade));
+		color: var(--primary-ink);
+	}
+
+	/* Une rubrique choisie elle-même ne remplit que sa ligne, comme une entrée de sous-menu : ses entrées restent
+	   sur le fond de la colonne (décidé le 2026-12-14). */
+	.structure-tab-wrapper:not(:has(.structure-subnav-item.selected)) > a.structure-tab.selected {
+		border-radius: var(--radius);
+	}
+
+	.structure-tab-wrapper:not(:has(.structure-subnav-item.selected)) > a.structure-tab.selected :is(.structure-tab-complement, .structure-tab-icon) {
+		color: inherit;
+	}
+
+	a.structure-tab:not(.structure-tab-subnav, .selected):hover {
+		background-color: color-mix(in srgb, var(--domain) 8%, transparent);
+		border-radius: var(--radius);
+	}
+
+	.structure-tab .structure-tab-icon {
+		color: var(--domain);
+	}
+
+}
+
+.structure-tab .structure-tab-on {
+	display: none;
+}
+
+.structure-tab + div.structure-subnav-wrapper {
+	margin-top: -0.125rem;
+}
+
+.structure-tab .structure-tab-icon svg {
+	font-size: 1.2rem;
+}
+
+/* Un logo posé en svg brut, celui de Ouvretaferme au pied du groupe Bureau, prend les dimensions des
+   icônes par l'enveloppe `.asset-icon` (`reboot.css`), au corps des icônes voisines, et l'alignement
+   que `reboot.css` donne à tout svg : son libellé s'aligne ainsi sur le leur. */
+.structure-tab .structure-tab-icon > span.asset-icon {
+	font-size: 1.2rem;
+	vertical-align: middle;
+}
+
+.structure-tab .structure-tab-icon > span.asset-icon > svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* Le groupe se détache de ses entrées par le corps et la graisse, dans la police du texte : la police
+   des titres reste au nom de la structure et à celui de l'univers. */
+.structure-tab-label {
+	font-family: var(--font-text);
+	font-size: 1.1rem;
+	font-weight: 700;
+}
+
+/* Le cachet d'une entrée en bêta (FeatureUi::getBetaStamp()) suit son libellé sans changer la hauteur de la ligne.
+   L'écart se pose sur le libellé : une feuille hors de component.css ne donne pas de marge à un util-*. */
+.structure-tab-label:has(> .util-stamp) {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+/* La connexion bancaire à renouveler, une étape attendue et non une panne : l'icône prend la teinte de ce qui
+   reste à faire, sauf sur le plein de l'entrée choisie, où elle garde l'encre de l'entrée. */
+.structure-tab-todo {
+	margin-left: 0.5rem;
+}
+
+.structure-tab:not(.selected) > .structure-tab-todo {
+	color: var(--todo);
+}
+
+@media not all and (min-width: 450px) {
+
+	.structure-tab-invoicing {
+		letter-spacing: -0.4px;
+	}
+
+}
+
+.structure-tab-complement {
+	display: inline-flex;
+	align-items: center;
+	line-height: 1;
+	border-radius: 1rem;
+	font-weight: 500;
+	font-size: 0.9rem;
+	padding: 0.625rem;
+	color: var(--domain);
+}
+
+a.structure-tab-complement:hover {
+	text-decoration: none;
+}
+
+.structure-tab-complement svg {
+	margin-bottom: -0.125rem;
+}
+
+/* Les espaces que le HTML laisse entre l'avatar et le chevron ne comptent pas dans une rangée
+   flexible : l'écart est celui du compte au pied de la colonne. */
+.structure-nav-actions a.nav-user {
+	column-gap: var(--space-xs);
+	color: inherit;
+}
+
+/* Le « + » de la tête ne paraît que dans la colonne : la tablette et le téléphone gardent celui de leur rangée. */
+.structure-nav-actions > .structure-nav-entry {
+	display: none;
+}
+
+/* Les entrées s'écrivent comme le texte de la feuille, sous leur groupe en gras. */
+a.structure-subnav-item {
+	display: block;
+	color: inherit;
+	font-weight: 400;
+}
+
+/* Les univers et le fil d'Ariane restent un cran au-dessus du texte de la feuille, sans prendre le
+   gras réservé aux groupes. */
+.structure-nav-section,
+.structure-breadcrumbs-link {
+	font-weight: 500;
+}
+
+/* Au téléphone, la fenêtre rogne ce qui dépasse de la première et de la dernière entrée, et un anneau tout entier en
+   dedans couvrirait les libellés les plus longs : il dépasse de 1 px. */
+.structure-nav-section {
+	--focus-offset: -2px;
+}
+
+/* La rangée du fil défile et rogne ce qui dépasse : l'anneau du clavier se trace en dedans. */
+.structure-breadcrumbs-categories > .structure-breadcrumbs-link {
+	--focus-offset: -3px;
+}
+
+@media not all and (min-width: 1200px) {
+
+	a.structure-subnav-item[data-sub-nav="preaccounting"] {
+		font-size: 1rem;
+	}
+}
+
+a.structure-subnav-item[data-sub-nav="preaccounting"] > span.structure-subnav-prefix {
+	margin-left: .5rem;
+	margin-right: .25rem;
+}
+
+@media (max-height: 599px) {
+
+	a.structure-subnav-item {
+		padding-top: 0.125rem;
+		padding-bottom: 0.125rem;
+	}
+
+}
+
+@media (min-height: 600px) and (max-height: 767px) {
+
+	a.structure-subnav-item {
+		padding-top: 0.5rem;
+		padding-bottom: 0.5rem;
+	}
+
+}
+
+a.structure-subnav-item.selected {
+	background-color: color-mix(in srgb, var(--domain-light), black var(--selection-shade));
+	color: var(--primary-ink);
+	border-radius: var(--radius);
+}
+
+a.structure-subnav-item:hover {
+	text-decoration: none;
+}
+
+a.structure-subnav-item:not(.selected):hover {
+	background-color: color-mix(in srgb, var(--domain) 8%, transparent);
+	border-radius: var(--radius);
+}
+
+/* Le nom de la structure reste le texte le plus fort de la barre, comme en tête de la colonne. */
+.structure-nav-identity {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-family: var(--font-title);
+	font-weight: 600;
+}
+
+.structure-nav-switch-icon {
+	margin-left: var(--space-xs);
+}
+
+.structure-nav-logo {
+	flex: none;
+}
+
+.structure-nav-year {
+	display: inline-block;
+	font-size: 1.2rem;
+	text-align: left;
+	background-color: var(--primary);
+	color: white;
+	border-radius: calc(var(--radius) * 2);
+	width: max-content;
+	transition: color .5s;
+}
+
+@media print {
+
+	.structure-nav-year {
+		display: none;
+	}
+
+}
+
+.structure-nav-year {
+	text-decoration: none;
+}
+
+.structure-nav-year:hover {
+	color: white;
+}
+
+body[data-template~="structure"] .container {
+	width: calc(var(--screen-width) - var(--nav-width))
+}
+
+
+@media screen {
+
+	body[data-template~="structure"][data-template~="structure-fixed"] .container {
+		width: auto;
+	}
+
+}
+
+.structure-nav-section-production,
+.structure-nav-section-settings {
+	letter-spacing: -0.5px;
+}
+
+.structure-nav-section-accounting {
+	letter-spacing: -0.2px;
+}
+
+.structure-nav-accounting-title {
+	color: var(--text);
+}
+
+.structure-nav-accounting-title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* La comptabilité prend sa propre colonne dans la feuille du téléphone, la section Ouvretaferme
+   partage celle du groupe Bureau : sans son filet, son titre s'y lirait comme une entrée de plus. Le trait
+   qui ouvre une section du groupe Bureau (`structure-nav-separator`) prend le même. La colonne du menu le
+   reprend plus loin, avec celui de la comptabilité. */
+.structure-nav-ouvretaferme,
+.structure-nav-separator {
+	border-top: 1px solid color-mix(in srgb, var(--domain) 40%, var(--background-surface));
+	padding-top: var(--space-sm);
+	margin-top: var(--space-sm);
+}
+
+/* Le filet d'une section est un trait droit : l'arrondi que `.structure-tab-wrapper` donne aux
+   entrées, à toutes les largeurs, en recourberait les deux bouts. Seuls les coins du haut le portent,
+   ceux du bas gardent l'arrondi d'un fond de sélection. */
+.structure-tab-wrapper:is(.structure-nav-accounting, .structure-nav-ouvretaferme) {
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+
+.structure-nav-join-block {
+	margin: 0.5rem 0.25rem;
+	padding: 0.5rem;
+	border-radius: var(--radius);
+	font-size: .9rem;
+	line-height: 1.4;
+	background-color: var(--color-bg-blanc-menthe);
+}
+
+.structure-nav-join-block a:not(.btn):hover {
+	color: var(--text);
+}
+
+/* La feuille porte ses tableaux à toutes les largeurs, comme elle porte son fond : ceux d'`util-paper`
+   (`component.css`, où se lit leur raison), dans le même ordre. Les règles d'une util-table sont en
+   `:where()` pour la même raison que là-bas. */
+body[data-template~="structure"] > main table:is(.tr-even, :where(.util-table-stack:not(.tbody-even))) tr.tr-title {
+	border-bottom: 1px solid var(--domain, var(--primary));
+}
+
+body[data-template~="structure"] > main table:is(.tr-even, :where(.util-table-stack:not(.tbody-even))) tr.tr-title > td {
+	background-color: transparent;
+	padding-top: var(--space-lg);
+}
+
+/* Un titre collant passe au-dessus des rangs en défilant : sans fond, ils se liraient au travers. */
+body[data-template~="structure"] > main table:is(.tr-even, :where(.util-table-stack:not(.tbody-even))) tr.tr-title.util-stick-main > td {
+	background-color: var(--background-paper);
+}
+
+:where(body[data-template~="structure"] > main) :is(.util-table-even, :where(.util-table-stack:not(.util-table-stack-flat))) .util-table-title {
+	background-color: transparent;
+	border-bottom-color: var(--domain, var(--primary));
+	padding-top: var(--space-lg);
+}
+
+:where(body[data-template~="structure"] > main) .util-table-sticky > .util-table-head {
+	border-radius: 0;
+}
+
+/* Les onglets d'un écran montent dans sa tête (`tabs-page`, `component.css`), sur le filet qui la
+   ferme, à toutes les largeurs (décidé le 2026-11-29). */
+body[data-template~="structure"] {
+	--structure-onglets-montes: 1;
+	--structure-onglets-alignement: flex-start;
+}
+
+/* L'onglet choisi d'une rangée montée prend le fond de la feuille, sur laquelle il s'ouvre, et l'encre
+   du texte. Une propriété se résout là où elle est déclarée : posée sur `body`, elle prendrait le fond
+   du corps, et non celui que la feuille déclare pour elle-même. */
+body[data-template~="structure"] > main {
+	--structure-onglet-ouvert-fond: var(--background-body);
+	--structure-onglet-ouvert-encre: var(--text);
+}
+
+/* La tête prend la hauteur de ce qu'elle porte. Son pied est la place des onglets qu'un écran y fait
+   monter, qui s'y posent donc sur son bord bas, et rien quand il n'y en a pas ou qu'ils n'y montent pas
+   (`--masthead-tabs-height`, `util-masthead`) : la tête garde son retrait autour du titre, et le contenu
+   suit à la même distance de son bord bas dans les deux cas. */
+body[data-template~="structure"] > main .structure-template-main-title {
+	--masthead-tabs-height: calc(var(--structure-onglets-hauteur, 0px) * var(--structure-onglets-montes, 0));
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+
+	/* `--nav-height` ne fixe la hauteur d'aucune tête : elles prennent la hauteur de ce qu'elles portent,
+	   et la tête de colonne a la sienne. */
+	/* `--structure-nav-inset` est le retrait de la rangée des univers dans la colonne, que la tête reprend : le
+	   logo et la cloche prolongent ses bords. */
+	:root {
+		--nav-height: 10rem;
+		--structure-nav-top: 4.25rem;
+		--sections-height: 5.25rem;
+		--structure-nav-inset: 1rem;
+		--structure-nav-sections-justify: space-between;
+		--structure-nav-sections-gap: var(--space-xs);
+		--nav-width: 21rem;
+
+		@media (min-width: 1200px) {
+			--structure-nav-inset: 1.5rem;
+		}
+
+		@media (min-width: 2500px) {
+			--structure-nav-inset: 3vw;
+		}
+
+	}
+
+	/* La colonne de 21rem est celle de l'écran de base, de 1400 à 1799 px, et ne se borne d'aucun côté :
+	   la plus étroite se pose sous 1400 px et les plus larges en min-width seule. Une fenêtre de 1399,5 px,
+	   sous un zoom, prend ainsi la colonne de 19rem, comme les autres paliers à 1400 px du socle. */
+	@media not all and (min-width: 1400px) {
+
+		:root {
+			--nav-width: 19rem;
+		}
+
+		/* La colonne la plus étroite ne laisse aux libellés de quatre univers et du « + » que quelques pixels
+		   d'écart : le retrait de la rangée leur cède ce qu'il peut. Sans « + », la rangée garde le sien. */
+		body[data-template~="structure-entry"]:not([data-template~="structure-dashboard-nav"]) {
+			--structure-nav-inset: var(--space-xs);
+		}
+
+	}
+
+	@media (min-width: 1800px) {
+
+		:root {
+			--nav-width: 22rem;
+		}
+
+	}
+
+	@media (min-width: 2000px) {
+
+		:root {
+			--nav-width: 22vw;
+			/* La colonne qui suit l'écran laisse plus de 2rem entre quatre univers et le « + » : la rangée se groupe. */
+			--structure-nav-sections-justify: center;
+			--structure-nav-sections-gap: var(--space-lg);
+		}
+
+	}
+
+	/* Au-delà de 2400 px, la colonne et la feuille restent ensemble à cette largeur, centrées, et le cadre
+	   de `<body>`, qui teint le fond de toute la page faute de fond sur `<html>`, remplit les côtés. Ce
+	   qui se calcule depuis la largeur de l'écran la lit ici plafonnée, et la colonne garde les 22 % qu'elle
+	   prend à 2400 px. La largeur de la media query compte la barre de défilement, que `lime.js` retire de
+	   la sienne : juste au-dessus de 2400 px, le plafond la retire aussi, comme le fait déjà `lime.css`. */
+	@media screen and (min-width: 2400px) {
+
+		body[data-template~="structure"] {
+			--screen-width: min(2400px, 100vw - 15px);
+			--nav-width: calc(0.22 * 2400px);
+			--container-width: calc(var(--screen-width) - 2 * var(--container-padding) - var(--nav-width));
+			max-width: var(--screen-width);
+			margin-left: auto;
+			margin-right: auto;
+		}
+
+	}
+
+	@media screen {
+
+		body[data-template~="structure"] {
+			display: grid;
+			grid-template:
+				"nav main" var(--structure-nav-top)
+				"header main" 1fr
+				"header footer" auto / var(--nav-width) 1fr;
+		}
+
+	}
+
+	/* La colonne porte la teinte de l'univers sur toute la hauteur de la fenêtre, et la feuille tout
+	   l'écran, sa tête comprise. */
+	body[data-template~="structure"] #root-nav,
+	body[data-template~="structure"] > header {
+		background-color: var(--structure-cadre);
+	}
+
+	/* Les onglets qui montent dans la tête franchissent aussi l'écart entre elle et le contenu, que la
+	   colonne seule pose : sous elle, le contenu suit la tête sans écart. */
+	body[data-template~="structure"] {
+		--structure-feuille-retrait: var(--space-md);
+	}
+
+	/* Le filet sépare la colonne de la feuille sur toute la hauteur de la fenêtre. C'est un trait fixé
+	   à la fenêtre et non une bordure, qui décalerait le contenu d'un pixel : sans `left`, il garde
+	   l'abscisse de `main`, et passe au-dessus de tout ce qui touche le bord, tête collante, bande
+	   pleine largeur ou colonne collante. À l'impression, un élément fixe se répète sur chaque page. */
+	@media screen {
+
+		body[data-template~="structure"] > main::before {
+			content: "";
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			z-index: 101;
+			width: 1px;
+			background-color: var(--structure-cadre-filet);
+			pointer-events: none;
+		}
+
+	}
+
+	body[data-template~="structure"] > header {
+		grid-area: header;
+		position: fixed;
+		display: flex;
+		flex-direction: column;
+		width: var(--nav-width);
+		top: calc(var(--structure-nav-top) + var(--sandbox-band)) !important;
+		height: calc(100vh - var(--structure-nav-top) - var(--sandbox-band));
+		z-index: 100;
+	}
+
+	@media screen {
+
+		body[data-template~="structure"] > main  {
+			grid-area: main;
+		}
+
+	}
+
+	@media screen {
+
+		body[data-touch="no"][data-template~="structure"] > main .structure-template-main-title {
+			position: sticky;
+			left: var(--nav-width);
+			width: calc(var(--screen-width) - var(--nav-width));
+			z-index: 100;
+		}
+
+	}
+
+	body[data-template~="structure"] > main .container.structure-template-main-container {
+		padding-top: var(--structure-feuille-retrait);
+	}
+
+	body[data-template~="structure"] > footer  {
+		grid-area: footer;
+	}
+
+	body[data-template~="structure"] > nav {
+		grid-area: nav;
+		position: fixed;
+		height: var(--structure-nav-top);
+		top: var(--sandbox-band);
+		width: var(--nav-width);
+		z-index: 100;
+	}
+
+	/* En tête de colonne, le nom de la structure à gauche et la cloche à droite : Paramètres et le
+	   compte descendent au pied (`StructureTemplate::getNavFoot()`). */
+	.structure-nav-wrapper {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: var(--space-xxs);
+		height: var(--structure-nav-top);
+		min-height: var(--structure-nav-top);
+		padding: 0 var(--structure-nav-inset);
+		--structure-nav-ink: var(--text);
+	}
+
+	.structure-nav-actions .nav-item {
+		padding: 0 var(--space-xs);
+	}
+
+	/* La cloche se cale sur le bord droit de la colonne, celui du « + » et de l'entrée choisie, et sa
+	   cible tactile s'étend vers le nom de la structure. La place que `notification.css` réserve à
+	   droite de l'icône pour le compteur l'en écarterait : le compteur se pose sur son coin. Son bord
+	   droit est fixe, à `--space-xs` à droite de la cible, et il s'allonge vers la gauche, sur
+	   l'icône : à sa droite viennent le « + » ou la feuille, sur lesquels il mordrait, et une largeur
+	   plafonnée en couperait les chiffres, le plus court des compteurs ne tenant pas entre le coin de
+	   l'icône et ce bord. */
+	.structure-nav-actions .notification-bell > a.nav-item {
+		justify-content: flex-end;
+		padding-right: 0;
+	}
+
+	.structure-nav-actions .notification-bell > a.nav-item > .util-counter {
+		left: auto;
+		right: calc(-1 * var(--space-xs));
+		white-space: nowrap;
+	}
+
+	/* Le « + » prend place dans la tête à droite de la cloche : la tête rend au nom le retrait de la rangée des
+	   univers, et garde à chaque bord celui d'une entrée. */
+	body[data-template~="structure-dashboard-nav"] .structure-nav-wrapper {
+		padding: 0 var(--space-xs);
+	}
+
+	.structure-nav-actions .structure-nav-account {
+		display: none;
+	}
+
+	/* Le « + » est dans la tête (`StructureTemplate::getNavEntry()`) : celui de la rangée ne garde que l'éventail
+	   et le champ qu'il ouvre. Son jeton reste celui que lit l'éventail (`EntryCreate.getHeart()`), sans
+	   le rond des univers. */
+	body[data-template~="structure-dashboard-nav"] #structure-nav-sections > .entry-create {
+		display: none;
+	}
+
+	.structure-nav-actions > .structure-nav-entry {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		align-self: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		margin-left: var(--space-sm);
+		padding: 0;
+		border-radius: 50%;
+	}
+
+	/* L'éventail ouvert copie la boîte de ce jeton pour y poser sa croix (`EntryCreate.getHeart()`) : elle garde
+	   donc une taille fixe, sans laquelle la croix tiendrait dans la seule icône. */
+	.structure-nav-actions > .structure-nav-entry > .structure-nav-section-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: var(--radius-xl);
+		font-size: 1rem;
+		background-color: transparent;
+		color: inherit;
+	}
+
+	/* Paramètres ferme la rangée des univers à la tablette ; la colonne le porte à son pied. */
+	#structure-nav-sections .structure-nav-section-settings {
+		display: none;
+	}
+
+	/* Un nom long passe à la ligne dans son propre bloc, élément de la rangée : la flèche reste à sa
+	   droite, et non sous le dernier mot. L'étoile et la flèche se posent sur la première ligne du
+	   nom, comme dans le texte. Au-delà de trois lignes le nom se coupe : la tête de la colonne a une
+	   hauteur fixe, dont une quatrième sortirait. La coupe s'écrit ici et non par `util-text-clamp`,
+	   qui ferait du nom un bloc dans les barres de la tablette et du téléphone, où il reste dans la
+	   ligne avec sa flèche. */
+	.structure-nav-identity > :last-child {
+		display: flex;
+		align-items: baseline;
+		min-width: 0;
+	}
+
+	.structure-nav-name {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		overflow: hidden;
+	}
+
+	.structure-nav-switch-icon {
+		flex: none;
+	}
+
+	.structure-nav-title {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.structure-nav-identity {
+		display: flex;
+		align-items: center;
+		column-gap: var(--space-xs);
+		min-width: 0;
+		min-height: var(--touch-target);
+		padding: var(--space-xxs) var(--space-xs);
+		border-radius: var(--radius);
+		font-family: var(--font-title);
+		font-size: 0.95rem;
+		font-weight: 700;
+	}
+
+	a.structure-nav-switch:hover {
+		background-color: color-mix(in srgb, var(--domain) 8%, transparent);
+	}
+
+	.structure-nav-title-type {
+		margin-top: var(--space-xxs);
+		font-weight: normal;
+	}
+
+	/* La marque passe sous le nom et la cloche : seule la largeur entière de la colonne tient
+	   « Groupement de producteurs » sur une ligne, et la tête grandit d'autant pour garder le nom
+	   entier sur ses deux lignes. */
+	body:has(> nav > .structure-nav-wrapper > .structure-nav-title-type) {
+		--structure-nav-top: 6.75rem;
+	}
+
+	.structure-nav-wrapper:has(.structure-nav-title-type) {
+		flex-wrap: wrap;
+		align-content: center;
+	}
+
+	/* La rangée entière est réservée à la marque, que le badge porté à l'intérieur n'occupe qu'à sa
+	   mesure : le nom prend une base nulle (`flex: 1`), et dès que la colonne est assez large, nom,
+	   cloche et badge tiendraient sur une seule ligne, le nom réduit à quelques pixels. */
+	.structure-nav-wrapper .structure-nav-title-type {
+		order: 1;
+		flex-basis: 100%;
+		padding-left: var(--space-xs);
+	}
+
+	#structure-nav {
+
+		overflow: auto;
+		flex: 1 1 auto;
+		min-height: 0;
+
+	}
+
+	/* La colonne défile sans barre : une barre classique (Linux, Windows) prend sa largeur sur les
+	   entrées et le +, qui quitteraient l'axe droit de la cloche et du compte, posés hors de la zone
+	   qui défile. Cette largeur dépend du système et ne se compense pas. Le pied s'efface en fondu
+	   (`util-scroll-fade-column`) tant qu'il reste à défiler, seul signe qu'une suite est cachée quand
+	   le bas tombe entre deux entrées ; un navigateur qui ne sait pas régler le fondu sur le
+	   défilement garde sa barre. Un lien qui prend le focus au clavier s'arrête au-dessus du fondu, de
+	   la hauteur de celui-ci. */
+	@supports (animation-timeline: scroll()) {
+
+		#structure-nav {
+			scrollbar-width: none;
+			scroll-padding-bottom: var(--space-xl);
+		}
+
+	}
+
+	#structure-nav:last-child {
+		margin-bottom: 1rem;
+	}
+
+	.structure-tabs {
+		position: relative;
+		padding-top: 0.5rem;
+		min-height: 100%;
+	}
+
+	/* Retrait et arrondi sur toutes les entrées : posés sur la seule entrée choisie, ils la décaleraient
+	   de ses voisines. C'est leur seul retrait, à toutes les largeurs : la tête, le titre de l'univers
+	   et le pied se rangent sur l'axe de leurs icônes. */
+	.structure-tab-wrapper {
+		margin-inline: var(--space-xs);
+		border-radius: var(--radius);
+	}
+
+	/* Le trait d'une section est un élément à lui, sans entrée qui le porte : la sélection d'une entrée,
+	   qui prend tout son fond, en couvrirait sinon l'écart. Il prend le retrait des entrées, sans leur
+	   arrondi, qui en recourberait les bouts. */
+	.structure-nav-separator {
+		margin-inline: var(--space-xs);
+	}
+
+	/* La rangée du titre, qui ne montre que son + (plus bas), le pose sur le bord droit des entrées. */
+	.structure-tabs .structure-tabs-universe {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: var(--space-xs);
+		margin: 0 var(--space-xs) 0 calc(var(--space-xs) + var(--space-sm));
+		font-size: 1.6rem;
+		line-height: 1.1;
+	}
+
+	/* La colonne n'écrit pas le titre de l'univers, que son jeton nomme déjà (décidé le
+	   2026-10-15) : seul son + reste, dans la rangée de la première entrée et centré sur elle. L'entrée
+	   lui laisse sa largeur à droite quand l'univers en a un, et son complément, comme « Hebdomadaire »
+	   au planning, se retire : dans la largeur qui reste, il n'en garderait que trois lettres, et
+	   l'écran ouvert dit déjà la vue. */
+	.structure-tabs {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+	}
+
+	.structure-tabs .structure-tabs-universe {
+		grid-area: 1 / 1;
+		align-self: center;
+		z-index: 1;
+		visibility: hidden;
+	}
+
+	.structure-tabs .structure-tabs-universe > .structure-tabs-create {
+		visibility: visible;
+	}
+
+	.structure-tabs > .structure-tab-wrapper:nth-child(1 of .structure-tab-wrapper) {
+		grid-area: 1 / 1;
+	}
+
+	/* Un groupe qui déplie ses entrées sous la sienne prend deux rangées, dont il fait les siennes : le
+	   + se centre sur la première, celle de l'entrée du groupe, et non sur tout le groupe. */
+	.structure-tabs > .structure-tab-wrapper:nth-child(1 of .structure-tab-wrapper):has(> .structure-subnav-wrapper) {
+		grid-row: 1 / span 2;
+		display: grid;
+		grid-template-rows: subgrid;
+	}
+
+	.structure-tabs:has(.structure-tabs-create) > .structure-tab-wrapper:nth-child(1 of .structure-tab-wrapper) > .structure-tab {
+		margin-right: calc(var(--structure-tabs-create) + var(--space-xs));
+	}
+
+	.structure-tabs > .structure-tab-wrapper:nth-child(1 of .structure-tab-wrapper) > .structure-tab-complement {
+		display: none;
+	}
+
+	@media (min-height: 992px) {
+
+		.structure-tabs {
+			font-size: 1.1rem;
+		}
+
+	}
+
+	.structure-tab-close {
+		display: none;
+	}
+
+	/* Le groupe Bureau n'a pas de + : sa rangée de titre resterait vide au-dessus du tableau de bord
+	   (« On vire la ligne "Pilotage" », le 2026-10-17, L52). Sans elle, le groupe se range en
+	   colonne, ce qui permet au package de l'accueil de pousser ce qu'il porte au pied
+	   (`base/dashboard/static/css/pilotage.css`). La tablette et la feuille du téléphone gardent le
+	   titre. */
+	.structure-tabs.structure-section-home > .structure-tabs-universe {
+		display: none;
+	}
+
+	.structure-tabs.structure-section-home,
+	.structure-tabs.structure-section-home > #structure-pilotage {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.structure-tabs.structure-section-home > #structure-pilotage {
+		flex: 1;
+	}
+
+	/* Sans icône, l'exercice se retire de ce que l'icône et son écart prennent à un titre de section. */
+	.structure-tab.structure-tab-subtitle {
+		padding-left: var(--space-xxl);
+	}
+
+	.structure-tab {
+
+		padding: 0.625rem 0.75rem;
+
+		@media (max-height: 749px) {
+			padding-top: 0.5rem;
+			padding-bottom: 0.5rem;
+		}
+
+		@media (min-height: 992px) and (min-width: 400px) {
+			padding: 0.75rem;
+		}
+
+	}
+
+	#structure-nav-sections {
+
+		display: grid;
+		grid-column-gap: 0.5rem;
+		width: 100%;
+		height: var(--sections-height);
+		align-items: end;
+		/* Le haut réserve l'anneau de 5 px du jeton ouvert et 2 px d'air : la barre du nom, peinte
+		   par-dessus la tête, rognerait le cercle centré dans la rangée. */
+		padding: 7px var(--structure-nav-inset) 0;
+		margin-bottom: 1rem;
+		/* La tête est une colonne flexible : sans cela, la rangée y cède sa hauteur au menu et se
+		   tasse sur son contenu, le haut de l'anneau compris. */
+		flex-shrink: 0;
+	}
+
+	.structure-nav-sections-1 {
+		grid-template-columns: max-content;
+	}
+
+	.structure-nav-sections-2:not(.structure-nav-sections-entry) {
+		grid-template-columns: 1fr 1fr;
+		width: 75% !important;
+		margin-inline: auto;
+	}
+
+	.structure-nav-sections-3:not(.structure-nav-sections-entry) {
+		grid-template-columns: 1fr 1fr 1fr;
+		width: 90% !important;
+		margin-inline: auto;
+	}
+
+	.structure-nav-sections-4 {
+		grid-template-columns: auto auto auto auto;
+	}
+
+	.structure-nav-sections-5 {
+		grid-template-columns: repeat(5, auto);
+		justify-content: space-between;
+	}
+
+	/* Le « + » ferme la rangée des univers, au même écart que leurs libellés. Il a le dessin d'un univers, jeton
+	   et libellé (`EntryUi::getCreate()`), ce qui pose son jeton sur la ligne des leurs et son libellé sur celle
+	   de leurs libellés. Les libellés ont des largeurs inégales : un écart égal entre eux, plutôt que des colonnes
+	   égales, qui colleraient les plus longs à leurs voisins. Au-delà de 2rem entre deux libellés, l'écart ne
+	   lierait plus la rangée : elle reste groupée au centre de la colonne, à un écart qui tient cette borne quand
+	   le jeton d'un libellé court le déborde de chaque côté. */
+	#structure-nav-sections.structure-nav-sections-entry {
+		grid-template-columns: none;
+		grid-auto-flow: column;
+		grid-auto-columns: auto;
+		justify-content: center;
+		column-gap: var(--space-lg);
+	}
+
+	#structure-nav-sections > .entry-create {
+		height: 100%;
+	}
+
+	/* Quatre univers et le « + » vont du bord du logo à celui de la cloche tant que la colonne a une largeur fixe,
+	   qui ne laisse pas 2rem entre eux, et se groupent quand elle suit l'écran (`--structure-nav-sections-*`). */
+	#structure-nav-sections.structure-nav-sections-4.structure-nav-sections-entry,
+	#structure-nav-sections.structure-nav-sections-5.structure-nav-sections-entry {
+		justify-content: var(--structure-nav-sections-justify);
+		column-gap: var(--structure-nav-sections-gap);
+	}
+
+	/* À cinq univers, la rangée ne tient le « + » entre les bords du logo et de la cloche qu'en réduisant ses jetons
+	   sous la largeur de leurs libellés courts. */
+	#structure-nav-sections.structure-nav-sections-5.structure-nav-sections-entry .structure-nav-section-icon {
+		width: 2rem;
+		height: 2rem;
+		font-size: 1rem;
+	}
+
+	.structure-nav-section {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		row-gap: 0.5rem;
+		color: var(--text);
+		font-size: 0.9rem;
+	}
+
+	a.structure-nav-section {
+		text-decoration: none;
+	}
+
+	.structure-nav-section-icon {
+		font-size: 1.35rem;
+		line-height: 1.3;
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--structure-jeton);
+		color: var(--primary-ink);
+	}
+
+	/* L'anneau du jeton de l'univers ouvert le sépare de son cercle par le fond de la colonne. Une rubrique de la
+	   communauté (`ForumTemplate`) s'ouvre comme un univers, son mot étant `forum-<rubrique>`. */
+	body[data-template~="structure-production"]:not([data-template*="structure-section-"]) .structure-nav-section-production,
+	body[data-template~="structure-section-production"] .structure-nav-section-production,
+	body[data-template~="structure-commercialisation"]:not([data-template*="structure-section-"]) .structure-nav-section-commercialisation,
+	body[data-template~="structure-section-commercialisation"] .structure-nav-section-commercialisation,
+	body[data-template~="structure-accounting"]:not([data-template*="structure-section-"]) .structure-nav-section-accounting,
+	body[data-template~="structure-section-accounting"] .structure-nav-section-accounting,
+	body[data-template~="structure-home"]:not([data-template*="structure-section-"]) .structure-nav-section-home,
+	body[data-template~="structure-section-home"] .structure-nav-section-home,
+	body[data-template~="forum-discussion"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-discussion,
+	body[data-template~="structure-section-forum-discussion"] #structure-nav-sections .forum-section-discussion,
+	body[data-template~="forum-map"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-map,
+	body[data-template~="forum-build"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-build,
+	body[data-template~="structure-section-forum-build"] #structure-nav-sections .forum-section-build,
+	body[data-template~="structure-section-forum-map"] #structure-nav-sections .forum-section-map {
+		font-family: var(--font-title);
+		font-weight: 600;
+	}
+
+	body[data-template~="structure-production"]:not([data-template*="structure-section-"]) .structure-nav-section-production .structure-nav-section-icon,
+	body[data-template~="structure-section-production"] .structure-nav-section-production .structure-nav-section-icon,
+	body[data-template~="structure-commercialisation"]:not([data-template*="structure-section-"]) .structure-nav-section-commercialisation .structure-nav-section-icon,
+	body[data-template~="structure-section-commercialisation"] .structure-nav-section-commercialisation .structure-nav-section-icon,
+	body[data-template~="structure-accounting"]:not([data-template*="structure-section-"]) .structure-nav-section-accounting .structure-nav-section-icon,
+	body[data-template~="structure-section-accounting"] .structure-nav-section-accounting .structure-nav-section-icon,
+	body[data-template~="structure-home"]:not([data-template*="structure-section-"]) .structure-nav-section-home .structure-nav-section-icon,
+	body[data-template~="structure-section-home"] .structure-nav-section-home .structure-nav-section-icon,
+	body[data-template~="forum-discussion"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-discussion .structure-nav-section-icon,
+	body[data-template~="structure-section-forum-discussion"] #structure-nav-sections .forum-section-discussion .structure-nav-section-icon,
+	body[data-template~="forum-map"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-map .structure-nav-section-icon,
+	body[data-template~="forum-build"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-build .structure-nav-section-icon,
+	body[data-template~="structure-section-forum-build"] #structure-nav-sections .forum-section-build .structure-nav-section-icon,
+	body[data-template~="structure-section-forum-map"] #structure-nav-sections .forum-section-map .structure-nav-section-icon {
+		background-color: color-mix(in srgb, var(--structure-jeton), black var(--selection-shade));
+		box-shadow: 0 0 0 3px var(--structure-cadre), 0 0 0 5px var(--structure-jeton);
+	}
+
+	.structure-nav-section-label {
+		font-size: 0.8rem;
+	}
+
+	@media not all and (min-width: 1300px) {
+
+		.structure-nav-section-label {
+			font-size: 0.75rem;
+		}
+
+	}
+
+	/* Un ou deux univers gardent ce retrait tant que le « + » ne les suit pas : avec lui, il s'ajouterait à
+	   l'écart de la rangée. */
+	.structure-nav-sections-1:not(.structure-nav-sections-entry) .structure-nav-section,
+	.structure-nav-sections-2:not(.structure-nav-sections-entry) .structure-nav-section {
+		padding-left: 1rem;
+		padding-right: 1rem;
+	}
+
+	#structure-nav div.structure-subnav-wrapper {
+		display: flex;
+		flex-direction: column;
+		grid-column-gap: 1.25rem;
+	}
+
+	@media (min-height: 800px) {
+
+		#structure-nav-sections {
+			height: 5.5rem;
+		}
+
+	}
+
+	/* Plus marqué que le filet du cadre, qui se fond dans le fond du menu : celui-ci sépare la
+	   comptabilité du reste, et la section Ouvretaferme et les sections à part des entrées de la structure
+	   dans le groupe Bureau (L91), et doit se voir en menu clair. Le menu sombre reprend son filet. */
+	.structure-nav-accounting,
+	.structure-nav-ouvretaferme,
+	.structure-nav-separator {
+		border-top: 1px solid color-mix(in srgb, var(--domain) 40%, var(--background-surface));
+		padding-top: .75rem;
+		margin-top: .75rem;
+	}
+
+	@media (max-height: 849px) {
+
+		.structure-nav-accounting,
+		.structure-nav-ouvretaferme,
+		.structure-nav-separator {
+			padding-top: .5rem;
+			margin-top: .5rem;
+		}
+
+	}
+
+	@media (max-height: 749px) {
+
+		.structure-nav-accounting,
+		.structure-nav-ouvretaferme,
+		.structure-nav-separator {
+			padding-top: .25rem;
+			margin-top: .25rem;
+		}
+
+	}
+
+	.structure-tab .structure-tab-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--radius);
+		margin-right: 0.5rem;
+		width: 1.75rem;
+	}
+
+	.structure-tab .structure-tab-icon:not(:empty) {
+		height: 1.75rem;
+	}
+
+	/* Un compteur qui suit le libellé s'en écarte comme l'icône, l'écart posé sur le libellé ; sous ce palier,
+	   le column-gap de .structure-tab les écarte déjà. */
+	.structure-tab-label:has(+ .util-counter) {
+		margin-right: 0.5rem;
+	}
+
+	/* Le retrait de gauche est celui du titre de section (`.structure-tab`) : après la marge, qui vaut
+	   l'icône du titre et son écart, le libellé tombe sur la verticale de celui du titre. */
+	a.structure-subnav-item {
+		padding: 0.5rem 0.5rem 0.5rem var(--space-sm);
+		margin-left: 2.25rem;
+		line-height: 1.5;
+	}
+
+	@media (min-height: 750px) and (max-height: 849px) {
+
+		a.structure-subnav-item {
+			padding-top: 0.375rem;
+			padding-bottom: 0.375rem;
+		}
+
+	}
+	@media (max-height: 749px) {
+
+		a.structure-subnav-item {
+			padding-top: 0.25rem;
+			padding-bottom: 0.25rem;
+		}
+
+	}
+
+	@media (min-width: 1300px) {
+
+		a.structure-subnav-item.selected {
+			border-radius: var(--radius);
+		}
+
+	}
+
+	.structure-nav-year {
+		margin-top: 1rem;
+		padding: 0.25rem 2rem;
+	}
+
+	#structure-breadcrumbs {
+		display: none;
+	}
+
+	/* Le pied s'en tient au bas de la colonne même quand les onglets n'y sont pas (`dashboard.css`).
+	   L'icône de Paramètres, après le remplissage de son lien, tombe sur l'axe des icônes des entrées,
+	   et le compte sur le bord droit de l'entrée choisie. */
+	.structure-nav-foot {
+		display: flex;
+		flex: none;
+		align-items: center;
+		column-gap: var(--space-xxs);
+		margin-top: auto;
+		padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-sm);
+		border-top: 1px solid var(--structure-cadre-filet);
+	}
+
+	/* Sans compte, l'inscription et la connexion sont deux blocs : seul le premier se cale à droite. */
+	.structure-nav-foot > div.structure-nav-account:first-of-type {
+		margin-left: auto;
+	}
+
+	.structure-nav-foot a.nav-item {
+		display: flex;
+		align-items: center;
+		column-gap: var(--space-xs);
+		min-height: var(--touch-target);
+		padding: 0 var(--space-xs);
+		border-radius: var(--radius);
+		color: inherit;
+	}
+
+	/* Le chevron de Paramètres prend la taille de celui du compte, son voisin, que le corps réduit du
+	   libellé lui ferait perdre. */
+	.structure-nav-foot a.structure-nav-settings > span + svg {
+		font-size: 1rem;
+		transition: transform var(--duration-md);
+	}
+
+	/* Fermé, le chevron montre où ses onglets vont s'ouvrir, au-dessus de lui ; ouvert, il se retourne
+	   comme celui d'un util-fold. Ouvert, c'est aussi l'écran de Paramètres sans autre univers déplié,
+	   les deux états où le bouton est plein. */
+	body[data-template~="structure-settings"]:not([data-template*="structure-section-"]) .structure-nav-foot a.structure-nav-settings > span + svg,
+	body[data-template~="structure-section-settings"] .structure-nav-foot a.structure-nav-settings > span + svg {
+		transform: rotate(180deg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.structure-nav-foot a.structure-nav-settings > span + svg {
+			transition-duration: 0.01ms;
+		}
+
+	}
+
+	.structure-nav-foot a.nav-item:hover {
+		background-color: color-mix(in srgb, var(--domain) 8%, transparent);
+		text-decoration: none;
+	}
+
+}
+
+/* Le complément exact de la colonne du bureau, comme dans `root.css`. */
+@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+	:root {
+		--nav-width: 0rem;
+		--nav-height: calc(var(--nav-main) + var(--nav-structure));
+	}
+
+
+	div.structure-nav-wrapper {
+		display: flex;
+		justify-content: space-between;
+		align-items: stretch;
+		height: var(--nav-main);
+		min-height: var(--nav-main);
+		column-gap: 0.5rem;
+		padding: 0 var(--container-padding);
+	}
+
+	/* Le compte suit la cloche, qui n'a plus de place à sa suite pour son compteur (notification.css) :
+	   le compteur se pose sur son coin. L'icône est centrée dans sa cible, large de 1.3125rem : le
+	   compteur part de son bord droit et s'allonge vers le compte. */
+	.structure-nav-actions .notification-bell > a.nav-item {
+		justify-content: center;
+		padding-right: var(--space-xs);
+	}
+
+	.structure-nav-actions .notification-bell > a.nav-item > .util-counter {
+		left: calc(50% + 1.3125rem / 2 - var(--space-sm));
+	}
+
+	body[data-touch="no"] .structure-nav-wrapper {
+		position: sticky;
+		z-index: 500;
+		left: 0;
+		width: var(--screen-width);
+		margin-left: 0;
+		margin-right: 0;
+	}
+
+	/* Sans colonne, le corps prend le fond de la surface, et la barre de la structure est pleine de la
+	   couleur de la marque, à son encre, à la tablette, au téléphone et dans une fenêtre basse. Son filet
+	   en prend la couleur et garde son pixel, que la hauteur de la barre compte. */
+	body[data-template~="structure"] {
+		background-color: var(--background-surface);
+	}
+
+	body[data-template~="structure"] #root-nav {
+		background-color: var(--primary);
+		border-bottom: 1px solid var(--primary);
+		color: var(--primary-ink);
+	}
+
+	/* La cloche est plus haute que la barre : son anneau se trace assez en dedans pour y tenir. */
+	.structure-nav-actions .notification-bell > a.nav-item {
+		--focus-offset: -7px;
+	}
+
+	/* « Inscription » et « Connexion » ont la hauteur de la barre : leur anneau se trace en dedans. */
+	.structure-nav-actions > .structure-nav-account > a.nav-item {
+		--focus-offset: -3px;
+	}
+
+	/* L'anneau du clavier prend l'encre de la barre. Le jeton se pose sur sa rangée et non sur #root-nav, qui porte aussi
+	   la barre du bas d'un collectif, blanche. */
+	.structure-nav-wrapper {
+		--surface-focus-ink: var(--primary-ink);
+		--structure-nav-ink: var(--primary-ink);
+	}
+
+	/* « Choisir ma ferme », une marque, se survole comme les gestes de la barre. */
+	.structure-nav-actions a.nav-item:hover,
+	.structure-nav-title-farm > a.badge:hover {
+		background-color: color-mix(in srgb, var(--primary-ink) 12.5%, transparent);
+	}
+
+	body[data-template~="structure"] > footer div.util-footer {
+		border-top-color: var(--border);
+	}
+
+	.structure-nav-wrapper {
+		align-items: center;
+	}
+
+	.structure-nav-actions .nav-item {
+		padding: 0 var(--space-xs);
+	}
+
+	.structure-nav-foot {
+		display: none;
+	}
+
+	body[data-template~="structure"] > header {
+		position: sticky;
+		z-index: 500;
+		top: var(--sandbox-band);
+	}
+
+	/* La tête porte ses retraits, et le contenu se détache d'elle. L'écart est sa marge
+	   et non celle du contenu, que `root.css` remet à zéro sur tout `.container` de `main` qui n'ouvre pas
+	   l'écran. Un écran qui s'ouvre par ses onglets n'en a pas (`--structure-onglets-ouvrent`, `component.css`) :
+	   leur rangée monte dans la tête et se pose sur le filet, et un écart dessinerait deux traits
+	   parallèles, le filet puis le pied des onglets. */
+	body[data-template~="structure"] > main .structure-template-main-title {
+		margin-bottom: calc(var(--space-md) * (1 - var(--structure-onglets-ouvrent, 0)));
+	}
+
+	/* Une tête collante est déjà positionnée, et son décalage ne doit pas changer. */
+	body[data-template~="structure"]:not([data-touch="no"]) > main .structure-template-main-title {
+		position: relative;
+	}
+
+	body[data-touch="no"][data-template~="structure"] > main .structure-template-main-title {
+		position: sticky;
+		width: var(--screen-width);
+		left: 0;
+		z-index: 100;
+	}
+
+	/* Structure nav */
+	body[data-touch="no"] #structure-nav-sections {
+		position: sticky;
+		left: 0;
+		width: var(--screen-width);
+	}
+
+	/* Chaque univers porte son propre retrait, que l'onglet de l'univers ouvert garde autour de son
+	   contenu : la rangée le reprend sur ses bords pour que le premier jeton reste aligné sur la feuille. */
+	#structure-nav-sections {
+		display: flex;
+		padding: var(--space-xxs) calc(var(--container-padding) - var(--space-sm));
+		height: var(--structureSections);
+		align-items: stretch;
+		background-color: var(--background-surface);
+		max-width: var(--screen-width);
+		overflow: auto;
+	}
+
+
+	.structure-nav-sections-2 {
+		grid-template-columns: max-content max-content;
+	}
+
+	.structure-nav-sections-3 {
+		grid-template-columns: auto auto auto;
+	}
+
+	.structure-nav-sections-4 {
+		grid-template-columns: auto auto auto auto;
+	}
+
+	/* L'anneau de l'univers ouvert déborde du jeton : l'écart le compte pour que le libellé garde le
+	   même air autour de chaque jeton, ouvert ou non. */
+	.structure-nav-section {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		column-gap: calc(var(--selection-ring) + var(--space-xs));
+		padding: var(--space-xxs) 0;
+		color: var(--text);
+	}
+
+	#structure-nav-sections > a {
+		padding-left: var(--space-sm);
+		padding-right: var(--space-sm);
+	}
+
+	/* Le « + » ferme la rangée, écarté des univers sans filet, avec l'air de leurs liens. */
+	#structure-nav-sections > .entry-create {
+		display: flex;
+		flex: none;
+		margin-left: var(--space-xs);
+		padding-inline: var(--space-sm);
+	}
+
+	.structure-nav-section svg {
+		font-size: 1.2rem;
+	}
+
+	.structure-nav-join {
+		grid-area: join;
+	}
+
+	.structure-nav-planning {
+		grid-area: planning;
+	}
+
+	.structure-nav-cultivation {
+		grid-area: cultivation;
+	}
+
+	.structure-nav-analyze-production {
+		grid-area: analyze;
+	}
+
+	.structure-section-production {
+		display: grid;
+		align-items: start;
+		grid-template:
+			"planning planning" auto
+			"cultivation analyze" auto
+			"cultivation ." 1fr / 1fr 1fr;
+	}
+
+	.structure-section-production:has(.structure-nav-join) {
+		grid-template:
+			"join join" auto
+			"planning planning" auto
+			"cultivation analyze" auto
+			"cultivation ." 1fr / 1fr 1fr;
+	}
+
+	.structure-nav-selling {
+		grid-area: selling;
+	}
+
+	.structure-nav-communication {
+		grid-area: communication;
+	}
+
+	.structure-nav-analyze-commercialisation {
+		grid-area: analyze;
+	}
+
+	/* La grille du téléphone se pose hors de toute media query, et 576 px l'élargit : une fenêtre de
+	   575,5 px, sous un zoom, tombe entre un max-width: 575px et un min-width: 576px, et n'aurait la grille
+	   d'aucun des deux. Même forme pour les réglages, plus bas. */
+	.structure-section-commercialisation {
+		display: grid;
+		align-items: start;
+		grid-template:
+			"selling communication" auto
+			"selling analyze" 1fr / auto auto;
+	}
+
+	.structure-section-commercialisation:has(.structure-nav-join) {
+		grid-template:
+			"join join" auto
+			"selling communication" auto
+			"selling analyze" 1fr / auto auto;
+	}
+
+	@media (min-width: 576px) {
+
+		.structure-section-commercialisation {
+			grid-template: "selling communication analyze" 1fr / auto auto auto;
+		}
+
+		.structure-section-commercialisation:has(.structure-nav-join) {
+			grid-template:
+				"join join join" auto
+				"selling communication analyze" 1fr / auto auto auto;
+		}
+
+	}
+
+	.structure-nav-proof {
+		grid-area: proof;
+	}
+
+	.structure-nav-bank {
+		grid-area: bank;
+	}
+
+	.structure-nav-cash {
+		grid-area: cash;
+	}
+
+	.structure-nav-accounting {
+		grid-area: accounting;
+	}
+
+	.structure-nav-preaccounting {
+		grid-area: preaccounting;
+	}
+
+	.structure-nav-invoicing {
+		grid-area: invoicing;
+	}
+
+	.structure-section-accounting {
+		display: grid;
+		align-items: start;
+		grid-template:
+			"invoicing accounting" auto
+			"proof accounting" auto
+			"bank accounting" auto
+			"cash accounting" auto
+			"preaccounting accounting" 1fr / 1fr 1fr;
+	}
+
+	.structure-nav-training {
+		grid-area: training;
+	}
+
+	.structure-section-accounting:has(.structure-nav-training) {
+		grid-template:
+			"training training" auto
+			"invoicing accounting" auto
+			"proof accounting" auto
+			"bank accounting" auto
+			"cash accounting" auto
+			"preaccounting accounting" 1fr / 1fr 1fr;
+	}
+
+	.structure-nav-structure {
+		grid-area: structure;
+	}
+
+	.structure-nav-feature {
+		grid-area: feature;
+	}
+
+	.structure-nav-data {
+		grid-area: data;
+	}
+
+	.structure-section-settings {
+		display: grid;
+		align-items: start;
+		grid-template:
+			"structure feature" auto
+			"data feature" auto / 1fr 1fr;
+	}
+
+	.structure-section-settings:has(.structure-nav-join) {
+		grid-template:
+			"join join" auto
+			"structure feature" auto
+			"data feature" auto / 1fr 1fr;
+	}
+
+	/* Les réglages gardent deux colonnes dans la feuille du téléphone jusqu'à 767 px : à 576 px, au texte de
+	   la feuille, un tiers de largeur coupe « Facturation électronique » sur deux lignes. */
+	@media (min-width: 768px) {
+
+		.structure-section-settings {
+			grid-template:
+				"structure feature data" auto / 1fr 1fr 1fr;
+		}
+
+		.structure-section-settings:has(.structure-nav-join) {
+			grid-template:
+				"join join join" auto
+				"structure feature data" auto / 1fr 1fr 1fr;
+		}
+
+	}
+
+	/* La colonne devient une rangée, qui ne défile pas en hauteur : le fondu de son pied n'y a plus
+	   d'objet, et son masque rognerait ce qui peint hors de la rangée (`util-scroll-fade`). */
+	#structure-nav {
+		display: flex;
+		align-items: center;
+		height: var(--nav-structure);
+		min-height: var(--nav-structure);
+		background-color: var(--background-surface);
+		mask-image: none;
+		animation: none;
+	}
+
+	[data-touch="no"] #structure-nav {
+		position: sticky;
+		left: 0;
+		width: var(--screen-width);
+	}
+
+	/* Une page sans fil d'Ariane (accueil, Notes) laisserait sous les univers une rangée vide de toute sa hauteur. Elle
+	   reste dans le flux, à hauteur nulle et non retirée, parce que le déroulant d'un univers s'y accroche en absolu ;
+	   la tête collée ne compte alors que les univers, comme celle d'un groupe. Le groupe garde sa rangée, qui porte ses
+	   rubriques. */
+	@media (min-width: 768px) and (min-height: 600px) {
+
+		body[data-template~="structure"]:not([data-template~="community"]) > header:has(> #structure-nav > #structure-breadcrumbs:empty) ~ main {
+			--mainSticky: var(--structureSections);
+		}
+
+		body[data-template~="structure"]:not([data-template~="community"]) #structure-nav:has(> #structure-breadcrumbs:empty) {
+			height: 0;
+			min-height: 0;
+			border-top: 0;
+			border-bottom: 0;
+		}
+
+	}
+
+	/* L'univers ouvert, dont le jeton se fonce et se cercle sur le blanc de la rangée
+	   (`--structure-jeton-ouvert`, règle du jeton ci-dessous). */
+	body[data-template~="structure-production"]:not([data-template*="structure-section-"]) #structure-nav-sections .structure-nav-section-production,
+	body[data-template~="structure-section-production"] #structure-nav-sections .structure-nav-section-production,
+	body[data-template~="structure-commercialisation"]:not([data-template*="structure-section-"]) #structure-nav-sections .structure-nav-section-commercialisation,
+	body[data-template~="structure-section-commercialisation"] #structure-nav-sections .structure-nav-section-commercialisation,
+	body[data-template~="structure-accounting"]:not([data-template*="structure-section-"]) #structure-nav-sections .structure-nav-section-accounting,
+	body[data-template~="structure-section-accounting"] #structure-nav-sections .structure-nav-section-accounting,
+	body[data-template~="structure-settings"]:not([data-template*="structure-section-"]) #structure-nav-sections .structure-nav-section-settings,
+	body[data-template~="structure-section-settings"] #structure-nav-sections .structure-nav-section-settings,
+	body[data-template~="structure-home"]:not([data-template*="structure-section-"]) #structure-nav-sections .structure-nav-section-home,
+	body[data-template~="forum-discussion"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-discussion,
+	body[data-template~="structure-section-forum-discussion"] #structure-nav-sections .forum-section-discussion,
+	body[data-template~="forum-map"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-map,
+	body[data-template~="structure-section-forum-map"] #structure-nav-sections .forum-section-map,
+	body[data-template~="forum-build"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-build,
+	body[data-template~="structure-section-forum-build"] #structure-nav-sections .forum-section-build,
+	body[data-template~="forum-moderation"]:not([data-template*="structure-section-"]) #structure-nav-sections .forum-section-moderation,
+	body[data-template~="structure-section-forum-moderation"] #structure-nav-sections .forum-section-moderation {
+		--structure-jeton-ouvert: 1;
+		color: var(--text);
+		font-family: var(--font-title);
+		font-weight: 600;
+	}
+
+	/* Le jeton d'un univers, dans la bande de la tablette et dans la barre du bas. Un seul jeu de valeurs
+	   pour les deux, que l'univers ouvert règle par `--structure-jeton-ouvert` (1, sinon 0) : foncé de
+	   `--selection-shade`, cerclé du blanc de la rangée et de la barre puis de sa couleur. Les deux listes qui le posent ne
+	   reconnaissent pas l'univers ouvert de la même façon, la barre du bas suivant aussi son panneau.
+	   `:where()` laisse la barre du bas plafonner la taille du jeton dans sa propre règle. */
+	:where(#structure-nav-sections, .structure-bar) .structure-nav-section-icon {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 50%;
+		background-color: color-mix(in srgb, var(--structure-jeton), black calc(var(--selection-shade) * var(--structure-jeton-ouvert, 0)));
+		box-shadow: 0 0 0 calc(var(--selection-ring) / 2 * var(--structure-jeton-ouvert, 0)) var(--background-surface), 0 0 0 calc(var(--selection-ring) * var(--structure-jeton-ouvert, 0)) var(--structure-jeton);
+		color: var(--primary-ink);
+	}
+
+	/* Dans le déroulant de la tablette et la feuille du téléphone, le nom de l'univers et son + coiffent
+	   les onglets : chaque groupe porte une grille d'aires nommées, et la ligne implicite ouverte avant
+	   la première (`grid-row-end: 1`) lui évite d'en réécrire chacune. */
+	.structure-tabs .structure-tabs-universe {
+		grid-row: span 1 / 1;
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: var(--space-xs);
+		min-height: var(--structure-tab-close);
+		margin: 0 var(--structure-tab-close) 0 var(--space-sm);
+		color: var(--domain);
+		font-family: var(--font-title);
+		font-size: 1.4rem;
+		font-weight: 500;
+		line-height: 1.1;
+	}
+
+	.structure-nav-title .structure-logo-view {
+		width: 1.75rem !important;
+		height: 1.75rem !important;
+		min-width: 1.75rem !important;
+		font-size: 1rem !important;
+	}
+
+	.structure-nav-title-type {
+
+		align-self: center;
+		margin-left: 0.5rem;
+		margin-right: auto;
+
+		@media not all and (min-width: 576px) {
+
+			& {
+				display: none;
+			}
+
+		}
+
+	}
+
+	/* Dans la barre, le geste « Choisir ma ferme » de la communauté (`forum\ProfileUi::getNavStructure()`) se
+	   centre sur la hauteur de la barre. Au téléphone, la barre ne garde que lui de la rangée de marque, à droite
+	   du nom : « Communauté » garde sa largeur, et le geste prend la place qui reste jusqu'aux gestes. */
+	.structure-nav-wrapper > .structure-nav-title-farm {
+		display: flex;
+		align-items: center;
+	}
+
+	/* À toutes les largeurs de la barre, « Communauté » garde sa largeur à côté du geste. */
+	.structure-nav-wrapper:has(> .structure-nav-title-farm) > .structure-nav-title {
+		flex: none;
+	}
+
+	@media not all and (min-width: 576px) {
+
+		.structure-nav-wrapper > .structure-nav-title-farm {
+			flex: 1 1 0;
+		}
+
+	}
+
+	/* Le déroulant de la tablette recouvre le fil d'un bord à l'autre, sans arrondi : il se lit comme le
+	   fil déplié. Il est blanc, comme la page qu'il recouvre, et ses entrées ont le retrait et la pastille
+	   du fil, l'entrée choisie de sa hauteur : le pixel ajouté au retrait est la bordure
+	   transparente que le fil pose en haut et en bas de ses liens (`.structure-breadcrumbs-link`).
+	   L'entrée choisie y est pleine, comme dans le fil et la colonne (`a.structure-subnav-item.selected`).
+	   Le panneau du téléphone est le même nœud : il remet ces jetons à sa valeur (bloc du téléphone,
+	   plus bas). */
+	body[data-template~="structure"] {
+		--structure-deroulant-libelle: var(--domain);
+		--structure-deroulant-croix: var(--background-body);
+		--structure-deroulant-entree: calc(var(--space-xs) + 1px) var(--space-sm);
+	}
+
+	/* Les entrées se décalent de leur propre retrait pour que leur libellé tombe sur le bord du
+	   container, comme l'icône du fil. */
+	.structure-tabs {
+		position: absolute;
+		left: 0;
+		width: 100%;
+		padding: var(--space-xs) calc(var(--container-padding) - var(--space-sm)) var(--space-md);
+		gap: 0 0.5rem;
+		background-color: var(--background-surface);
+		box-shadow: var(--shadow-v2);
+		z-index: 3;
+	}
+
+	body[data-touch="yes"] .structure-tabs {
+		top: var(--structureSections);
+	}
+
+	body[data-touch="no"] .structure-tabs {
+		top: 0;
+	}
+
+	/* Les entrées des groupes du déroulant s'écrivent à l'encre de l'univers, comme son titre. À la
+	   tablette, l'entrée choisie, pleine de cette couleur, rend à son libellé l'encre du plein ; la feuille
+	   du téléphone garde l'encre de son bloc (bloc du téléphone, plus bas). */
+	#structure-nav .structure-tabs .structure-tab-wrapper > .structure-tab .structure-tab-label {
+		color: var(--structure-deroulant-libelle);
+	}
+
+	@media (min-width: 768px) and (min-height: 600px) {
+
+		#structure-nav .structure-tabs .structure-tab-wrapper:not(:has(.structure-subnav-item.selected)) > a.structure-tab.selected .structure-tab-label {
+			color: inherit;
+		}
+
+	}
+
+	.structure-tab-wrapper {
+		border-radius: var(--radius);
+	}
+
+	.structure-tab {
+		display: flex;
+		column-gap: 0.5rem;
+		align-items: center;
+		border-radius: var(--radius);
+		padding: 1rem 0.75rem;
+	}
+
+	@media (min-width: 450px) {
+
+		.structure-tab {
+			font-size: 1.1rem;
+		}
+
+	}
+
+	.structure-tab .structure-tab-icon {
+		width: 1.5rem;
+	}
+
+	/* Le côté de la croix, que le titre de l'univers laisse libre à sa droite. La croix occupe la
+	   rangée du titre, à sa hauteur : son disque se centre sur celui du +, de la même taille, et ne
+	   descend pas sur la première entrée. Sa boîte déborde sur le remplissage du déroulant, d'autant
+	   que la marge autour du disque, pour que celui-ci s'arrête sur le bord droit des entrées. */
+	.structure-tabs {
+		--structure-tab-close: 3.5rem;
+	}
+
+	.structure-tab-close {
+		position: absolute;
+		top: 0.5rem;
+		right: 0;
+		width: var(--structure-tab-close);
+		height: var(--structure-tab-close);
+		font-size: 1.25rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.structure-tab-close span {
+		width: calc(100% - 1rem);
+		height: calc(100% - 1rem);
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--structure-deroulant-croix);
+		color: var(--domain);
+	}
+
+	div.structure-subnav-wrapper {
+		display: grid;
+		grid-template-columns: 1fr;
+		row-gap: 0.1rem;
+	}
+
+	a.structure-subnav-item {
+		padding: var(--structure-deroulant-entree);
+		border-radius: var(--radius);
+	}
+
+	@media not all and (min-width: 360px) {
+
+		.structure-subnav-prefix {
+			display: none;
+		}
+
+	}
+	.structure-nav-year {
+		font-size: 1.1rem;
+		padding: 0.25rem 0.75rem;
+		margin-bottom: .5rem;
+	}
+
+	#structure-breadcrumbs {
+		width: 100%;
+		height: 100%;
+		display: grid;
+		align-items: center;
+		grid-template-columns: max-content 1fr;
+		padding-left: var(--container-padding);
+		padding-right: var(--container-padding);
+		color: var(--text);
+		letter-spacing: -0.1px;
+		position: relative;
+	}
+
+	.structure-breadcrumbs-link {
+		color: inherit;
+		border-top: 1px solid transparent;
+		border-bottom: 1px solid transparent;
+		padding-top: var(--space-xs);
+		padding-bottom: var(--space-xs);
+	}
+
+	a.structure-breadcrumbs-link:hover {
+		text-decoration: none;
+	}
+
+	/* Une entrée de la rangée a le remplissage de la pastille du choix, et la rangée n'a pas d'écart :
+	   deux libellés restent à la même distance, que l'un des deux soit choisi ou non. Le survol est celui
+	   du menu (`a.structure-subnav-item:hover`), un fond de la forme de la pastille. Le lien de la section,
+	   à côté de son icône, nomme l'écran ouvert sans choisir parmi d'autres : il n'en prend aucun. */
+	.structure-breadcrumbs-categories > .structure-breadcrumbs-link {
+		padding-left: var(--space-sm);
+		padding-right: var(--space-sm);
+		border-radius: var(--radius);
+	}
+
+	.structure-breadcrumbs-categories > a.structure-breadcrumbs-link:not(.selected):hover {
+		background-color: color-mix(in srgb, var(--domain) 8%, transparent);
+	}
+
+	.structure-breadcrumbs-section-link {
+		margin-left: var(--space-xxs);
+	}
+
+	/* L'entrée choisie est pleine, comme dans la colonne et le déroulant. */
+	.structure-breadcrumbs-link.selected {
+		background-color: color-mix(in srgb, var(--domain-light), black var(--selection-shade));
+		color: var(--primary-ink);
+		--surface-focus-ink: currentColor;
+	}
+
+	/* Un plein recule l'anneau de 2 px, pour qu'il se détache de la page (component.css). */
+	.structure-breadcrumbs-categories > .structure-breadcrumbs-link.selected {
+		--focus-offset: -5px;
+	}
+
+	#structure-breadcrumbs-section {
+		background-color: var(--background-surface);
+		color: var(--domain);
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		display: flex;
+		align-items: center;
+		padding-left: max(1rem, var(--container-padding));
+		z-index: 2;
+	}
+
+	.structure-breadcrumbs-categories {
+		display: flex;
+		padding-left: 4rem;
+		overflow-x: auto;
+		white-space: nowrap;
+		position: absolute;
+		left: 0;
+		right: var(--container-padding);
+		z-index: 1;
+	}
+
+	.structure-breadcrumbs-categories {
+		-ms-overflow-style: none;  /* Internet Explorer 10+ */
+		scrollbar-width: none;  /* Firefox, Safari 18.2+, Chromium 121+ */
+	}
+	.structure-breadcrumbs-categories::-webkit-scrollbar {
+		display: none;  /* Older Safari and Chromium */
+	}
+
+	/* Un groupe n'a pas d'univers à ouvrir : à la tablette, ses rubriques prennent la place de la rangée
+	   des univers, toujours en vue, sur sa hauteur. Elles y passent de la colonne à la rangée qui se
+	   replie (`tabs-h-fold`), rendue à côté de la colonne pour cette seule taille. */
+	@media (min-width: 768px) and (min-height: 600px) {
+
+		body[data-template~="community"] #structure-nav .structure-tabs {
+			display: none;
+		}
+
+		/* L'enveloppe et la rangée qu'elle contient, celle que `Lime.TabFold` mesure (`.tabs-item`), prennent
+		   toute la largeur du menu, repliées comme dépliées (`flex: 1 1 0`) : la rangée se déplie quand ses
+		   rubriques tiennent dans sa largeur, et une rangée à la largeur de son contenu, réduite au menu une
+		   fois repliée, ne s'élargirait plus quand la fenêtre grandit. `min-width: 0` permet à l'une et à
+		   l'autre de descendre sous la largeur des rubriques, sans quoi la rangée déborderait au lieu de se
+		   replier. Un groupe n'a pas d'univers : sa couleur est `--domain`, celle que porte le rail, et
+		   l'onglet choisi la prend. */
+		body[data-template~="community"] #structure-nav .structure-tabs-fold {
+			--tab-active-color: var(--domain);
+			display: flex;
+			flex: 1 1 0;
+			min-width: 0;
+			align-items: flex-end;
+			height: var(--structureSections);
+			padding: 0 var(--container-padding);
+		}
+
+		/* Le cadriciel pose une marge sous la rangée au-dessus de 992 px (`:not(div.tabs-v) div.tabs-item`),
+		   qui la décollerait du bas de sa ligne. */
+		body[data-template~="community"] #structure-nav .structure-tabs-fold > .tabs-item {
+			flex: 1 1 0;
+			min-width: 0;
+			margin-bottom: 0;
+		}
+
+		/* Ce qui colle en haut d'un groupe est donc cette seule rangée, sans le fil qu'une ferme ajoute
+		   dessous et que `root.css` compte dans `--mainSticky`. Le gabarit du réseau, qui sert aussi le groupe
+		   de formation, porte lui aussi `community`, mais en base-layout, qui pose `--mainSticky` sur `> main`
+		   (`reboot.css`) ; `structure` l'écarte, puisque cette feuille reste chargée après une navigation ajax
+		   d'un groupe vers une page de ce gabarit. */
+		body[data-template~="structure"][data-template~="community"] {
+			--mainSticky: var(--structureSections);
+		}
+
+	}
+
+}
+
+/* Le contenu de l'écran garde l'univers de l'écran. Au-dessus du téléphone, `body` prend celui de
+   l'univers survolé dans la navigation : les boutons et la saison changeraient de couleur sous la
+   souris. */
+body[data-template~="structure"] > main {
+	--domain: var(--primary);
+	--domain-light: var(--primary);
+}
+
+body[data-template~="structure"][data-template~="structure-production"] > main {
+	--domain: var(--production);
+	--domain-light: var(--production-light);
+}
+
+body[data-template~="structure"][data-template~="structure-commercialisation"] > main {
+	--domain: var(--commercialisation);
+	--domain-light: var(--commercialisation-light);
+}
+
+body[data-template~="structure"][data-template~="structure-accounting"] > main {
+	--domain: var(--accounting);
+	--domain-light: var(--accounting-light);
+}
+
+body[data-template~="structure"][data-template~="structure-settings"] > main {
+	--domain: var(--settings);
+	--domain-light: var(--settings-light);
+}
+
+/* Onglets pour les saisons */
+.structure-tabs-season .structure-tabs-season-page {
+	display: flex;
+	align-items: center;
+	height: 3rem;
+	font-weight: bold;
+}
+
+.structure-tabs-season .structure-tabs-season-page:before {
+	content: ">";
+	font-size: 0.9rem;
+	margin: 0 0.75rem;
+}
+
+.structure-tabs-season .structure-tabs-season-action {
+	flex: 1 0 auto;
+	text-align: right;
+}
+
+
+body[data-template~="structure-production"]:not([data-template*="structure-section-"]) .structure-nav-section-production,
+body[data-template~="structure-section-production"] .structure-nav-section-production,
+body[data-template~="structure-commercialisation"]:not([data-template*="structure-section-"]) .structure-nav-section-commercialisation,
+body[data-template~="structure-section-commercialisation"] .structure-nav-section-commercialisation,
+body[data-template~="structure-accounting"]:not([data-template*="structure-section-"]) .structure-nav-section-accounting,
+body[data-template~="structure-section-accounting"] .structure-nav-section-accounting {
+	border-color: white;
+}
+
+body[data-template~="structure-production"]:not([data-template*="structure-section-"]) .structure-nav-section-production,
+body[data-template~="structure-section-production"] .structure-nav-section-production {
+	position: relative;
+	z-index: 1;
+}
+
+
+body[data-template~="structure-commercialisation"]:not([data-template*="structure-section-"]) .structure-nav-section-commercialisation,
+body[data-template~="structure-section-commercialisation"] .structure-nav-section-commercialisation {
+	position: relative;
+	z-index: 1;
+}
+
+body[data-template~="structure-accounting"]:not([data-template*="structure-section-"]) .structure-nav-section-accounting,
+body[data-template~="structure-section-accounting"] .structure-nav-section-accounting {
+	position: relative;
+	z-index: 1;
+}
+
+body[data-template~="structure-settings"]:not([data-template*="structure-section-"]) .structure-nav-section-settings,
+body[data-template~="structure-section-settings"] .structure-nav-section-settings {
+	position: relative;
+	z-index: 1;
+}
+
+/* Un groupe n'a pas d'univers : la rangée vide ne reste que pour la clé que `updateHeader` y lit
+   (`CommunityTemplate::getStructureSections()`), et ne prend de place à aucune largeur. */
+body[data-template~="community"] #structure-nav-sections.structure-nav-sections-0 {
+	display: none;
+}
+
+body:not([data-template~="structure-home"]):not([data-template~="structure-section-home"]) .structure-tabs.structure-section-home,
+body[data-template*="structure-section-"]:not([data-template~="structure-section-home"]) .structure-tabs.structure-section-home {
+	display: none;
+}
+
+body:not([data-template~="structure-production"]):not([data-template~="structure-section-production"]) .structure-tabs.structure-section-production,
+body[data-template*="structure-section-"]:not([data-template~="structure-section-production"]) .structure-tabs.structure-section-production {
+	display: none;
+}
+
+body:not([data-template~="structure-commercialisation"]):not([data-template~="structure-section-commercialisation"]) .structure-tabs.structure-section-commercialisation,
+body[data-template*="structure-section-"]:not([data-template~="structure-section-commercialisation"]) .structure-tabs.structure-section-commercialisation {
+	display: none;
+}
+
+body:not([data-template~="structure-accounting"]):not([data-template~="structure-section-accounting"]) .structure-tabs.structure-section-accounting,
+body[data-template*="structure-section-"]:not([data-template~="structure-section-accounting"]) .structure-tabs.structure-section-accounting {
+	display: none;
+}
+
+body:not([data-template~="structure-settings"]):not([data-template~="structure-section-settings"]) .structure-tabs.structure-section-settings,
+body[data-template*="structure-section-"]:not([data-template~="structure-section-settings"]) .structure-tabs.structure-section-settings {
+	display: none;
+}
+
+@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+	body:not([data-template~="structure-section-home"]) .structure-tabs.structure-section-home {
+		display: none;
+	}
+
+	body:not([data-template~="structure-section-production"]) .structure-tabs.structure-section-production {
+		display: none;
+	}
+
+	body:not([data-template~="structure-section-commercialisation"]) .structure-tabs.structure-section-commercialisation {
+		display: none;
+	}
+
+	body:not([data-template~="structure-section-accounting"]) .structure-tabs.structure-section-accounting {
+		display: none;
+	}
+
+	body:not([data-template~="structure-section-settings"]) .structure-tabs.structure-section-settings {
+		display: none;
+	}
+
+	/* À la tablette, sous la barre de la structure, la rangée et le fil sont blancs d'un bord à l'autre : le
+	   fil et le déroulant s'y découpent par des filets gris, le déroulant ouvert gardant son ombre. */
+	@media (min-width: 768px) and (min-height: 600px) {
+
+		body[data-template~="structure"] #structure-nav {
+			border-top: 1px solid var(--border);
+			border-bottom: 1px solid var(--border);
+		}
+
+		body[data-template~="structure"] #structure-nav .structure-tabs {
+			border-bottom: 1px solid var(--border);
+		}
+
+	}
+
+}
+
+/* Le téléphone et l'écran bas prennent le complément exact de la tablette, `(min-width: 768px) and
+   (min-height: 600px)`. Écrite `(max-width: 767px), (max-height: 599px)`, la condition laisserait une
+   fenêtre de 767,5 px, sous un zoom, hors des deux gabarits, sans barre ni fil d'Ariane. */
+@media not all and (min-width: 768px) and (min-height: 600px) {
+
+	body[data-template~="structure-phone"] {
+		/* La barre se mesure au doigt et non au texte : elle ne grandit plus avec la racine passé 57 px,
+		   et ses jetons et libellés, eux en rem, s'y serrent. Elle ajoute à ce plafond l'air qu'elle
+		   laisse au-dessus et au-dessous de ses entrées, et l'anneau que l'écart entre jeton et libellé
+		   garde hors du texte. */
+		--structure-bar-inset: var(--space-xxs);
+		--structure-bar: calc(min(4.75rem, 57px) + var(--selection-ring) + 2 * var(--structure-bar-inset));
+		--nav-structure: var(--structure-bar);
+		--mainSticky: var(--nav-main);
+	}
+
+	/* La barre du haut reste en vue, comme celle du bas : `--mainSticky` la compte. */
+	body[data-template~="structure-phone"] > nav {
+		position: sticky;
+		top: var(--sandbox-band);
+		z-index: 500;
+		height: var(--nav-main);
+	}
+
+	/* La place de la barre du bas, que le contenu laisse sous lui, l'écarte aussi du filet du pied : le pied
+	   n'en rajoute pas au-dessus. Il la reprend en dessous, sans quoi la barre, fixe, cache ses derniers
+	   liens en fin de défilement. */
+	body[data-template~="structure-phone"] > main {
+		padding-bottom: calc(var(--nav-structure) + var(--space-md));
+	}
+
+	body[data-template~="structure-phone"] > footer {
+		padding-top: 0;
+		padding-bottom: var(--nav-structure);
+	}
+
+	/* Ce qui se fixe en bas de l'écran se pose au-dessus de la barre : la barre d'un lot
+	   (`batch.css`) et celle d'un panier (`util-basket-bar`) passaient dessous et disparaissaient, le
+	   bloc collé et les messages passaient dessus et la cachaient. Une barre fixée au bas de la fenêtre
+	   (`util-basket-bar-fixed`) ajoute la barre du bas, que le gabarit lui donne par
+	   `--util-basket-bar-nav`, au plancher que l'écran lui pose (component.css). */
+	body[data-template~="structure-phone"] {
+		--util-basket-bar-nav: var(--nav-structure);
+	}
+
+	/* `:where()` garde la règle au poids de `.batch-group-wrapper` : la sélection ouverte, plus bas,
+	   l'emporte alors par son poids, et non par sa seule place après elle. */
+	body[data-template~="structure-phone"] :is(.batch-group-wrapper, .util-basket-bar:where(:not(.util-basket-bar-fixed))) {
+		bottom: var(--nav-structure);
+	}
+
+	/* La barre d'une seule ligne cochée, posée en bas de l'écran hors de sa case (`batch-one-dock`, batch.css), se pose
+	   au-dessus de la barre du bas, qui reste en vue : une seule ligne cochée ne pose pas `batch-open`. */
+	body[data-template~="structure-phone"] .batch-one-dock:not(.batch-checkbox > *) {
+		bottom: var(--nav-structure);
+	}
+
+	/* Une sélection en cours prend le bas de l'écran : la barre et sa feuille lui cèdent la place, et
+	   reviennent quand elle se vide ou se ferme. `batch-open` est posé par `Batch` (batch.js) plutôt que
+	   lu par un `:has()` sur le body, que Firefox réévaluerait sur tout le document à chaque mutation. */
+	body[data-template~="structure-phone"].batch-open .batch-group-wrapper {
+		bottom: 0;
+	}
+
+	body[data-template~="structure-phone"].batch-open .structure-bar,
+	body[data-template~="structure-phone"].batch-open > header {
+		display: none;
+	}
+
+	body[data-template~="structure-phone"] :is(.util-block-sticked, .util-toast-stack) {
+		bottom: calc(var(--nav-structure) + var(--space-md));
+	}
+
+	body[data-template~="structure-phone"] .structure-bar {
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		z-index: 100;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		grid-template-rows: 100%;
+		align-items: stretch;
+		row-gap: 0;
+		height: var(--structure-bar);
+		/* L'anneau du jeton de l'univers ouvert déborde du jeton de son épaisseur : la barre la garde
+		   au-dessus de ses jetons, calés en haut, plus une demi-épaisseur pour que l'anneau ne touche
+		   jamais son bord, même quand le plafond de sa hauteur serre les jetons. */
+		padding: calc(var(--selection-ring) * 1.5 + var(--structure-bar-inset)) 0 var(--structure-bar-inset);
+		color: var(--text);
+	}
+
+	/* Le filet sépare la barre du contenu qui défile sous elle ; feuille ouverte, c'est la feuille qui la borde. */
+	body[data-template~="structure-phone"]:not([data-panel="open"]) .structure-bar {
+		border-top: 1px solid var(--border);
+	}
+
+	/* La barre du bas porte les univers et le panneau leurs entrées : les onglets et le fil d'Ariane
+	   de l'en-tête, rendus pour les autres largeurs, se retirent. */
+	body[data-template~="structure-phone"] > header #structure-nav-sections,
+	body[data-template~="structure-phone"] #structure-breadcrumbs {
+		display: none;
+	}
+
+	body[data-template~="structure-phone"] .structure-bar .structure-nav-section-home {
+		--domain: var(--primary);
+		--domain-light: var(--primary);
+	}
+
+	body[data-template~="structure-phone"] .structure-bar .structure-nav-section {
+		grid-row: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-start;
+		/* L'anneau du jeton ouvert se dessine hors du jeton (`box-shadow`) : l'écart le compte, sans quoi
+		   il touche le libellé. */
+		row-gap: calc(var(--selection-ring) + var(--space-xxs));
+		min-width: 0;
+		width: auto;
+		height: auto;
+		padding: 0;
+		background-color: transparent;
+		color: var(--text);
+		font-size: 0.9rem;
+		line-height: 1.2;
+		text-decoration: none;
+	}
+
+	body[data-template~="structure-phone"] .structure-bar .structure-nav-section .structure-nav-section-icon {
+		/* Le jeton suit le plafond de la barre (`--structure-bar`). */
+		width: min(2.5rem, 30px);
+		height: min(2.5rem, 30px);
+		font-size: 1.3rem;
+	}
+
+	body[data-template~="structure-phone"] .structure-bar .structure-nav-section-label {
+		max-width: 100%;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	/* La case du « + » (`EntryUi::getCreateBar()`) s'écarte des univers sans filet. */
+	body[data-template~="structure-phone"] .structure-bar .structure-nav-section-entry {
+		margin-left: var(--space-sm);
+		cursor: pointer;
+	}
+
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-home"] .structure-bar .structure-nav-section-home,
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-production"] .structure-bar .structure-nav-section-production,
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-commercialisation"] .structure-bar .structure-nav-section-commercialisation,
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-accounting"] .structure-bar .structure-nav-section-accounting,
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-settings"] .structure-bar .structure-nav-section-settings,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-home"] .structure-bar .structure-nav-section-home,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-production"] .structure-bar .structure-nav-section-production,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-commercialisation"] .structure-bar .structure-nav-section-commercialisation,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-accounting"] .structure-bar .structure-nav-section-accounting,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-settings"] .structure-bar .structure-nav-section-settings,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-community"] .structure-bar .structure-nav-section-community,
+	body[data-template~="structure-phone"][data-template~="structure"][data-template~="community"]:not([data-panel="open"]) .structure-bar .structure-nav-section.selected {
+		font-family: var(--font-title);
+		font-weight: 600;
+	}
+
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-home"] .structure-bar .structure-nav-section-home .structure-nav-section-icon,
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-production"] .structure-bar .structure-nav-section-production .structure-nav-section-icon,
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-commercialisation"] .structure-bar .structure-nav-section-commercialisation .structure-nav-section-icon,
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-accounting"] .structure-bar .structure-nav-section-accounting .structure-nav-section-icon,
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-settings"] .structure-bar .structure-nav-section-settings .structure-nav-section-icon,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-home"] .structure-bar .structure-nav-section-home .structure-nav-section-icon,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-production"] .structure-bar .structure-nav-section-production .structure-nav-section-icon,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-commercialisation"] .structure-bar .structure-nav-section-commercialisation .structure-nav-section-icon,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-accounting"] .structure-bar .structure-nav-section-accounting .structure-nav-section-icon,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-settings"] .structure-bar .structure-nav-section-settings .structure-nav-section-icon,
+	body[data-template~="structure-phone"][data-panel="open"][data-template~="structure-section-community"] .structure-bar .structure-nav-section-community .structure-nav-section-icon,
+	body[data-template~="structure-phone"][data-template~="structure"][data-template~="community"]:not([data-panel="open"]) .structure-bar .structure-nav-section.selected .structure-nav-section-icon {
+		--structure-jeton-ouvert: 1;
+	}
+
+	body[data-template~="structure-phone"] > header {
+		position: fixed;
+		top: auto;
+		bottom: var(--structure-bar);
+		left: 0;
+		right: 0;
+		/* ⚠️ Au-dessus du `z-index` de `#root-nav`, plus haut dans cette feuille : un élément de grille
+		   à `z-index` non `auto` crée un contexte d'empilement même en `position: static`, donc le
+		   `<nav>` remis en flux peindrait par-dessus le panneau. */
+		z-index: 510;
+		width: auto;
+		display: block;
+	}
+
+	/* Au téléphone, l'en-tête ne porte que le panneau : feuille fermée, il ne montre rien, et les entrées d'un
+	   univers ne s'atteignent que par la feuille, que son jeton de la barre ouvre. */
+	body[data-template~="structure-phone"]:not([data-panel="open"]) > header {
+		display: none;
+	}
+
+	body[data-template~="structure-phone"] .structure-panel-scrim {
+		display: none;
+		position: fixed;
+		top: calc(var(--nav-main) + var(--sandbox-band));
+		bottom: var(--structure-bar);
+		left: 0;
+		right: 0;
+	}
+
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel-scrim {
+		display: block;
+	}
+
+	/* ⚠️ Le voile est positionné et le panneau non : sans contexte propre, un élément positionné peint
+	   par-dessus ses frères en flux, et le voile masquerait la navigation qu'il accompagne. */
+	body[data-template~="structure-phone"] #structure-nav.structure-panel {
+		position: relative;
+		z-index: 1;
+		left: auto;
+		align-items: stretch;
+		width: auto;
+		height: auto;
+		min-height: 0;
+		max-height: calc(100dvh - var(--nav-main) - var(--structure-bar));
+		overflow: hidden auto;
+		border-right: none;
+		border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+	}
+
+	body[data-template~="structure-phone"] .structure-panel .structure-tab-close {
+		display: none;
+	}
+
+	/* La croix de la feuille est celle des feuilles du bas (util-sheet-close) : le titre n'a plus à garder
+	   la place à droite de celle du déroulant. Son texte part sur la verticale des icônes des groupes. */
+	body[data-template~="structure-phone"] .structure-panel .structure-tabs .structure-tabs-universe {
+		min-height: 0;
+		margin: var(--space-xxs) 0 var(--space-xs) var(--space-md);
+		color: var(--text);
+		font-size: 1.25rem;
+		font-weight: 700;
+	}
+
+	/* ⚠️ Chaque groupe porte une grille d'aires nommées et une position absolue, dessinées pour le
+	   panneau déroulant d'hier : le `position: static` remet le groupe dans le flux du panneau. */
+	body[data-template~="structure-phone"] .structure-panel .structure-tabs {
+		position: static;
+		flex: none;
+		min-height: 0;
+		padding: var(--space-xs);
+		box-shadow: none;
+	}
+
+	body[data-template~="structure-phone"] .structure-bar,
+	body[data-template~="structure-phone"] .structure-panel .structure-tabs {
+		background-color: var(--background-surface);
+	}
+
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tabs {
+		column-gap: var(--space-md);
+		row-gap: var(--space-sm);
+		padding: var(--space-sm);
+	}
+
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel div.structure-subnav-wrapper {
+		row-gap: var(--space-xxs);
+		margin-top: var(--space-xxs);
+	}
+
+	/* Chaque groupe sous son nom en gras et son icône à la couleur du secteur, des rangs au doigt dont la
+	   pastille déborde du texte des deux côtés. Un nom de groupe qui est un lien porte la même pastille
+	   que les rangs, et celui qui n'en est pas un prend le même retrait pour que les icônes des groupes
+	   restent sur une verticale. */
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tab {
+		padding: var(--space-sm) var(--space-md);
+		border-radius: var(--radius-lg);
+	}
+
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tab-label {
+		font-size: 1.1rem;
+		font-weight: 700;
+	}
+
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tab-icon {
+		color: var(--domain);
+	}
+
+	/* Le fond d'un groupe choisi est à la couleur du secteur : son icône prend l'encre du libellé. */
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tab-wrapper:not(:has(.structure-subnav-item.selected)) > .structure-tab.selected .structure-tab-icon {
+		color: inherit;
+	}
+
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel a.structure-subnav-item {
+		display: flex;
+		align-items: center;
+		padding: var(--space-sm) var(--space-md);
+		border-radius: var(--radius-lg);
+		font-size: 1.1rem;
+		font-weight: 500;
+		line-height: 1.2;
+	}
+
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel a.structure-subnav-item.selected {
+		background-color: var(--secondary-selected);
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tabs-close {
+		display: flex;
+	}
+
+	/* La croix d'une feuille du bas, à la taille commune (component.css, util-sheet-close), et non à celle du titre. */
+	body[data-template~="structure-phone"] .structure-panel .structure-tabs-close > .util-sheet-close {
+		font-size: var(--sheet-close-size);
+	}
+
+	/* Le + d'un univers reste au bout du titre, contre la croix. */
+	body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tabs-universe > .structure-tabs-create {
+		margin-left: auto;
+	}
+
+	/* Sous 576 px, deux colonnes à la mesure de leur contenu : celle de gauche prend son plus long libellé,
+	   celle de droite le reste. L'écart part serré, parce qu'à 360 px chaque pixel de la colonne de droite
+	   manque à « Variétés préférées », puis reçoit tout ce que la feuille gagne au-dessus du bas de son
+	   palier (450 px ici, 360 px plus bas, où les libellés raccourcissent) : la colonne de droite garde la
+	   largeur où elle tient déjà, et les deux colonnes s'écartent avant que du vide s'ouvre à droite.
+	   `100%` est la boîte de contenu de la grille, rentrée de son padding. Le plafond arrête l'écart au plus
+	   grand pas de l'échelle des espacements : les colonnes ne se touchent plus, et le reste va à droite.
+	   L'écart porte cette place, et non les pistes : avec deux pistes à la mesure, un rang qui couvre les
+	   deux colonnes verserait sa largeur dans la première, et la seconde se replierait. Au-dessus de
+	   576 px, les colonnes du produit ont la place, et une colonne à la mesure laisserait la moitié droite
+	   de la feuille vide. */
+	@media not all and (min-width: 576px) {
+
+		body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tabs {
+			column-gap: clamp(var(--space-sm), calc(var(--space-sm) + 100% - (450px - 2 * var(--space-sm))), var(--space-xxl));
+			grid-template-columns: max-content minmax(0, 1fr);
+		}
+
+	}
+
+	/* Les paliers gardent de la marge pour les libellés les plus longs, que la mesure à 399 et 449 px
+	   sur une structure de recette ne couvre pas tous ; sous 450 px, le libellé court remplace l'entier,
+	   et « Démarrer la comptabilité » et « Import automatique » gardent le leur jusqu'à 576 px. */
+	@media not all and (min-width: 450px) {
+
+		body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-tabs {
+			column-gap: clamp(var(--space-sm), calc(var(--space-sm) + 100% - (360px - 2 * var(--space-sm))), var(--space-xxl));
+		}
+
+		body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-subnav-long {
+			display: none;
+		}
+
+		body[data-template~="structure-phone"][data-panel="open"] .structure-panel .structure-subnav-short {
+			display: inline;
+		}
+
+	}
+
+	@media not all and (min-width: 576px) {
+
+		body[data-template~="structure-phone"][data-panel="open"] .structure-panel a.structure-subnav-item[data-sub-nav-menu="accounting"]:is([data-sub-nav="start"], [data-sub-nav="import"]) .structure-subnav-long {
+			display: none;
+		}
+
+		body[data-template~="structure-phone"][data-panel="open"] .structure-panel a.structure-subnav-item[data-sub-nav-menu="accounting"]:is([data-sub-nav="start"], [data-sub-nav="import"]) .structure-subnav-short {
+			display: inline;
+		}
+
+	}
+
+	/* Le panneau est blanc comme le déroulant de la tablette, mais ses entrées reprennent
+	   l'encre de leur bloc et leur retrait. */
+	body[data-template~="structure-phone"] {
+		--structure-deroulant-libelle: currentColor;
+		--structure-deroulant-entree: var(--space-sm) var(--space-xs) var(--space-sm) var(--space-md);
+	}
+
+	body[data-template~="structure-phone"] #structure-nav {
+		border-bottom: 1px solid var(--border-light);
+	}
+
+	/* Un réseau et une AMAP prennent la barre du haut, la barre du bas et les feuilles d'une ferme
+	   (`GroupTemplate::getNav()`) sans le mot `structure`, qui habille aussi la colonne et le contenu d'une
+	   ferme : ce que la ferme reçoit de ce mot hors de ce bloc se reprend ici pour leur barre et leurs
+	   feuilles, et pour elles seules, le contenu gardant ce qu'il a au bureau. Ils portent aussi la mise en
+	   page de base (`template-base.css`), que `html >` et `#root-nav` battent par la spécificité. */
+	html > body[data-template~="structure-phone"]:not([data-template~="structure"]) {
+		/* La hauteur de la barre d'une ferme, celle de `:root` (`root.css`), que `base-layout` remplace sur
+		   `<body>`. */
+		--nav-main: inherit;
+		--structure-deroulant-croix: var(--background-body);
+		display: block;
+	}
+
+	html > body[data-template~="structure-phone"]:not([data-template~="structure"]) > #root-nav {
+		position: sticky;
+		top: var(--sandbox-band);
+		z-index: var(--structure-nav-top-layer);
+		height: var(--nav-main);
+		border-bottom: 1px solid var(--primary);
+		background-color: var(--primary);
+		color: var(--primary-ink);
+		font-family: var(--font-text);
+		font-weight: normal;
+		/* L'interligne du corps d'une ferme (`reboot.css`), que `base` réduit sur `<body>`. */
+		line-height: 1.6;
+	}
+
+	/* La couleur du collectif, dans les nuances qu'un groupe tire de la sienne (plus haut, hors de ce
+	   bloc), pour la barre et les feuilles seules. */
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) > :is(#root-nav, header) {
+		--domain: color-mix(in srgb, var(--community), black var(--selection-shade));
+		--domain-light: var(--community);
+		--secondary: var(--domain);
+		--secondary-light: var(--domain-light);
+	}
+
+	@supports (color: color-mix(in srgb, white, black)) {
+
+		body[data-template~="structure-phone"]:not([data-template~="structure"]) > :is(#root-nav, header) {
+			--secondary-neutral: color-mix(in srgb, var(--community) 26%, white);
+			--secondary-hover: color-mix(in srgb, var(--secondary-neutral) 45%, white);
+			--secondary-selected: color-mix(in srgb, var(--secondary-neutral) 70%, white);
+		}
+
+	}
+
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) > header {
+		font-family: var(--font-text);
+	}
+
+	/* `header:not(:empty)` de la mise en page de base écarte l'en-tête et lui donne une hauteur : la feuille
+	   ouverte n'en garde rien. Fermée, la règle plus haut la cache. */
+	html > body[data-template~="structure-phone"]:not([data-template~="structure"])[data-panel="open"] > header:not(:empty) {
+		display: block;
+		min-height: 0;
+		margin: 0;
+	}
+
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) .structure-nav-title > a:not(.btn) {
+		color: inherit;
+	}
+
+	/* Le nom d'un collectif tient sur une ligne, que la barre partage avec la cloche et le compte, et
+	   se rogne. Chaque élément de la rangée qui le contient descend sous sa largeur de contenu : un seul
+	   resté en `min-width: auto` prend la longueur entière du nom, qui sort alors de l'écran au lieu de
+	   se rogner. */
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) :is(.structure-nav-title, .structure-nav-identity) {
+		min-width: 0;
+	}
+
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) .structure-nav-identity > :last-child {
+		display: flex;
+		align-items: baseline;
+		min-width: 0;
+	}
+
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) .structure-nav-name {
+		display: block;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-size: 1rem;
+	}
+
+	/* La barre du site et le bandeau du collectif laissent la place aux deux barres. La barre claire de
+	   portée reste (`GroupTemplate::getBand()`) : elle porte le choix de la promotion ou du sous-groupe et
+	   le rôle borné à l'un d'eux, qu'aucune des deux barres ne reprend. */
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) :is(.root-nav-wrapper, .community-header:not(:has(.community-header-scope)), .community-header > :not(.community-header-scope)) {
+		display: none;
+	}
+
+	/* Le bandeau ne garde que son aplat, sous la barre de portée : sous une photo partie avec lui, cette barre
+	   est transparente et son titre blanc (`template-community.css`), et c'est cet aplat qui la porte. */
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) .community-header {
+		padding: 0;
+		margin-bottom: 0;
+	}
+
+	/* Le jeton ouvert, celui de l'écran ou celui que le toucher a ouvert, se marque par `selected`
+	   (`Structure.setSection()`), et seule sa feuille paraît. */
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) .structure-bar .structure-nav-section.selected {
+		--structure-jeton-ouvert: 1;
+		font-family: var(--font-title);
+		font-weight: 600;
+	}
+
+	body[data-template~="structure-phone"]:not([data-template~="structure"])[data-panel="open"] #structure-nav .structure-tabs:not(.selected) {
+		display: none;
+	}
+
+}
+
+/* Au bureau, un réseau et une AMAP gardent la barre du site et leur bandeau : la barre du haut et les
+   feuilles du téléphone, rendues à toutes les largeurs, ne paraissent pas. */
+@media (min-width: 768px) and (min-height: 600px) {
+
+	html > body[data-template~="structure-phone"]:not([data-template~="structure"]) > header,
+	body[data-template~="structure-phone"]:not([data-template~="structure"]) > #root-nav .structure-nav-wrapper {
+		display: none;
+	}
+
+}
+
+/* La barre du téléphone et son panneau sont rendus à toutes les largeurs avec les onglets
+   (`StructureTemplate::getNav()`) : seule la largeur choisit, et ces nœuds ne paraissent qu'en
+   dessous de 768 px de large ou de 600 de haut. */
+.structure-bar,
+.structure-panel-scrim {
+	display: none;
+}
+
+/* Le titre de l'univers est rendu en tête de chaque groupe d'onglets, et seuls le déroulant de la
+   tablette et la feuille du téléphone le montrent : la colonne n'en garde que le +. */
+.structure-tabs-universe {
+	display: none;
+}
+
+/* Le libellé court et la croix du titre ne servent que la feuille du téléphone, qui les montre. */
+.structure-subnav-short,
+.structure-tabs-close {
+	display: none;
+}
+
+/* Paramètres, écrit à côté de son icône, au pied de la colonne. Choisi, il est plein comme l'entrée
+   choisie d'un menu. */
+a.structure-nav-settings {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	column-gap: var(--space-xs);
+	min-height: var(--touch-target);
+	padding: 0 var(--space-sm) 0 var(--space-xs);
+	border-radius: calc(var(--touch-target) / 2);
+	color: inherit;
+	font-size: 0.9rem;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+a.structure-nav-settings > svg:first-child {
+	font-size: 1.2rem;
+}
+
+/* Réduit à son icône, un lien du pied est un disque, et son nom reste lu par qui ne voit pas l'icône
+   (`util-icon-name`). Le disque est positionné pour que ce nom, posé en absolu, s'ancre sur lui et non plus loin
+   dans la page. */
+a.structure-nav-settings.structure-nav-settings-icon {
+	position: relative;
+	justify-content: center;
+	aspect-ratio: 1;
+	padding: 0;
+}
+
+a.structure-nav-settings:hover {
+	background-color: color-mix(in srgb, var(--domain) 8%, transparent);
+	color: inherit;
+	text-decoration: none;
+}
+
+body[data-template~="structure-settings"]:not([data-template*="structure-section-"]) a.structure-nav-settings,
+body[data-template~="structure-section-settings"] a.structure-nav-settings {
+	background-color: var(--settings);
+	color: var(--primary-ink);
+}
+
+.structure-tabs {
+	--structure-tabs-create: 2.5rem;
+}
+
+.structure-tabs-create {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: var(--structure-tabs-create);
+	height: var(--structure-tabs-create);
+	border-radius: 50%;
+	background-color: color-mix(in srgb, var(--domain-light), black var(--selection-shade));
+	color: var(--primary-ink);
+	font-size: 1.2rem;
+}
+
+a.structure-tabs-create:hover {
+	color: var(--primary-ink);
+}
+
+/* Le nom en tête de la barre, qu'il ouvre la liste des structures du compte ou ramène à sa ferme depuis la
+   communauté. */
+a.structure-nav-switch {
+	color: inherit;
+	cursor: pointer;
+}
+
+a.structure-nav-switch:hover {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* Le complément exact de la tablette, comme le bloc du téléphone plus haut. */
+@media not all and (min-width: 768px) and (min-height: 600px) {
+
+	body[data-template~="structure-phone"] {
+		--structure-menu-icon: 1rem;
+	}
+
+	.structure-panel {
+		display: flex;
+		flex-direction: column;
+		background-color: var(--background-surface);
+		border-right: 1px solid var(--border-light);
+		/* `min-height: auto` sur un élément flex empêche le défilement : remis à zéro, le panneau défile
+		   au lieu d'allonger la colonne. */
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+	}
+
+	/* `dashboard.css` masque `#structure-nav` sur l'accueil par un sélecteur d'identifiant : une classe
+	   seule ne le reprend pas. */
+	body[data-template~="structure-phone"] #structure-nav.structure-panel {
+		display: flex;
+	}
+
+	.structure-panel .structure-tabs {
+		background-color: transparent;
+	}
+
+	.structure-panel .structure-tab,
+	.structure-panel .structure-subnav-item {
+		color: var(--text);
+	}
+
+	/* `a:hover` (`reboot.css`) souligne un lien survolé : une entrée du panneau ne se souligne pas, et
+	   garde son encre. */
+	body[data-template~="structure-phone"] .structure-panel a.structure-tab:hover,
+	body[data-template~="structure-phone"] .structure-panel a.structure-subnav-item:hover {
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	body[data-touch="no"][data-template~="structure-phone"] .structure-panel a.structure-tab:hover,
+	body[data-touch="no"][data-template~="structure-phone"] .structure-panel a.structure-subnav-item:hover {
+		background-color: color-mix(in srgb, var(--domain) 8%, transparent);
+	}
+
+	body[data-template~="structure-phone"] .structure-bar .structure-nav-section:hover {
+		color: inherit;
+	}
+
+	/* Quand une entrée d'un groupe est choisie, la pastille va à l'entrée et non au groupe. */
+	body[data-template~="structure-phone"] .structure-panel a.structure-tab.selected:hover,
+	body[data-template~="structure-phone"] .structure-panel a.structure-subnav-item.selected:hover,
+	.structure-panel .structure-tab-wrapper:not(:has(.structure-subnav-item.selected)) > .structure-tab.selected,
+	.structure-panel .structure-subnav-item.selected {
+		background-color: color-mix(in srgb, var(--domain-light), black var(--selection-shade));
+		color: var(--primary-ink);
+	}
+
+	.structure-bar .structure-nav-section-production {
+		--domain: var(--production);
+		--domain-light: var(--production-light);
+	}
+
+	.structure-bar .structure-nav-section-commercialisation {
+		--domain: var(--commercialisation);
+		--domain-light: var(--commercialisation-light);
+	}
+
+	.structure-bar .structure-nav-section-accounting {
+		--domain: var(--accounting);
+		--domain-light: var(--accounting-light);
+	}
+
+	.structure-bar .structure-nav-section-settings {
+		--domain: var(--settings);
+		--domain-light: var(--settings-light);
+	}
+
+	.structure-panel .structure-tabs.structure-section-home {
+		--domain: var(--primary);
+		--domain-light: var(--primary);
+	}
+
+	.structure-panel .structure-tabs.structure-section-production {
+		--domain: var(--production);
+		--domain-light: var(--production-light);
+	}
+
+	.structure-panel .structure-tabs.structure-section-commercialisation {
+		--domain: var(--commercialisation);
+		--domain-light: var(--commercialisation-light);
+	}
+
+	.structure-panel .structure-tabs.structure-section-accounting {
+		--domain: var(--accounting);
+		--domain-light: var(--accounting-light);
+	}
+
+	.structure-panel .structure-tabs.structure-section-settings {
+		--domain: var(--settings);
+		--domain-light: var(--settings-light);
+	}
+
+	body[data-template~="structure-phone"][data-template~="structure-section-home"] #structure-nav,
+	body[data-template~="structure-phone"][data-template~="structure-section-home"] .structure-bar {
+		--domain: var(--primary);
+		--domain-light: var(--primary);
+	}
+
+	body[data-template~="structure-phone"][data-template~="structure-section-production"] #structure-nav,
+	body[data-template~="structure-phone"][data-template~="structure-section-production"] .structure-bar {
+		--domain: var(--production);
+		--domain-light: var(--production-light);
+	}
+
+	body[data-template~="structure-phone"][data-template~="structure-section-commercialisation"] #structure-nav,
+	body[data-template~="structure-phone"][data-template~="structure-section-commercialisation"] .structure-bar {
+		--domain: var(--commercialisation);
+		--domain-light: var(--commercialisation-light);
+	}
+
+	body[data-template~="structure-phone"][data-template~="structure-section-accounting"] #structure-nav,
+	body[data-template~="structure-phone"][data-template~="structure-section-accounting"] .structure-bar {
+		--domain: var(--accounting);
+		--domain-light: var(--accounting-light);
+	}
+
+	body[data-template~="structure-phone"][data-template~="structure-section-settings"] #structure-nav,
+	body[data-template~="structure-phone"][data-template~="structure-section-settings"] .structure-bar {
+		--domain: var(--settings);
+		--domain-light: var(--settings-light);
+	}
+
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-production"] #structure-nav {
+		--domain: var(--production);
+		--domain-light: var(--production-light);
+	}
+
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-commercialisation"] #structure-nav {
+		--domain: var(--commercialisation);
+		--domain-light: var(--commercialisation-light);
+	}
+
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-accounting"] #structure-nav {
+		--domain: var(--accounting);
+		--domain-light: var(--accounting-light);
+	}
+
+	body[data-template~="structure-phone"]:not([data-panel="open"])[data-template~="structure-settings"] #structure-nav {
+		--domain: var(--settings);
+		--domain-light: var(--settings-light);
+	}
+
+	body[data-template~="structure-phone"] .structure-panel .structure-tab-complement {
+		border: none;
+		color: var(--domain);
+		font-weight: 500;
+	}
+
+	/* ⚠️ La rangée est une rangée flex, qui porte une entrée et son complément côte à côte : sans retour
+	   à la ligne, le complément sort du panneau par la droite, et l'`overflow-y` du panneau ne reprend
+	   pas un débordement latéral. */
+	body[data-template~="structure-phone"] .structure-panel .structure-tab-wrapper {
+		flex-wrap: wrap;
+	}
+
+}
+
+/* Le menu sombre, choisi sur Mon compte (`User::nav`) : la colonne du bureau, la rangée des univers et le
+   fil de la tablette reprennent le fond plein de l'univers et l'encre blanche qu'ils avaient avant le
+   menu clair, sans que rien change de place. Le téléphone et une fenêtre basse gardent leur barre du
+   bas, leur feuille et leur fil clairs pour tout le monde (décidé le 2026-10-15), leur barre de la
+   structure étant à la couleur de la marque pour tous (décidé le 2026-10-31), et les déroulants qui
+   s'ouvrent depuis le menu gardent leur fond. */
+@media (min-width: 768px) and (min-height: 600px) {
+
+	body[data-nav="dark"][data-template~="structure"] > header {
+		color: white;
+		--surface-focus-ink: white;
+	}
+
+	/* Le jeton de l'univers ouvert est le seul plein, blanc à l'icône de sa couleur : sur le fond plein,
+	   l'anneau qui le séparait de son cercle n'a plus lieu d'être. */
+	body[data-nav="dark"][data-template~="structure"] header .structure-nav-section-icon {
+		background-color: transparent;
+		color: inherit;
+	}
+
+	body[data-nav="dark"][data-template~="structure-production"]:not([data-template*="structure-section-"]) .structure-nav-section-production .structure-nav-section-icon,
+	body[data-nav="dark"][data-template~="structure-section-production"] .structure-nav-section-production .structure-nav-section-icon,
+	body[data-nav="dark"][data-template~="structure-commercialisation"]:not([data-template*="structure-section-"]) .structure-nav-section-commercialisation .structure-nav-section-icon,
+	body[data-nav="dark"][data-template~="structure-section-commercialisation"] .structure-nav-section-commercialisation .structure-nav-section-icon,
+	body[data-nav="dark"][data-template~="structure-accounting"]:not([data-template*="structure-section-"]) .structure-nav-section-accounting .structure-nav-section-icon,
+	body[data-nav="dark"][data-template~="structure-section-accounting"] .structure-nav-section-accounting .structure-nav-section-icon,
+	body[data-nav="dark"][data-template~="structure-settings"]:not([data-template*="structure-section-"]) .structure-nav-section-settings .structure-nav-section-icon,
+	body[data-nav="dark"][data-template~="structure-section-settings"] .structure-nav-section-settings .structure-nav-section-icon,
+	body[data-nav="dark"][data-template~="structure-home"]:not([data-template*="structure-section-"]) .structure-nav-section-home .structure-nav-section-icon {
+		background-color: white;
+		box-shadow: none;
+		color: var(--domain-dark);
+	}
+
+	/* `header` passe devant la règle du jeton ouvert de la tablette, qui écrit son libellé à l'encre du
+	   texte depuis `#structure-nav-sections`. */
+	body[data-nav="dark"][data-template~="structure"] header #structure-nav-sections .structure-nav-section,
+	body[data-nav="dark"][data-template~="structure"] header .structure-nav-accounting-title {
+		color: inherit;
+	}
+
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+
+	/* Le cadre autour de la feuille est la colonne prolongée : il prend le même fond. */
+	body[data-nav="dark"][data-template~="structure"] {
+		--structure-cadre: var(--domain-dark);
+	}
+
+	body[data-nav="dark"][data-template~="structure"] #root-nav,
+	body[data-nav="dark"][data-template~="structure"] > header {
+		--structure-cadre-filet: #ffffff20;
+		color: white;
+		--surface-focus-ink: white;
+	}
+
+	/* Le filet de la comptabilité et des sections du groupe Bureau, marqué en menu clair, reprend ici celui
+	   du cadre. */
+	body[data-nav="dark"][data-template~="structure"] :is(.structure-nav-accounting, .structure-nav-ouvretaferme, .structure-nav-separator) {
+		border-top-color: var(--structure-cadre-filet);
+	}
+
+	body[data-nav="dark"] :is(.structure-tab .structure-tab-icon, .structure-tabs .structure-tabs-universe, .structure-tab-complement, .structure-tab .structure-tab-todo) {
+		color: inherit;
+	}
+
+	/* Le menu clair écarte le libellé du jeton de la largeur de l'anneau de l'univers ouvert. Le menu
+	   sombre n'a pas d'anneau : le libellé remonte de l'écart que l'anneau occupait. */
+	body[data-nav="dark"][data-template~="structure"] #structure-nav-sections .structure-nav-section {
+		row-gap: var(--space-xxs);
+	}
+
+	/* Le survol a la forme de l'entrée choisie (`a.structure-subnav-item.selected`). La cloche n'en a pas,
+	   comme en menu clair (`notification.css`) : sa cible tactile s'étend à gauche de l'icône, et le fond
+	   la montrerait décalée. */
+	body[data-nav="dark"] :is(.structure-nav-actions a.nav-item:not(.notification-bell > a), a.structure-nav-switch, .structure-nav-foot a.nav-item, a.structure-tab:not(.structure-tab-subnav, .selected), a.structure-subnav-item:not(.selected)):hover {
+		background-color: #ffffff20;
+		border-radius: var(--radius);
+	}
+
+	body[data-nav="dark"] .structure-tab-wrapper:not(:has(.structure-subnav-item.selected)) > a.structure-tab.selected,
+	body[data-nav="dark"] #structure-nav a.structure-subnav-item.selected,
+	body[data-nav="dark"][data-template~="structure-settings"]:not([data-template*="structure-section-"]) a.structure-nav-settings,
+	body[data-nav="dark"][data-template~="structure-section-settings"] a.structure-nav-settings {
+		background-color: #0003;
+		color: white;
+	}
+
+	body[data-nav="dark"] #structure-nav .structure-tabs-create {
+		background-color: #ffffff20;
+	}
+
+	/* Le « + » de la tête est un plein de la marque, qui est aussi le fond du menu sombre du tableau de bord :
+	   il prend le dessin du jeton de l'univers ouvert, blanc à l'encre du fond. */
+	body[data-nav="dark"][data-template~="structure"] .structure-nav-actions > .structure-nav-entry {
+		background-color: white;
+		color: var(--domain-dark);
+	}
+
+	/* Sur le fond plein de l'univers, l'encre atténuée, la teinte de la marque et celles des écarts se
+	   perdent : le groupe Bureau prend l'encre blanche, éclaircie pour ce qui se lit en second
+	   (`base/dashboard/static/css/pilotage.css`). Le signe de l'écart dit encore son sens. */
+	body[data-nav="dark"] #structure-pilotage-home {
+		--muted: color-mix(in srgb, currentColor 65%, transparent);
+		--color-neutral: color-mix(in srgb, currentColor 65%, transparent);
+		--primary-on-light: currentColor;
+		--success: currentColor;
+		--danger: currentColor;
+	}
+
+}
+
+/* À la tablette, la barre de la structure garde la couleur de la marque, et le déroulant qui s'ouvre
+   sous le fil son fond et son encre. La tablette est ce que ni le téléphone ni la colonne du bureau ne
+   prennent : le complément de la colonne s'imbrique dans la condition de la tablette, comme
+   `Structure.isTablet()` les compose, et les trois paliers se partagent tout écran par construction,
+   quand une borne `max-width: 1099px` laisserait une fenêtre de 1099,5 px, sous un zoom, hors des trois. */
+@media (min-width: 768px) and (min-height: 600px) {
+
+	@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+		body[data-nav="dark"][data-template~="structure"] :is(#structure-nav-sections, #structure-nav, #structure-breadcrumbs-section) {
+			background-color: var(--domain-dark);
+			border-color: #ffffff20;
+		}
+
+		body[data-nav="dark"] #structure-breadcrumbs,
+		body[data-nav="dark"] #structure-breadcrumbs-section {
+			color: inherit;
+		}
+
+		body[data-nav="dark"] .structure-breadcrumbs-link.selected {
+			background-color: #0003;
+			color: white;
+		}
+
+		body[data-nav="dark"] .structure-breadcrumbs-categories > a.structure-breadcrumbs-link:not(.selected):hover {
+			background-color: #ffffff20;
+		}
+
+		body[data-nav="dark"] #structure-nav .structure-tabs {
+			color: var(--text);
+		}
+
+		/* La rangée des rubriques d'un groupe prend l'encre blanche du menu sombre, éclaircie pour les
+		   rubriques qui ne sont pas ouvertes. */
+		body[data-nav="dark"][data-template~="community"] #structure-nav .structure-tabs-fold {
+			color: white;
+			--text-intermediate: color-mix(in srgb, currentColor 70%, transparent);
+			--tab-active-color: currentColor;
+		}
+
+	}
+
+}

@@ -1,0 +1,79 @@
+<?php
+namespace invoicing;
+
+class EventSetting extends \Settings {
+
+	const REASON_DOCUMENT = 'JUSTIF_ABS';
+	const REASON_OTHER = 'AUTRE';
+	const REASON_BANK_ACCOUNT_ERROR = 'COORD_BANC_ERR';
+	const REASON_VAT_RATE = 'TX_TVA_ERR';
+	const REASON_TOTAL_AMOUNT = 'MONTANTTOTAL_ERR';
+	const REASON_CALCULATION = 'CALCUL_ERR';
+	const REASON_NOT_COMPLIANT = 'NON_CONFORME';
+	const REASON_DUPLICATE = 'DOUBLON';
+	const REASON_RECEIVER = 'DEST_ERR';
+	const REASON_UNKNOWN_TRANSACTION = 'TRANSAC_INC';
+	const REASON_UNKNOWN_SUPPLIER = 'EMMET_INC';
+	const REASON_CONTRACT_OVER = 'CONTRAT_TERM';
+	const REASON_ALREADY_INVOICED = 'DOUBLE_FACT';
+	const REASON_ORDER_NUMBER = 'CMD_ERR';
+	const REASON_E_ADDRESS = 'ADR_ERR';
+	const REASON_SIRET = 'SIRET_ERR';
+	const REASON_ROUTAGE = 'CODE_ROUTAGE_ERR';
+	const REASON_CONTRACT_REFERENCE_MISSING = 'REF_CT_ABSENT';
+	const REASON_INCORRECT_REFERENCE = 'REF_ERR';
+	const REASON_UNIT_PRICE = 'PU_ERR';
+	const REASON_DISCOUNT = 'REM_ERR';
+	const REASON_QUANTITY = 'QTE_ERR';
+	const REASON_ITEM = 'ART_ERR';
+	const REASON_PAYMENT_MODE = 'MODPAI_ERR';
+	const REASON_QUALITY = 'QUALITE_ERR';
+	const REASON_PARTIAL_DELIVERY = 'LIVR_INCOMP';
+
+	// Motifs de rejet fonctionnel du PPF (MDT-113), posés par la plateforme sur STATUS_REJECTED_BY_PLATFORM (fr:213), jamais choisis par un utilisateur
+	const REASON_REJ_SEMAN = 'REJ_SEMAN';
+	const REASON_REJ_UNI = 'REJ_UNI';
+	const REASON_REJ_COH = 'REJ_COH';
+	const REASON_REJ_ADR = 'REJ_ADR';
+	const REASON_REJ_CONT_B2G = 'REJ_CONT_B2G';
+	const REASON_REJ_REF_PJ = 'REJ_REF_PJ';
+	const REASON_REJ_ASS_PJ = 'REJ_ASS_PJ';
+	const REASON_REJ_PER = 'REJ_PER';
+	const REASON_REJ_INC = 'REJ_INC';
+	const REASON_REJ_INEX = 'REJ_INEX';
+	const REASON_REJ_RG = 'REJ_RG';
+	const REASON_REJ_HAB = 'REJ_HAB';
+	const REASON_REJ_ENCAISSEMENT = 'REJ_ENCAISSEMENT';
+	const REASON_REJ_VAL_INC = 'REJ_VAL_INC';
+
+	// Motifs d'irrecevabilité du flux/PPF, posés par la plateforme sur STATUS_INADMISSIBLE (fr:501), jamais choisis par un utilisateur
+	const REASON_IRR_TAILLE = 'IRR_TAILLE';
+	const REASON_IRR_UNICITE = 'IRR_UNICITE';
+	const REASON_IRR_VIDE = 'IRR_VIDE';
+	const REASON_IRR_FORM = 'IRR_FORM';
+	const REASON_IRR_TYPE = 'IRR_TYPE';
+	const REASON_IRR_ANTIVIRUS = 'IRR_ANTIVIRUS';
+	const REASON_IRR_CODE_INTER = 'IRR_CODE_INTER';
+	const REASON_IRR_EXTRAC = 'IRR_EXTRAC';
+	const REASON_IRR_CODE_APP = 'IRR_CODE_APP';
+	const REASON_IRR_VIDE_F = 'IRR_VIDE_F';
+	const REASON_IRR_TYPE_F = 'IRR_TYPE_F';
+	const REASON_IRR_SYNTAX = 'IRR_SYNTAX';
+	const REASON_IRR_TAILLE_PJ = 'IRR_TAILLE_PJ';
+	const REASON_IRR_NOM_PJ = 'IRR_NOM_PJ';
+	const REASON_IRR_VID_PJ = 'IRR_VID_PJ';
+	const REASON_IRR_EXT_DOC = 'IRR_EXT_DOC';
+	const REASON_IRR_TAILLE_F = 'IRR_TAILLE_F';
+	const REASON_IRR_NOM_F = 'IRR_NOM_F';
+
+	// Action attendue par l'acheteur (MDT-121, RequestedActionCode), distincte du motif (MDT-113) — jamais
+	// exposée par l'API SuperPDP simplifiée, extraite du CDAR brut (cf. AfnorFlowLib::extractReasonCodes()).
+	const REQUESTED_ACTION_NONE = 'NOA';
+	const REQUESTED_ACTION_COMPLETE = 'PIN';
+	const REQUESTED_ACTION_CORRECTED_INVOICE = 'NIN';
+	const REQUESTED_ACTION_FULL_CREDIT_NOTE = 'CNF';
+	const REQUESTED_ACTION_PARTIAL_CREDIT_NOTE = 'CNP';
+	const REQUESTED_ACTION_REFUND = 'CNA';
+	const REQUESTED_ACTION_OTHER = 'OTH';
+
+}

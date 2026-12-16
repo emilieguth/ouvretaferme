@@ -1,0 +1,16 @@
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- Classes et animations préfixées du nom de l'ami : posé en ligne par \Asset::svg(), il ne prête aucune règle à la page. --><!-- Durées et courbes en dur, comme semis-leve.svg : aucun jeton de durée du socle ne vaut pour une illustration. --><style>
+.planches-tracees-p1 { transform-origin: 20px 34px; }
+.planches-tracees-p2 { transform-origin: 20px 52px; }
+.planches-tracees-p3 { transform-origin: 20px 70px; }
+.planches-tracees-plants { transform-origin: 50px 34px; }
+.planches-tracees-fanion { transform-origin: 83px 22px; }
+@media (prefers-reduced-motion: no-preference) {
+	.planches-tracees-p1 { animation: planches-tracees-tracer .7s cubic-bezier(.3,.7,.4,1) .3s both; }
+	.planches-tracees-p2 { animation: planches-tracees-tracer .7s cubic-bezier(.3,.7,.4,1) .9s both; }
+	.planches-tracees-p3 { animation: planches-tracees-tracer .7s cubic-bezier(.3,.7,.4,1) 1.5s both; }
+	.planches-tracees-plants { animation: planches-tracees-pointer .6s ease-out 2.2s both; }
+	.planches-tracees-fanion { animation: planches-tracees-pointer .5s ease-out 2.6s both; }
+}
+@keyframes planches-tracees-tracer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes planches-tracees-pointer { from { transform: scale(0); } to { transform: none; } }
+</style><g transform="rotate(-5 50 50)"><rect x="10" y="18" width="80" height="68" rx="9" fill="#E3DDD3" stroke="#B07A4F" stroke-width="2.4"/><g fill="#8B5E3C"><rect class="planches-tracees-p1" x="20" y="27" width="60" height="14" rx="5"/><rect class="planches-tracees-p2" x="20" y="45" width="60" height="14" rx="5"/><rect class="planches-tracees-p3" x="20" y="63" width="60" height="14" rx="5"/></g><g class="planches-tracees-plants" fill="#2FBB75"><circle cx="29" cy="34" r="3.4"/><circle cx="40" cy="34" r="3.4"/><circle cx="51" cy="34" r="3.4"/><circle cx="62" cy="34" r="3.4"/><circle cx="73" cy="34" r="3.4"/></g><g class="planches-tracees-fanion"><rect x="81" y="8" width="4" height="18" rx="2" fill="#B07A4F"/><path d="M85 9l12 4.5-12 4.5z" fill="#ed7560"/></g></g></svg>

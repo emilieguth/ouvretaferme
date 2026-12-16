@@ -1,0 +1,81 @@
+div.mapbox-polygon-container {
+	position: relative;
+}
+
+div.mapbox-polygon-container > .mapbox-polygon-map {
+	width: 100%;
+	height: 500px;
+}
+
+/* Les commandes de la carte se superposent par z-index : isolées dans la carte, elles restent sous ce qui s'ouvre par-dessus */
+div.mapbox-polygon-container > .mapboxgl-map {
+	isolation: isolate;
+}
+
+/* La rangée du tracé, en haut à gauche de la carte, dont le coin droit tient les boutons : centrée, elle déplacerait ses cases
+   à chaque changement de largeur. Quand les rangées passent sur deux lignes, sa boite s'étend jusqu'au bord droit, par-dessus les
+   boutons : seules les rangées prennent le clic (util-mapbars) */
+div.mapbox-polygon-actions {
+	position: absolute;
+	top: 1rem;
+	left: 1rem;
+	pointer-events: none;
+}
+
+/* Une carte à repères regroupés (MapboxCluster, mapbox.js). mapbox-gl.css pose sa police et sa taille sur le nœud de la
+   carte : la bulle reprend celles de la page. */
+.mapbox-cluster {
+	font: inherit;
+}
+
+/* La bulle, dessinée comme une carte du produit (planche de la recherche de circuitscourts.fr) plutôt qu'au gabarit de
+   Mapbox. La croix y est posée en absolu dans le coin (mapbox-gl.css) : la bulle lui réserve sa largeur et un écart,
+   pour que le nom, qui ouvre la bulle, ne la touche jamais. */
+.mapbox-cluster .mapboxgl-popup-content {
+	padding: var(--space-xs) calc(var(--space-lg) + var(--space-xs)) var(--space-xs) var(--space-sm);
+	border-radius: var(--radius);
+	background-color: var(--background-surface);
+	box-shadow: var(--shadow-v2);
+}
+
+.mapbox-cluster .mapboxgl-popup-close-button {
+	width: var(--space-lg);
+	height: var(--space-lg);
+	padding: 0;
+	border-radius: 0 var(--radius) 0 0;
+	font-size: 1.25rem;
+}
+
+/* Le repère d'un groupe est un bouton, pour se prendre au clavier, qui ne montre que le repère compté. */
+.mapbox-cluster-group {
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+}
+
+/* Le nombre se centre dans la tête du repère, un cercle dont le centre est à mi-largeur de l'image, en hauteur comme
+   en largeur : un carré de la largeur du repère, quelle que soit l'échelle que mapbox.js lui donne. Le nombre est au
+   plus petit texte permis, 0,9 rem : deux chiffres tiennent dans la tête à l'échelle courante, trois à la grande. */
+.mapbox-cluster-group-count {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	aspect-ratio: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text);
+	font-size: 0.9rem;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.mapbox-cluster-list {
+	min-width: 16rem;
+}
+
+.mapbox-cluster-list-rows {
+	overflow-y: auto;
+}

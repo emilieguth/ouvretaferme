@@ -1,0 +1,145 @@
+Archive:
+  id: serial32
+  from: date
+  to: date
+  sha256: textFixed(64, 64)
+  csv: text24
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+
+Cash:
+  id: serial32
+  register: cash\Register
+  date: date
+  balance: ?decimal(10, 2)
+  amountIncludingVat: decimal(10, 2, 0.0, null)
+  amountExcludingVat: ?decimal(10, 2, 0.0, null)
+  position: ?int(1, null)
+  type: enum(DEBIT, CREDIT)
+  hasVat: ?bool
+  vat: ?decimal(10, 2, 0.0, null)
+  vatRate: ?decimal(5, 2)
+  vatAutoLiquidation: bool = FALSE # Achat d'un bien dans un autre pays de l'Union, payé sans TVA : vat porte la TVA due et déductible, amountIncludingVat vaut amountExcludingVat
+  description: ?text8(1, null)
+  source: enum(BANK_MANUAL, BANK_CASHFLOW, PRIVATE, OTHER, INITIAL, BALANCE, WALLET, BUY_MANUAL, SELL_MANUAL, INVOICING, SELL_INVOICE, SELL_SALE, INITIAL_CORRECTION)
+  cashflow: ?bank\Cashflow
+  transaction: ?cash\Transaction
+  invoice: ?selling\Invoice
+  invoicing: ?invoicing\Invoicing
+  sale: ?selling\Sale
+  customer: ?selling\Customer
+  thirdParty: ?thirdParty\ThirdParty
+  payment: ?payment\Payment
+  wallet: ?payment\Wallet
+  accountNumber: ?text8
+  accountingHash: ?textFixed(20, 20) @charset(ascii)
+  status: enum(DRAFT, VALID, DELETED)
+  proofStatus: ?enum(NOT_REQUIRED, MISSING) # Déclaration de la structure : sans justificatif requis, justificatif manquant. « Justifiée » se déduit de proof\Cash
+  proofReason: ?enum(LOST, NOT_RECEIVED, OTHER) # Motif d'un justificatif manquant : perdu, pas reçu, autre
+  proofReasonText: ?text8(1, null) @collate(general) # Raison tapée d'un motif « Autre »
+  isWithoutProof: bool = FALSE # Le même choix, porté par la ligne jusqu'à son import, qui le recopie sur ses écritures
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["register"],
+    ["register", "transaction"],
+    ["sale"],
+    ["invoice"],
+    ["payment"],
+    ["accountingHash"],
+    ["transaction"],
+    ["cashflow"],
+  ]
+
+Import:
+  id: serial32
+  register: cash\Register
+  partner: enum(STRIPE, SUMUP)
+  startDate: datetime
+  endDate: datetime
+  result: json = PHP([])
+  raw: ?text(0, null)
+  rawPayouts: ?text(0, null)
+  status: enum(PROCESSING, FULL, PARTIAL, NONE, ERROR) = PROCESSING
+  automatic: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  processedAt: ?datetime
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["register"]
+  ]
+
+Register:
+  id: serial32
+  accountNumber: ?text8
+  bankAccountNumber: ?text8
+  feeAccountNumber: ?text8
+  paymentMethod: payment\Method
+  stripe: ?int32(1, null)
+  sumup: ?int32(1, null)
+  sumupFromDate: ?date
+  color: color = PHP('#333333')
+  closing: enum(MONTHLY, ON_DEMAND) = MONTHLY
+  balance: decimal(10, 2) = 0.0
+  operations: int(0, null) = 0
+  hasAccounts: bool = TRUE
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  selectedMonth: ?text8(7, 7)
+  createdAt: datetime = SPECIAL(now)
+  closedAt: ?date
+  UNIQUE: [
+    ["stripe"],
+    ["sumup"]
+  ]
+
+RegisterMethod:
+  id: serial32
+  register: cash\Register
+  paymentMethod: payment\Method # un mode créé par la structure, dont les règlements entrent aussi dans ce cahier « Carte bancaire »
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["register"]
+  ]
+  UNIQUE: [
+    ["paymentMethod"]
+  ]
+
+Transaction:
+  id: serial32
+  register: cash\Register
+  partner: enum(STRIPE, SUMUP)
+  import: cash\Import
+  parent: ?cash\Transaction
+  paymentExternalId: ?text8 # identifiant du règlement chez le partenaire, celui que porte payment\Payment.externalId : PaymentIntent Stripe, transaction SumUp
+  externalId: text8(1, null)
+  balanceId: ?text8(1, null)
+  date: datetime
+  amount: decimal(10, 2)
+  fee: ?decimal(10, 2)
+  type: enum(DEBIT, CREDIT)
+  description: ?text8(1, null)
+  source: ?enum(INVOICING, SELL_INVOICE, SELL_SALE, WALLET, BANK_CASHFLOW, TRANSFER, FEE, DISPUTE, UNCLASSIFIED, REFUND_FAILURE)
+  dispute: ?text8(1, null) # litige Stripe (du_…) des fonds retenus et rendus
+  disputeStatus: ?enum(OPEN, WON, LOST) # état du litige, relu à chaque import, porté par les fonds retenus
+  payment: ?payment\Payment
+  invoice: ?selling\Invoice
+  invoicing: ?invoicing\Invoicing
+  sale: ?selling\Sale
+  wallet: ?payment\Wallet
+  cashflow: ?bank\Cashflow
+  status: enum(WAITING, RECONCILED) = WAITING
+  reconciliation: ?enum(TIME, CANCELED, CARD, SUM, GROUP) # SUM : transaction rapprochée d'un des règlements créés en découpant le règlement carte d'une vente, quand les crédits SumUp libres du jour faisaient exactement son montant ; GROUP : transaction rapprochée avec d'autres du même jour d'un seul règlement de vente de caisse, que la première importée porte au cahier
+  canceledPayment: ?payment\Payment
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["register", "externalId"]
+  ]
+  INDEX: [
+    ["import"],
+    ["parent"],
+    ["payment"],
+    ["cashflow"],
+    ["register", "reconciliation"],
+    ["register", "dispute"],
+    ["canceledPayment"]
+  ]

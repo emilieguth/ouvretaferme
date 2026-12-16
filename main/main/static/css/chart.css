@@ -1,0 +1,187 @@
+div.analyze-chart-table {
+	display: grid;
+	grid-template:
+		"values" auto
+		"pie" auto / minmax(0, 1fr);
+	grid-row-gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+div.analyze-chart-table .analyze-values {
+	grid-area: values;
+}
+
+.analyze-values-balance {
+	display: flex;
+}
+
+.analyze-values-private,
+.analyze-values-pro {
+	font-size: 0.8rem;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	letter-spacing: -0.5px;
+}
+
+div.analyze-chart-table .analyze-values-pro {
+	color: var(--pro);
+	text-align: right;
+	padding-right: 0.25rem;
+	background-color: color-mix(in srgb, var(--pro) 12.5%, transparent);
+}
+
+div.analyze-chart-table .analyze-values-private {
+	color: var(--private);
+	text-align: left;
+	padding-left: 0.25rem;
+	background-color: #527a0020;
+}
+
+div.analyze-chart-table .analyze-values-private + .analyze-values-pro {
+	border-left: 1px solid var(--muted);
+}
+
+div.analyze-chart-table .analyze-pie {
+	grid-area: pie;
+}
+
+div.analyze-chart-table .analyze-bar {
+	grid-area: pie;
+}
+
+.analyze-bar {
+	height: 300px;
+}
+
+@media (min-width: 768px) {
+
+	div.analyze-chart-table {
+		grid-column-gap: 2rem;
+		align-items: start;
+		grid-template: "values pie" auto / 3fr 2fr;
+	}
+
+}
+
+div.analyze-charts {
+	display: grid;
+}
+
+@media (max-width: 767px) {
+
+	div.analyze-charts {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--space-md);
+	}
+
+}
+
+@media (min-width: 768px) {
+
+	div.analyze-charts {
+		grid-template-columns: 1fr 1fr;
+		grid-column-gap: 2rem;
+	}
+
+}
+
+.analyze-pie {
+	overflow-y: auto;
+}
+
+.analyze-pie > h5 {
+	text-align: center;
+}
+
+/*
+ * Une hauteur de départ carrée plutôt qu'un nombre de pixels : le script l'ajuste
+ * ensuite au contenu réellement dessiné, et partir d'un disque plein évite que
+ * l'ajustement se voie. Sans script, elle reste une valeur correcte à toute largeur.
+ * La largeur se pose, sinon le rapport la déduit de la hauteur ajustée et le canevas,
+ * plus large, l'impose à la colonne, qui défile.
+ */
+.analyze-pie > .analyze-pie-canvas {
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	min-height: 220px;
+	max-height: 480px;
+}
+
+/* Des graphiques en tête d'un écran dont le contenu suit dessous : barres et anneau tiennent dans la même hauteur,
+   moindre que celle d'un écran d'analyse. */
+div.analyze-charts-compact .analyze-bar {
+	height: 220px;
+}
+
+/* L'anneau prend toute la hauteur de la colonne voisine, titre du bloc compris : posé hors du flux, il ne la
+   grandit pas, et sa hauteur s'arrête à celle de la rangée. Sa largeur est bornée : dans toute la colonne, le
+   diamètre, limité par la hauteur, laisserait les libellés au bord de la colonne, loin de leurs parts. */
+div.analyze-charts-compact > * {
+	position: relative;
+}
+
+div.analyze-charts-compact > * > .analyze-pie {
+	position: absolute;
+	inset: 0;
+}
+
+div.analyze-charts-compact .analyze-pie > .analyze-pie-canvas {
+	max-height: 100%;
+	max-width: var(--chart-pie-compact-width);
+	margin-inline: auto;
+}
+
+/* Les barres d'une saison ont douze mois à loger, l'anneau une largeur bornée : elles prennent trois cinquièmes du
+   bloc. Sans anneau, deux graphiques gardent des parts égales. */
+@media (min-width: 768px) {
+
+	div.analyze-charts-compact:has(.analyze-pie-canvas) {
+		grid-template-columns: 3fr 2fr;
+	}
+
+}
+
+.analyze-lost {
+	opacity: 0.33;
+}
+
+.analyze-empty {
+	background: repeating-linear-gradient(135deg, var(--border) 0, var(--border) 2px, #fff8 2px, #fff8 8px)
+}
+
+.analyze-month-th {
+	display: inline-grid;
+	align-items: end;
+	grid-template-columns: auto auto;
+	grid-column-gap: 0.5rem;
+}
+
+table.analyze-month-table-3 td:nth-child(2n + 3),
+table.analyze-month-table-4 td:nth-child(2n + 4),
+table.analyze-month-table-5 td:nth-child(2n + 5),
+table.analyze-month-table-6 td:nth-child(2n + 6) {
+	background-color: rgba(0, 0, 0, 0.05);
+}
+
+td.analyze-month-value {
+	min-width: 3.5rem;
+	width: 1%;
+	white-space: nowrap;
+}
+
+@media (min-width: 992px) and (max-width: 992px) {
+
+	td.analyze-month-value {
+		min-width: 4rem;
+	}
+
+}
+
+@media (min-width: 1200px) {
+
+	td.analyze-month-value {
+		min-width: 4.5rem;
+	}
+
+}

@@ -1,0 +1,46 @@
+/* Les colonnes ne valent qu'à partir de 768 px : en dessous, `util-table-stack` (`component.css`) met
+   le rang en carte, que ces pistes déferaient. */
+@media (min-width: 768px) {
+
+	.amap-referents {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+	}
+
+	.amap-referents-orphans {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	}
+
+}
+
+/* Au téléphone, la roue d'un référent reste sur la ligne de son nom : seule à droite sur sa propre ligne, elle se
+   lirait comme celle de toute la fiche. La rangée passe la valeur à la ligne dès que sa largeur propre ne tient
+   pas à côté du libellé et du geste : la personne n'en déclare donc aucune, et prend la place que la rangée lui
+   laisse, où le nom se replie. */
+@media not all and (min-width: 768px) {
+
+	.amap-referent-person {
+		display: block;
+		contain: inline-size;
+	}
+
+}
+
+/* Les autres référents d'un producteur, dans le panneau qui désigne une personne chez plusieurs : la virgule
+   suit les noms montrés, pour qu'aucune ne reste quand le script cache la personne choisie. */
+.amap-referent-others > :not(.hide) ~ :not(.hide)::before {
+	content: ', ';
+}
+
+/* La vignette d'un référent à gauche de son nom, dans une liste qui le nomme sans la date de la fiche. Une grille
+   et non un flex qui passe à la ligne : un nom long se replie dans sa colonne au lieu de passer sous la vignette.
+   Le nom est un texte nu, que la grille range dans sa seconde colonne. */
+.amap-referent-record {
+	display: inline-grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	column-gap: var(--space-xxs);
+}
+
+.amap-referent-record > :first-child {
+	align-self: start;
+}

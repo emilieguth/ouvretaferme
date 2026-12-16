@@ -1,0 +1,6 @@
+/* Le titre d'une étape de la mise en route s'écrit à l'encre de l'AMAP, comme sa pastille :
+   `util-deck-title-heading` lit l'encre dans `--primary-on-light`, que les boutons de l'étape lisent
+   aussi, d'où le jeton posé sur le titre seul. */
+.amap-start-title {
+	--primary-on-light: var(--amap);
+}

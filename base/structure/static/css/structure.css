@@ -1,0 +1,100 @@
+.member-structures {
+	margin: 2rem 0;
+}
+
+/* Structure update */
+#structure-update .media-image-upload[data-type="structure-logo"] {
+	border-radius: var(--radius);
+}
+
+.structure-settings-subtitle {
+	line-height: 1.7;
+	opacity: 0.7;
+}
+
+/* Legal form */
+
+form.structure-legal-form:has(select[name="legalCountry"] option[value="75"]:not(:checked)) [data-wrapper="siret"] {
+	display: none;
+}
+
+/* Les autres signes prennent la place du lien qui les ouvre, ou d'office quand l'un d'eux est coché. Le lien vit
+   dans le groupe du statut bio, qu'il complète, et les autres signes forment le groupe suivant. L'ancêtre form fait
+   passer ces règles devant le display: grid de .form-columns, qui vise le même groupe. */
+form .structure-marks-open:has(input[type="radio"]:checked),
+form .form-group:has(+ .structure-marks-other input[type="checkbox"]:checked) .structure-marks-open,
+form .form-group:has(.structure-marks-open input[type="radio"]:not(:checked)) + .structure-marks-other:not(:has(input[type="checkbox"]:checked)) {
+	display: none;
+}
+
+/* Un label qui coche le radio caché, et non un lien : il ouvre les autres signes sans script. Il se pose sous la
+   liste, contre elle, et garde sous lui l'écart qui détache le statut bio du champ suivant. */
+.structure-marks-open {
+	display: block;
+	width: fit-content;
+	margin-block: var(--space-xs);
+	cursor: pointer;
+}
+
+/* Trois réponses courtes : la liste prend leur largeur, et non celle de la rangée. */
+form .structure-marks-organic {
+	width: auto;
+	max-width: 100%;
+}
+
+
+/* « En conversion » est la seule marque de qualité qui soit du texte et non un
+   logo. Les boutiques la posent sur la photo du produit, en blanc : elle
+   disparaissait dès que la photo était claire. */
+
+.structure-organic-conversion {
+	display: inline-block;
+	padding: 0.125rem 0.375rem;
+	border-radius: var(--radius);
+	background-color: #000a;
+	color: white;
+	font-size: 0.8rem;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+div.community-map {
+	height: 26rem;
+}
+
+@media not all and (min-width: 576px) {
+
+	div.community-map {
+		height: 18rem;
+	}
+
+}
+
+/* Le temps de travail et la RH dépendent de la production : leurs cartes se décalent sous la sienne de la largeur
+ * de son icône (`.util-icon`, 2.5rem) et de l'écart qui la suit (`.util-deck-head`, 1rem), si bien que leur icône
+ * s'aligne sur le titre de Production et qu'elles se lisent comme ses filles. L'échelle n'a pas de pas à 2.5rem :
+ * les 3.5rem s'écrivent en deux de ses pas. */
+.structure-features-dependent {
+	padding-left: calc(var(--space-xl) + var(--space-lg));
+}
+
+@media not all and (min-width: 576px) {
+
+	.structure-features-dependent {
+		padding-left: var(--space-md);
+	}
+
+}
+
+/* Atteint par l'ancre de « Choisir les départements » : sans marge, le champ passe sous ce qui colle en haut de
+   l'écran, que `--mainSticky` compte sous chaque gabarit. */
+#community-departments {
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+/* Les liens qui ne créent pas une structure de producteur ferment le parcours sur l'accueil : ils se
+   détachent de la section qui suit autant que des profils au-dessus, sans quoi ils s'en liraient comme
+   le titre. */
+.structure-create-others {
+	margin-bottom: var(--space-xl);
+}

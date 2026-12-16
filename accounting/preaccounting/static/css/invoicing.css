@@ -1,0 +1,215 @@
+.invoicing-presentation {
+	background: linear-gradient(135deg, var(--commercialisation) 0, var(--production) 50%, var(--accounting) 100%);
+	color: white;
+	text-align: center;
+	min-height: 20rem;
+}
+
+/* La liste d'un import (SaleUi::getTable()) : une opération par rang, ses écritures sur autant de lignes
+   qu'elle en a, dans quatre colonnes qui gardent la même hauteur de ligne pour rester alignées. */
+.preaccounting-import-list {
+	grid-template-columns:
+		[date] auto
+		[customer] minmax(0, 1fr)
+		[reference] minmax(0, 1fr)
+		[amount] auto
+		[account] auto
+		[entry] auto
+		[direction] auto
+		[payment] auto;
+}
+
+.preaccounting-import-list > * > .preaccounting-import-list-date { grid-column: date; white-space: nowrap; }
+.preaccounting-import-list > * > .preaccounting-import-list-customer { grid-column: customer; }
+.preaccounting-import-list > * > .preaccounting-import-list-reference { grid-column: reference; }
+.preaccounting-import-list > * > .preaccounting-import-list-amount { grid-column: amount; white-space: nowrap; }
+.preaccounting-import-list > * > .preaccounting-import-list-account { grid-column: account; white-space: nowrap; }
+.preaccounting-import-list > * > .preaccounting-import-list-entry { grid-column: entry; white-space: nowrap; }
+.preaccounting-import-list > * > .preaccounting-import-list-direction { grid-column: direction; white-space: nowrap; }
+.preaccounting-import-list > * > .preaccounting-import-list-payment { grid-column: payment; white-space: nowrap; }
+
+/* L'interrupteur d'une opération bancaire, ou sa place vide, a la largeur d'un field-switch-sm pour que les dates restent alignées.
+   La rangée aligne ses cellules sur leur ligne de base : la date porte celle de la cellule, une place vide n'en ayant pas,
+   et l'interrupteur se centre sur sa ligne */
+.preaccounting-bank-date { display: flex; align-items: baseline; gap: 0.5rem; }
+.preaccounting-bank-switch { flex: none; align-self: center; width: 2.4rem; }
+
+.preaccounting-import-list > .util-table-groups > .preaccounting-import-list-entries {
+	grid-column: account / -1;
+}
+
+.preaccounting-import-list > .util-table-row > .preaccounting-import-list-amount a.badge {
+	margin-left: 0.15rem;
+}
+
+/* Un règlement qui attend l'import de son document n'a rien de faux : il ne prend pas la teinte d'alerte des autres
+   opérations écartées (-todo), mais celle d'une étape à faire */
+.preaccounting-import-list.util-table-even > .util-table-row.preaccounting-import-ignored {
+	color: var(--muted);
+}
+
+.preaccounting-import-list.util-table-even > .util-table-row.preaccounting-import-ignored:not(.preaccounting-import-ignored-todo) {
+	background-color: color-mix(in srgb, var(--warning) 6%, transparent);
+}
+
+.preaccounting-import-ignored-reason {
+	color: var(--warning);
+	font-size: 0.8rem;
+	margin-top: 0.25rem;
+}
+
+.preaccounting-import-ignored-todo .preaccounting-import-ignored-reason {
+	color: var(--todo);
+}
+
+.preaccounting-import-remaining {
+	color: var(--muted);
+	font-size: 0.8rem;
+	margin-top: 0.25rem;
+}
+
+/* Le chevron d'une opération n'existe qu'au téléphone, où la carte ouvre sa feuille (bloc suivant). */
+.preaccounting-import-list-open {
+	display: none;
+}
+
+/* La feuille d'une opération, que PreaccountingImport (import.js) remplit depuis les cellules du rang : son
+   intitulé « Écritures » part du bord de la tête, comme la table qu'il coiffe. */
+.preaccounting-import-sheet-title {
+	margin: 0;
+	padding: var(--space-sm) var(--util-sheet-edge) 0;
+}
+
+/* Le sens et le montant d'une écriture ont une colonne de largeur commune : ils tombent au même x d'une écriture à
+   l'autre, et d'une feuille à l'autre, quelle que soit la longueur des noms de compte. */
+.preaccounting-import-sheet-direction {
+	width: 2.5rem;
+}
+
+.preaccounting-import-sheet-amount {
+	width: var(--import-list-amount-width);
+}
+
+/* Au téléphone, une opération tient en deux rangées, comme toute ligne d'objet : le libellé et le montant suivi
+   du chevron, puis la date et la référence. Ses écritures, leurs comptes et leur sens passent à la feuille que le
+   toucher de la carte ouvre. La piste du montant part d'une largeur commune et non de celle du plus large de sa liste :
+   deux listes d'une même page, les cahiers de la page du mois, posent ainsi leurs montants au même x, et elle ne
+   s'élargit que pour un montant qui n'y tient pas, plutôt que de le laisser couvrir le libellé. Celle de la date suit
+   la date, de même largeur d'une opération à l'autre, et l'interrupteur d'une opération bancaire, qui la précède ;
+   son jeton n'en est que le plancher. Sous la
+   seconde rangée, une rangée pleine par mention de la référence (statut d'une facture, reste dû, raison d'un
+   écart), que le placement automatique range dans l'ordre. `screen` parce qu'une page imprimée fait moins de
+   767 px : l'import imprimé garde son en-tête et une ligne par opération. */
+@media screen {
+
+	@media not all and (min-width: 768px) {
+
+		.preaccounting-import-title-separator {
+			display: none;
+		}
+
+		.preaccounting-import-title-month {
+			display: block;
+			margin-top: var(--space-xxs);
+		}
+
+		/* Le voile titre une colonne, et l'en-tête n'est plus là pour la nommer. */
+		.preaccounting-import-list {
+			--util-table-veil: transparent;
+			grid-template-columns:
+				[date] minmax(var(--import-list-date-width), max-content)
+				[rest reference] minmax(0, 1fr)
+				[amount] minmax(var(--import-list-amount-width), max-content);
+		}
+
+		/* Dans une carte, la liste reprend le retrait du contenu de la carte, que util-deck-bleed ne donne qu'à la
+		   première cellule du rang : ici la date, qui n'est plus en tête de la carte. */
+		.util-deck-bleed > .preaccounting-import-list {
+			--preaccounting-import-list-inset: var(--space-sm);
+		}
+
+		.preaccounting-import-list > .util-table-head {
+			display: none;
+		}
+
+		/* Le socle fait couvrir la carte par son chevron et passer la référence et l'interrupteur au-dessus, et la carte y
+		   fait aussi passer ses liens simples, qui mènent ailleurs que la feuille que le chevron ouvre. */
+		.preaccounting-import-list > .util-table-row {
+			--link-cover-link-layer: 2;
+			--link-cover-link-position: relative;
+			grid-template-areas:
+				"customer customer amount"
+				"date reference amount";
+			padding: var(--space-xs) var(--preaccounting-import-list-inset, var(--space-xs));
+		}
+
+		.preaccounting-import-list > .util-table-row > * {
+			padding: 0 var(--space-xs);
+		}
+
+		.preaccounting-import-list > .util-table-row > :empty,
+		.preaccounting-import-list > .util-table-row > :is(.preaccounting-import-list-account, .preaccounting-import-list-entry, .preaccounting-import-list-direction, .preaccounting-import-list-payment) {
+			display: none;
+		}
+
+		.util-deck-bleed > .preaccounting-import-list > .util-table-row > .preaccounting-import-list-date {
+			padding-left: var(--space-xs);
+		}
+
+		/* La cellule garde la classe text-center du bureau : elle se cale au début de sa piste. */
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-date {
+			grid-area: date;
+			justify-self: start;
+			align-self: center;
+		}
+
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-customer {
+			grid-area: customer;
+		}
+
+		/* Le chevron suit le montant sur sa ligne ; ce que la cellule porte en plus (badge « Partiel », opération
+		   bancaire rapprochée, écart) passe dessous, sur le bord droit du montant, à côté de la date plutôt que de
+		   la repousser. */
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-amount {
+			grid-area: amount;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: var(--space-xxs);
+			justify-items: end;
+			font-weight: bold;
+		}
+
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-amount > * {
+			grid-column: 1;
+		}
+
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-amount > .preaccounting-import-list-open {
+			display: block;
+			grid-column: 2;
+			grid-row: 1;
+			color: var(--muted);
+			font-weight: normal;
+		}
+
+		/* La cellule de la référence s'efface : le lien prend la seconde rangée, chaque mention une rangée pleine. */
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-reference {
+			display: contents;
+		}
+
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-reference > * {
+			margin-inline: var(--space-xs);
+		}
+
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-reference > :not(div) {
+			grid-area: reference;
+			justify-self: start;
+			align-self: center;
+		}
+
+		.preaccounting-import-list > .util-table-row > .preaccounting-import-list-reference > div {
+			grid-column: 1 / -1;
+		}
+
+	}
+
+}

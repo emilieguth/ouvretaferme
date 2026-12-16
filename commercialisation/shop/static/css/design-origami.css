@@ -1,0 +1,460 @@
+
+body[data-template~="shop-origami"] {
+
+	--radius: 0;
+	--radius-sheet: var(--radius);
+	--radius-lg: 0;
+
+	--shop-origami-ink: #24262b;
+	--shop-origami-sheet: #fff;
+	--shop-origami-back: color-mix(in srgb, var(--secondary) 70%, #1c1e24);
+	--shop-origami-line: color-mix(in srgb, var(--background) 55%, #d3d5db);
+	--border: var(--shop-origami-line);
+
+	--shop-origami-fold: 2.5rem;
+
+	--shop-origami-light: #ffffff;
+	/* Le rabat reste lisible — c'est lui qui fait le pliage — mais son ombre se
+	   rapproche du blanc de l'autre versant : c'est l'arête entre les deux qui
+	   coupait la carte en deux, pas la présence du rabat. */
+	--shop-origami-shade: color-mix(in srgb, var(--shop-origami-line) 35%, white);
+
+	background-color: color-mix(in srgb, var(--background) 30%, #f2f1ee);
+	background-image:
+		repeating-linear-gradient(45deg, #00000008 0 1px, transparent 1px 5.5rem),
+		repeating-linear-gradient(-45deg, #00000008 0 1px, transparent 1px 5.5rem),
+		repeating-linear-gradient(90deg, #00000005 0 1px, transparent 1px 5.5rem),
+		repeating-linear-gradient(0deg, #00000005 0 1px, transparent 1px 5.5rem);
+	background-attachment: fixed;
+	color: var(--shop-origami-ink);
+
+}
+
+
+body[data-template~="shop-origami"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: var(--shop-origami-sheet);
+	border-bottom: 0.0625rem solid var(--shop-origami-line);
+	box-shadow: none;
+}
+
+body[data-template~="shop-origami"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-origami"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-origami"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-origami-ink);
+}
+
+body[data-template~="shop-origami"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link:hover {
+	background-color: color-mix(in srgb, var(--secondary) 12%, transparent);
+	color: var(--shop-origami-ink);
+}
+
+
+body[data-template~="shop-origami"] header:not(:empty) {
+	margin-top: 2.5rem;
+	margin-bottom: 2.5rem;
+}
+
+body[data-template~="shop-origami"] .shop-header-image .shop-logo-view {
+	background-color: var(--shop-origami-sheet);
+	background-size: 70%;
+	background-repeat: no-repeat;
+	clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 0 100%);
+}
+
+body[data-template~="shop-origami"] .shop-header-content h1 {
+	font-size: 3rem;
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	color: var(--shop-origami-ink);
+	margin-bottom: 1rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-origami"] .shop-header-content h1 {
+		font-size: 2.25rem;
+	}
+
+}
+
+body[data-template~="shop-origami"] .shop-header-content h1 .shop-header-title-lead {
+	color: var(--shop-origami-back);
+}
+
+body[data-template~="shop-origami"] .shop-header-description {
+	color: color-mix(in srgb, var(--shop-origami-ink) 74%, transparent);
+}
+
+body[data-template~="shop-origami"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+body[data-template~="shop-origami"] .shop-banner {
+	clip-path: polygon(0 0, calc(100% - 4rem) 0, 100% 4rem, 100% 100%, 0 100%);
+	padding: 4.5rem 1.5rem 1.5rem;
+}
+
+body[data-template~="shop-origami"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #0000007a 50%, #000000c2 100%);
+}
+
+body[data-template~="shop-origami"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-origami"] .shop-banner .shop-header-content h1 .shop-header-title-lead,
+body[data-template~="shop-origami"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+
+body[data-template~="shop-origami"] .shop-header-flow h3,
+body[data-template~="shop-origami"] main .util-title h3,
+body[data-template~="shop-origami"] main .util-title h2,
+body[data-template~="shop-origami"] main > .container > h2,
+body[data-template~="shop-origami"] .sale-confirmation-container > h2,
+body[data-template~="shop-origami"] .sale-confirmation-container > h3,
+body[data-template~="shop-origami"] .shop-payment h4 {
+	color: var(--shop-origami-ink);
+	font-weight: 700;
+}
+
+body[data-template~="shop-origami"] .shop-header-date-days a {
+	background-color: var(--shop-origami-sheet);
+	border: none;
+	color: var(--shop-origami-ink);
+	padding: 0.75rem 1.5rem;
+	clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
+}
+
+body[data-template~="shop-origami"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.4rem;
+	font-weight: 700;
+}
+
+body[data-template~="shop-origami"] .shop-header-date-days a:hover {
+	background-color: var(--shop-origami-sheet);
+	color: var(--shop-origami-back);
+}
+
+body[data-template~="shop-origami"] .shop-header-date-days a.selected {
+	background-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-origami"] .shop-header-block {
+	background-color: var(--shop-origami-sheet);
+	border: none;
+	clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 0 100%);
+}
+
+
+body[data-template~="shop-origami"] #shop-menu-list {
+	background-color: var(--shop-origami-sheet);
+	border: none;
+	padding: 0.25rem;
+	column-gap: 0.25rem;
+	color: var(--shop-origami-ink);
+	clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 0 100%);
+}
+
+body[data-template~="shop-origami"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-origami-ink);
+	border-right: none;
+	font-weight: 600;
+}
+
+body[data-template~="shop-origami"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-origami"] .shop-menu-items a.shop-menu-item:hover {
+	background-color: color-mix(in srgb, var(--secondary) 10%, transparent);
+}
+
+body[data-template~="shop-origami"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-origami"] .shop-menu-item-count {
+	background-color: color-mix(in srgb, var(--shop-origami-ink) 10%, transparent);
+}
+
+
+body[data-template~="shop-origami"] .shop-title-group {
+	display: inline-block;
+	background-color: var(--shop-origami-back);
+	color: var(--shop-origami-sheet);
+	font-size: 1.5rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	border-bottom: none;
+	padding: 0.5rem 3rem 0.5rem 1rem;
+	margin-bottom: 1.5rem;
+	clip-path: polygon(
+		0 0,
+		100% 0,
+		calc(100% - 1.25rem) 50%,
+		100% 100%,
+		0 100%
+	);
+}
+
+body[data-template~="shop-origami"] .shop-title-group-label {
+	font-weight: normal;
+	font-size: 0.95rem;
+	color: color-mix(in srgb, var(--shop-origami-sheet) 78%, transparent);
+}
+
+
+body[data-template~="shop-origami"] .shop-product {
+	background-color: var(--shop-origami-sheet);
+	border: none;
+	color: var(--shop-origami-ink);
+}
+
+body[data-template~="shop-origami"] .shop-product-name-link {
+	color: var(--shop-origami-ink);
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+body[data-template~="shop-origami"] .shop-product-buy-price {
+	font-size: 1.1rem;
+	font-weight: 700;
+	color: var(--shop-origami-ink);
+}
+
+body[data-template~="shop-origami"] .shop-product-additional,
+body[data-template~="shop-origami"] .shop-product-origin,
+body[data-template~="shop-origami"] .shop-product-description,
+body[data-template~="shop-origami"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-origami-ink) 75%, transparent);
+}
+
+body[data-template~="shop-origami"] .shop-product-buy-packaging,
+body[data-template~="shop-origami"] .shop-product-buy-info {
+	background-color: color-mix(in srgb, var(--shop-origami-line) 40%, white);
+	border: none;
+	color: var(--shop-origami-ink);
+	font-size: 0.72rem;
+	font-weight: 600;
+}
+
+body[data-template~="shop-origami"] .shop-product-volume {
+	background-color: var(--shop-origami-ink);
+	border: none;
+	color: var(--shop-origami-sheet);
+	font-weight: 700;
+}
+
+body[data-template~="shop-origami"] .shop-header-image-promotion {
+	background-color: var(--shop-accent-solid);
+	color: white;
+	font-weight: 700;
+	clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
+}
+
+
+body[data-template~="shop-origami"] .shop-product-number .btn,
+body[data-template~="shop-origami"] .shop-display-grid .shop-product-number .btn {
+	background-color: color-mix(in srgb, var(--shop-origami-line) 35%, white);
+	border: none;
+	color: var(--shop-origami-ink);
+	font-weight: 700;
+	height: 2.75rem;
+	padding: 0;
+	clip-path: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
+}
+
+body[data-template~="shop-origami"] .shop-product-number .btn:hover,
+body[data-template~="shop-origami"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--secondary);
+	color: white;
+}
+
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 1.5rem;
+	column-gap: 1.5rem;
+}
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product {
+	padding-bottom: 0.75rem;
+	clip-path: polygon(
+		0 0,
+		calc(100% - var(--shop-origami-fold)) 0,
+		100% var(--shop-origami-fold),
+		100% 100%,
+		0 100%
+	);
+	/* L'arête n'est plus une coupure franche : les deux versants se rejoignent sur
+	   quelques pourcents, ce qui donne un pli et non une découpe. */
+	background-image: linear-gradient(
+		112deg,
+		var(--shop-origami-light) 0 55%,
+		var(--shop-origami-shade) 63% 100%
+	);
+	filter: drop-shadow(0.25rem 0.25rem 0 color-mix(in srgb, var(--shop-origami-line) 70%, transparent));
+}
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product:nth-child(even) {
+	clip-path: polygon(
+		var(--shop-origami-fold) 0,
+		100% 0,
+		100% 100%,
+		0 100%,
+		0 var(--shop-origami-fold)
+	);
+	background-image: linear-gradient(
+		248deg,
+		var(--shop-origami-light) 0 58%,
+		var(--shop-origami-shade) 58% 100%
+	);
+}
+
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product-decor {
+	top: 0;
+	right: 0;
+	left: auto;
+	width: var(--shop-origami-fold);
+	height: var(--shop-origami-fold);
+	background-image: linear-gradient(
+		225deg,
+		color-mix(in srgb, var(--shop-origami-back) 62%, white) 0,
+		var(--shop-origami-back) 100%
+	);
+	clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product:nth-child(even) .shop-product-decor {
+	right: auto;
+	left: 0;
+	background-image: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--shop-origami-back) 62%, white) 0,
+		var(--shop-origami-back) 100%
+	);
+	clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product-image {
+	padding-top: 0;
+	position: relative;
+}
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product-image::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background-image: linear-gradient(112deg, #ffffff00 0 58%, #1c1e2417 58% 100%);
+	pointer-events: none;
+}
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product:nth-child(even) .shop-product-image::after {
+	background-image: linear-gradient(248deg, #ffffff00 0 58%, #1c1e2417 58% 100%);
+}
+
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-header-image-quality {
+	top: auto;
+	bottom: 0.5rem;
+	left: 0.5rem;
+}
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-header-image-promotion {
+	top: 0.5rem;
+	bottom: auto;
+	left: 0.5rem;
+	right: auto;
+}
+
+body[data-template~="shop-origami"] .shop-display-grid .shop-product-name {
+	margin-top: 0.75rem;
+}
+
+@media (max-width: 449px) {
+
+	body[data-template~="shop-origami"] .shop-display-grid .shop-product {
+		--shop-origami-fold: 1.125rem;
+	}
+
+}
+
+
+body[data-template~="shop-origami"] .shop-display-line .shop-product-list {
+	grid-gap: 0.5rem;
+}
+
+body[data-template~="shop-origami"] .shop-display-line .shop-product {
+	padding: 0.625rem;
+	filter: drop-shadow(0.1875rem 0.1875rem 0 color-mix(in srgb, var(--shop-origami-line) 70%, transparent));
+}
+
+body[data-template~="shop-origami"] .shop-display-line .shop-product-image {
+	border-radius: 0;
+	clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
+}
+
+body[data-template~="shop-origami"] .shop-display-line .shop-product-decor {
+	display: none;
+}
+
+body[data-template~="shop-origami"] .shop-display-line .shop-product-buy-price {
+	justify-self: end;
+	white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-origami"] .shop-display-line .shop-product-buy-price {
+		justify-self: start;
+	}
+
+}
+
+
+body[data-template~="shop-origami"] .shop-product-ordered {
+	background-color: var(--shop-origami-sheet);
+	border-top: none;
+	box-shadow: 0 -0.5rem 1rem #00000014;
+}
+
+body[data-template~="shop-origami"] .shop-product-ordered-icon {
+	background-color: var(--secondary);
+}
+
+body[data-template~="shop-origami"] .shop-product-ordered .btn {
+	font-weight: 700;
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+	clip-path: polygon(0 0, calc(100% - 0.625rem) 0, 100% 0.625rem, 100% 100%, 0 100%);
+}
+
+
+body[data-template~="shop-origami"] {
+	--shop-surface: var(--shop-origami-sheet);
+	--shop-surface-line: transparent;
+	--shop-flow-background: var(--shop-origami-back);
+	--shop-flow-color: #fff;
+}
+
+body[data-template~="shop-origami"] .shop-block,
+body[data-template~="shop-origami"] .shop-payment {
+	border: none;
+	clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 1.5rem, 100% 100%, 0 100%);
+}
+
+body[data-template~="shop-origami"] .basket-flow h4,
+body[data-template~="shop-origami"] .basket-flow h2 {
+	font-weight: 700;
+}
+
+body[data-template~="shop-origami"] .basket-buttons .btn,
+body[data-template~="shop-origami"] .shop-payment-submit .btn {
+	font-weight: 700;
+	clip-path: polygon(0 0, calc(100% - 0.625rem) 0, 100% 0.625rem, 100% 100%, 0 100%);
+}

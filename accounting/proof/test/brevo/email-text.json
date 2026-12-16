@@ -1,0 +1,41 @@
+{
+	"_source": "Déduit de la capture du 26/10 (réception de test, premier e-mail, sans pièce jointe) et de la documentation de Brevo : la capture n'a pas été gardée. Adresses, jetons et identifiants sont fictifs, l'en-tête X-Ovh-Clientip est retiré. ExtractedMarkdownMessage rend du HTML échappé sur un e-mail en texte simple, comme mesuré. À confronter au vrai e-mail avant le push.",
+	"items": [
+		{
+			"Uuid": ["c84f1d6e-2a7b-4e95-b3c0-6d8a1f2e9b74"],
+			"MessageId": "<20261026093105.4f8a2c@mail.example.org>",
+			"InReplyTo": null,
+			"From": {
+				"Name": "Camille Exemple",
+				"Address": "camille@example.org"
+			},
+			"To": [
+				{
+					"Name": null,
+					"Address": "exemple-k7m2p9xq@justifs-test.ouvretaferme.org"
+				}
+			],
+			"Cc": null,
+			"ReplyTo": null,
+			"Recipients": ["exemple-k7m2p9xq@justifs-test.ouvretaferme.org"],
+			"SentAtDate": "Mon, 26 Oct 2026 09:31:05 +0100",
+			"Subject": "Abonnement téléphone",
+			"Attachments": [],
+			"Headers": {
+				"Message-ID": "<20261026093105.4f8a2c@mail.example.org>",
+				"From": "Camille Exemple <camille@example.org>",
+				"To": "exemple-k7m2p9xq@justifs-test.ouvretaferme.org",
+				"Subject": "Abonnement téléphone",
+				"Date": "Mon, 26 Oct 2026 09:31:05 +0100",
+				"MIME-Version": "1.0",
+				"Content-Type": "text/plain; charset=UTF-8"
+			},
+			"SpamScore": 0.45,
+			"ExtractedMarkdownMessage": "&lt;p&gt;Votre abonnement du mois : 19,99 € TTC, prélevé le 5 novembre.&lt;/p&gt;",
+			"ExtractedMarkdownSignature": null,
+			"RawHtmlBody": null,
+			"RawTextBody": "Votre abonnement du mois : 19,99 € TTC, prélevé le 5 novembre.\n",
+			"EMLDownloadToken": "eyJmb2xkZXIiOiAiaW5ib3VuZC10ZXN0IiwgImZpbGVuYW1lIjogIjNhOTJjNWQwLWVtbCJ9"
+		}
+	]
+}

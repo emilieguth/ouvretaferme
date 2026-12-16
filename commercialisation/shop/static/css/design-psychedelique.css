@@ -1,0 +1,452 @@
+
+body[data-template~="shop-psychedelique"] {
+
+	--radius: 0;
+	--radius-sheet: var(--radius);
+	--radius-lg: 0;
+
+	--shop-psychedelique-ink: #16101c;
+	--shop-psychedelique-sheet: #fff;
+	--shop-psychedelique-hot: color-mix(in oklch, var(--secondary) 55%, oklch(0.66 0.31 350));
+	--shop-psychedelique-acid: color-mix(in oklch, var(--background) 40%, oklch(0.9 0.23 118));
+	--shop-psychedelique-line: var(--shop-psychedelique-ink);
+	/* L'aplat qui porte l'acide : le rose vif seul ne lui donne que 3,7:1,
+	   un tiers d'encre le fait passer à 5,7:1 sans rien perdre de sa violence.
+	   Sert au bandeau de catégorie comme aux pastilles de prix. */
+	--shop-psychedelique-deep: color-mix(in oklch, var(--shop-psychedelique-hot) 66%, var(--shop-psychedelique-ink));
+	--border: var(--shop-psychedelique-line);
+
+	background:
+		repeating-conic-gradient(
+			from 0deg at 50% 40%,
+			color-mix(in oklch, var(--shop-psychedelique-hot) 5%, transparent) 0deg 12deg,
+			transparent 12deg 24deg
+		),
+		radial-gradient(60% 45% at 50% 40%, color-mix(in oklch, var(--shop-psychedelique-acid) 11%, transparent) 0, transparent 100%),
+		color-mix(in oklch, var(--shop-psychedelique-acid) 5%, white);
+	background-attachment: fixed;
+	color: var(--shop-psychedelique-ink);
+
+}
+
+
+body[data-template~="shop-psychedelique"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: var(--shop-psychedelique-hot);
+	box-shadow: none;
+	border-bottom: 0.375rem solid var(--shop-psychedelique-acid);
+}
+
+body[data-template~="shop-psychedelique"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-psychedelique"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-psychedelique"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: white;
+	font-weight: 900;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-psychedelique"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link:hover {
+	background-color: var(--shop-psychedelique-acid);
+	color: var(--shop-psychedelique-ink);
+}
+
+
+body[data-template~="shop-psychedelique"] header:not(:empty) {
+	margin-top: 2rem;
+	margin-bottom: 2rem;
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-image .shop-logo-view {
+	background-color: white;
+	background-size: 70%;
+	background-repeat: no-repeat;
+	border: 0.375rem solid var(--shop-psychedelique-ink);
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-content h1 {
+	font-size: 3.5rem;
+	font-weight: 900;
+	letter-spacing: -0.05em;
+	line-height: 0.9;
+	text-transform: uppercase;
+	color: var(--shop-psychedelique-hot);
+	margin-bottom: 0.75rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-psychedelique"] .shop-header-content h1 {
+		font-size: 2.25rem;
+	}
+
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-description {
+	color: var(--shop-psychedelique-ink);
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+
+body[data-template~="shop-psychedelique"] .shop-banner {
+	border: none;
+	border-bottom: 0.375rem solid var(--shop-psychedelique-acid);
+	padding: 4.5rem var(--container-padding) 1.5rem;
+}
+
+body[data-template~="shop-psychedelique"] .shop-banner .shop-header {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+body[data-template~="shop-psychedelique"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #000000a6 45%, #000000e6 100%);
+}
+
+body[data-template~="shop-psychedelique"] .shop-banner .shop-header-content h1 {
+	color: var(--shop-psychedelique-acid);
+}
+
+body[data-template~="shop-psychedelique"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-psychedelique"] .shop-banner {
+		padding: 2.5rem var(--container-padding) 1rem;
+	}
+
+}
+
+
+body[data-template~="shop-psychedelique"] .shop-header-flow h3,
+body[data-template~="shop-psychedelique"] main .util-title h3,
+body[data-template~="shop-psychedelique"] main .util-title h2,
+body[data-template~="shop-psychedelique"] main > .container > h2,
+body[data-template~="shop-psychedelique"] .sale-confirmation-container > h2,
+body[data-template~="shop-psychedelique"] .sale-confirmation-container > h3,
+body[data-template~="shop-psychedelique"] .shop-payment h4 {
+	color: var(--shop-psychedelique-ink);
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: -0.01em;
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-date-days a {
+	background-color: var(--shop-psychedelique-acid);
+	border: 0.1875rem solid var(--shop-psychedelique-ink);
+	color: var(--shop-psychedelique-ink);
+	padding: 0.75rem 1.5rem;
+	font-weight: 800;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.6rem;
+	font-weight: 900;
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-date-days a:hover {
+	background-color: var(--shop-psychedelique-acid);
+	color: var(--shop-psychedelique-hot);
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-date-days a.selected {
+	background-color: var(--shop-psychedelique-hot);
+	border-color: var(--shop-psychedelique-ink);
+	color: white;
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-block {
+	border: 0.1875rem solid var(--shop-psychedelique-ink);
+	background-color: var(--shop-psychedelique-sheet);
+}
+
+
+body[data-template~="shop-psychedelique"] #shop-menu-list {
+	background-color: var(--shop-psychedelique-ink);
+	border: none;
+	padding: 0;
+	column-gap: 0;
+	color: white;
+}
+
+body[data-template~="shop-psychedelique"] .shop-menu-items a.shop-menu-item {
+	color: white;
+	border-right: 0.1875rem solid var(--shop-psychedelique-acid);
+	font-weight: 900;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-psychedelique"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-psychedelique"] .shop-menu-items a.shop-menu-item:hover {
+	background-color: var(--shop-psychedelique-hot);
+	color: white;
+}
+
+body[data-template~="shop-psychedelique"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-psychedelique-acid);
+	color: var(--shop-psychedelique-ink);
+}
+
+body[data-template~="shop-psychedelique"] .shop-menu-item-count {
+	background-color: var(--shop-psychedelique-hot);
+	border-radius: 0;
+	font-weight: 900;
+}
+
+
+
+body[data-template~="shop-psychedelique"] .shop-title-group {
+	display: block;
+	background-color: var(--shop-psychedelique-deep);
+	color: var(--shop-psychedelique-acid);
+	font-size: 1.5rem;
+	font-weight: 900;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	padding: 0.5rem 1rem;
+	border-bottom: none;
+	margin-bottom: 1rem;
+}
+
+body[data-template~="shop-psychedelique"] .shop-title-group-label {
+	color: white;
+	font-weight: 700;
+	font-size: 1rem;
+	text-transform: none;
+}
+
+
+body[data-template~="shop-psychedelique"] .shop-product {
+	background-color: var(--shop-psychedelique-sheet);
+	border: 0.1875rem solid var(--shop-psychedelique-ink);
+	box-shadow: none;
+	color: var(--shop-psychedelique-ink);
+}
+
+
+body[data-template~="shop-psychedelique"] .shop-product-name-link {
+	color: color-mix(in srgb, var(--shop-psychedelique-ink) 70%, transparent);
+	font-size: 0.85rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-psychedelique"] .shop-product-additional,
+body[data-template~="shop-psychedelique"] .shop-product-origin,
+body[data-template~="shop-psychedelique"] .shop-product-description,
+body[data-template~="shop-psychedelique"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-psychedelique-ink) 75%, transparent);
+	text-transform: none;
+}
+
+body[data-template~="shop-psychedelique"] .shop-product-buy-packaging,
+body[data-template~="shop-psychedelique"] .shop-product-buy-info {
+	background-color: var(--shop-psychedelique-acid);
+	border: 0.125rem solid var(--shop-psychedelique-ink);
+	border-radius: 0;
+	color: var(--shop-psychedelique-ink);
+	font-size: 0.7rem;
+	font-weight: 900;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-psychedelique"] .shop-product-volume {
+	background-color: var(--shop-psychedelique-ink);
+	border: 0.125rem solid var(--shop-psychedelique-ink);
+	border-radius: 0;
+	color: var(--shop-psychedelique-acid);
+	font-weight: 900;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-psychedelique"] .shop-header-image-promotion {
+	background-color: var(--shop-psychedelique-acid);
+	/* Le rose vif sur l'acide ne tient pas la lecture — 2,9 contre 1. La même
+	   teinte assombrie garde l'esprit du thème et passe le seuil. */
+	color: var(--shop-psychedelique-deep);
+	border-radius: 0;
+	font-weight: 900;
+	font-size: .9rem;
+	text-transform: uppercase;
+}
+
+
+body[data-template~="shop-psychedelique"] .shop-product-number .btn,
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-product-number .btn {
+	border: 0.1875rem solid var(--shop-psychedelique-ink);
+	border-radius: 0;
+	height: 2.75rem;
+	padding: 0;
+	background-color: var(--shop-psychedelique-sheet);
+	color: var(--shop-psychedelique-ink);
+	font-weight: 900;
+	transition: none;
+}
+
+body[data-template~="shop-psychedelique"] .shop-product-number .btn:hover,
+body[data-template~="shop-psychedelique"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--shop-accent-solid);
+	border-color: var(--shop-psychedelique-ink);
+	color: white;
+}
+
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 1rem;
+	column-gap: 1rem;
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-product {
+	padding-bottom: 0.625rem;
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-product-buy-price {
+	position: absolute;
+	bottom: calc(100% - var(--shop-card-image));
+	right: -0.375rem;
+	z-index: 1;
+	display: inline-block;
+	background-color: var(--shop-psychedelique-deep);
+	color: var(--shop-psychedelique-acid);
+	font-size: 1.15rem;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.04em;
+	padding: 0.4375rem 0.75rem;
+	border: 0.1875rem solid var(--shop-psychedelique-ink);
+	transform: rotate(-3deg);
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-product:nth-child(even) .shop-product-buy-price {
+	transform: rotate(3deg);
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-product-buy-price .price-without-discount {
+	color: #ffffffa6;
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-product-image {
+	padding-top: 0;
+	border-radius: 0;
+	border-bottom: 0.1875rem solid var(--shop-psychedelique-ink);
+	background-color: #e6e6e6;
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-header-image-quality {
+	top: 0;
+	left: 0;
+}
+
+/* La mise en avant se range sous la mention de qualité plutôt qu'en face d'elle :
+   le nombre de logos varie d'un produit à l'autre — bio, Demeter, Nature &
+   Progrès… — si bien qu'aucune largeur maximale ne garantit qu'ils ne se
+   rencontrent pas. Le retrait dégage la hauteur des logos, posée en style en
+   ligne par le composant : 2.5rem en grille. */
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-header-image-promotion {
+	top: 3rem;
+	bottom: auto;
+	right: auto;
+	left: 0;
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-grid .shop-product-name {
+	margin-top: 1.25rem;
+}
+
+
+body[data-template~="shop-psychedelique"] .shop-display-line .shop-product-list {
+	grid-gap: 0.375rem;
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-line .shop-product {
+	padding: 0.5rem;
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-line .shop-product-buy-price {
+	background-color: var(--shop-psychedelique-deep);
+	color: var(--shop-psychedelique-acid);
+	font-size: 1.2rem;
+	font-weight: 900;
+	padding: 0.25rem 0.5rem;
+	justify-self: end;
+	white-space: nowrap;
+}
+
+body[data-template~="shop-psychedelique"] .shop-display-line .shop-product-image {
+	border-radius: 0;
+	border: 0.125rem solid var(--shop-psychedelique-ink);
+	background-color: #e6e6e6;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-psychedelique"] .shop-display-line .shop-product-buy-price {
+		justify-self: start;
+	}
+
+}
+
+
+body[data-template~="shop-psychedelique"] .shop-product-ordered {
+	background-color: var(--shop-psychedelique-ink);
+	color: white;
+	box-shadow: none;
+	border-top: 0.375rem solid var(--shop-psychedelique-acid);
+}
+
+body[data-template~="shop-psychedelique"] .shop-product-ordered-icon {
+	background-color: var(--shop-psychedelique-hot);
+}
+
+body[data-template~="shop-psychedelique"] .shop-product-ordered .btn {
+	border-radius: 0;
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+	font-weight: 900;
+	text-transform: uppercase;
+}
+
+
+body[data-template~="shop-psychedelique"] {
+	--shop-surface: var(--shop-psychedelique-sheet);
+	--shop-surface-line: var(--shop-psychedelique-ink);
+	--shop-flow-background: var(--shop-psychedelique-ink);
+	--shop-flow-color: #fff;
+}
+
+body[data-template~="shop-psychedelique"] .basket-flow {
+	border-radius: 0;
+	border-left-color: var(--shop-psychedelique-acid);
+}
+
+body[data-template~="shop-psychedelique"] .basket-flow h4,
+body[data-template~="shop-psychedelique"] .basket-flow h2 {
+	font-weight: 900;
+	text-transform: uppercase;
+}
+
+body[data-template~="shop-psychedelique"] .shop-block,
+body[data-template~="shop-psychedelique"] .shop-payment {
+	border: 0.1875rem solid var(--shop-psychedelique-ink);
+	box-shadow: none;
+}
+
+body[data-template~="shop-psychedelique"] .basket-buttons .btn,
+body[data-template~="shop-psychedelique"] .shop-payment-submit .btn {
+	border-radius: 0;
+	font-weight: 900;
+	text-transform: uppercase;
+}

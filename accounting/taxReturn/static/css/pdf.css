@@ -1,0 +1,145 @@
+/* L'en-tête d'état (PdfUi::getHeader()) se dessine dans la marge haute : Puppeteer ne lui
+   réserve que la place que la page laisse. */
+@page {
+	margin: 2.4cm 1cm 1.2cm;
+}
+
+.tax-return-pdf-sheet + .tax-return-pdf-sheet {
+	break-before: page;
+}
+
+.tax-return-pdf-title {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 1.2rem;
+	margin: 0 0 4mm;
+}
+
+.tax-return-pdf h3 {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 0.95rem;
+	margin: 5mm 0 2mm;
+}
+
+/* Direction B de la planche (X6) : « Brouillon » en filigrane, que Chrome répète sur chaque page parce
+   qu'il est en position fixe. Posé sous les tables, il disparaîtrait derrière le fond de leurs cellules :
+   il passe devant, sa couleur presque transparente laissant lire ce qu'il couvre. */
+.tax-return-pdf-watermark {
+	position: fixed;
+	top: 45%;
+	left: 50%;
+	transform: translate(-50%, -50%) rotate(-35deg);
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 7rem;
+	font-weight: 700;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: color-mix(in srgb, #212529 6%, transparent);
+	white-space: nowrap;
+	z-index: 10;
+}
+
+table.pdf-table-bordered.tax-return-pdf-table {
+	width: 100%;
+	max-width: none;
+	margin: 0 0 1cm;
+}
+
+/* Les tables des feuillets sont celles de l'écran (vat-cerfa) : elles prennent ici l'aspect des tables
+   bordées des PDF comptables (main/pdf.css, pdf-table-bordered). */
+#tax-return.tax-return-pdf table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 0 0 6mm;
+	break-inside: auto;
+}
+
+#tax-return.tax-return-pdf table tr {
+	break-inside: avoid;
+}
+
+/* R126 : un feuillet qui déborde de sa page ne coupe jamais un cadre, la page suivante repart à un titre.
+   Chaque case est son propre tbody (la saisie de l'écran les vise par leur id) : un cadre ne peut pas être
+   regroupé dans un tbody qui le garderait entier. La coupe est donc interdite entre deux lignes, et rendue
+   devant chaque titre de cadre ; un tableau et un titre h3 restent des débuts de cadre. Un cadre plus haut
+   qu'une page se coupe quand même, Chrome ne tenant un avoid que s'il peut. */
+#tax-return.tax-return-pdf table tr + tr,
+#tax-return.tax-return-pdf table tbody + tbody {
+	break-before: avoid;
+}
+
+#tax-return.tax-return-pdf table tr + tr:has(> th.vat-cerfa-chapter-title),
+#tax-return.tax-return-pdf table tbody + tbody:has(> tr:first-child > th.vat-cerfa-chapter-title) {
+	break-before: auto;
+}
+
+#tax-return.tax-return-pdf h3,
+#tax-return.tax-return-pdf .tax-return-pdf-title {
+	break-after: avoid;
+}
+
+#tax-return.tax-return-pdf table td,
+#tax-return.tax-return-pdf table th {
+	padding: 0.1cm 0.2cm;
+	border: 0;
+	border-bottom: 1px solid #f0f0f0;
+	background: none;
+}
+
+#tax-return.tax-return-pdf table thead th {
+	font-size: 0.65rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-neutral);
+	border-bottom: 1px solid #1a1a1a;
+	vertical-align: bottom;
+}
+
+#tax-return.tax-return-pdf table th.vat-cerfa-chapter-title,
+#tax-return.tax-return-pdf table th.vat-cerfa-title,
+#tax-return.tax-return-pdf table tr.pdf-tr-title td {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 0.95rem;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+	color: #1a1a1a;
+	border-bottom: 1px solid #1a1a1a;
+	padding-top: 0.35cm;
+}
+
+/* Une ligne « dont » est un tbody à elle seule (son id sert à la saisie) : seul le dernier tbody ferme la table */
+#tax-return.tax-return-pdf table > tbody:last-of-type > tr:last-child > td {
+	border-bottom: 1px solid #1a1a1a;
+}
+
+#tax-return.tax-return-pdf table.vat-cerfa > * > tr > td:first-child {
+	min-width: 4cm;
+}
+
+#tax-return.tax-return-pdf table.tax-return-identification td:last-child {
+	width: 40%;
+}
+
+#tax-return.tax-return-pdf td.vat-cerfa-identifier {
+	font-family: 'Roboto Mono', monospace;
+	color: var(--color-neutral);
+	width: 1%;
+}
+
+/* Un lien qui change d'onglet (la répartition entre les associés, page 1) n'a rien à ouvrir sur papier,
+   où chaque feuillet a sa page. */
+#tax-return.tax-return-pdf a[data-tab] {
+	display: none;
+}
+
+/* Sur le feuillet séparé, chaque groupe de lignes a déjà son titre, qui nomme la case : le compteur de
+   l'écran le répéterait. */
+#tax-return.tax-return-pdf [id^="tax-return-lines-"] > .util-title {
+	display: none;
+}
+
+/* La date et l'auteur d'une saisie à la main sont une trace de travail, pas une donnée du feuillet. */
+#tax-return.tax-return-pdf .tax-return-manual-entry {
+	display: none;
+}

@@ -1,0 +1,87 @@
+/* La page publique de la scène (`ScenePublicUi::get()`) : la scène est la page, sans menu ni pied. Sous 1100 px, root.css porte
+   le corps à 150vh pour le menu du produit, que cette page n'a pas : elle tiendrait sur un écran et demi. Elle tient dans
+   l'écran, et la gouttière de défilement que root.css réserve à toutes les pages (overflow-y: scroll) n'y serait qu'une bande
+   vide le long de la scène */
+body[data-template~="map-public"] {
+	min-height: 100dvh;
+	overflow-y: auto;
+}
+
+#map-scene.map-scene-public {
+	height: 100dvh;
+	min-height: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+#map-scene.map-scene-public .map-scene-public-name {
+	flex: 0 1 auto;
+	min-width: 0;
+	padding: var(--space-sm) var(--space-md);
+}
+
+#map-scene.map-scene-public .map-scene-public-name h2 {
+	margin: 0;
+	font-size: 1.5rem;
+	overflow-wrap: anywhere;
+}
+
+/* Le crédit tient sous la frise, en bas à droite, sur le châssis de l'attribution du relief */
+#map-scene.map-scene-public .map-scene-public-credit {
+	left: auto;
+	right: var(--space-md);
+	bottom: var(--space-xs);
+	pointer-events: auto;
+}
+
+#map-scene.map-scene-public .map-scene-public-credit a {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xs);
+	color: inherit;
+}
+
+#map-scene.map-scene-public .map-scene-public-credit svg {
+	width: 1rem;
+	height: 1rem;
+}
+
+#map-scene.map-scene-public .map-scene-timeline {
+	bottom: calc(var(--space-md) * 2 + 1rem);
+}
+
+@media not all and (min-width: 768px) {
+
+	#map-scene.map-scene-public .map-scene-bar {
+		flex-wrap: nowrap;
+		align-items: flex-start;
+	}
+
+	#map-scene.map-scene-public .map-scene-public-name {
+		flex: 1 1 0;
+	}
+
+	#map-scene.map-scene-public .map-scene-public-name h2 {
+		font-size: 1.1rem;
+	}
+
+	#map-scene.map-scene-public .map-scene-screen {
+		flex: none;
+	}
+
+	/* Comme la scène en plein écran : le canevas prend toute la hauteur que lui laissent le nom et la frise, au lieu de la moitié
+	   de l'écran que lui donne la page du plan */
+	#map-scene.map-scene-public #map-scene-canvas {
+		flex: 1;
+		min-height: 0;
+		height: auto;
+	}
+
+	/* La frise rentre dans le flux sous le canevas, en position relative : ses trois décalages de grand écran la pousseraient
+	   hors du bord. Elle garde au crédit une bande sous ses réglages */
+	#map-scene.map-scene-public .map-scene-timeline {
+		inset: auto;
+		padding-bottom: calc(var(--space-xs) * 2 + 1.5rem);
+	}
+
+}

@@ -1,0 +1,166 @@
+.pattern-line-container {
+	--operation-create-rows: 10;
+}
+
+.pattern-actions-error:not(:empty) {
+	margin-bottom: 0.5rem;
+}
+
+.pattern-actions {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+#pattern-lines[data-columns="0"] {
+	display: none;
+}
+
+.pattern-line > h4 {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+}
+
+/* Une écriture seule n'a rien à choisir */
+.pattern-line-tabs > .tabs-page-head:has(.tab-item:only-child) {
+	display: none;
+}
+
+@media (min-width: 768px) {
+	.pattern-line-tabs > .tabs-page-head {
+		display: none;
+	}
+}
+
+/* Au téléphone, une écriture à la fois, choisie par son onglet, comme à la saisie (operation.css) :
+   libellés et champs se superposent sur une seule piste, dans les mêmes rangées du sous-grille, le
+   libellé calé en haut de sa cellule et le champ descendu de sa hauteur. */
+@media (max-width: 767px) {
+
+	#pattern-line-list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	#pattern-line-list > .operation-create {
+		grid-column: 1;
+		grid-row: 1 / span var(--operation-create-rows);
+	}
+
+	#pattern-line-list > .pattern-line:not(.selected) {
+		display: none;
+	}
+
+	#pattern-line-list > .pattern-line {
+		background-color: transparent;
+	}
+
+	#pattern-line-list > .operation-create-headers > * {
+		align-content: start;
+	}
+
+	#pattern-line-list > .pattern-line > :not(h4) {
+		padding-top: 2rem;
+	}
+
+	/* L'onglet nomme déjà l'écriture affichée */
+	.pattern-line-tabs:has(.tab-item + .tab-item) .pattern-line-name {
+		visibility: hidden;
+	}
+
+}
+
+.pattern-line-container:not([data-part]) [data-wrapper^="amountValue"],
+.pattern-line-container:not([data-part]) [data-header="amountValue"] {
+	display: none;
+}
+
+.pattern-line-container:not([data-fixed]) [data-wrapper^="amountFixed"],
+.pattern-line-container:not([data-fixed]) [data-header="amountFixed"] {
+	display: none;
+}
+
+.form-columns div.form-group.pattern-toolbar {
+	grid-template-columns: auto 1fr;
+}
+
+.form-columns div.form-group.pattern-toolbar.util-block-inside {
+	padding: 0.75rem 1rem;
+	margin-top: 1rem;
+	margin-bottom: 1rem;
+}
+
+.pattern-toolbar-field {
+	min-width: 0;
+}
+
+.pattern-toolbar-line {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+.pattern-toolbar-line .input-group {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.pattern-toolbar .btn-outline-primary {
+	margin-left: auto;
+	flex: none;
+}
+
+/* L'avertissement d'écart se pose dans le libellé, à la place du message d'un refus, et garde le texte d'un util-todo */
+#pattern-choice-context .pattern-vat-gap {
+	font-size: 1rem;
+	font-weight: normal;
+}
+
+.pattern-menu-details {
+	display: block;
+	font-size: 0.8rem;
+	opacity: 0.7;
+	margin-left: 0.5rem;
+}
+
+.pattern-menu-line {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pattern-menu-line .pattern-menu-details {
+	display: inline;
+}
+
+.pattern-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: 100%;
+	min-width: 0;
+}
+
+.pattern-menu-item .pattern-menu-details {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	margin-left: 0;
+}
+
+.pattern-menu-unavailable {
+	opacity: 0.45;
+}
+
+#pattern-edit [data-wrapper~="thirdParty"] .form-control-field,
+#panel-pattern-create [data-wrapper~="thirdParty"] .form-control-field {
+	display: flex;
+	flex-direction: column;
+}
+
+#pattern-edit [data-wrapper~="thirdParty"] .form-info,
+#panel-pattern-create [data-wrapper~="thirdParty"] .form-info {
+	order: 1;
+}

@@ -1,0 +1,519 @@
+body.template-pdf {
+	background-color: white;
+	line-height: 1.4;
+	/* Le papier n'a pas de profondeur : un composant repris de l'écran s'imprime avec son bord, sans l'ombre qui l'en détache */
+	--shadow-v2: none;
+}
+
+html {
+	font-size: 12px !important;
+}
+
+body.template-pdf h1,
+body.template-pdf h2,
+body.template-pdf h3 {
+	font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+/* En millimètres : la racine change d'un gabarit à l'autre (12 px, ou 0,25 cm sous la feuille des
+   documents comptables), et la marque doit garder la même taille sur tous les documents. Le trèfle occupe 99 des
+   173 pixels de haut du logo : 7 mm d'image lui en donnent 4. */
+.pdf-brand img {
+	height: 7mm;
+}
+
+.pdf-structure {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2mm;
+	text-align: center;
+	margin: 5mm 0 8mm;
+}
+
+/* Un logo carré garde 17 mm de côté, un logo en largeur s'étend jusqu'à 60 mm : dans un carré, il ne garderait
+   que quelques millimètres de haut (signalé le 2026-11-08 sur le récapitulatif des ventes). */
+.pdf-structure-logo {
+	width: 60mm;
+	height: 17mm;
+	object-fit: contain;
+	background-size: contain;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+
+.pdf-structure-name {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.pdf-structure-heading,
+.pdf-toc-title {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 1.85rem;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	margin-top: 2.5mm;
+}
+
+.pdf-structure-meta {
+	font-size: 0.8rem;
+	color: var(--color-neutral);
+}
+
+.pdf-title-block {
+	margin: 14mm 0 8mm;
+}
+
+.pdf-title {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 2.85rem;
+	font-weight: 400;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+	max-width: 140mm;
+}
+
+.pdf-lede {
+	margin: 4mm 0 0 0;
+	max-width: 125mm;
+	font-size: 1rem;
+	color: var(--text);
+}
+
+.pdf-structure + .pdf-lede {
+	margin-bottom: 8mm;
+}
+
+.pdf-figures {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6mm;
+	padding: 5mm 0;
+	margin-bottom: 7mm;
+	border-top: 1px solid #1a1a1a;
+	border-bottom: 1px solid #d8d8d8;
+}
+
+.pdf-figures:has(> :nth-child(4)) {
+	grid-template-columns: repeat(4, 1fr);
+}
+
+.pdf-figure-value {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+/* L'annotation prend la taille et la couleur du libellé qu'elle précise, sans ses capitales */
+.pdf-figure-label,
+.pdf-figure-annotation {
+	margin-top: 1.5mm;
+	font-size: 0.7rem;
+	color: var(--color-neutral);
+}
+
+.pdf-figure-label {
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.pdf-figure-annotation {
+	margin-top: 1mm;
+}
+
+/* Le titre d'une couverture, le document seul sur sa première page : plus bas et plus grand que celui d'une feuille,
+   sur toute la largeur, et sur deux lignes quand il en porte deux. */
+.pdf-title-cover > .pdf-title-block {
+	margin-top: 40mm;
+}
+
+.pdf-title-cover .pdf-title {
+	font-size: 4.2rem;
+	max-width: none;
+	white-space: pre-line;
+}
+
+/* Une page à la hauteur fixe, celle d'une A4 entre les marges d'1 cm de `PdfUi::getPage()`, son pied tenu en bas :
+   un document dont chaque page se compose à l'avance porte ainsi son numéro dans le flux. */
+.pdf-page {
+	height: 277mm;
+	display: flex;
+	flex-direction: column;
+	break-after: page;
+}
+
+.pdf-page:last-child {
+	break-after: auto;
+}
+
+.pdf-page > .pdf-footer {
+	margin-top: auto;
+}
+
+/* Des colonnes égales, pour des vignettes (deux), des chiffres (trois) ou des cartes (quatre). */
+.pdf-grid-2,
+.pdf-grid-3,
+.pdf-grid-4 {
+	display: grid;
+	gap: 3mm 6mm;
+	margin-bottom: 6mm;
+}
+
+.pdf-grid-2 {
+	grid-template-columns: repeat(2, 1fr);
+	gap: 3mm 8mm;
+}
+
+.pdf-grid-3 {
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.pdf-grid-4 {
+	grid-template-columns: repeat(4, 1fr);
+	gap: 3mm;
+}
+
+.pdf-toc {
+	margin: 5mm 0 8mm;
+}
+
+.pdf-toc-title {
+	font-size: 1rem;
+}
+
+.pdf-toc ol {
+	padding-left: 5mm;
+	line-height: 1.9;
+}
+
+.pdf-footer {
+	display: grid;
+	gap: 8mm;
+	margin-top: 6mm;
+	padding-top: 2.5mm;
+	border-top: 2px solid #1a1a1a;
+	font-size: 0.68rem;
+	line-height: 1.5;
+	color: var(--color-neutral);
+	break-inside: avoid;
+}
+
+.pdf-footer-1 {
+	grid-template-columns: 1fr;
+}
+
+.pdf-footer-2 {
+	grid-template-columns: 1fr auto;
+}
+
+.pdf-footer-3 {
+	grid-template-columns: 1.5fr 1fr auto;
+}
+
+/* La marque du pied est le logo de l'en-tête, et non un nom recomposé dans la police du document : le nom garde sa
+   police et sa proportion avec le trèfle, haut comme sa capitale (décision du 2026-11-29). 4,5 mm d'image donnent
+   2,6 mm au trèfle. */
+.pdf-footer-brand {
+	margin-bottom: 1mm;
+}
+
+.pdf-footer-brand img {
+	display: block;
+	height: 4.5mm;
+}
+
+/* Le pied tenu au bas de chaque page (`PdfUi::getPinned()`). La bande réservée par le `<tfoot>` est plus haute que
+   le pied, d'une note sur deux lignes et de l'écart qui la sépare du contenu. */
+.pdf-pinned-footer {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+}
+
+.pdf-pinned-footer .pdf-footer {
+	margin-top: 0;
+}
+
+table.pdf-pinned {
+	margin: 0;
+}
+
+table.pdf-pinned > * > tr > td {
+	padding: 0;
+}
+
+.pdf-pinned-space {
+	height: 22mm;
+}
+
+.pdf-pinned .pdf-footer {
+	display: none;
+}
+
+.pdf-footer-page {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+
+table.pdf-table-bordered tr:first-child {
+	border: 0;
+}
+table.pdf-table-bordered {
+	break-inside: auto;
+	border-collapse: collapse;
+	margin: 0 auto 1cm;
+	box-shadow: none;
+}
+
+body:not(.landscape) table.pdf-table-bordered {
+	max-width: 18.5cm;
+}
+body.landscape table.pdf-table-bordered {
+	max-width: 26.5cm;
+}
+table.pdf-table-bordered tbody td,
+table.pdf-table-bordered th {
+	padding: 0.1cm 0.2cm;
+}
+
+table.pdf-table-bordered th {
+	font-weight: normal;
+	vertical-align: bottom;
+}
+
+table.pdf-table-bordered tbody tr td {
+	border-bottom: 1px solid #f0f0f0;
+}
+
+table.pdf-table-bordered tbody tr:last-child td {
+	border-bottom: 1px solid #1a1a1a;
+}
+
+table.pdf-table-bordered thead tr th {
+	font-size: 0.65rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-neutral);
+	border-bottom: 1px solid #1a1a1a;
+}
+
+tr.pdf-tr-title th,
+tr.pdf-tr-title td {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: #1a1a1a;
+	border-bottom: 1px solid #1a1a1a;
+	padding-top: 0.35cm;
+}
+
+.pdf-facing-side {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--color-brand);
+	margin-bottom: 2mm;
+}
+
+body.template-pdf table.pdf-facing-table {
+	table-layout: fixed;
+}
+
+body.template-pdf table.pdf-facing-table td,
+body.template-pdf table.pdf-facing-table th {
+	overflow-wrap: break-word;
+}
+
+/* Deux colonnes de postes dans la largeur d'une : les libellés reviennent souvent à
+   la ligne, et l'interligne des cellules décidait à lui seul si le bilan tenait sur
+   une page ou en débordait d'un pied. */
+body.template-pdf table.pdf-facing-table tbody td {
+	font-size: 0.85rem;
+	padding-top: 0.05cm;
+	padding-bottom: 0.05cm;
+}
+
+/* Jusqu'à huit colonnes de montants sur la largeur d'une page : un montant qui revient à la ligne
+   laisse son symbole seul sous le chiffre. */
+body.template-pdf table.pdf-facing-table tbody td.text-end {
+	white-space: nowrap;
+	padding-left: 0.1cm;
+	padding-right: 0.1cm;
+}
+
+/* Un tableau qui porte sept colonnes de montants : le libellé n'a plus qu'un tiers de
+   la largeur et revient à la ligne une fois sur deux. L'interligne se resserre d'autant,
+   sans quoi le registre des amortissements gagne une page qui ne porte que son pied. */
+body.template-pdf table.pdf-table-compact tbody td {
+	padding-top: 0.05cm;
+	padding-bottom: 0.05cm;
+}
+
+body.template-pdf table.pdf-facing-table .pdf-facing-split {
+	border-left: 1px solid #d9d9d9;
+	padding-left: 5mm;
+}
+
+body.template-pdf table.pdf-facing-table tr.pdf-facing-heading > th {
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--color-brand);
+	border-bottom: 0;
+	padding-bottom: 2mm;
+}
+
+/* Une mention que le pied d'un document portait, quand ce pied ne s'imprime pas (`PdfUi::getPinned()`), à la taille du pied qu'elle remplace. */
+.pdf-mention {
+	margin-top: 2mm;
+	text-align: center;
+	font-size: 0.68rem;
+	color: var(--color-neutral);
+}
+
+.pdf-equality {
+	margin-top: 4mm;
+	text-align: center;
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-brand);
+}
+
+body.template-pdf tr.pdf-tr-ml-1 > td:first-child {
+	padding-left: 0.5cm;
+}
+
+/* La pièce est une saisie libre de 255 caractères au plus, qui doit pouvoir revenir à la ligne : une largeur
+   minimale, plutôt que nowrap, la garde sur une ligne dans le cas courant, quand le libellé prendrait toute la
+   place. 3,8 cm tiennent « Cahier n°4, opération n°124 ». */
+th.pdf-th-document {
+	min-width: 3.8cm;
+}
+
+/* Le nom d'un tiers tient en trois ou quatre mots : sans largeur minimale, la colonne prend la place que le libellé
+   lui laisse et le coupe sur deux lignes, qui doublent la hauteur du document. 3 cm tiennent « Narbonne bio samedi ». */
+th.pdf-th-name {
+	min-width: 3cm;
+}
+
+/* Un libellé peut porter une chaîne sans espace, un numéro de virement de vingt chiffres : coupée n'importe où,
+   elle ne fixe plus la largeur minimale de sa colonne, et les colonnes voisines gardent leur place. */
+td.pdf-td-wrap {
+	overflow-wrap: anywhere;
+}
+
+.pdf-note {
+	margin-top: 3mm;
+	text-align: center;
+	font-size: 0.7rem;
+	color: var(--color-neutral);
+}
+
+body.template-pdf table.pdf-sheet {
+	table-layout: fixed;
+	width: 100%;
+	margin-top: 0.5cm;
+}
+
+body.template-pdf table.pdf-sheet .pdf-sheet-sign {
+	width: 2.6cm;
+}
+
+body.template-pdf table.pdf-sheet th.pdf-sheet-sign,
+body.template-pdf table.pdf-sheet td.pdf-sheet-sign {
+	text-align: center;
+	border-left: 1px solid var(--border);
+}
+
+body.template-pdf table.pdf-sheet tbody td {
+	height: 1.15cm;
+	vertical-align: middle;
+	border-bottom: 1px solid var(--border);
+}
+
+body.template-pdf table.pdf-sheet tr.pdf-sheet-group > td {
+	height: auto;
+	padding-top: 7mm;
+	padding-bottom: 1.5mm;
+	background-color: white;
+	border-bottom: 1px solid #1a1a1a;
+	font-family: 'Bricolage Grotesque', sans-serif;
+	font-size: 0.9rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--color-brand);
+}
+
+body.template-pdf table.pdf-sheet thead + tbody tr.pdf-sheet-group > td {
+	padding-top: 3mm;
+}
+
+/* Sans quoi le pied qui ne tient plus sous la table part seul sur une page blanche : il emmène
+   avec lui le dernier groupe de lignes, que l'impression garde d'un seul tenant. */
+body.template-pdf table.pdf-sheet + .pdf-footer {
+	break-before: avoid;
+}
+
+body.template-pdf td.balance-td-net,
+body.template-pdf td.balance-td-amortization,
+body.template-pdf td.balance-td-brut,
+body.template-pdf table.balance-table {
+	border-left: 0;
+	border-right: 0;
+}
+
+body.template-pdf tr.sig-title > td {
+	background-color: #f6f8f8;
+	font-weight: 600;
+	border-top: 1px solid #d8d8d8;
+}
+
+body.template-pdf tr.sig-content > td {
+	color: #4a4a4a;
+}
+
+body.template-pdf td.sig-category-name {
+	padding-left: 0.6cm;
+}
+
+body.template-pdf tr.sig-title > td.sig-category-name {
+	padding-left: 0.2cm;
+	color: #1a1a1a;
+}
+
+body.template-pdf tr.overview_group-total {
+	text-transform: none;
+}
+
+@media print {
+
+	.pdf-structure,
+	.pdf-figures,
+	.pdf-toc,
+	.pdf-title-block,
+	.pdf-footer {
+		break-inside: avoid;
+	}
+
+	.pdf-structure,
+	tr.tr-title,
+	tr.pdf-sheet-group {
+		break-after: avoid;
+	}
+
+}

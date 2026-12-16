@@ -1,0 +1,79 @@
+# Environnement de test local, déconseillé en production. S'installe et se met à jour depuis la racine
+# du dépôt par docker/install.sh (INSTALL.md).
+# Les noms de service mysql-otf et redis-otf sont ceux qu'attend main/secret-example.c.php.
+# OTF_SUFFIX, vide par défaut, s'ajoute au nom du projet et des conteneurs : une seconde installation
+# tourne à côté d'une première sans reprendre ses conteneurs ni ses volumes.
+# Toute publication de port se lie à 127.0.0.1 : sans adresse, Docker publie sur 0.0.0.0, donc sur le
+# réseau local. OTF_PORT change le port de la page, 80 par défaut.
+name: docker${OTF_SUFFIX:-}
+services:
+  mysql-otf:
+    container_name: mysql-otf${OTF_SUFFIX:-}
+    image: mysql:8.0
+    volumes:
+      - db:/var/lib/mysql
+      - ./mysql/otf.cnf:/etc/mysql/conf.d/otf.cnf:ro
+      # L'archive SQL de la copie publique, chargée au premier démarrage d'un volume db vide (INSTALL.md)
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    environment:
+      - TZ=Europe/Paris
+      - MYSQL_DATABASE=dev_ouvretaferme
+      - MYSQL_ALLOW_EMPTY_PASSWORD=true
+    restart: always
+  redis-otf:
+    container_name: redis-otf${OTF_SUFFIX:-}
+    image: redis:7
+    restart: always
+    entrypoint: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis:/data
+    environment:
+      - TZ=Europe/Paris
+  php-fpm-otf:
+    container_name: php-fpm-otf${OTF_SUFFIX:-}
+    build:
+      context: .
+      dockerfile: ./php-fpm/Dockerfile
+    volumes:
+      - ..:/var/www/otf
+      - storage:/var/www/storage
+      - sock:/tmp
+      - ./php-fpm/www.conf:/usr/local/etc/php-fpm.d/zz-docker.conf:ro
+      - ./php-fpm/php.ini:/usr/local/etc/php/conf.d/php.ini:ro
+      # Liste blanche des formats d'ImageMagick, la même qu'en production
+      - ../main/main/conf/imagemagick/policy.xml:/etc/ImageMagick-6/policy.xml:ro
+    environment:
+      - TZ=Europe/Paris
+    depends_on:
+      - mysql-otf
+      - redis-otf
+  web-otf:
+    container_name: web-otf${OTF_SUFFIX:-}
+    image: nginx:1.30
+    ports:
+      - '127.0.0.1:${OTF_PORT:-80}:80'
+    volumes:
+      - ..:/var/www/otf:ro
+      - storage:/var/www/storage:ro
+      - sock:/tmp
+      - ../main/main/conf/rewrite/dev.cfg:/etc/nginx/conf.d/otf.conf:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    environment:
+      - TZ=Europe/Paris
+    depends_on:
+      - php-fpm-otf
+    # Les PDF se rendent par Chrome dans php-fpm-otf, qui ouvre les pages du site sous les noms de dev : sur le
+    # réseau des conteneurs, ils mènent à ce serveur, sur son port 80 quel que soit OTF_PORT.
+    networks:
+      default:
+        aliases:
+          - www.dev-ouvretaferme.org
+          - demo.dev-ouvretaferme.org
+          - site.dev-ouvretaferme.org
+          - api.dev-ouvretaferme.org
+          - media.dev-ouvretaferme.org
+volumes:
+  db:
+  redis:
+  storage:
+  sock:

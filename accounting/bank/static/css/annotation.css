@@ -1,0 +1,26 @@
+/* Les sélecteurs partent de .bank-cashflow-list, et pour la coupe aussi de .bank-cashflow-annotations, la
+   section de la page d'une opération : une feuille de package reste chargée après une navigation ajax, et
+   l'écriture du journal pose aussi un #cashflow-list et des .cashflow-item-details, que ces règles ne
+   doivent pas toucher. Le masquage des annotations ne vaut que pour la liste. */
+
+/* Le détail d'une ligne est toujours rendu, pour recevoir le repère d'une première annotation :
+   sans badge, sa marge haute ne doit pas écarter le libellé de ce qui suit. Annotations affichées, le
+   repère est masqué, et un détail qui ne porte que lui est vide à l'écran sans l'être pour :empty. */
+.bank-cashflow-list .cashflow-item-details:empty,
+.bank-cashflow-list:not(.bank-annotations-hidden) .cashflow-item-details:not(:has(> :not(.bank-annotation-marker))) {
+	display: none;
+}
+
+/* Affichées, les annotations se montrent toutes et cachent le repère ; masquées, l'inverse, sauf
+   sur une ligne que le repère ou « Annoter » a ouverte. Masquée, elle mesurerait zéro, et
+   BankAnnotation.clamp() la jugerait non coupée. */
+.bank-cashflow-list:not(.bank-annotations-hidden) .bank-annotation-marker,
+.bank-cashflow-list.bank-annotations-hidden .bank-annotation-row:not(.bank-annotation-row-open) {
+	display: none;
+}
+
+/* Posée par annotation.js sur un texte que la coupe ne retient pas : il repasse en ligne, et
+   « modifiée le … » le suit au lieu de partir à la ligne sous la boîte de util-text-clamp. */
+:is(.bank-cashflow-list, .bank-cashflow-annotations) .bank-annotation-uncut {
+	display: inline;
+}

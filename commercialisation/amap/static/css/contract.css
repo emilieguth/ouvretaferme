@@ -1,0 +1,300 @@
+/**
+ * Le contrat d'un producteur : sa saison, ses distributions et ses produits. Les fiches de la liste
+ * des contrats sont des `util-record`, entièrement portées par le socle ; seul le tableau des terminés
+ * de la liste déclare ici ses pistes.
+ *
+ * `util-table` (reboot.css:1395) déclare ses colonnes dans la feuille et non dans le balisage,
+ * c'est ce qui permet à une media query de les redistribuer là où un `<table>` n'a que le
+ * débordement horizontal à offrir.
+ *
+ * ⚠️ Une feuille de package reste chargée longtemps après qu'on a quitté l'écran qui l'a demandée :
+ * tout sélecteur ci-dessous est borné par un nom propre au lot (`amap-*`), jamais par un
+ * `[data-wrapper]` ni par une classe du socle.
+ *
+ * La feuille ne porte que ce que les écrans du lot atteignent. Six grilles écrites pour les lots
+ * suivants en sont sorties le 2026-09-22, après mesure : 43 lignes sur 141 qu'aucun balisage ne
+ * touchait, dont un `font-weight` et un filet, c'est-à-dire des décisions visuelles prises pour un
+ * écran que personne n'avait vu. Ce qu'un lot suivant ajoutera, c'est une ligne de
+ * `grid-template-columns` par tableau, bornée à 768 px ; la mise en pile, elle, est
+ * `util-table-stack` (`component.css`), que le balisage porte.
+ */
+
+/* Les pistes des tableaux que `util-table-stack` met en cartes ne valent qu'à partir de 768 px : en
+   dessous, ce sont celles du composant.
+
+   Les produits de l'onglet Produits, en lecture. Le produit prend ce qui reste, et la quantité, le
+   prix et la roue tiennent dans leur contenu. */
+@media (min-width: 768px) {
+
+	.amap-contract-products {
+		grid-template-columns: minmax(0, 1fr) max-content max-content max-content;
+	}
+
+	.amap-contract-products-order {
+		grid-template-columns: minmax(0, 1fr) max-content max-content max-content max-content;
+	}
+
+	.amap-contracts-finished {
+		grid-template-columns: minmax(0, 1fr) max-content max-content max-content;
+	}
+
+}
+
+/* Au téléphone, `util-list-cards` met en gras le sujet de chaque carte : un archivé n'attend aucun
+   geste et garde la graisse qu'il a sur grand écran, le gras restant à ce qui attend. */
+@media not all and (min-width: 768px) {
+
+	.amap-contracts-finished .amap-contracts-finished-quiet {
+		font-weight: normal;
+	}
+
+}
+
+@media (min-width: 768px) {
+
+	/* La reconduction. La case tient dans sa cible, les trois textes se partagent le reste. */
+	.amap-contract-renew {
+		grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.amap-contract-renew-excluded {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	/* Le suivi des invitations à re-souscrire, sous la grille des adhérents. L'adhérent, sa formule de
+	   la saison précédente et l'état de son invitation se partagent la largeur, la relance tient dans
+	   son bouton. */
+	.amap-contract-renewed {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) max-content;
+	}
+
+	/* Le collectif qui exige l'adhésion lit en plus, par adhérent, si elle couvre la saison. */
+	.amap-contract-renewed.amap-contract-renewed-membership {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) max-content;
+	}
+
+	/* Ce qui reste ouvert, dans le panneau qui archive un contrat : la seule colonne du manque. */
+	.amap-contract-archive {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+}
+
+.amap-products-awaited {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+}
+
+/* Le mois en grille, une colonne par date. Le nombre de dates vient du balisage (`--amap-dates`),
+   et `min-width: min-content` laisse la grille déborder dans son `util-overflow` au lieu d'écraser
+   ses colonnes. Sous 768 px, `util-table-dates` en fait des rangs et l'emporte sur ces pistes.
+
+   Le nom et les dates tiennent dans leur contenu, et la place qui reste va à la piste du montant,
+   aligné à droite : sur un mois d'une date, le vide est entre la date et le chiffre, pas entre le
+   nom et ses dates. La dernière piste porte la roue de chaque rangée. La piste du point de retrait
+   est vide tant que sa classe ne la pose pas, comme les colonnes facultatives de `customer.css`. */
+.amap-contract-period {
+	--amap-contract-period-point: ;
+	grid-template-columns: minmax(min-content, max-content) var(--amap-contract-period-point) repeat(var(--amap-dates), minmax(3rem, max-content)) minmax(max-content, 1fr) max-content;
+	min-width: min-content;
+}
+
+/* Un mois, ou un contrat, sans date garde ses souscriptions : `repeat(0, …)` est invalide et ferait
+   tomber toute la déclaration, d'où une piste sans colonne de date. */
+.amap-contract-period-undated {
+	grid-template-columns: minmax(min-content, max-content) var(--amap-contract-period-point) minmax(max-content, 1fr) max-content;
+}
+
+/* La colonne Point de retrait n'existe qu'à partir de 768 px : en dessous, ses cellules sont en
+   `hide-sm-down` et le point se lit sous le nom. */
+@media (min-width: 768px) {
+
+	.amap-contract-period-points {
+		--amap-contract-period-point: max-content;
+	}
+
+}
+
+/* Le plancher de la première colonne est porté par sa cellule et non par la piste : une piste en
+   `minmax(10rem, …)` ne grandit pas pour une pastille, qui ne se coupe pas (`white-space: nowrap`)
+   et déborderait alors sur la première date. En `min-content`, la piste prend la plus large des
+   deux, le plancher ou la pastille. */
+.amap-contract-period > * > :first-child {
+	min-width: 10rem;
+}
+
+/* La cellule fixe de l'adhérent porte le fond de son rang : un rang qu'un nom sur deux lignes
+   grandit laisserait sinon voir les dates défiler sous elle. */
+.amap-contract-period > .util-table-row > :first-child {
+	align-self: stretch;
+}
+
+/* La troisième marche du tunnel. Cinq colonnes et non sept : la colonne des questions d'un
+   `onboarding-panel` fait 357 px quand la grille de l'onglet en demande 561 (mesuré le 25/09 à
+   1199 px). La case tient dans sa cible, comme le prix et la colonne des gestes de la saisie. Sous
+   768 px, les pistes sont celles de `util-table-stack`.
+
+   La colonne des quantités est bornée et non `max-content` : sur une piste `max-content`, la grille
+   sert d'abord le champ et son intitulé, et le nom du produit n'a plus que ce qui reste. Mesuré le
+   28/09 sur ce tableau, large de 412 px dans le panneau : 215 px à la quantité, 66 px au nom, qui
+   se repliait sur quatre lignes et débordait sur le prix, le mot le plus long d'un nom ne pouvant
+   pas se couper. À 8,5 rem l'intitulé tient sur deux lignes, le nom reprend 153 px et le rang
+   retombe de 135 à 68 px de haut.
+
+   La colonne du prix a d'emblée la largeur du prix de la saisie, son champ de 5 rem, l'unité de
+   l'euro (20 px, soit 1,55 rem, sous les 1,75 rem de l'addon qu'elle remplace) et le retrait de la cellule (1 rem) : un prix lu y tient en moins, et la
+   colonne s'élargirait à l'ouverture de la saisie, poussant le nom et les bornes de côté. */
+@media (min-width: 768px) {
+
+	.amap-contract-tunnel-lines {
+		grid-template-columns: max-content minmax(0, 1fr) minmax(7.75rem, max-content) minmax(0, 8.5rem) max-content;
+	}
+
+	/* Les deux bornes d'une commande par date prennent la largeur de leur champ et de l'unité courte
+	   du produit, huit caractères au plus (`Unit::short`), de « p. » à « godet(s) » : une piste fixe
+	   coupait l'une ou l'autre (mesuré le 24/11 à 1198 px, le champ de 5 rem débordait de 6,5 px une
+	   piste de 5,5 rem, et « x 250 g » passait sous le champ). Leur intitulé ne pèse pas sur la
+	   piste (`contain`) et se replie au besoin, comme celui de la quantité d'une formule. Le
+	   plancher de 5,5 rem ne sert qu'à la marche dont aucun rang n'a de champ, qui garde la place
+	   de l'intitulé. */
+	.amap-contract-tunnel-lines-order {
+		--amap-contract-tunnel-bound: 10.5rem;
+		grid-template-columns: max-content minmax(0, 1fr) minmax(7.75rem, max-content) minmax(5.5rem, max-content) minmax(5.5rem, max-content) max-content;
+	}
+
+	.amap-contract-tunnel-lines-order > .util-table-head > :is(:nth-child(4), :nth-child(5)) {
+		contain: inline-size;
+	}
+
+	/* Le refus d'une borne se pose sous son champ, dans sa cellule (`Lime.Alert`), et une piste
+	   `max-content` prendrait sa phrase entière sur une ligne : mesuré le 28/11 à 1198 px, 479 px au
+	   Minimum, 0 au nom du produit. La cellule qui porte un refus s'arrête à la largeur du champ et de
+	   l'unité de huit caractères, 10,5 rem (une piste de 135,8 px sur une racine de 13 px, mesurée
+	   avec « godet(s) »), et le refus passe à la ligne dedans. Une cellule sans refus n'est pas
+	   bornée : la piste reste celle de son contenu. */
+	.amap-contract-tunnel-lines-order > .amap-contract-line > .amap-contract-line-quantity:has(.form-error-message),
+	.amap-contract-tunnel-lines-order > .amap-contract-tunnel-entry > :is([data-wrapper="orderMin"], [data-wrapper="orderMax"]):has(> .form-error-message) {
+		max-width: var(--amap-contract-tunnel-bound);
+	}
+
+	/* La saisie d'un produit neuf et la recherche n'ont pas de case : leur première cellule prend sa
+	   piste avec celle du produit, et part du bord des cases, comme le lien « Créer un produit ». */
+	.amap-contract-tunnel-pick > .util-table-add-entry > :first-child {
+		grid-column: span 2;
+	}
+
+}
+
+/* Le pied de la marche est caché tant qu'aucun rang n'est coché, et la première case cochée
+   (`AmapContract.checkLine()`) ou la première ligne ajoutée (`$viewTunnelLine`) le montre. Son
+   enveloppe porte l'identifiant que la réponse vise, et s'efface de la mise en page : le pied reste
+   un enfant de la colonne de la marche, que son `margin-top: auto` pousse en bas. */
+#amap-contract-tunnel-footer {
+	display: contents;
+}
+
+/* Le bouton qui publie garde sa pastille d'aide sur sa ligne : le pied de la marche passe en colonne
+   sur un téléphone, où la pastille, enfant direct, s'étirerait en ovale sur toute la largeur. */
+.amap-contract-publish {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+@media not all and (min-width: 768px) {
+
+	.amap-contract-publish-action {
+		flex: 1;
+	}
+
+}
+
+/* La recherche qui ajoute une ligne à la marche. La liste des résultats prend la largeur du champ,
+   et un champ à sa seule largeur de contenu replierait chaque nom sur trois lignes. */
+.amap-contract-tunnel-add {
+	width: min(100%, 25rem);
+}
+
+/* La quantité d'un rang décoché n'est pas saisie, ses champs étant désactivés
+   (`AmapContract.checkLine()`) : à l'écran elle s'efface, et au téléphone, où chaque rang est une
+   carte, elle part, la carte se réduisant au produit et à son prix. */
+.amap-contract-tunnel-pick > .amap-contract-line:has(> .util-checkbox input:not(:checked)) > .amap-contract-line-quantity {
+	opacity: 0.25;
+}
+
+@media not all and (min-width: 768px) {
+
+	.amap-contract-tunnel-pick > .amap-contract-line:has(> .util-checkbox input:not(:checked)) > .amap-contract-line-quantity {
+		display: none;
+	}
+
+	/* Le prix passé sur sa rangée (`util-table-stack-block`), les champs du rang se partagent la
+	   suivante en moitiés égales, l'intitulé au-dessus du champ : les deux bornes d'une commande par
+	   date la remplissent, et la quantité d'une formule en prend la moitié, au bord où part le Minimum.
+	   La moitié retranche la moitié de l'écart entre cellules du rang compact (`column-gap` de
+	   `.util-table-stack-compact > .util-table-row`, component.css), comme les deux gestes de
+	   `.util-start-offer-buttons`, et ne grandit pas. Le Maximum part du même bord d'un rang à l'autre,
+	   quelle que soit l'unité. Alignés en haut, les deux champs gardent leur intitulé sur la même
+	   ligne quand un refus abaisse l'un d'eux. */
+	.amap-contract-tunnel-pick > .amap-contract-line > .amap-contract-line-quantity,
+	.amap-contract-tunnel-lines-order > .amap-contract-tunnel-entry > :is([data-wrapper="orderMin"], [data-wrapper="orderMax"]) {
+		flex: 0 1 calc(50% - var(--space-sm) / 2);
+		min-width: 0;
+		align-self: flex-start;
+	}
+
+}
+
+/* L'icône de type et le nom du produit, la paire que les trois tableaux de lignes rendent à
+   l'identique. Alignée en haut et non au centre : l'exemple de panier allonge le bloc sous le nom,
+   et l'icône centrée flotterait au milieu de l'exemple, loin du nom qu'elle qualifie. L'icône fait
+   la hauteur d'une ligne du nom, 1,5rem, donc elle lui reste face. */
+.amap-contract-product {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+}
+
+/* L'icône de type est un carré, et un flex item se comprime avant le texte : un nom long la réduit
+   à 12 px de large pour 23 de haut (mesuré le 26/09 sur la marche 3, colonne de 191 px), soit un
+   ovale. `product.css` ne la protège pas, elle est ronde partout ailleurs faute de voisin qui
+   pousse. */
+.amap-contract-product .product-profile-icon {
+	flex-shrink: 0;
+}
+
+/* L'exemple de panier du panneau d'ajout ne concerne qu'un panier composé : il suit le profil coché,
+   sans aller-retour au serveur. Le sélecteur part du formulaire parce que le groupe et les boutons
+   du profil sont frères dans le panneau, et aucun ne contient l'autre. Il masque au lieu de montrer
+   pour laisser au groupe la grille que `form-columns` lui donne. */
+form:not(:has([name="profile"][value="composition"]:checked, [name="profile"][value="basket"]:checked)) > .amap-contract-ingredients {
+	display: none;
+}
+
+/* Le produit prend ce qui reste, la quantité porte son unité, la croix tient dans son contenu. Une
+   quantité d'exemple tient en quelques chiffres, d'où la colonne bornée comme sur la marche 3. Les
+   cellules s'alignent sur leur première ligne de texte : un refus s'écrit sous le champ de quantité
+   et allonge sa cellule, sans déplacer ni le nom ni « Retirer ». */
+.amap-contract-composition {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 9rem) max-content;
+	align-items: baseline;
+}
+
+/* Un champ numérique a une largeur propre dans le cadriciel ; ici il prend sa colonne, qu'il porte
+   une unité ou non. */
+.amap-contract-ingredient input[type="number"] {
+	width: 100%;
+}
+
+.amap-contract-composition:not(:empty) {
+	margin-bottom: var(--space-xs);
+}
+
+@media (min-width: 768px) {
+
+	.amap-contract-waitings {
+		grid-template-columns: max-content minmax(0, 2fr) minmax(0, 1fr) max-content;
+	}
+
+}

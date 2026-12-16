@@ -1,0 +1,51 @@
+.community-month {
+	--timeline-selected: var(--production-dark);
+	/* Chaque lettre reste sous sa barre : les deux rangs du socle la sépareraient de la sienne. */
+	--timeline-columns-narrow: 12;
+	--community-month-bars: 2rem;
+	--community-month-gap: var(--space-md);
+	/* Une barre de mois ne dépasse pas 3rem : au-delà, l'histogramme s'étale sur la largeur du panneau sans rien dire de plus. */
+	--community-month-chart-width: calc(12 * 3rem + 11 * 2px);
+}
+
+/* Sur un écran large, les huit cartes tiennent sur deux rangs de quatre. Au téléphone, la largeur du socle en met deux par rang. */
+@media (min-width: 768px) {
+
+	.community-month {
+		--cards-small-width: 17rem;
+	}
+
+}
+
+.community-month .community-month-chart {
+	max-width: var(--community-month-chart-width);
+}
+
+.community-month .community-month-bars {
+	height: var(--community-month-bars);
+	color: var(--community-planting);
+}
+
+/* La barre et sa lettre sont un seul mois : le lien du mois remonte jusqu'en haut de la barre, marge comprise. */
+.community-month a.util-timeline-month::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 100%;
+	height: calc(var(--community-month-bars) + var(--community-month-gap));
+}
+
+.community-month .community-month-band {
+	padding: var(--space-xs);
+}
+
+.community-month .community-month-plant-bars {
+	width: 100%;
+	height: 1.5rem;
+	color: var(--community-planting);
+}
+
+.community-month .community-month-selected {
+	color: var(--production-dark);
+}

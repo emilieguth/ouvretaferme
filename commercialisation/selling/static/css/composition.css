@@ -1,0 +1,412 @@
+/* Pied du panneau de composition : le bouton, puis la valeur.
+   `.items-submit` (item.css) pose une grille à trois colonnes, dont deux à `auto` : la valeur
+   prend ici la colonne élastique, pour que sa barre ait de la longueur. */
+.items-submit.items-submit-composition {
+	grid-template-columns: auto minmax(0, 1fr);
+	column-gap: 1.5rem;
+}
+
+.composition-value {
+	display: flex;
+	flex-direction: column;
+	gap: .375rem;
+	min-width: 0;
+	max-width: 100%;
+	width: 24rem;
+}
+
+/* Dans le pied, la barre suit la colonne élastique de la grille, bornée à la largeur de la jauge. */
+.items-submit-composition .composition-value {
+	width: auto;
+	max-width: 24rem;
+}
+
+.composition-value-amount {
+	white-space: nowrap;
+	line-height: 1.2;
+}
+
+.composition-value-amount .util-variation {
+	margin-left: .25rem;
+}
+
+/* La barre et le repère du prix. `util-progress` coupe ce qui dépasse (`overflow: hidden`) : le
+   repère est un frère posé sur la même boîte, et le montant du prix pend sous lui. */
+.composition-gauge {
+	position: relative;
+	padding-bottom: 1rem;
+}
+
+.composition-gauge-over {
+	background-color: var(--secondary-light);
+}
+
+.composition-gauge-price {
+	position: absolute;
+	top: -.25rem;
+	width: 2px;
+	height: 1rem;
+	margin-left: -1px;
+	background-color: var(--text);
+}
+
+.composition-gauge-price > span {
+	position: absolute;
+	top: 1.125rem;
+	left: 50%;
+	transform: translateX(-50%);
+	white-space: nowrap;
+	font-size: var(--font-size-floor);
+	color: var(--muted);
+}
+
+/* Le panneau de choix des paniers de l'ardoise. Les lignes de `util-table` alignent leurs cellules
+   sur la ligne de base, alors que `util-checkbox` centre sa case dans la hauteur d'une cible
+   tactile : le centrage remet la case en face du texte. Sur un téléphone, le panier et la période
+   se partagent la place ; au-delà, la période prend sa largeur sans jamais passer à la ligne. */
+.composition-slate {
+	grid-template-columns: var(--touch-target) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.composition-slate .util-table-row {
+	align-items: center;
+}
+
+@media (min-width: 576px) {
+
+	.composition-slate {
+		grid-template-columns: var(--touch-target) minmax(0, 1fr) max-content;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	.items-submit.items-submit-composition {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: .75rem;
+	}
+
+	.items-submit-composition > :first-child {
+		order: 1;
+	}
+
+	.items-submit-composition .composition-value {
+		max-width: none;
+	}
+
+}
+
+/* Ardoise du jour, lue à bout de bras : les quantités en gros. */
+.pdf-composition {
+	width: 100%;
+	margin-top: 4mm;
+	font-size: 1.6rem;
+}
+
+.pdf-composition th {
+	font-size: 1rem;
+	font-weight: 600;
+	padding: 2mm 3mm;
+}
+
+.pdf-composition td {
+	padding: 2mm 3mm;
+	vertical-align: middle;
+}
+
+/* La colonne des produits garde sa largeur : sans elle, dix paniers la réduisent au mot le plus
+   long, chaque nom passe sur deux lignes et l'ardoise gagne une page. */
+.pdf-composition tr > :first-child {
+	width: 7cm;
+}
+
+.pdf-composition-name {
+	display: flex;
+	align-items: center;
+}
+
+.pdf-composition-name > * {
+	flex-shrink: 0;
+}
+
+.pdf-composition-name > .plant-vignette,
+.pdf-composition-name > .media-circle-view {
+	margin-right: 3mm;
+}
+
+.pdf-composition-blank {
+	display: inline-block;
+	width: 0.9cm;
+	margin-right: 3mm;
+}
+
+.pdf-composition-quantity {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	font-weight: 600;
+}
+
+/* Les cases d'une espèce, de la plus ancienne composition à la plus récente. En table, elles s'étalent sur la largeur
+   de leur colonne, pour que la première et la dernière tombent sous les deux dates de sa tête
+   (`ItemUi::getReturnDates()`) ; au téléphone, les deux dates les encadrent sur la ligne (retour du 2026-12-05). */
+.items-products-return-boxes {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xxs);
+	white-space: nowrap;
+}
+
+.items-products-return-cubes,
+.items-products-return-dates {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 3px;
+	font-size: var(--font-size-floor);
+}
+
+/* La plus ancienne composition s'atténue, la plus récente est en gras, en tête de colonne comme sur la ligne du téléphone */
+.items-products-return-dates > span,
+.items-products-return-cubes > .items-products-return-first {
+	font-weight: normal;
+	color: var(--muted);
+}
+
+@media not all and (min-width: 768px) {
+
+	.items-products-return-boxes {
+		flex-direction: row;
+		align-items: center;
+		gap: var(--space-xs);
+	}
+
+	.items-products-return-cubes {
+		justify-content: flex-start;
+	}
+
+	/* La bulle d'une case, même éteinte, part de son bord gauche et dépasse la carte d'une case proche du bord
+	   droit, et le panneau défilait en largeur à 360 px (retour du 2026-12-06). La carte rogne ce qui dépasse,
+	   bulle survolée comprise (relecture du 2026-12-06) : seul un écran de bureau étroit a une bulle, le doigt
+	   n'en a pas. */
+	.stall-lines-returns .stall-card {
+		overflow-x: clip;
+	}
+
+}
+
+/* Le plein est le rond `util-dot` à la couleur de l'espèce (retour du 2026-12-06), ramené à la taille de la
+   case et sans la marge qui le sépare d'un nom. */
+.items-products-return-cubes > .items-products-return-cube {
+	flex-shrink: 0;
+	width: .75rem;
+	height: .75rem;
+	margin: 0;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 35%, transparent); /* une case vide se dessine en creux, nettement à part de la case pleine */
+}
+
+.items-products-return-cubes > .items-products-return-cube.is-in {
+	box-shadow: none;
+}
+
+.items-products-return-boxes > span {
+	font-size: var(--font-size-floor);
+	color: var(--muted);
+}
+
+/* La grille des produits d'un panier sur l'année : 52 semaines au bureau, 12 mois au téléphone. Les
+   cases se resserrent pour que l'année tienne dans la largeur. Comme dans la grille de l'outil
+   Composition de la production, une semaine livrée a sa case grise, qui porte le rond de
+   `util-heat-table` quand le produit y était, et une semaine sans livraison n'a pas de case (retour
+   du 2026-12-05). En disposition fixe, les semaines se partagent à parts égales ce que laissent le
+   nom et le total, et le nom d'un mois se pose sur sa première semaine sans élargir sa colonne ; le
+   plancher en pixels fait défiler la grille de côté là où elle ne tient pas, comme celle de l'outil.
+   Les rangs serrés à une ligne de texte rapprochent les cases du carré (td-padding-xs en laisse le
+   double) ; un nom long se coupe sur sa ligne (retour du 2026-12-06). */
+.composition-season-grid {
+	width: 100%;
+	table-layout: fixed;
+}
+
+.composition-season-grid-weeks {
+	min-width: 860px;
+}
+
+.composition-season-grid-weeks .composition-season-grid-name {
+	width: 13rem;
+	font-size: var(--font-size-floor);
+}
+
+/* Le rang prend la hauteur d'une ligne de texte, celle de la vignette de l'espèce */
+.composition-season-grid tbody .composition-season-grid-name,
+.composition-season-grid tbody .composition-season-grid-sum {
+	padding-block: 0;
+	line-height: 1.25rem;
+}
+
+.composition-season-grid-month {
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.composition-season-grid tbody .composition-season-grid-cell,
+.composition-season-grid tbody .composition-season-grid-off {
+	height: 1.25rem;
+	box-sizing: border-box;
+	padding: 0;
+	border: 2px solid white;
+}
+
+.composition-season-grid-sum {
+	width: 7rem;
+}
+
+/* L'en-tête d'un groupe d'espèce, et le rang qui vient après le dernier produit du groupe, prennent de l'espace
+   au-dessus d'eux, sauf en tête de la grille (retours du 2026-12-06). Toutes les cellules le prennent en marge
+   intérieure, et le fond gris des cases s'arrête à leur contenu pour ne pas monter dans l'espace : les deux côtés
+   gardent la même hauteur de rang. Un filet élargi ne convient pas : la table fusionne ses bordures, et la moitié
+   d'un filet épais mordrait sur le rang du dessus. */
+.composition-season-grid tbody .composition-season-grid-apart:not(:first-child) > * {
+	padding-top: var(--space-sm);
+}
+
+.composition-season-grid tbody .composition-season-grid-apart:not(:first-child) > :is(.composition-season-grid-cell, .composition-season-grid-off) {
+	height: calc(1.25rem + var(--space-sm));
+	background-clip: content-box;
+}
+
+/* Le trait qui relie une espèce à ses produits, celui de util-record-branches (component.css) dans sa teinte, posé
+   sous le milieu de la vignette de l'espèce et arrêté au milieu de la première ligne du dernier produit (retour du
+   2026-12-06). Le design system n'a pas de branche pour les rangs d'une <table> : util-table-group (reboot.css) ne
+   vaut que pour une util-table, et son filet ne part pas d'une vignette. */
+.composition-season-grid tbody .composition-season-grid-branch > .composition-season-grid-name {
+	position: relative;
+}
+
+.composition-season-grid tbody .composition-season-grid-branch > .composition-season-grid-name::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(1rem + 1.25rem / 2 - 1px); /* le retrait de la première cellule de util-heat-table, puis le milieu de la vignette */
+	width: 2px;
+	background-color: color-mix(in srgb, var(--secondary) 35%, var(--background-surface));
+}
+
+.composition-season-grid tbody .composition-season-grid-branch-last > .composition-season-grid-name::before {
+	bottom: calc(100% - 1.25rem / 2);
+}
+
+/* Le nombre de semaines et sa jauge, sur la hauteur du rang */
+.composition-season-grid-gauge {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+.composition-season-grid-count {
+	min-width: 1.25rem;
+	text-align: end;
+}
+
+.composition-season-grid-bar {
+	flex: 1;
+}
+
+.composition-season-grid-cell {
+	background-color: var(--background);
+}
+
+.composition-season-grid-label {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+.composition-season-grid-icon {
+	flex-shrink: 0;
+	width: 1.25rem;
+	line-height: 0;
+}
+
+/* Le nom tient sur une ligne et se coupe, l'unité reste entière à sa suite : le rang garde la hauteur d'une ligne. Au
+   survol d'une souris, le libellé ne rétrécit plus et passe entier par-dessus les cases voisines, qu'il couvre sans
+   z-index, positionné quand elles ne le sont pas, sur le fond de la grille ; au doigt, la coupure suffit (retour du
+   2026-12-06). Le design system n'a pas de coupure qui se révèle au survol. */
+.composition-season-grid-text {
+	--cell-ellipsis-min-width: 0;
+	display: flex;
+	min-width: 0;
+	column-gap: var(--space-xxs);
+}
+
+/* L'unité reste entière ; « sans espèce » se coupe avec le nom quand la colonne manque, pour que le nom garde une
+   place au téléphone (relecture du 2026-12-06) */
+.composition-season-grid-unit {
+	flex-shrink: 0;
+}
+
+body[data-touch="no"] .composition-season-grid-text:hover {
+	position: relative;
+	flex-shrink: 0;
+	width: max-content;
+	padding-right: var(--space-xs);
+	background-color: var(--background-surface);
+}
+
+/* Au téléphone, les douze mois prennent la largeur que laissent le nom, coupé en fin de ligne, et le
+   total. */
+.composition-season-grid-months .composition-season-grid-name {
+	width: 8rem;
+	font-size: var(--font-size-floor);
+}
+
+.composition-season-grid-months .composition-season-grid-sum {
+	width: 5.5rem;
+	font-size: var(--font-size-floor);
+}
+
+/* Les compositions d'un panier, l'une sous l'autre : à largeurs données, les colonnes de chaque
+   tableau tombent au même endroit, et le nom prend la place qui reste. */
+@media (min-width: 768px) {
+
+	.composition-list .item-item-wrapper > thead > tr > .item-item-vignette {
+		width: 3rem;
+	}
+
+	.composition-list .item-item-wrapper > thead > tr > .text-end {
+		width: 9rem;
+	}
+
+	/* Vide sur une composition passée, la colonne de la roue garde sa largeur */
+	.composition-list .item-item-actions {
+		width: 5.5rem;
+	}
+
+}
+
+/* Le complément d'un panier sous son prix ou sous un départ de « Repartir de » : la tuile et le menu prennent la largeur
+   de leur contenu, que le complément élargirait jusqu'à sa longueur (retour du 2026-12-06). */
+.basket-tile-additional {
+	--util-text-clamp-width: 16rem;
+}
+
+.composition-restart-additional {
+	--util-text-clamp-width: var(--dropdown-text-max-width);
+}
+
+/* L'anneau des espèces à droite de leurs colonnes, sur un écran large seulement (hide-lg-down) : en dessous, les
+   colonnes reprennent toute la largeur (retour du 2026-12-06). Le palier de 1200 px, le plus proche des 1400 px
+   demandés parmi ceux du dépôt, remplace la bascule à 768 px d'analyze-charts-compact, qui laisserait sous le
+   palier une colonne vide à côté des barres. */
+@media (min-width: 1200px) {
+
+	.composition-season-plants {
+		display: grid;
+		grid-template-columns: 3fr 2fr;
+		column-gap: var(--space-xl);
+		align-items: start;
+	}
+
+}

@@ -1,0 +1,61 @@
+Action:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  favorite: bool = FALSE
+  fqn: ?text8 @charset(ascii)
+  short: ?text8(1, 1)
+  structure: structure\Structure
+  color: color = PHP('#AAAAAA')
+  pace: ?enum(BY_HARVEST, BY_AREA, BY_PLANT)
+  soil: bool = FALSE
+  categories: json = PHP([])
+  series: bool = TRUE
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  INDEX: [
+    ["structure"]
+  ]
+  
+Category:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  fqn: ?text8 @charset(ascii)
+  structure: structure\Structure
+  position: int8(0, null)
+  INDEX: [
+    ["structure"]
+  ]
+
+Method:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  action: work\Action
+  structure: structure\Structure
+  INDEX: [
+    ["structure", "action"],
+    ["action"]
+  ]
+
+Supplier:
+  id: serial32
+  name: text8(1, 50) @collate(general)
+  structure: structure\Structure
+  createdAt: date = SPECIAL(now)
+
+Tool:
+  id: serial32
+  name: text8(1, 40) @collate(general)
+  structure: structure\Structure
+  action: ?work\Action
+  vignette: ?textFixed(30, 30) @charset(ascii)
+  stock: ?int16(0, null)
+  routineName: ?text8
+  routineValue: ?json
+  # « Non » répondu sur le carnet de traitement, qui demande si ce matériel noté sur des
+  # traitements est un produit de traitement : la question ne se repose plus.
+  phytoRefused: bool = FALSE
+  comment: ?text16
+  status: enum(ACTIVE, INACTIVE, DELETED) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["structure", "name", "status"]
+  ]

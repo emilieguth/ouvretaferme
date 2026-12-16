@@ -1,0 +1,23 @@
+.tasks-calendar-week {
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.tasks-calendar-week .asset-icon {
+	font-size: 0.6em;
+	margin-left: var(--space-xs);
+	vertical-align: middle;
+}
+
+/* Le disque précédent est posé dans le `h1`, où la classe de la rangée des pages le met en bloc. */
+span.tasks-calendar-before {
+	display: inline-flex;
+	vertical-align: top;
+	margin-right: var(--space-sm);
+}
+
+span.tasks-calendar-days {
+	display: block;
+	margin-left: calc(2rem + 2px + var(--space-sm));
+}

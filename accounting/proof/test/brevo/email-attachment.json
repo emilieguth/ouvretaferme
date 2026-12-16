@@ -1,0 +1,49 @@
+{
+	"_source": "Déduit de la capture du 26/10 (réception de test, deuxième e-mail, avec pièce jointe) et de la documentation de Brevo : la capture n'a pas été gardée. Adresses, jetons et identifiants sont fictifs, l'en-tête X-Ovh-Clientip est retiré. À confronter au vrai e-mail avant le push.",
+	"items": [
+		{
+			"Uuid": ["5b0e7c2a-91d4-4f3e-8a6b-2c1d9e7f4a30"],
+			"MessageId": "<CAF4x9qPmT2bN8vK1rW7sYhJ3dL6@mail.example.org>",
+			"InReplyTo": null,
+			"From": {
+				"Name": "Camille Exemple",
+				"Address": "camille@example.org"
+			},
+			"To": [
+				{
+					"Name": null,
+					"Address": "exemple-k7m2p9xq@justifs-test.ouvretaferme.org"
+				}
+			],
+			"Cc": null,
+			"ReplyTo": null,
+			"Recipients": ["exemple-k7m2p9xq@justifs-test.ouvretaferme.org"],
+			"SentAtDate": "Mon, 26 Oct 2026 10:42:17 +0100",
+			"Subject": "Facture électricité octobre",
+			"Attachments": [
+				{
+					"Name": "Facture%20e%CC%81lectricite%CC%81%20octobre.pdf",
+					"ContentType": "application/pdf",
+					"ContentLength": 521664,
+					"ContentID": null,
+					"DownloadToken": "eyJmb2xkZXIiOiAiaW5ib3VuZC10ZXN0IiwgImZpbGVuYW1lIjogIjBkNmMyYTkxLWF0dGFjaG1lbnQtMSJ9"
+				}
+			],
+			"Headers": {
+				"Message-ID": "<CAF4x9qPmT2bN8vK1rW7sYhJ3dL6@mail.example.org>",
+				"From": "Camille Exemple <camille@example.org>",
+				"To": "exemple-k7m2p9xq@justifs-test.ouvretaferme.org",
+				"Subject": "Facture électricité octobre",
+				"Date": "Mon, 26 Oct 2026 10:42:17 +0100",
+				"MIME-Version": "1.0",
+				"Content-Type": "multipart/mixed; boundary=\"000000000000a1b2c3d4e5f6\""
+			},
+			"SpamScore": 0.03,
+			"ExtractedMarkdownMessage": "Bonjour, voici la facture.",
+			"ExtractedMarkdownSignature": null,
+			"RawHtmlBody": "<div dir=\"ltr\">Bonjour, voici la facture.</div>",
+			"RawTextBody": "Bonjour, voici la facture.\n",
+			"EMLDownloadToken": "eyJmb2xkZXIiOiAiaW5ib3VuZC10ZXN0IiwgImZpbGVuYW1lIjogIjdmNDFiM2U4LWVtbCJ9"
+		}
+	]
+}

@@ -1,0 +1,140 @@
+Annotation:
+  id: serial32
+  cashflow: bank\Cashflow
+  text: text16(1, 1000) @collate(general)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  updatedAt: ?datetime
+  INDEX: [
+    ["cashflow"]
+  ]
+
+BankAccount:
+  id: serial32
+  bankId: ?text8(1, null)
+  accountId: ?text8(1, null)
+  accountNumber: ?text8
+  iban: ?text8(15, 34) # Saisi sur une demande de remboursement de TVA ou repris d'EnableBanking, survit à la déconnexion
+  bic: ?text8(8, 11) # Saisi avec l'IBAN, jamais déduit de lui (R-84) : une demande de remboursement le recopie en refundBic
+  paymentConfirmedAt: ?datetime # Case de R-21 : compte déclaré dans l'espace professionnel et mandat interentreprises remis à la banque ; NULL tant qu'elle n'est pas cochée, et de nouveau NULL si l'IBAN change de valeur (CL-57) ou si un paiement est rejeté pour le compte ou le mandat (CL-56)
+  paymentConfirmedBy: ?user\User
+  description: text8(1, null) @collate(general) # Nom du compte affiché côté banque (peut être différent du libellé de compte)
+  isDefault: bool = FALSE
+  enableBankingSessionId: ?text8(1, null)
+  enableBankingAccountId: ?text8(1, null)
+  enableBankingIban: ?text8(1, null)
+  aspspName: ?text8(1, null)
+  aspspCountry: ?user\Country
+  enableBankingAccessValidUntil: ?datetime
+  enableBankingConnectedAt: ?datetime
+  enableBankingImportFrom: ?date
+  enableBankingBalance: ?decimal(10, 2)
+  enableBankingBalanceType: ?text8(4, 4)
+  enableBankingBalanceLastChangeDate: ?datetime
+  enableBankingBalanceLastUpdate: ?datetime
+  status: enum(INITIALIZING, ACTIVE, INACTIVE) = ACTIVE
+  UNIQUE: [
+    ["accountId"],
+    ["description"],
+  ]
+
+Cashflow:
+  id: serial32
+  date: ?date
+  bookingDate: ?date
+  type: enum(DEBIT, CREDIT, OTHER)
+  amount: decimal(10, 2)
+  fitid: ?text8(1, null)
+  name: ?text24(1, null) @collate(general)
+  memo: ?text8(1, null) @collate(general)
+  remittance: ?json # Les lignes du libellé telles que la banque les envoie, dans leur ordre et leur casse (remittance_information d'Enable Banking) ; NULL pour un import OFX ou PDF
+  account: ?bank\BankAccount
+  import: bank\Import
+  status: enum(WAITING, ALLOCATED, DELETED) = WAITING
+  reconciliationStatus: ?enum(PARTIAL, TOTAL)
+  isSuggestionCalculated: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  cashStatus: enum(WAITING, IGNORED) = WAITING # sert uniquement pour le cas IGNORED (le reste se trouve dans Reconciliation)
+  proofStatus: ?enum(NOT_REQUIRED, MISSING) # Déclaration de la structure : sans justificatif requis, justificatif manquant. « Justifiée » se déduit de proof\Cashflow
+  proofReason: ?enum(LOST, NOT_RECEIVED, OTHER) # Motif d'un justificatif manquant : perdu, pas reçu, autre
+  proofReasonText: ?text8(1, null) @collate(general) # Raison tapée d'un motif « Autre »
+  suggestedMethod: ?payment\Method
+  suggestedThirdParty: ?thirdParty\ThirdParty
+  thirdPartyIban: ?text8(1, null) @collate(general)
+  transactionCode: ?text8(1, null) # Code opération de la banque, tel quel (bank_transaction_code chez Enable Banking) — sa signification dépend de la banque, d'où l'index avec le compte
+  fingerprint: ?text8(1, null) @collate(general) # Empreinte du libellé, cf. \thirdParty\ThirdPartyLib::fingerprint()
+  isSuggestedMethodEdited: bool = FALSE # Le moyen suggéré a été choisi à la main : la déduction ne le remplace plus
+  declined: bool = FALSE # Décochée à l'import du mois : l'écriture que l'historique propose n'est pas passée, l'opération reste à attribuer
+  apiOrder: ?int16(0, null)
+  UNIQUE: [
+    ["account", "fitid"]
+  ]
+  INDEX: [
+    ["account", "transactionCode"],
+    ["account", "date"],
+    ["fingerprint"]
+  ]
+  SEARCH: [
+    ["memo", "name"]
+  ]
+
+EmptyPeriod:
+  id: serial32
+  account: bank\BankAccount
+  startDate: date
+  endDate: date
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["account"]
+  ]
+
+Import:
+  id: serial32
+  filename: text8(1, null)
+  startDate: ?datetime # NULL tant qu'un relevé PDF n'est pas lu, et pour un relevé refusé : l'import ne couvre aucun jour
+  endDate: ?datetime
+  result: json = PHP([])
+  status: enum(PROCESSING, FULL, PARTIAL, NONE, ERROR, REFUSED)
+  refusal: ?enum(NOT_STATEMENT, BALANCE, TOTALS, PERIOD, ACCOUNT, SEVERAL_ACCOUNTS, CURRENCY, UNREADABLE, INTERRUPTED, INACTIVE_ACCOUNT, CARD_STATEMENT)
+  bankId: ?text8(1, null)
+  accountId: ?text8(1, null)
+  account: ?bank\BankAccount
+  reconciliation: enum(WAITING, PROCESSING, DONE) = WAITING
+  ofx: ?text(0, null)
+  raw: ?text(0, null)
+  source: enum(OFX, ENABLE_BANKING, PDF) = OFX
+  hash: ?textFixed(20, 20) @charset(ascii) # Le relevé PDF déposé, dans le stockage des médias (type bank-statement)
+  automatic: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  processedAt: ?datetime
+  createdBy: ?user\User = SPECIAL(user)
+
+Reconciliation:
+  id: serial32
+  cashflow: bank\Cashflow
+  source: enum(INVOICE, SALE, CASH, WALLET, INVOICING)
+  payment: ?payment\Payment
+  isPaymentCreated: bool = FALSE
+  isPaymentUpdatable: bool = TRUE # Une fois rattaché, le règlement porte updatable à FALSE sans dire s'il l'était déjà
+  paymentMethod: ?payment\Method
+  invoice: ?selling\Invoice
+  invoicing: ?invoicing\Invoicing
+  sale: ?selling\Sale
+  cash: ?cash\Cash
+  cashStatus: enum(WAITING, VALID, IGNORED) = WAITING
+  wallet: ?payment\Wallet
+  amount: decimal(10, 2)
+  paidAt: date
+  accountingHash: ?textFixed(20, 20) @charset(ascii)
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["cashflow"],
+    ["invoice"],
+    ["sale"],
+    ["cash"],
+    ["wallet"],
+    ["accountingHash"],
+  ]

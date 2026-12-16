@@ -1,0 +1,176 @@
+/* La pastille vient avant le nom à l'écran (order) et après lui dans le balisage : le nom et sa
+   date se lisent d'abord, la pastille ne dit que l'état. Le trait de chaque étape part du centre
+   de la pastille précédente et s'arrête au centre de la sienne, à mi-hauteur de la pastille. */
+.util-steps {
+	--util-steps-circle: 1.75rem;
+	--util-steps-rule: 2px;
+	display: flex;
+	margin: 1rem 0;
+}
+
+.util-steps-step {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-xxs);
+	position: relative;
+}
+
+.util-steps-step::before {
+	position: absolute;
+	top: calc(var(--util-steps-circle) / 2 - var(--util-steps-rule) / 2);
+	left: -50%;
+	width: 100%;
+	height: var(--util-steps-rule);
+	background: var(--border);
+	z-index: 0;
+}
+
+.util-steps-step:not(:first-child)::before {
+	content: '';
+}
+
+.util-steps-step.warning::before {
+	background: var(--warning);
+}
+.util-steps-step.done::before,
+.util-steps-step.active::before {
+	background: var(--primary-on-light, var(--primary));
+}
+.util-steps-step.todo::before {
+	background: var(--todo);
+}
+
+/* L'écart entre deux libellés se prend dans l'étape : un écart entre les étapes raccourcirait les
+   traits, dont la largeur est celle de l'étape. */
+.util-steps-label {
+	padding-inline: var(--space-xxs);
+	font-size: 1rem;
+	font-weight: bold;
+	text-align: center;
+}
+
+.util-steps-who,
+.util-steps-date {
+	padding-inline: var(--space-xxs);
+	font-size: var(--font-size-floor);
+	color: var(--muted);
+	text-align: center;
+}
+
+.util-steps-who:empty {
+	display: none;
+}
+
+.util-steps-circle {
+	order: -1;
+	flex: none;
+	width: var(--util-steps-circle);
+	height: var(--util-steps-circle);
+	border-radius: 50%;
+	border: var(--util-steps-rule) solid var(--border);
+	background: var(--background-surface);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	z-index: 1;
+	font-size: var(--font-size-floor);
+}
+
+.util-steps-step.warning .util-steps-circle {
+	border-color: var(--warning);
+	background: var(--warning);
+	color: white;
+}
+.util-steps-step.done .util-steps-circle {
+	border-color: var(--primary-on-light, var(--primary));
+	background: var(--primary-on-light, var(--primary));
+	color: white;
+}
+
+/* Une étape atteinte qui reste à compléter garde son fond clair et l'encre du texte : le slategray
+   de --todo en aplat ne laisse à un chiffre écrit en blanc que 4:1. Le pointillé la sépare de
+   l'étape à venir sans passer par la teinte. */
+.util-steps-step.todo .util-steps-circle {
+	border-color: var(--todo);
+	border-style: dashed;
+}
+
+/* Un réseau à la couleur claire pose `--primary-on-light`, plus sombre : sans elle, le cercle
+   et son chiffre se perdraient sur le blanc. Le halo tient la pastille en cours à la taille des
+   autres, pour que le trait la touche au même point. */
+.util-steps-step.active .util-steps-circle {
+	border-color: var(--primary-on-light, var(--primary));
+	color: var(--primary-on-light, var(--primary));
+	font-weight: bold;
+	box-shadow: 0 0 0 var(--space-xxs) color-mix(in srgb, var(--primary-on-light, var(--primary)) 20%, transparent);
+}
+
+/* Au téléphone, quatre noms côte à côte se coupent mot à mot : la frise passe en colonne, la
+   pastille devant le nom. Le trait d'une étape descend alors du centre de sa pastille au centre
+   de la suivante, et prend l'état de celle-ci comme en ligne. */
+@media not all and (min-width: 576px) {
+
+	.util-steps {
+		flex-direction: column;
+	}
+
+	.util-steps-step {
+		display: grid;
+		grid-template-columns: var(--util-steps-circle) minmax(0, 1fr);
+		column-gap: var(--space-sm);
+		row-gap: 0;
+		justify-items: start;
+		padding-bottom: var(--space-md);
+	}
+
+	.util-steps-step:last-child {
+		padding-bottom: 0;
+	}
+
+	.util-steps-circle {
+		grid-row: 1 / span 3;
+		align-self: start;
+	}
+
+	.util-steps-label,
+	.util-steps-who,
+	.util-steps-date {
+		padding-inline: 0;
+		text-align: left;
+	}
+
+	.util-steps-label {
+		display: flex;
+		align-items: center;
+		min-height: var(--util-steps-circle);
+	}
+
+	.util-steps .util-steps-step::before {
+		content: none;
+	}
+
+	.util-steps .util-steps-step:has(+ .util-steps-step)::before {
+		content: '';
+		top: calc(var(--util-steps-circle) / 2);
+		bottom: calc(var(--util-steps-circle) / -2);
+		left: calc(var(--util-steps-circle) / 2 - var(--util-steps-rule) / 2);
+		width: var(--util-steps-rule);
+		height: auto;
+		background: var(--border);
+	}
+
+	.util-steps .util-steps-step:has(+ .warning)::before {
+		background: var(--warning);
+	}
+	.util-steps .util-steps-step:has(+ .done)::before,
+	.util-steps .util-steps-step:has(+ .active)::before {
+		background: var(--primary-on-light, var(--primary));
+	}
+	.util-steps .util-steps-step:has(+ .todo)::before {
+		background: var(--todo);
+	}
+
+}

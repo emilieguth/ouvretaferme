@@ -1,0 +1,217 @@
+/* Deux colonnes ici, quatre sur le plan de culture : le nom de la culture puis la frise. Les
+   variables de largeur, de gouttière et la barre de saison restent celles de `series.css` — c'est
+   ce qui fait que les deux écrans se superposent à largeur de colonne égale. */
+.compare-plan.series-item-planning-wrapper {
+	--series-check: 0px;
+	--series-area: 0px;
+}
+
+.compare-plan .series-item-planning {
+	grid-template-columns: var(--series-details) 1fr;
+}
+
+/* Le décalage de la grille se recalcule sur nos deux colonnes : la règle partagée compte quatre
+   cellules et trois gouttières, nous en avons deux et une. */
+.compare-plan.series-item-planning-wrapper div.series-grid {
+	left: calc(var(--series-details) + var(--series-gap) + var(--series-timeline-gap));
+}
+
+/* Tout se pose en absolu sur la bande, dans l'ordre où la vue l'écrit : le ruban de fond, celui de
+   la récolte, puis les pastilles. La bande porte `series-item-timeline`, dont le `overflow: hidden`
+   coupe ce qui sort de la fenêtre. */
+.compare-events > * {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.compare-event {
+	color: white;
+	z-index: 3;
+}
+
+.compare-event-frame {
+	z-index: 0;
+}
+
+/* La récolte prévue prend la forme de celle du plan de culture : un contour de la couleur de
+   récolte, la lettre au milieu, sur le fond blanc que `util-timeline-event-expected` pose. */
+.compare-event-harvest {
+	color: var(--harvest);
+	border-color: var(--harvest);
+	z-index: 1;
+}
+
+.compare-event-harvest-done {
+	color: white;
+	background-color: var(--harvest);
+	z-index: 2;
+}
+
+/* ⚠️ La ligne de ferme est **peinte**, les lignes de culture ne le sont pas, et c'est mécanique :
+   la grille est une couche posée derrière tout le tableau, donc ce qui est peint la cache. Peindre
+   le titre arrête la grille sur la bande qui sépare deux fermes ; laisser la culture transparente
+   lui laisse traverser la ligne qu'elle sert justement à dater. C'était l'inverse dans les deux
+   sens — la grille traversait les noms de ferme et s'arrêtait sur les cultures.
+
+   La teinte est celle de `series-item-title`, reprise et non réinventée : c'est la même
+   séparation, sur le même objet, à deux écrans de distance. */
+.compare-timeline-group {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-top: 0.75rem;
+	padding: 1rem 1rem 0.5rem;
+	font-weight: 550;
+	background-color: #7771;
+}
+
+.compare-timeline-group:first-child {
+	margin-top: 0;
+}
+
+/* Le nom entier passe à la ligne plutôt que de se couper : rien d'autre ne le dit, et la frise de la
+   ligne s'étire avec lui. */
+.series-item-planning .compare-timeline-name {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+/* Le logo de la ferme à gauche de son nom, sur la ligne de titre du tableau comme sur celle de la
+   frise : c'est ce qui l'identifie d'un coup d'oeil, comme sur les cartes de fermes du groupe. */
+.compare-farm {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.compare-plan .compare-timeline-rest {
+	display: none;
+}
+
+.compare-timeline-species.is-expanded .compare-timeline-rest {
+	display: grid;
+}
+
+.compare-timeline-species.is-expanded .compare-timeline-more {
+	display: none;
+}
+
+.compare-timeline-more {
+	padding: 0.25rem 0;
+	font-size: 0.9rem;
+}
+
+.compare-timeline-more a {
+	position: relative;
+}
+
+.compare-timeline-more a::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	height: var(--touch-target);
+	transform: translateY(-50%);
+}
+
+/* Le chevron d'une tête d'espèce ou de ferme ne se montre qu'au téléphone, où le lien couvre la tête. */
+.compare-chevron {
+	display: none;
+}
+
+/* Au téléphone, la frise tient dans l'écran : comparer deux fermes, c'est voir l'écart de leurs
+   calendriers d'un regard, ce qu'une frise défilante couperait en deux. La colonne des noms tombe à
+   zéro et chaque nom prend sa propre ligne de la grille, au-dessus de sa bande ; l'axe ne garde que
+   les mois, puisqu'à moins de 4 px la semaine ses numéros ne se liraient pas. L'en-tête se colle sous
+   la tête de page, puisque c'est maintenant la page qui défile et non le conteneur. */
+@media not all and (min-width: 768px) {
+
+	.compare-plan.series-item-planning-wrapper {
+		--series-details: 0px;
+		--series-gap: 0px;
+		--series-timeline-gap: 0px;
+	}
+
+	.compare-plan .series-item-header {
+		position: sticky;
+		top: calc(var(--mainSticky) - 1px);
+		z-index: var(--compare-axis-layer);
+		background: var(--background-body);
+	}
+
+	.compare-plan .series-item-planning > .compare-timeline-name {
+		grid-column: 1 / -1;
+		border-right: 0;
+		padding: var(--space-xxs) 0 0;
+		color: var(--color-neutral);
+	}
+
+	.compare-plan .series-item-planning > .series-item-planning-timeline {
+		grid-column: 2;
+	}
+
+	.compare-plan .compare-timeline-group {
+		position: relative;
+		padding: var(--space-xs) var(--space-sm);
+		margin-top: var(--space-sm);
+	}
+
+	.compare-plan .series-season-weeks,
+	.compare-plan .series-grid-weeks {
+		display: none;
+	}
+
+	/* Face au réseau, la ligne repliée est celle de la ferme du filtre : son nom ne se répète pas sous
+	   chaque espèce tant que les autres fermes restent repliées. */
+	.compare-plan-network .compare-timeline-species:not(.is-expanded) > .series-item:first-child > .compare-timeline-name {
+		display: none;
+	}
+
+	/* La tête d'espèce ou de ferme s'ouvre entière, par le lien de son nom en util-link-cover, et finit
+	   par son chevron. */
+	.compare-plan .compare-timeline-group > .compare-chevron {
+		display: inline-block;
+		margin-left: auto;
+		color: var(--color-neutral);
+	}
+
+	/* La Liste des cultures en util-list-cards : la ferme reste l'intertitre, son rendement moyen et sa
+	   surface à la suite du nom, chacun derrière son libellé ; dans le rang d'une culture, la surface
+	   qu'util-list-cards-end-top remonte à côté du nom s'aligne sur lui. Les libellés écrits devant leur
+	   valeur prennent le corps et la teinte de ceux des rangs. Les cellules de l'intertitre, devenues les
+	   éléments d'une rangée flexible, s'y rangent sans changer d'affichage. */
+	.compare-figures-farm {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: var(--space-md);
+		margin-top: var(--space-sm);
+	}
+
+	.compare-figures-farm > [colspan] {
+		flex: 1 1 100%;
+	}
+
+	.compare-figures-farm > [data-label]::before,
+	table.util-list-cards.compare-figures > tbody > .util-list-row > [data-inline-label]:last-child::before {
+		font-size: 0.9rem;
+		font-weight: normal;
+		color: var(--muted);
+	}
+
+	.compare-figures-farm > [data-label]::before {
+		content: attr(data-label) " ";
+	}
+
+	table.util-list-cards.compare-figures > tbody > .util-list-row > [data-inline-label]:last-child {
+		padding-top: var(--space-xs);
+		padding-bottom: var(--space-xxs);
+	}
+
+	table.util-list-cards.compare-figures > tbody > .util-list-row > [data-inline-label]:last-child::before {
+		content: attr(data-inline-label) " ";
+	}
+
+}

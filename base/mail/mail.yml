@@ -1,0 +1,76 @@
+Attachment:
+  id: serial32
+  structure: ?structure\Structure # Nul pour la pièce d'un e-mail système, comme Email.structure
+  name: text8(1, 255)
+  type: text8(1, 100) @charset(ascii)
+  content: binary32
+  upload: bool = FALSE # Téléversé depuis un écran : seule une telle pièce peut être jointe à une campagne, jamais celle d'une facture
+  createdAt: datetime = SPECIAL(now)
+
+Contact:
+  id: serial32
+  structure: structure\Structure
+  email: email
+  lastEmail: ?mail\Email
+  sent: int(0, null) = 0
+  lastSent: ?datetime
+  delivered: int(0, null) = 0
+  lastDelivered: ?datetime
+  opened: int(0, null) = 0
+  lastOpened: ?datetime
+  failed: int(0, null) = 0
+  lastFailed: ?datetime
+  spam: int(0, null) = 0
+  lastSpam: ?datetime
+  newsletter: bool = FALSE
+  optIn: ?bool
+  active: bool = TRUE
+  activeCustomer: ?bool
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["email"]
+  ]
+  UNIQUE: [
+    ["structure", "email"]
+  ]
+
+Customize:
+  id: serial32
+  structure: structure\Structure
+  shop: ?shop\Shop
+  type: text8(1, 40) @charset(ascii)
+  subject: ?text8(1, 150)
+  template: text24(0, null)
+  UNIQUE: [
+    ["structure", "type", "shop"]
+  ]
+  
+Email:
+  id: serial32
+  structure: ?structure\Structure
+  campaign: ?selling\Campaign
+  contact: ?mail\Contact
+  customer: ?selling\Customer
+  subject: text24(0, null)
+  html: ?text24(0, null)
+  text: ?text24(0, null)
+  fromEmail: text8(0, null)
+  fromName: text8(0, null)
+  to: text8(0, null)
+  bcc: ?text8(0, null)
+  replyTo: ?text8
+  autoReplied: bool = FALSE # Réponse automatique : part avec Auto-Submitted: auto-replied (RFC 3834)
+  hasAttachment: bool
+  attachments: ?json # Ids de mail\Attachment, vidé quand l'e-mail part
+  status: enum(WAITING, SENDING, SENT, DELIVERED, OPENED, ERROR_PROVIDER, ERROR_SPAM, ERROR_BOUNCE, ERROR_INVALID, ERROR_BLOCKED) = WAITING
+  createdAt: datetime = SPECIAL(now)
+  sentAt: ?datetime
+  openedAt: ?date
+  provider: enum(BREVO, MAILJET, SMTP) = BREVO
+  INDEX: [
+    ["contact"],
+    ["campaign"],
+    ["customer"],
+    ["structure"],
+    ["status"]
+  ]

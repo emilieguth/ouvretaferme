@@ -1,0 +1,28 @@
+/* Une annotation imprimée, en retrait sous le libellé. L'adresse ou le mot sans espace se coupe dans
+   sa colonne au lieu de pousser le tableau hors de la page (CL-25, CL-30), et une annotation n'est
+   jamais coupée entre deux pages, l'opération qui les porte pouvant, elle, courir sur la suivante
+   (CL-34). */
+.bank-statement .bank-statement-annotation {
+	margin-top: .2rem;
+	padding-left: .6rem;
+	border-left: 2px solid var(--border);
+	overflow-wrap: anywhere;
+	break-inside: avoid;
+}
+
+/* La charte pose `pdf-note` sous un tableau, avec sa seule marge haute, et c'est le cas des quatre
+   autres documents qui l'emploient (balance, immobilisations, bilan). La mention du relevé vient
+   au-dessus du sien (R18) : sans marge basse, elle toucherait l'en-tête des colonnes. La marge se
+   pose sur une classe du relevé, `pdf-note` restant à la charte. */
+.bank-statement .bank-statement-mention {
+	margin-bottom: 6mm;
+}
+
+/* La colonne « Comptabilité » est bornée sur son contenu et non sur sa cellule : un tableau en mise en
+   page automatique ignore la largeur d'une cellule quand il répartit sa place. Au-dessous de 4 cm, un
+   numéro de facture se couperait sur son tiret (« FA-2026- / 264 ») ; au-dessus de 4,5 cm, le libellé
+   perdrait sa place au profit d'un nom de cahier de caisse. */
+.bank-statement .bank-statement-accounting {
+	min-width: 4cm;
+	max-width: 4.5cm;
+}

@@ -1,0 +1,104 @@
+/**
+ * Les demandes d'adhésion : la table du bureau, et le formulaire public.
+ *
+ * `util-table` déclare ses colonnes dans la feuille et non dans le balisage, ce qui permet à une
+ * media query de les redistribuer là où un `<table>` n'a que le débordement horizontal à offrir.
+ * Cette feuille pose les pistes de la table au dessus de 767px. Sous 767px elle ne déclare plus
+ * aucune grille et laisse `util-table-stack` (`component.css`) mettre le rang en carte.
+ *
+ * ⚠️ Une feuille de package reste chargée longtemps après qu'on a quitté l'écran qui l'a demandée :
+ * tout sélecteur ci-dessous est borné par un nom propre au lot (`amap-request*`), jamais par un
+ * `[data-wrapper]` ni par une classe du socle.
+ */
+
+/* Jusqu'à six colonnes sur un rang, en fractions et non en contenu : les trois onglets se remplacent
+   au même endroit, et une piste calée sur ce qu'elle porte, deux gestes en attente ou une date chez
+   les refusées, déplacerait les bords sous l'œil à chaque bascule. Les pistes des cases et de la
+   cotisation sont vides tant que leur classe ne les pose pas, comme les colonnes facultatives des
+   adhérents (`customer.css`) ; celle des cases prend son contenu, la case seule. Bornée par le bas
+   parce que la grille de `util-table-stack` (`component.css`) prend le relais sous 767px : la carte
+   n'a que trois pistes, et celles-ci la déferaient. */
+@media (min-width: 768px) {
+
+	.amap-requests {
+		--amap-requests-batch: ;
+		--amap-requests-membership: ;
+		grid-template-columns: var(--amap-requests-batch) minmax(0, 1.5fr) minmax(0, 1.4fr) minmax(0, 0.6fr) var(--amap-requests-membership) minmax(0, 1fr);
+	}
+
+	.amap-requests-batch {
+		--amap-requests-batch: auto;
+	}
+
+	.amap-requests-membership {
+		--amap-requests-membership: minmax(0, 1.5fr);
+	}
+
+}
+
+/* Les boutons de la ligne se replient plutôt que de pousser la colonne hors de l'écran. */
+.amap-requests > .util-table-row > :last-child {
+	white-space: normal;
+}
+
+/* Le bandeau de la page publique. Le foyer y arrive par un lien qu'on lui a donné, sans avoir vu
+   aucun autre écran du produit : la bande porte le type, le nom et les lieux, et c'est tout ce qui
+   le situe. Elle ne reprend pas `community-header`, qui demande un groupe (`CommunityTemplate`)
+   qu'une AMAP n'a pas. */
+.amap-request-banner {
+	background-color: var(--primary-on-light, var(--primary));
+	color: white;
+	border-radius: var(--radius);
+	padding: 1rem 1.25rem;
+	margin-bottom: 1.5rem;
+}
+
+.amap-request-banner-type {
+	font-size: 0.9rem;
+	opacity: 0.8;
+}
+
+/* Le nom du collectif est le `<h1>` de la page. Il garde la taille et la graisse qu'il avait en
+   `<div>`, mais pas sa fonte : `root.css:37-39` donne `Bricolage Grotesque` à tout `h1` sous
+   `@media screen`, et cette feuille ne déclare aucune `font-family`. Le nom passe donc de DM Sans à
+   Bricolage Grotesque, et c'est voulu, la maquette validée le dessinant ainsi.
+
+   ⚠️ Deux classes, donc (0,2,0), et ce n'est pas décoratif. `template-base.css:59-69` habille les
+   titres de page par `body[data-template~="base"] h1`, qui pèse (0,1,2) : un nom de classe seul
+   (0,1,0), et même `.amap-request-banner h1` (0,1,1), perdent devant lui, et le nom passerait à
+   3rem en gras, 2rem sous 768px, dans une bande qui n'est pas une colonne de texte. La marge basse
+   que `reboot.css` donne à tout titre se reprend ici pour la même raison, elle ouvrirait un blanc
+   entre le nom et les lieux, qui sont la même adresse et non deux paragraphes. */
+.amap-request-banner .amap-request-banner-name {
+	font-size: 1.5rem;
+	font-weight: normal;
+	line-height: 1.2;
+	margin: 0;
+}
+
+.amap-request-banner-line {
+	font-size: 0.9rem;
+}
+
+/* Le nombre de personnes au foyer tient en deux chiffres : un champ pleine largeur laisserait
+   croire qu'on y écrit une phrase. */
+.amap-request-number {
+	max-width: 6rem;
+}
+
+/* Le formulaire public est le seul écran du produit qu'un téléphone porte seul, sans menu ni
+   repli : il se borne pour rester lisible sur un grand écran. */
+.amap-request-public {
+	max-width: 40rem;
+	margin: 0 auto;
+}
+
+/* Sur un téléphone, l'envoi est le seul geste de l'écran et il occupe toute la colonne : à sa
+   largeur naturelle, il laisse la moitié de la ligne vide sous des champs pleine largeur. */
+@media (max-width: 575px) {
+
+	.amap-request-public [type="submit"] {
+		width: 100%;
+	}
+
+}

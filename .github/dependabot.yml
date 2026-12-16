@@ -1,0 +1,24 @@
+# Dépendances du dépôt public. Le dépôt est écrit par l'export du dépôt de l'équipe : une pull request ouverte ici
+# serait effacée au poser suivant, donc aucune ne s'ouvre, et seules les alertes de sécurité remontent.
+version: 2
+updates:
+  - package-ecosystem: 'composer'
+    directory: '/framework/api'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 0
+  - package-ecosystem: 'composer'
+    directory: '/framework/util'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 0
+  - package-ecosystem: 'npm'
+    directory: '/main/main/nodejs'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 0
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 0

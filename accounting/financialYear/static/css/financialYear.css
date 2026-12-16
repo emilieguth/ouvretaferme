@@ -1,0 +1,658 @@
+/* Caractéristiques de l'exercice : petite étiquette grise, valeur en gras */
+.financial-year-details-more {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	gap: 1rem 1.5rem;
+	margin-top: 1.25rem;
+}
+
+.financial-year-meta-label {
+	font-size: 0.85rem;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: var(--muted);
+	margin-bottom: 0.15rem;
+}
+
+.financial-year-meta-value {
+	font-weight: bold;
+	line-height: 1.3;
+}
+
+.financial-year-meta-secondary {
+	display: block;
+	font-weight: normal;
+	color: var(--text-intermediate);
+}
+
+.financial-year-meta-link {
+	font-weight: normal;
+	font-size: 0.9rem;
+}
+
+.financial-year-stats {
+	margin-top: 1rem;
+}
+.financial-year-details ul.financial-year-details-list {
+	list-style-type: none;
+	margin-bottom: 1rem;
+	padding-left: 0;
+	margin-left: 1rem;
+}
+
+.financial-year-actions {
+	display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+	margin: 1rem 0;
+}
+.financial-year-action-label {
+	display: none;
+}
+
+.financial-year-details-element {
+	margin-bottom: 0.5rem;
+}
+
+.financial-year-documents {
+	margin-top: 2.5rem;
+}
+
+.financial-year-document-generating {
+	color: var(--muted);
+	font-style: italic;
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	white-space: nowrap;
+}
+
+.financial-year-verdict {
+	display: flex;
+	align-items: flex-start;
+	gap: 1.5rem;
+	flex-wrap: wrap;
+}
+
+.financial-year-verdict-main {
+	flex: 1;
+	min-width: 18rem;
+}
+
+.financial-year-verdict-title {
+	font-size: 1.35rem;
+	font-weight: bold;
+	line-height: 1.2;
+}
+
+.financial-year-verdict-info {
+	margin: 0.25rem 0 0;
+	color: var(--text-intermediate);
+}
+
+.financial-year-phase {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.financial-year-phase-info {
+	font-size: 0.9rem;
+	font-weight: normal;
+	color: var(--muted);
+}
+
+/* Le titre porte ce qui l'accompagne : `.util-card-title` est déjà un flex, le montant et les
+   boutons y prennent place à la suite du libellé. Ils suivent donc le titre au lieu d'être ferrés au
+   bord de la carte, et le contenu qui vient dessous garde toute la largeur. */
+.financial-year-check-aside {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+	margin-left: auto;
+}
+
+.financial-year-check-content {
+	margin-top: 0.5rem;
+}
+
+.financial-year-check-content > *:first-child {
+	margin-top: 0;
+}
+
+.financial-year-check-amount {
+	font-weight: bold;
+	font-size: 1.05rem;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.financial-year-check-amount small {
+	display: block;
+	font-weight: normal;
+	font-size: 0.75rem;
+	color: var(--muted);
+}
+
+.financial-year-check-list {
+	margin: 0.5rem 0 0;
+}
+
+@media not all and (min-width: 768px) {
+
+	/* Les colonnes cèdent avant la page : sans min-width nul, une carte à liseré déborde dès 360px.
+	   La base de 18rem reprend alors le rôle du plancher : sur une base nulle, la ligne ne se romprait
+	   jamais, et le texte du verdict n'aurait que la place laissée par le bouton. */
+	.financial-year-verdict-main {
+		flex-basis: 18rem;
+		min-width: 0;
+	}
+
+	.financial-year-verdict {
+		gap: 0.75rem;
+	}
+
+	.financial-year-check-amount {
+		text-align: left;
+	}
+
+}
+
+/* Ni une cellule de tableau ni une ligne de la revue n'ont de largeur à donner aux barres d'un mois, qui s'y écraseraient. */
+.financial-year-periodic-bars {
+	width: 10rem;
+}
+
+.util-deck-row .financial-year-periodic-bars {
+	flex: none;
+}
+
+/* Sur un téléphone, la ligne d'un compte n'a pas la place de ses barres : l'annotation garde le mois
+   sans écriture. */
+@media not all and (min-width: 576px) {
+
+	.util-deck-row .financial-year-periodic-bars {
+		display: none;
+	}
+
+}
+
+/* La colonne de saisie fait face à un en-tête et à un montant tous deux ferrés à droite : sans
+   largeur imposée, l'input occupe toute la cellule et son contenu flotte à gauche du chiffre qu'il
+   est censé prolonger. En colonne, car le message d'erreur du framework est inséré dans ce wrapper :
+   en ligne, il se posait à côté du champ et écrasait la largeur des autres colonnes. */
+.financial-year-amount {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+}
+
+.financial-year-amount .form-error-message {
+	max-width: 14rem;
+}
+
+.financial-year-actions {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+
+.financial-year-amount .input-group {
+	width: 9rem;
+	max-width: 100%;
+}
+
+/* Le sens d'un compte bancaire ou de la TVA se choisit au-dessus de son montant, ferré à droite comme lui. */
+.financial-year-amount-typed {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--space-xs);
+}
+
+/* La boîte du sens a une largeur à elle, celle des deux sens d'un compte bancaire en gras côte à côte : à la largeur
+   de son contenu, elle s'élargirait au sens coché, que form.css met en gras, et au refus posé sous elle, qui
+   élargirait la colonne et décalerait le tableau. Plus large que ses libellés, elle les garde contre leur bouton. */
+.financial-year-amount-type {
+	width: 19rem;
+	max-width: 100%;
+	text-align: start;
+}
+
+/* Au téléphone, la valeur retenue prend sa rangée au bas de la carte (util-table-stack-block), son
+   libellé à côté du champ, comme le débit au-dessus d'elle. */
+@media not all and (min-width: 768px) {
+	.financial-year-retained > .financial-year-amount,
+	.financial-year-retained > .financial-year-amount-typed {
+		display: inline-flex;
+		vertical-align: middle;
+	}
+
+	/* Ferré à gauche, le champ ne suit pas le bord droit d'un message d'erreur plus large que lui. */
+	.financial-year-retained > .financial-year-amount,
+	.financial-year-retained > .financial-year-amount-typed,
+	.financial-year-retained > .financial-year-amount-typed > .financial-year-amount {
+		align-items: flex-start;
+	}
+
+	/* Le compte de stock à ajouter prend la largeur de la carte, son texte indicatif entier. */
+	.financial-year-stock-account {
+		width: 100%;
+	}
+}
+
+/* Le champ de contrepartie porte un numéro de compte et son libellé : assez large pour se lire,
+   borné pour ne pas manger la colonne de saisie qui, elle, est ce qu'on vient remplir. */
+.financial-year-inventory-variation .input-group {
+	width: 18rem;
+	max-width: 100%;
+}
+
+/* Le compteur d'affectation : le libellé chiffré à gauche, la barre de progression à droite, qui
+   prend la place restante sans s'étirer sur toute la largeur d'un écran de bureau. */
+/* Le chiffre d'abord, la barre dessous : elle illustre le chiffre, elle ne le concurrence pas.
+   Côte à côte, elle se lisait comme une seconde information. */
+.financial-year-allocation-counter {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.financial-year-allocation-progress {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	text-align: right;
+}
+
+/* La décision de l'assemblée : sa date et sa pièce côte à côte, parce qu'elles disent la même
+   chose — quand elle a décidé, et ce qui le prouve. */
+.financial-year-allocation-decision {
+	display: grid;
+	/* Empilées : la carte n'occupe plus qu'une demi-largeur, où deux colonnes écraseraient le nom
+	   du fichier déposé. */
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+	align-items: start;
+}
+
+@media not all and (min-width: 768px) {
+
+	.financial-year-allocation-decision {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5rem;
+	}
+
+}
+
+/* Le reste à affecter et la décision qui le tranche, côte à côte : deux moitiés de la même
+   question. Les cartes s'étirent pour partager la même hauteur. */
+.financial-year-allocation-header {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 1rem;
+	align-items: stretch;
+	margin-bottom: 1rem;
+}
+
+@media not all and (min-width: 992px) {
+
+	.financial-year-allocation-header {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+}
+
+/* La frise des quatre temps de la clôture (util-campaign). Le fond teinté pleine largeur est le
+   même geste que .quotation-campaign sur les relevés de prix : une frise de plusieurs temps ouvre
+   l'écran. Une étape seule peut, elle, prendre la place d'une carte (déclarations de TVA). */
+.financial-year-campaign {
+	margin: 0 calc(-1 * var(--container-padding)) 2rem calc(-1 * var(--container-padding));
+	padding: 1.5rem var(--container-padding);
+	background-color: var(--color-bg-vert-bleu);
+}
+
+/* Une étape qui se remplit porte sa barre de progression. Le contenu doit alors occuper toute la
+   largeur de l'étape, que le composant laisse sinon se réduire au texte : une barre sans largeur
+   ne se voit pas. */
+.financial-year-campaign .util-campaign-content {
+	width: 100%;
+}
+
+@media not all and (min-width: 768px) {
+	/* L'étape passe en deux colonnes, pastille puis texte : le contenu y est un élément flexible,
+	   pas un bloc en pleine largeur, sinon il pousse la pastille hors de la carte. */
+	.financial-year-campaign .util-campaign-content {
+		width: auto;
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+.financial-year-campaign-progress {
+	margin-top: 0.75rem;
+}
+
+.financial-year-campaign-count {
+	margin-top: 0.35rem;
+	font-size: 0.85rem;
+	color: var(--color-neutral);
+}
+
+.financial-year-reconciliation-input {
+	width: 11rem;
+	flex: none;
+}
+
+/* La saisie des FNP et FAE défile dans la carte du point à partir de 992 px ; en dessous, chaque ligne se lit en
+   carte (util-table-stack-md-down), comme celle des reports : la case, le tiers et le TTC sur la première rangée,
+   le reste dessous, et la tête d'un groupe garde sa case, son titre et son montant sur la sienne
+   (util-table-stack-title-check). */
+@media (min-width: 992px) {
+
+	.financial-year-accrual-table {
+		min-width: 56rem;
+	}
+
+	#financial-year-accrual .financial-year-accrual-field {
+		min-width: 11rem;
+	}
+
+}
+
+@media not all and (min-width: 992px) {
+
+	.financial-year-accrual-table.util-table-stack > tbody > tr > .financial-year-accrual-check {
+		order: 0;
+	}
+
+	.financial-year-accrual-table.util-table-stack > tbody > tr > .financial-year-accrual-total {
+		order: 2;
+	}
+
+}
+
+/* Sous une facture dont la TVA est déjà déduite, la phrase et ses boutons reviennent à la ligne dans la largeur du
+   cadre qui défile, au lieu de s'étendre sur toute la largeur du tableau, et restent en vue au défilement, comme
+   l'intertitre du dossier de gestion (managementFile.css). La ligne prend donc toutes les colonnes depuis le bord du
+   cadre, et son retrait passe de la cellule à ce qui colle, la position collée ne comptant pas le padding de la cellule. */
+#financial-year-accrual .financial-year-accrual-overflow {
+	container-type: inline-size;
+}
+
+#financial-year-accrual .financial-year-accrual-deducted {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+#financial-year-accrual .financial-year-accrual-deducted-content {
+	position: sticky;
+	left: 0;
+	max-width: 100cqw;
+	padding-left: var(--space-md);
+	padding-right: var(--space-md);
+}
+
+/* Un titre de groupe qui revient à la ligne garde son compteur au bout de son texte et son chevron sur la même rangée :
+   sans base nulle, le titre prend toute la largeur de la tête et chacun des deux part sur une ligne à lui. */
+#financial-year-accrual .financial-year-accrual-group-title {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+/* Les lignes d'un groupe replié ne comptent pas dans la largeur des colonnes. Sans largeur posée, un compte manquant
+   tenu sur une ligne élargit cette colonne au dépliage, aux dépens du tiers et de la pièce : la colonne garde celle
+   d'un numéro de compte, et la mention revient à la ligne. */
+#financial-year-accrual .financial-year-accrual-account {
+	width: 7rem;
+}
+
+/* En saisie, la colonne prend la largeur du champ qu'un acompte, un justificatif ou une ligne saisie y pose : la phrase
+   sous un champ vide revient à la ligne dans cette largeur, et la cacher au choix du compte ne redistribue plus les
+   colonnes. Un nom de compte plus long que le champ finit par des points de suspension. */
+#financial-year-accrual .financial-year-accrual-table .financial-year-accrual-account {
+	width: 13rem;
+}
+
+#financial-year-accrual .financial-year-accrual-input {
+	text-overflow: ellipsis;
+}
+
+/* Les libellés des lignes d'un acompte reviennent à la ligne dans la colonne de la pièce, un mot trop long compris,
+   au lieu de l'élargir. */
+#financial-year-accrual .financial-year-accrual-lines {
+	overflow-wrap: anywhere;
+}
+
+#financial-year-accrual .financial-year-accrual-field.form-error-wrapper [data-account-missing] {
+	display: none;
+}
+
+#financial-year-accrual .financial-year-accrual-number {
+	width: 6rem;
+}
+
+#financial-year-accrual .financial-year-accrual-number .form-control {
+	width: 6rem;
+}
+
+/* La saisie des reports tient dans la carte du point à partir de 992 px, les deux dates l'une sous l'autre ; en
+   dessous, chaque ligne se lit en carte (util-table-stack-md-down) : la case, l'écriture ou le tiers et la part
+   sur la première rangée, la période sur la sienne, puis le HT et le compte. */
+@media (min-width: 992px) {
+
+	#financial-year-deferral .financial-year-deferral-field {
+		min-width: 16rem;
+	}
+
+}
+
+@media not all and (min-width: 992px) {
+
+	.financial-year-deferral-table.util-table-stack > tbody > tr > .financial-year-deferral-check {
+		order: 0;
+	}
+
+	.financial-year-deferral-table.util-table-stack > tbody > tr > .financial-year-deferral-share {
+		order: 2;
+	}
+
+}
+
+#financial-year-deferral .financial-year-deferral-period {
+	width: 12rem;
+}
+
+.financial-year-deferral-period-date + .financial-year-deferral-period-date {
+	margin-top: var(--space-xs);
+}
+
+#financial-year-deferral .financial-year-deferral-period .form-control {
+	width: 9rem;
+}
+
+#financial-year-deferral .financial-year-deferral-number {
+	width: 8rem;
+}
+
+#financial-year-deferral .financial-year-deferral-number .form-control {
+	width: 6rem;
+}
+
+.financial-year-reconciliation-file {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.financial-year-reconciliation-table {
+	width: 100%;
+	min-width: 52rem;
+}
+
+.financial-year-reconciliation-table th {
+	vertical-align: bottom;
+}
+
+/* Un tableau en lecture, réduit à ce qui tient au téléphone : sans largeur imposée, ses en-têtes
+   passent à la ligne au lieu de faire défiler la carte. */
+@media not all and (min-width: 576px) {
+
+	.financial-year-reconciliation-table-compact {
+		min-width: 0;
+	}
+
+}
+
+.financial-year-reconciliation-table td {
+	vertical-align: top;
+}
+
+/* Le capital remboursé tient sur une ligne : coupé en deux, il se lit comme deux informations. */
+.financial-year-reconciliation-table td .color-muted {
+	white-space: nowrap;
+}
+
+.financial-year-reconciliation-table .financial-year-reconciliation-flag {
+	white-space: nowrap;
+}
+
+.financial-year-reconciliation-table .financial-year-reconciliation-input {
+	margin-left: auto;
+}
+
+.financial-year-reconciliation-accounting {
+	white-space: nowrap;
+}
+
+.financial-year-reconciliation-verdict {
+	margin-top: 0.75rem;
+	font-weight: bold;
+}
+
+.financial-year-reconciliation-entry {
+	margin-top: 1rem;
+}
+
+/* Le numéro de ligne du CERFA : une étiquette, pas un mot du libellé. Il se lit d'un coup d'œil
+   quand on a la déclaration sous les yeux, et c'est tout ce qu'on lui demande. */
+.financial-year-reconciliation-line {
+	display: inline-block;
+	font-size: 0.75rem;
+	font-weight: normal;
+	padding: 0.05rem 0.35rem;
+	border-radius: 0.25rem;
+	background-color: var(--secondary-neutral);
+	color: var(--secondary);
+	white-space: nowrap;
+}
+
+.financial-year-reconciliation-operations {
+	width: 100%;
+	min-width: 32rem;
+}
+
+/* Sous 768 px, l'écriture d'un point de clôture et celle d'une régularisation se lisent en carte (util-table-stack) :
+   elles tiennent dans la largeur, et le montant rejoint le compte sur la première rangée. */
+@media not all and (min-width: 768px) {
+
+	.financial-year-reconciliation-operations {
+		min-width: 0;
+	}
+
+	.financial-year-reconciliation-operations.util-table-stack > tbody > tr > .financial-year-reconciliation-amount {
+		order: 2;
+	}
+
+}
+
+.financial-year-reconciliation-account {
+	font-family: ui-monospace, "SF Mono", Menlo, monospace;
+	white-space: nowrap;
+}
+
+.financial-year-reconciliation-split {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	margin-bottom: 0.75rem;
+}
+
+.financial-year-reconciliation-split .form-control-label {
+	margin: 0;
+}
+
+.financial-year-reconciliation-state {
+	text-align: center;
+	white-space: nowrap;
+	font-size: 1.1rem;
+}
+
+.financial-year-reconciliation-extracted {
+	font-size: 0.8rem;
+	margin-top: 0.25rem;
+	white-space: nowrap;
+}
+
+/* Le comptage de caisse du point de clôture : des champs étroits, ferrés à droite comme les montants
+   qu'ils produisent, et un montant de ligne qui garde sa largeur vide ou rempli, sans quoi les champs
+   se décaleraient à la première saisie. Sous les titres « Billets » et « Pièces », l'écart de
+   util-rows s'ajoutait à celui du titre. */
+.financial-year-cash-count input {
+	width: 5.5rem;
+	text-align: right;
+}
+
+.financial-year-cash-count .util-board-column .util-row > :last-child {
+	min-width: 6.5rem;
+}
+
+.financial-year-cash-count .util-board-column-body .util-rows {
+	margin-top: var(--space-xs);
+}
+
+/* Étape Tiers de l'import d'un FEC : le tiers existant ne se cherche que quand « Rattacher » est choisi */
+.financial-year-import-third-party:not(:has(option[value="attach"]:checked)) .financial-year-import-third-party-attach {
+	display: none;
+}
+
+.financial-year-import-third-party-attach {
+	margin-top: var(--space-xs);
+}
+
+/* Historique des imports d'un FEC : util-table-stack pose ses propres pistes sous 768 px, la feuille ne règle
+   que celles du bureau. La raison d'un import en erreur ou refusé passe sous sa ligne, sur toute la largeur. */
+@media (min-width: 768px) {
+
+	.financial-year-import-history {
+		grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+	}
+
+	.financial-year-import-history > .util-table-row > .financial-year-import-history-reason {
+		grid-column: 1 / -1;
+		padding-top: 0;
+	}
+
+}
+
+/* Le numéro choisi pour un compte bancaire à l'import d'un FEC : le choix garde sa largeur, le commentaire prend le reste */
+.financial-year-import-bank-number {
+	width: auto;
+}
+
+/* Au téléphone, le commentaire d'un compte bancaire prend sa propre rangée de la carte : une phrase serrée à côté du
+   choix du numéro se lirait sur une colonne d'un mot. Le libellé de la part doit peser plus que celui du socle
+   (util-list-cards, component.css), qui partage la rangée en parts égales. */
+@media not all and (min-width: 768px) {
+
+	table.util-list-cards > tbody > .util-list-row > .financial-year-import-bank-comment[data-label] {
+		flex-basis: 100%;
+	}
+
+}

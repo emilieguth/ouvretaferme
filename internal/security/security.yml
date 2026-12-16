@@ -1,0 +1,31 @@
+AccessEvent:
+  id: serial32
+  type: enum(SCAN, FLOOD, ERROR, GREY, INJECTION, SENSITIVE, SPREAD, SCANNER, API)
+  ip: ?ipv4
+  host: ?text8(1, 100)
+  path: ?text8(1, 255)
+  status: int16
+  hour: datetime
+  count: int32(1, null)
+  hosts: ?int16(1, null)
+  paths: ?int32(1, null)
+  refused: ?int32(0, null)
+  ips: ?int32(1, null)
+  successes: ?int32(0, null)
+  tool: ?text8(1, 30)
+  INDEX: [
+    ["hour"],
+    ["ip", "hour"],
+    ["type", "hour"]
+  ]
+
+Refusal:
+  id: serial32
+  user: user\User
+  structure: ?structure\Structure
+  module: ?text8(1, 100)
+  hour: datetime
+  count: int32(1, null)
+  UNIQUE: [
+    ["user", "structure", "module", "hour"]
+  ]

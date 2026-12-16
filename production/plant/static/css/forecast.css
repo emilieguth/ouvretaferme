@@ -1,0 +1,320 @@
+/* La largeur de la part mise en culture, sous l'en-tête centré de sa colonne. */
+.forecast-list {
+	--forecast-cultivated-width: 6.5rem;
+	/* La piste de la pastille d'écart des ventes de l'onglet Réalisé : « +1000 % » y tient, et une piste vide garde la place */
+	--forecast-sold-gap-width: 4.5rem;
+}
+
+/* La seconde ligne d'une cellule, à --space-xxs de la première. Dans le tableau, celle de l'espèce tient sur une
+   ligne : repliée, elle donnerait à quelques rangs une hauteur que les autres n'ont pas. De 992 à 1199 px, où le
+   menu de la structure prend sa colonne dès 1100 px, elle se replie quand le tableau manque de place, pour qu'il
+   tienne dans le contenu de l'écran ; sous 992 px, la carte lui laisse la largeur de l'écran. Elle porte le nombre
+   de séries, qui ouvre leur panneau : elle se lit au corps du texte, non à celui d'une annotation (décidé le 2026-12-01). */
+.forecast-list .forecast-second {
+	margin-top: var(--space-xxs);
+	font-size: 1rem;
+}
+
+/* Le nombre de séries ouvre le panneau des séries, pas celui de l'espèce que la ligne ouvre (util-link-cover-wide) :
+   il passe à l'étage des gestes, comme le badge voisin. */
+.forecast-list .forecast-series-link {
+	position: relative;
+	z-index: var(--link-cover-gesture-layer);
+}
+
+@media (min-width: 1200px) {
+
+	.forecast-list .forecast-second {
+		white-space: nowrap;
+	}
+
+}
+
+.forecast-list .forecast-figure {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* L'icône du groupe à gauche de son nom et de sa description, sur leur hauteur ; le tout centré sur la bande. Sans
+   icône, le nom et la description sont centrés l'un sous l'autre. */
+.forecast-list .forecast-group-title {
+	display: inline-flex;
+	gap: var(--space-xs);
+	align-items: center;
+}
+
+.forecast-list .forecast-group-title > .forecast-icon + div {
+	text-align: start;
+}
+
+/* Les icônes de forecast.svg gardent leur taille dans une rangée flexible qui manque de place. */
+.forecast-icon {
+	flex: none;
+}
+
+.forecast-icon-head {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+
+/* L'icône d'une colonne de montants, dans le rang des bandes de groupe au-dessus de son intitulé, calée à droite
+   comme lui */
+.forecast-icon-above {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.forecast-icon-col {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+.forecast-icon-title {
+	width: 1.25em;
+	height: 1.25em;
+	vertical-align: -0.2em;
+}
+
+.forecast-list .forecast-group-description {
+	font-size: var(--font-size-floor);
+}
+
+.forecast-list .forecast-parts-head,
+.forecast-list .forecast-parts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(max-content, 1fr));
+	column-gap: var(--space-sm);
+	text-align: end;
+}
+
+/* Les ventes d'une espèce et leur écart au plan de culture à date, dans l'onglet Réalisé : le montant, puis la pastille
+   dans une piste de largeur fixe, vide sans plan à date, pour que les montants de la colonne tombent sur le même bord. */
+.forecast-list .forecast-sold {
+	display: grid;
+	grid-template-columns: auto var(--forecast-sold-gap-width);
+	justify-content: end;
+	justify-items: start;
+	align-items: center;
+	column-gap: var(--space-xs);
+}
+
+/* Dans la carte du téléphone, la pastille suit le montant sans piste réservée : un montant sans pastille garde la
+   largeur de son tiers de carte. */
+@media not all and (min-width: 768px) {
+
+	.forecast-list .forecast-sold {
+		grid-template-columns: auto auto;
+		justify-content: start;
+	}
+
+}
+
+/* Un prix constaté qui a un prix prévu porte à sa gauche le sens de l'écart et ouvre, au survol ou au toucher, la
+   bulle qui donne ce prix prévu. */
+.forecast-list .forecast-price-compared {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xxs);
+	cursor: default;
+}
+
+/* Sous le volume de l'objectif, la barre qui le partage entre les deux canaux, calée à droite comme lui. Les deux
+   volumes sous la barre ne s'écrivent qu'au téléphone : à la souris, la bulle les donne au survol. */
+.forecast-list .forecast-split {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: var(--space-xxs);
+}
+
+.forecast-list .forecast-split > .forecast-parts-bar {
+	width: var(--share-range-compact-width);
+}
+
+.forecast-list .forecast-split-volumes {
+	display: none;
+}
+
+/* L'aspect de la barre tient dans cette seule règle : ses deux parts diluées de moitié, pour que les prix et les
+   volumes restent à l'encre pleine. */
+:is(.forecast-list, .forecast-channels) .forecast-parts-segment {
+	opacity: 0.5;
+}
+
+/* Au-dessus des anneaux, le plan de culture rapporté à l'objectif, en icônes centrées dans la colonne, comme l'anneau
+   et son pour cent dessous : l'œil lit les deux ensemble, et leurs centres coïncident quelle que soit la largeur du
+   pour cent. */
+.forecast-list .forecast-cultivated-head {
+	vertical-align: bottom;
+}
+
+.forecast-list .forecast-cultivated-head > span > span {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xxs);
+	white-space: nowrap;
+}
+
+/* La part de l'objectif de vente mise en culture : l'anneau, puis le pour cent sur sa ligne médiane. Une largeur
+   fixe garde la colonne immobile quand « au moins » apparaît ; « au moins » passe au-dessus du pour cent, pour que
+   le tableau tienne dans le contenu de l'écran dès 1199 px, barre de défilement comprise. */
+.forecast-list .forecast-cultivated {
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	gap: var(--space-xs);
+	min-width: var(--forecast-cultivated-width);
+	vertical-align: middle;
+	font-variant-numeric: tabular-nums;
+}
+
+.forecast-list .forecast-cultivated-text > span {
+	display: block;
+	white-space: nowrap;
+	line-height: 1.2;
+}
+
+/* Le panneau d'une ligne (`ForecastUi::getPlant()`) et l'ajout d'une ligne (`create()`), deux blocs : le prix de
+   chaque canal et ses ventes ; ensuite le volume et ses ventes, le volume de chaque canal, puis la barre qui les
+   partage, sur la largeur des champs. Les ventes restent au plus près des champs, dans une colonne étroite. Le nom
+   d'un canal et le libellé Volume tiennent la même colonne, pour que le champ Volume commence où commencent les
+   champs de prix. Le formulaire d'une série les reprend sous chaque production : les règles se bornent donc à la carte
+   (`forecast-channels`), que `getPlantCard()` rend dans les trois. */
+.forecast-channels {
+	--forecast-channel-width: 8rem;
+	display: contents;
+}
+
+.forecast-channels :is(.forecast-volume, .forecast-prices) {
+	--forecast-sales-width: 6rem;
+	display: grid;
+	gap: var(--space-xs);
+}
+
+.forecast-channels .forecast-volume-total {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--forecast-sales-width);
+	gap: var(--space-sm);
+	align-items: center;
+}
+
+.forecast-channels :is(.forecast-volume-total > .forecast-figure, .forecast-price > .forecast-figure) {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.forecast-channels :is(.forecast-volume-range, .forecast-volume-sides) {
+	margin-right: calc(var(--forecast-sales-width) + var(--space-sm));
+}
+
+.forecast-channels .forecast-volume-sides {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: var(--space-sm);
+}
+
+/* « Volume » à gauche de son champ, sur sa ligne. */
+.forecast-channels .forecast-volume-quantity {
+	display: grid;
+	grid-template-columns: var(--forecast-channel-width) minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+.forecast-channels .forecast-field-label {
+	margin: 0;
+}
+
+.forecast-channels .forecast-volume-quantity > .forecast-field-label {
+	color: var(--color-neutral);
+}
+
+/* Le volume de chaque canal se lit en phrase, le nombre et son unité à l'encre du texte dans leur champ sans cadre,
+   seul le nom du canal dans sa couleur ; le second canal se cale à droite. La ligne s'écarte du champ Volume et se
+   rapproche de la barre qu'elle légende (décidé le 2026-12-01). */
+.forecast-channels .forecast-volume-sides {
+	margin-top: var(--space-xs);
+}
+
+.forecast-channels .forecast-volume-range {
+	margin-top: calc(-1 * var(--space-xxs));
+}
+
+.forecast-channels .forecast-volume-side {
+	display: block;
+	margin: 0;
+	font-weight: normal;
+	white-space: nowrap;
+}
+
+.forecast-channels .forecast-volume-value {
+	color: var(--text);
+}
+
+.forecast-channels .forecast-volume-side:last-child {
+	text-align: right;
+}
+
+/* Le nom du canal, le champ du prix et ses ventes : trois colonnes, la première partagée avec le libellé Volume. */
+.forecast-channels .forecast-price {
+	display: grid;
+	grid-template-columns: var(--forecast-channel-width) minmax(0, 1fr) var(--forecast-sales-width);
+	gap: var(--space-sm);
+	align-items: center;
+}
+
+/* Dans le formulaire d'une série, le prix n'a pas de ventes à côté de lui (ForecastUi::getPlantCard()). */
+.forecast-channels-prices .forecast-price {
+	grid-template-columns: var(--forecast-channel-width) minmax(0, 1fr);
+}
+
+.forecast-channels .forecast-channels-round:empty {
+	display: none;
+}
+
+@media not all and (min-width: 576px) {
+
+	.forecast-channels :is(.forecast-volume-range, .forecast-volume-sides) {
+		margin-right: 0;
+	}
+
+	.forecast-channels {
+		--forecast-channel-width: 7.5rem;
+	}
+
+	.forecast-channels :is(.forecast-volume, .forecast-prices) {
+		--forecast-sales-width: 4rem;
+	}
+
+}
+
+/* Le cadre du graphique de la tête du prévisionnel : le canvas y prend la hauteur que le socle donne à la barre. */
+.forecast-month-chart {
+	position: relative;
+	height: 100%;
+}
+
+.forecast-list .forecast-storage {
+	white-space: nowrap;
+}
+
+/* « au moins » au-dessus de la part du plan de culture à partir du palier de 1200 px, où sa colonne le garde à côté de
+   l'anneau sans déborder (mesuré à 1200, 1366 et 1450 px) ; dessous, le pour cent seul (décidé le 2026-12-01). */
+@media not all and (min-width: 1200px) {
+
+	.forecast-list .forecast-cultivated-text > .forecast-at-least {
+		display: none;
+	}
+
+}
+
+/* Au téléphone, les badges des séries suivent le nom de l'espèce sur sa ligne, et les valeurs de la carte prennent
+   de l'air sous elle (décidé le 2026-12-01). */
+@media not all and (min-width: 768px) {
+
+	.forecast-list .forecast-second {
+		display: inline;
+		margin-top: 0;
+		margin-left: var(--space-xxs);
+	}
+
+}

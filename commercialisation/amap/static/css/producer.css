@@ -1,0 +1,52 @@
+/* Ce que `profile-description` fait dans la fiche publique (`profile.css`), pour la description de
+   la structure productrice et la présentation que l'AMAP écrit, sur une page qui ne charge pas
+   `profile.css` : sans borne, un texte long court sur toute la largeur et une URL sans espace ne
+   coupe nulle part. */
+.amap-producer-description {
+	max-width: 44rem;
+	overflow-wrap: anywhere;
+}
+
+/* Un nom long passe à la ligne dans la colonne étroite : sans un écart plus grand que l'interligne
+   entre deux personnes, on ne voit plus où l'une finit et où l'autre commence. */
+.amap-producer-referents > * + * {
+	margin-top: 0.75rem;
+}
+
+/* Sous 768 px, le repère `data-label` précède sa valeur sur la ligne : une valeur en blocs passerait dessous. */
+@media (max-width: 767px) {
+
+	.amap-producer-referents,
+	.amap-producer-referents > * {
+		display: inline;
+	}
+
+	.amap-producer-referents > * + *::before {
+		content: ", ";
+	}
+
+}
+
+/* La liste des producteurs, de la même forme que celle des adhérents (`customer.css`) : une piste par
+   colonne facultative, vide tant que sa classe ne la pose pas. Le logo et les gestes prennent la
+   largeur de leur contenu, le nom la plus grande part. */
+.amap-producers {
+	--amap-producers-referents: ;
+	--amap-producers-actions: ;
+	grid-template-columns: auto minmax(0, 3fr) var(--amap-producers-referents) auto var(--amap-producers-actions);
+}
+
+.amap-producers-referents {
+	--amap-producers-referents: minmax(0, 2fr) auto;
+}
+
+.amap-producers-actions {
+	--amap-producers-actions: auto;
+}
+
+/* Le logo et la roue se centrent sur la ligne, le texte des autres cellules reste aligné sur sa
+   ligne de base. */
+.amap-producers > .util-table-row > .amap-producers-logo,
+.amap-producers > .util-table-row > .amap-producers-gesture {
+	align-self: center;
+}

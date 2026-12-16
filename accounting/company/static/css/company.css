@@ -1,0 +1,250 @@
+body.dropdown-fullscreen-open[data-touch="no"][data-template~="structure-accounting"] {
+	padding-right: 0;
+}
+a.inactive:hover,
+.btn.inactive:hover {
+	background-color: inherit;
+	border-color: inherit;
+}
+
+a.inactive,
+.btn.inactive {
+	cursor: not-allowed;
+	opacity: 1;
+  	color: var(--background-body) !important;
+}
+
+span.undefined {
+	font-style: italic;
+	opacity: 0.5;
+}
+
+.util-quick-dropdown .form-info {
+	color: var(--muted-light);
+}
+
+div.financial-year-dropdown,
+div.operation-comment-dropdown {
+	border-radius: calc(var(--radius) / 2);
+	background-color: var(--secondary);
+	color: white;
+	padding: 0.5rem;
+	line-height: 1.4;
+	max-width: 30rem;
+}
+
+div.single-checkbox {
+	border: 1px solid #0002;
+	padding: 1rem 0.5rem;
+	border-radius: var(--radius);
+}
+div.single-checkbox > label.field-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+div.util-unit > div.util-quick {
+	border: 0;
+}
+
+table.table-bordered {
+	width: 100%;
+	border-collapse: separate; /* Don't collapse */
+	border-spacing: 0;
+}
+
+table.table-bordered thead.thead-sticky td[colspan],
+table.table-bordered thead.thead-sticky th[colspan] {
+	border-top: 1px solid var(--border);
+	border-right: 1px solid var(--border);
+}
+
+table.table-bordered thead.thead-sticky td:not([colspan]),
+table.table-bordered thead.thead-sticky th:not([colspan]) {
+	/* Apply both top and bottom borders to the <th> */
+	border-top: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+	border-right: 1px solid var(--border);
+}
+
+tr.border-top,
+td.border-top,
+th.border-top {
+	border-top: 1px solid var(--border);
+}
+
+td.border-bottom,
+th.border-bottom {
+	border-bottom: 1px solid var(--border);
+}
+
+th.no-border-left,
+td.no-border-left {
+	border-left: 0!important;
+}
+th.no-border-right,
+td.no-border-right {
+	border-right: 0!important;
+}
+
+table.table-bordered tbody td {
+	/* For cells, apply the border to one of each side only (right but not left, bottom but not top) */
+	border-bottom: 1px solid var(--border);
+	border-right: 1px solid var(--border);
+}
+
+table.table-bordered th:first-child,
+table.table-bordered td:first-child {
+	/* Apply a left border on the first <td> or <th> in a row */
+	border-left: 1px solid var(--border);
+}
+
+table.table-bordered th:first-child.no-border,
+table.table-bordered td:first-child.no-border {
+	/* For cells which are the firsts after a rowspan */
+	border-left: none;
+}
+
+tr.tr-border-top {
+	border-top: 1px dotted var(--secondary);
+}
+
+tr.tr-border-bottom {
+	border-bottom: 1px dotted var(--secondary);
+}
+
+tr.account_not-visible {
+	color: var(--muted);
+	text-decoration-line: line-through;
+}
+
+.company_form_group-with-tip:not(:has(div.form-control-field)),
+.company_form_group-with-tip:has(div.form-control-field) div.form-control-field {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.dropdown-list-minimalist:has([data-ajax-form^="/@module/"]) {
+	min-width: 50%;
+}
+.dropdown-list-minimalist:has([data-ajax-form="/@module/"]) div.util-quick-form > div {
+	margin: 1rem 0;
+}
+
+.onboarding-header-text.accounting-help-intro {
+	font-size: 1.2rem;
+	line-height: 1.4;
+	color: var(--text);
+	max-width: none;
+}
+
+.accounting-help-years {
+	grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.accounting-help-years-associates {
+	grid-template-columns: auto auto minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.accounting-help-documents {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.accounting-help-years a,
+.accounting-help-documents a {
+	overflow-wrap: anywhere;
+}
+
+@media not all and (min-width: 576px) {
+
+	.accounting-help-years {
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.accounting-help-documents {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+}
+
+#accounting-help-send .accounting-help-mail {
+	display: block;
+	width: 100%;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+table.company-proof-register tr.company-proof-register-deleted td {
+	text-decoration: line-through;
+	color: var(--muted);
+}
+
+/* La liste des désaccords des réponses, sur la veille des natures, une case par fournisseur : leur nombre,
+   `--company-nature-suppliers`, est posé sur la liste par `NatureAdminUi`. Les colonnes des cases ont une
+   largeur fixe : ouvrir la recherche, la refermer ou choisir une nature ne déplace aucune colonne, et celle de
+   « Autre » a la largeur du champ. Sous 768 px, chaque article devient une carte, comme `purchase-accounts`. */
+.company-nature-disagreements {
+	--company-nature-pick-width: 10rem;
+	--company-nature-other-width: 14rem;
+	grid-template-columns: minmax(0, 1fr) var(--company-nature-pick-width) repeat(var(--company-nature-suppliers), var(--company-nature-pick-width)) var(--company-nature-other-width);
+}
+
+/* Un nom de nature passe à la ligne et grandit au lieu de déborder */
+.company-nature-pick {
+	width: 100%;
+	white-space: normal;
+	justify-content: flex-start;
+	text-align: left;
+	line-height: 1.2;
+}
+
+.company-nature-search {
+	position: relative;
+}
+
+.company-nature-proposed {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs) var(--space-md);
+}
+
+@media not all and (min-width: 992px) {
+
+	.company-nature-disagreements {
+		grid-template-columns: minmax(0, 1fr) repeat(var(--company-nature-suppliers), var(--company-nature-pick-width)) var(--company-nature-other-width);
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	.company-nature-disagreements {
+		grid-template-columns: repeat(var(--company-nature-suppliers), minmax(0, 1fr)) minmax(0, 1fr);
+	}
+
+	/* L'article prend la largeur de la carte, puis une case par fournisseur et « Autre » sur la ligne suivante */
+	.company-nature-article {
+		grid-column: 1 / -1;
+	}
+
+	.company-nature-supplier:not(.company-nature-supplier + .company-nature-supplier) {
+		padding-left: var(--space-md);
+	}
+
+	/* Une case du tiers de la carte ne tient pas un mot long comme « professionnelles » : il se coupe */
+	.company-nature-pick {
+		hyphens: auto;
+	}
+
+	/* Le champ de recherche prend la largeur de la carte sous les cases, qui ne bougent pas */
+	.company-nature-disagreements .util-table-row.company-nature-searching .company-nature-other {
+		grid-column: 1 / -1;
+	}
+
+	.company-nature-other .company-nature-search {
+		padding-left: calc(var(--space-md) - var(--space-xs));
+	}
+
+}

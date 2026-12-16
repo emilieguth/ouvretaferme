@@ -1,0 +1,23 @@
+table.analyze-family-table tbody.analyze-row-odd > tr > td,
+table.analyze-family-table tbody.analyze-row-odd > tr > th {
+	background-color: var(--background-odd);
+}
+
+table.analyze-family-table tbody.analyze-row-even > tr > td,
+table.analyze-family-table tbody.analyze-row-even > tr > th {
+	background-color: var(--background-even);
+}
+
+a.analyze-family-toggle {
+	position: relative;
+	white-space: nowrap;
+}
+
+tbody.analyze-family a.analyze-family-collapse,
+tbody.analyze-family-open a.analyze-family-expand {
+	display: none;
+}
+
+tbody.analyze-family-open a.analyze-family-collapse {
+	display: inline-block;
+}

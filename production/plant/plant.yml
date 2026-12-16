@@ -1,0 +1,120 @@
+Forecast:
+  id: serial32
+  structure: structure\Structure
+  season: int16(0, null)
+  plant: plant\Plant
+  unit: enum(KG, UNIT, BUNCH)
+  quantity: ?int(0, null)
+  proPart: int8(0, 100) = 0
+  proPrice: ?decimal(8, 2)
+  privatePart: int8(0, 100) = 100
+  privatePrice: ?decimal(8, 2)
+  # La ligne est retirée du prévisionnel de cette saison, de ses totaux et de ses exports. Les autres unités de vente
+  # de l'espèce ne changent pas (décidé le 2026-12-02).
+  hidden: bool = FALSE
+  INDEX: [
+    ["plant"]
+  ]
+  UNIQUE: [
+    ["structure", "season", "plant", "unit"]
+  ]
+
+Plant:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  fqn: ?text8
+  reference: ?reference\Plant
+  aliases: ?text8(0, null)
+  tagsAccepted: json = PHP([])
+  color: color = PHP('#373737')
+  structure: structure\Structure
+  family: ?reference\PlantFamily
+  vignette: ?text8(30, 30)
+  plantsSafetyMargin: ?int8(1, 100)
+  seedsSafetyMargin: ?int8(1, 100)
+  # Les semaines pendant lesquelles une récolte reste vendable. NULL suit l'espèce de référence.
+  storage: ?int8(0, 52)
+  crateWeight: ?decimal(5, 2, 0.1, 100)
+  cycle: enum(ANNUAL, PERENNIAL)
+  # L'organe consommé, que ni family ni les usage* ne donnent. NULL = hors équilibre du panier :
+  # l'espèce reste proposable et ne compte ni au plancher ni au plafond d'aucun organe.
+  organ: ?enum(LEAF, ROOT, FRUIT)
+  usageVegetable: bool = FALSE
+  usageFruit: bool = FALSE
+  usageSmallFruit: bool = FALSE
+  usageFlower: bool = FALSE
+  usageAromatic: bool = FALSE
+  usageMushroom: bool = FALSE
+  usageField: bool = FALSE
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  criteria: json = PHP([])
+  createdAt: date = SPECIAL(now)
+  INDEX: [
+    ["fqn"],
+    ["family"]
+  ]
+  UNIQUE: [
+    ["structure", "name"]
+  ]
+
+Size:
+  id: serial32
+  name: text8(1, 50) @collate(general)
+  comment: ?editor16(1, null)
+  plant: ?plant\Plant
+  structure: ?structure\Structure
+  yield: bool
+  createdAt: date = SPECIAL(now)
+  INDEX: [
+    ["plant"]
+  ]
+  UNIQUE: [
+    ["structure", "plant", "name"]
+  ]
+
+Variety:
+  id: serial32
+  name: text8(1, 50) @collate(general)
+  fqn: ?fqn
+  reference: ?reference\PlantVariety
+  plant: ?plant\Plant
+  # NULL pour les seules variétés 1 et 2 (`PlantSetting::VARIETY_MIX`, `VARIETY_UNKNOWN`), sans espèce,
+  # que les tranches citent : chaque base de structure les porte, écrites depuis le code par
+  # `VarietyLib::createReserved()` à sa création et par la migration qui y a recopié les variétés.
+  structure: ?structure\Structure
+  supplierSeed: ?work\Supplier
+  supplierPlant: ?work\Supplier
+  weightSeed1000: ?float32(0.01, null)
+  numberPlantKilogram: ?int32(1, null)
+  stock: ?int32(0, null)
+  tags: json = PHP([])
+  ratingStatus: enum(WAITING, SKIPPED, RATED) = WAITING
+  ratingOverall: ?int32(1, 5)
+  ratingComment: ?text16(0, 500)
+  # Le jour de la dernière note : deux ans après, la clôture d'une série propose de l'actualiser
+  ratedAt: ?date
+  createdAt: date = SPECIAL(now)
+  INDEX: [
+    ["fqn"],
+    ["fqn", "structure"],
+    ["reference"],
+    ["plant"]
+  ]
+  UNIQUE: [
+    ["structure", "plant", "name"]
+  ]
+
+VarietyRating:
+  id: serial32
+  structure: structure\Structure
+  variety: plant\Variety
+  criterion: reference\PlantCriterion
+  value: int32(1, 5)
+  INDEX: [
+    ["criterion"],
+    ["variety"]
+  ]
+  UNIQUE: [
+    ["structure", "variety", "criterion"]
+  ]
+  LIB: VarietyRatingLib

@@ -1,0 +1,53 @@
+Catalog:
+  id: serial32
+  name: ?text8(1, 50)
+  comment: ?text24
+  structure: structure\Structure
+  type: enum(PRIVATE, PRO)
+  availability: enum(CUSTOM, STOCK) = CUSTOM
+  offers: int16(0, null) = 0
+  status: enum(ACTIVE, DELETED) = ACTIVE
+  UNIQUE: [
+    ["structure", "name"]
+  ]
+
+Offer:
+  id: serial32
+  structure: structure\Structure
+  type: enum(PRIVATE, PRO)
+  shop: ?shop\Shop
+  date: ?shop\Date
+  catalog: ?catalog\Catalog
+  product: ?product\Product
+  variantOf: ?catalog\Offer
+  packaging: ?decimal(8, 4, 0.0001, null)
+  promotion: enum(NONE, BASIC, NEW, WEEK, MONTH, CUSTOM) = NONE
+  promotionCustom: ?text8(1, 20)
+  priceSource: ?enum(OFFER, PRODUCT)
+  price: decimal(10, 4)
+  priceInitial: ?decimal(10, 4)
+  priceSteps: json = PHP([])
+  limitMin: ?decimal(10, 4, 0.0, null)
+  limitMax: ?decimal(10, 4, 0.0, null)
+  limitCustomers: json = PHP([])
+  limitGroups: json = PHP([])
+  limitShops: json = PHP([]) # identifiants de shop\Shop, qu'aucune clé étrangère ne protège : ShopLib::delete() les reprend
+  limitStartAt: ?date
+  limitEndAt: ?date
+  excludeCustomers: json = PHP([])
+  excludeGroups: json = PHP([])
+  excludeShops: json = PHP([]) # idem
+  available: ?decimal(11, 4, 0.0, 999999)
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["structure"],
+    ["product"],
+    ["variantOf"],
+    ["catalog"],
+    ["date"]
+  ]
+  UNIQUE: [
+    ["date", "product"],
+    ["catalog", "product"]
+  ]

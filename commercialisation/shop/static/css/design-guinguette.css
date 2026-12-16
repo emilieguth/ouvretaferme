@@ -1,0 +1,427 @@
+
+body[data-template~="shop-guinguette"] {
+
+	--radius: 0.5rem;
+	--radius-sheet: var(--radius);
+	--radius-lg: 0.75rem;
+
+	--shop-guinguette-ink: #2c2a33;
+	--shop-guinguette-sheet: #fffdf7;
+	--shop-guinguette-ground: #fbf8f0;
+	--shop-guinguette-cloth: #f4f0e6;
+	--shop-guinguette-shadow: 0 0.375rem 0.875rem rgba(50, 45, 30, 0.16);
+	--shop-guinguette-bulb: color-mix(in srgb, var(--secondary) 30%, #ffd257);
+	--border: #d5cdba;
+
+	background:
+		linear-gradient(to right, var(--shop-guinguette-cloth) 50%, transparent 50%) 0 0 / 3rem 3rem,
+		linear-gradient(to bottom, var(--shop-guinguette-cloth) 50%, transparent 50%) 0 0 / 3rem 3rem,
+		var(--shop-guinguette-ground);
+	background-attachment: fixed;
+	color: var(--shop-guinguette-ink);
+
+}
+
+
+body[data-template~="shop-guinguette"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: var(--shop-guinguette-ink);
+	box-shadow: none;
+	position: relative;
+}
+
+body[data-template~="shop-guinguette"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-guinguette"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-guinguette"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-guinguette-sheet);
+}
+
+body[data-template~="shop-guinguette"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link:hover {
+	background-color: #ffffff26;
+	color: var(--shop-guinguette-sheet);
+}
+
+body[data-template~="shop-guinguette"]:not([data-template~="shop-hosted"]) #root-nav::after {
+	content: '';
+	position: absolute;
+	top: 100%;
+	right: 0;
+	left: 0;
+	height: 1.25rem;
+	background-image: linear-gradient(
+		to bottom right,
+		var(--secondary) 50%,
+		transparent 50%
+	), linear-gradient(
+		to bottom left,
+		var(--secondary) 50%,
+		transparent 50%
+	);
+	background-size: 1.25rem 1.25rem;
+	background-position: 0 0, 0.625rem 0;
+	background-repeat: repeat-x;
+	opacity: 0.85;
+	pointer-events: none;
+}
+
+
+body[data-template~="shop-guinguette"] header:not(:empty),
+body[data-template~="shop-guinguette"] main > .container:first-child {
+	margin-top: 2.5rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-banner {
+	border: 0.1875rem solid var(--secondary);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shop-guinguette-shadow);
+	padding: 5rem 2rem 1.5rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-guinguette"] .shop-banner {
+		padding: 3rem 1.25rem 1.25rem;
+	}
+
+}
+
+body[data-template~="shop-guinguette"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #00000073 50%, #000000c2 100%);
+}
+
+body[data-template~="shop-guinguette"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-guinguette"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+
+body[data-template~="shop-guinguette"] .shop-header-flow h3,
+body[data-template~="shop-guinguette"] main .util-title h3,
+body[data-template~="shop-guinguette"] main .util-title h2,
+body[data-template~="shop-guinguette"] main > .container > h2,
+body[data-template~="shop-guinguette"] .sale-confirmation-container > h2,
+body[data-template~="shop-guinguette"] .sale-confirmation-container > h3,
+body[data-template~="shop-guinguette"] .shop-payment h4 {
+	color: var(--shop-guinguette-ink);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+/* La bande coupe ce qui déborde (overflow: hidden) : place verticale pour la rotation au survol, rendue par la marge.
+   Rien sur les côtés, Shop.fitDates() lit la largeur disponible dans clientWidth. */
+body[data-template~="shop-guinguette"] .shop-header-date-days {
+	padding-block: 0.5rem;
+	margin-block: -0.5rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-header-date-days a {
+	background-color: var(--shop-guinguette-sheet);
+	border: 0.1875rem solid var(--secondary);
+	color: var(--shop-guinguette-ink);
+	padding: 0.75rem 1.5rem;
+	border-radius: 2rem;
+	transition: transform 0.15s;
+}
+
+body[data-template~="shop-guinguette"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.4rem;
+	font-weight: 800;
+}
+
+body[data-template~="shop-guinguette"] .shop-header-date-days a:hover {
+	background-color: var(--shop-guinguette-sheet);
+	color: var(--shop-guinguette-ink);
+	transform: rotate(-3deg) scale(1.05);
+}
+
+body[data-template~="shop-guinguette"] .shop-header-date-days a.selected {
+	background-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-guinguette"] .shop-header-block {
+	border: 0.1875rem solid var(--border);
+	background-color: var(--shop-guinguette-sheet);
+	border-radius: var(--radius-lg);
+}
+
+
+body[data-template~="shop-guinguette"] #shop-menu-list {
+	background-color: var(--shop-guinguette-sheet);
+	border: 0.1875rem solid var(--secondary);
+	border-radius: 2rem;
+	box-shadow: var(--shop-guinguette-shadow);
+	padding: 0.375rem;
+	column-gap: 0.25rem;
+}
+
+
+body[data-template~="shop-guinguette"] #shop-menu-list {
+	color: var(--shop-guinguette-ink);
+}
+
+body[data-template~="shop-guinguette"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-guinguette-ink);
+	border-right: none;
+	border-radius: 2rem;
+	font-weight: 700;
+}
+
+body[data-template~="shop-guinguette"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-guinguette"] .shop-menu-items a.shop-menu-item:hover,
+body[data-template~="shop-guinguette"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-accent-solid);
+	color: white;
+}
+
+
+body[data-template~="shop-guinguette"] .shop-title-group {
+	position: relative;
+	display: inline-flex;
+	background-color: var(--shop-accent-solid);
+	color: white;
+	font-size: 1.3rem;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	padding: 0.5rem 1.25rem 0.9375rem;
+	margin-bottom: 1.75rem;
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+body[data-template~="shop-guinguette"] .shop-title-group-label {
+	font-weight: normal;
+	font-size: 1rem;
+	color: #ffffffd9;
+}
+
+
+body[data-template~="shop-guinguette"] .shop-product {
+	background-color: var(--shop-guinguette-sheet);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shop-guinguette-shadow);
+	color: var(--shop-guinguette-ink);
+	transition: transform 0.2s;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-grid .shop-product:hover {
+	transform: rotate(-1.5deg) translateY(-0.25rem);
+}
+
+
+body[data-template~="shop-guinguette"] .shop-product-decor {
+	top: -0.5rem;
+	left: auto;
+	right: 0.875rem;
+	width: 1rem;
+	height: 1.375rem;
+	border-radius: 0.5rem 0.5rem 0.375rem 0.375rem;
+	background-color: color-mix(in srgb, var(--shop-guinguette-ink) 25%, transparent);
+	transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+body[data-template~="shop-guinguette"] .shop-product[data-has="1"] .shop-product-decor {
+	background-color: var(--shop-guinguette-bulb);
+	box-shadow: 0 0 0.875rem 0.125rem color-mix(in srgb, var(--shop-guinguette-bulb) 60%, transparent);
+}
+
+body[data-template~="shop-guinguette"] .shop-product-name-link {
+	color: var(--shop-guinguette-ink);
+	font-size: 1.2rem;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	line-height: 1.15;
+}
+
+body[data-template~="shop-guinguette"] .shop-product-additional,
+body[data-template~="shop-guinguette"] .shop-product-origin,
+body[data-template~="shop-guinguette"] .shop-product-description,
+body[data-template~="shop-guinguette"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-guinguette-ink) 75%, transparent);
+}
+
+body[data-template~="shop-guinguette"] .shop-product-buy-price {
+	display: inline-block;
+	background-color: var(--shop-accent-solid);
+	color: white;
+	font-size: 1.1rem;
+	font-weight: 800;
+	line-height: 1.1;
+	padding: 0.3125rem 0.75rem;
+	border-radius: 2rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-line .shop-product-buy-price {
+	justify-self: end;
+	white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-guinguette"] .shop-display-line .shop-product-buy-price {
+		justify-self: start;
+	}
+
+}
+
+body[data-template~="shop-guinguette"] .shop-product-buy-packaging,
+body[data-template~="shop-guinguette"] .shop-product-buy-info {
+	background-color: color-mix(in srgb, var(--secondary) 12%, transparent);
+	border: none;
+	border-radius: 2rem;
+	color: var(--shop-guinguette-ink);
+	font-weight: 700;
+}
+
+body[data-template~="shop-guinguette"] .shop-product-volume {
+	background-color: var(--shop-guinguette-ink);
+	border: none;
+	border-radius: 2rem;
+	color: var(--shop-guinguette-sheet);
+	font-weight: 700;
+}
+
+body[data-template~="shop-guinguette"] .shop-header-image-promotion {
+	background-color: var(--shop-accent-solid);
+	border-radius: 2rem;
+	font-weight: 800;
+}
+
+
+body[data-template~="shop-guinguette"] .shop-product-number .btn,
+body[data-template~="shop-guinguette"] .shop-display-grid .shop-product-number .btn {
+	border: 0.1875rem solid var(--secondary);
+	border-radius: 50%;
+	height: 3rem;
+	padding: 0;
+	background-color: var(--shop-guinguette-sheet);
+	color: var(--shop-accent-text);
+	font-weight: 800;
+	font-size: 1.3rem;
+	transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+body[data-template~="shop-guinguette"] .shop-product-number .btn:hover {
+	background-color: var(--secondary);
+	color: white;
+	transform: rotate(8deg) scale(1.08);
+}
+
+body[data-template~="shop-guinguette"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--secondary);
+	color: white;
+}
+
+
+body[data-template~="shop-guinguette"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 1.75rem;
+	column-gap: 1.5rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-grid .shop-product-image {
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	padding-top: 0;
+	background-color: var(--shop-guinguette-cloth);
+}
+
+body[data-template~="shop-guinguette"] .shop-display-grid .shop-header-image-quality {
+	top: 0.75rem;
+	left: 0.75rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-grid .shop-header-image-promotion {
+	bottom: 0.75rem;
+	left: 0.75rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-grid .shop-product-name {
+	margin-top: 0.75rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-grid .shop-product-buy {
+	padding-top: 0.75rem;
+	padding-bottom: 0.25rem;
+}
+
+
+body[data-template~="shop-guinguette"] .shop-display-line .shop-product-list {
+	grid-gap: 0.75rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-line .shop-product {
+	padding: 0.75rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-line .shop-product-decor {
+	top: 50%;
+	right: auto;
+	left: -0.5rem;
+	margin-top: -0.6875rem;
+}
+
+body[data-template~="shop-guinguette"] .shop-display-line .shop-product-image {
+	background-color: var(--shop-guinguette-cloth);
+}
+
+
+body[data-template~="shop-guinguette"] .shop-product-ordered {
+	background-color: var(--shop-guinguette-ink);
+	color: var(--shop-guinguette-sheet);
+	box-shadow: none;
+}
+
+body[data-template~="shop-guinguette"] .shop-product-ordered-icon {
+	background-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-guinguette"] .shop-product-ordered .btn {
+	border-radius: 2rem;
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+	font-weight: 800;
+}
+
+body[data-template~="shop-guinguette"] .shop-product-ordered .btn-secondary {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-guinguette"] .shop-product-ordered .btn-outline-secondary {
+	border-color: #ffffff59;
+	color: var(--shop-guinguette-sheet);
+}
+
+
+body[data-template~="shop-guinguette"] {
+	--shop-surface: var(--shop-guinguette-sheet);
+	--shop-surface-line: var(--border);
+	--shop-flow-background: var(--secondary);
+	--shop-flow-color: #fff;
+}
+
+body[data-template~="shop-guinguette"] .basket-flow {
+	border-radius: 2rem;
+	box-shadow: var(--shop-guinguette-shadow);
+}
+
+body[data-template~="shop-guinguette"] .basket-flow h4,
+body[data-template~="shop-guinguette"] .basket-flow h2 {
+	font-weight: 800;
+}
+
+body[data-template~="shop-guinguette"] .shop-block,
+body[data-template~="shop-guinguette"] .shop-payment {
+	border: 0.1875rem solid var(--border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shop-guinguette-shadow);
+}
+
+body[data-template~="shop-guinguette"] .basket-buttons .btn,
+body[data-template~="shop-guinguette"] .shop-payment-submit .btn {
+	border-radius: 2rem;
+	font-weight: 800;
+}
+

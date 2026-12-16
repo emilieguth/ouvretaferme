@@ -1,0 +1,719 @@
+/* La liste des blocs, en lecture comme dans l'éditeur (`BlockUi::render()`, `BlockUi::getEditor()`) :
+   deux blocs sont séparés de 1 rem, l'écart de deux paragraphes d'un texte, et une leçon coupée en
+   blocs par le « / » se lit comme avant sa coupe. C'est la liste qui espace, pas le bloc : les marges
+   basses que les composants portent ailleurs (1,5 rem sous util-figures, 1 rem sous util-procedure et
+   sous chaque étape, sous le dernier paragraphe d'un texte ou d'une citation) ne
+   s'ajoutent pas à l'écart. Elles ne sont retirées que sous `.block-list` : les mêmes composants
+   gardent leurs marges partout ailleurs dans le produit.
+
+   `margin-bottom` sur la liste rend à ce qui la suit (les fichiers d'une leçon, son quiz) l'écart que
+   le dernier paragraphe donnait avant les blocs.
+
+   L'éditeur (`block.css`) porte l'écart à 1,5 rem, jamais moins de 24 px, pour loger son « + ». */
+
+.block-list {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+.block-list :is(.util-figures, .util-procedure, .util-table) {
+	margin-bottom: 0;
+}
+
+/* Les blocs d'un volet, d'un onglet ou d'un Encadré sont une liste dans la liste : sa marge basse
+   s'ajouterait sous le dernier bloc, que le volet, l'onglet ou la carte bordent déjà. */
+.block-list :is(.util-deck-content, .tab-panel, .util-card) > .block-list {
+	margin-bottom: 0;
+}
+
+/* La barre horizontale (`BlockTypeLib::DIVIDER`) est le filet `hr` du design system (`reboot.css`).
+   Elle sépare deux parties, et s'écarte donc d'elles plus que deux blocs voisins, comme le filet de la
+   maquette : sa marge s'ajoute à l'écart de la liste (1,5 rem dans une leçon), ce qui fait 2,5 rem de
+   chaque côté au téléphone et 4,5 rem à partir de 768 px. Sa marge latérale est nulle : celle du
+   navigateur, automatique, la réduirait à rien dans la liste en colonne. Le socle ne pose que le bord
+   haut : les trois autres, que le navigateur dessine en relief, sont retirés, et le filet garde
+   l'épaisseur d'un pixel. */
+.block-list > .block-divider {
+	margin: var(--space-md) 0;
+	border-width: 1px 0 0;
+}
+
+/* Une barre en fin de section transparente, dans son corps ou à la fin de sa dernière
+   sous-section, a sous elle le cran que prend la section transparente suivante
+   (`.block-section-transparent:not(:first-child)`, plus bas) : sa marge basse le lui rend, et le
+   titre suivant reste à la même distance de la barre que le bloc du dessus. */
+.block-list > .block-section-transparent:has(+ .block-section-transparent) > .block-list > .block-divider:last-child,
+.block-list > .block-section-transparent:has(+ .block-section-transparent) > .block-list > .block-subsection:last-child > .block-list > .block-divider:last-child {
+	margin-bottom: calc(var(--space-md) - var(--space-xs));
+}
+
+@media (min-width: 768px) {
+
+	.block-list > .block-divider {
+		margin-block: var(--space-xxl);
+	}
+
+	.block-list > .block-section-transparent:has(+ .block-section-transparent) > .block-list > .block-divider:last-child,
+	.block-list > .block-section-transparent:has(+ .block-section-transparent) > .block-list > .block-subsection:last-child > .block-list > .block-divider:last-child {
+		margin-bottom: calc(var(--space-xxl) - var(--space-xs));
+	}
+
+}
+
+/* La dernière étape d'une liste n'a pas d'air sous elle, que la liste rend à ce qui la suit. Le jeton
+   du composant laisse un écran qui pose un fond sur l'étape lui rendre le sien. */
+.block-list .util-procedure-step:last-child {
+	--step-padding-bottom: 0px;
+}
+
+/* La page de lecture d'une leçon est un document (`div.doc-content h4`, `template-doc.css`), dont la
+   marge des titres bat celle du titre d'étape (0,1,2 contre 0,1,0) : une étape lue était alors plus
+   haute de 12 px que la même étape dans l'éditeur. La liste rend au titre la marge du composant. */
+.block-list .util-procedure-title {
+	margin: 0.3rem 0 0.25rem;
+}
+
+/* Le même document pose une bordure et des marges sur toute image (`div.doc-content
+   img:not(.asset-icon)`, 0,2,2, marge basse en `!important`) : la photo d'un bloc texte descendait
+   de 1 rem dans la boite dont l'éditeur fixe la hauteur, et en sortait par le bas. Le filet d'un
+   pixel est celui de la capture d'une étape, plus bas : une capture blanche se fond sinon dans une
+   page blanche. */
+.block-list .reador .editor-image > img {
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	margin-top: 0;
+	margin-bottom: 0 !important;
+}
+
+/* L'instant d'une étape (`BlockTypeUi::getStepAt()`) se lit sous son titre, avant son texte : le bouton
+   garde sa largeur dans le flux de l'étape. */
+.block-step-at {
+	margin-bottom: var(--space-xs);
+}
+
+/* La capture d'une étape (`BlockTypeUi::getStepMedia()`) prend la largeur du texte de l'étape, sans
+   jamais grandir au-delà de sa taille de lecture, et se détache du fond par un filet d'un pixel,
+   celui des captures de la maquette des tutoriels. Le lien épouse l'image : seule la capture ouvre
+   l'image entière. La règle du document vue plus haut lui imposerait sa marge basse en
+   `!important` : la capture est le dernier élément de l'étape, et c'est l'étape qui espace.
+   `:not(.asset-icon)` hisse
+   la règle au-dessus de celle du document (0,3,1 contre 0,2,2), qui sinon garderait sa bordure. */
+.block-list .block-step-media {
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-top: var(--space-sm);
+}
+
+.block-list .block-step-media > img:not(.asset-icon) {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	margin-top: 0;
+	margin-bottom: 0 !important;
+}
+
+/* Les repères d'une capture (`BlockTypeUi::getStepMarks()`) se placent en pourcentage du lien, qui
+   épouse l'image. La règle se borne à la capture et non à la liste des blocs : le lecteur d'une leçon
+   recopie la capture hors de la liste (`LearningReader`), repères compris. Ni l'un ni l'autre ne prend
+   le clic, qui reste à l'image entière.
+
+   Un cadre n'a pas de trait : un fond léger et un halo autour de lui, qui ne recouvrent pas ce qu'il
+   désigne, même sur une zone de quelques pixels d'une capture réduite à la largeur d'un téléphone. Sa
+   forme suit celle de ce qu'il désigne (`BlockSetting::STEP_MARKS`). Un anneau garde sa taille et se
+   centre sur son point, sans fond. Le halo est fixe : 0,25 rem à 33 % pour un cadre, 0,4 rem à 30 %
+   pour un anneau. Dans le lecteur d'une leçon, le repère de la capture choisie s'éclaire en plus du
+   voile commun (`MainJuiciness.flash()`, `learning.js`).
+
+   L'encre est la terracotta de la palette (décidé le 2026-11-13), qui ne change pas d'un réseau à
+   l'autre : un repère doit se voir sur n'importe quelle capture, quelle que soit la teinte du réseau.
+   Ce n'est pas une alerte : le repère désigne le geste à faire, il ne signale rien d'anormal. */
+.block-step-media {
+	--block-step-mark-ink: var(--color-terracota);
+}
+
+.block-step-media:has(> .block-step-mark, > .block-step-zoom) {
+	position: relative;
+}
+
+.block-step-media > .block-step-mark {
+	position: absolute;
+	pointer-events: none;
+	background-color: color-mix(in srgb, var(--block-step-mark-ink) 8%, transparent);
+	box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--block-step-mark-ink) 33%, transparent);
+}
+
+.block-step-media > .block-step-mark-box {
+	border-radius: calc(var(--radius) / 2);
+}
+
+.block-step-media > .block-step-mark-rect {
+	border-radius: calc(var(--radius) / 4);
+}
+
+.block-step-media > .block-step-mark-pill {
+	border-radius: 999px;
+}
+
+.block-step-media > .block-step-mark-oval {
+	border-radius: 50%;
+}
+
+.block-step-media > .block-step-mark-ring {
+	width: 1.875rem;
+	height: 1.875rem;
+	border-radius: 50%;
+	background-color: transparent;
+	box-shadow: 0 0 0 0.4rem color-mix(in srgb, var(--block-step-mark-ink) 30%, transparent);
+	transform: translate(-50%, -50%);
+}
+
+/* Le bouton qui dit qu'une capture s'agrandit, posé dans le coin qu'aucun repère n'atteint
+   (`BlockTypeUi::getStepZoom()`) : le clic va au lien de la capture qui le porte. C'est un rond
+   d'encre translucide, qui laisse deviner la capture sous lui. Au toucher, où rien ne se survole,
+   il reste affiché et garde la taille d'un doigt. Sous un pointeur, il se réduit et n'apparaît
+   qu'au survol de la capture, ou quand le lien prend le focus au clavier, pour ne pas couvrir la
+   capture qu'on lit. */
+.block-step-media > .block-step-zoom {
+	position: absolute;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--touch-target);
+	height: var(--touch-target);
+	border-radius: 50%;
+	color: white;
+	background-color: color-mix(in srgb, var(--color-encre) 72%, transparent);
+	transition: opacity var(--duration-xs), background-color var(--duration-xs);
+}
+
+@media (hover: hover) {
+
+	.block-step-media > .block-step-zoom {
+		width: 1.875rem;
+		height: 1.875rem;
+		font-size: 0.9rem;
+		opacity: 0;
+	}
+
+	.block-step-media:is(:hover, :focus-visible) > .block-step-zoom {
+		opacity: 1;
+	}
+
+	.block-step-media > .block-step-zoom:hover {
+		background-color: var(--color-encre);
+	}
+
+}
+
+.block-step-media > .block-step-zoom-bottom-right {
+	right: var(--space-sm);
+	bottom: var(--space-sm);
+}
+
+.block-step-media > .block-step-zoom-bottom-left {
+	left: var(--space-sm);
+	bottom: var(--space-sm);
+}
+
+.block-step-media > .block-step-zoom-top-right {
+	right: var(--space-sm);
+	top: var(--space-sm);
+}
+
+.block-step-media > .block-step-zoom-top-left {
+	left: var(--space-sm);
+	top: var(--space-sm);
+}
+
+/* Dans l'agrandi (`EditorZoom`, zoom.js), la capture est déjà ouverte en grand : le bouton qui promet
+   l'agrandissement n'y dit plus rien, et ses repères restent. */
+.block-step-media.editor-zoom-copy > .block-step-zoom {
+	display: none;
+}
+
+/* Deux volets d'un accordéon sont séparés de l'écart de deux blocs. Le volet ne porte pas de marge :
+   c'est son voisin qui l'éloigne, ici en lecture, où les volets sont frères, et dans `block.css` à
+   l'édition, où chacun a son enveloppe. */
+.block-list .util-deck + .util-deck {
+	margin-top: 1rem;
+}
+
+.block-list :is(.reador, .readitor, blockquote) > :last-child,
+.block-list .editor-quote blockquote {
+	margin-bottom: 0;
+}
+
+.block-list .readitor div.editor-quote {
+	padding: var(--quote-padding, 0);
+	background: var(--quote-background, none);
+	border: var(--quote-border, none);
+	border-radius: var(--quote-radius, 0);
+}
+
+/* 0,4,2 : au-dessus de la couleur de base de l'icône (`editor.css`, 0,3,3), sous celle que choisit la
+   bordure de la citation (0,4,3), quel que soit l'ordre de chargement des deux feuilles. */
+.block-list .readitor div.editor-quote > div.editor-quote-image {
+	color: var(--quote-icon-color, var(--muted));
+}
+
+.block-list .readitor div.editor-quote > blockquote {
+	font-size: var(--quote-font-size, inherit);
+	font-style: var(--quote-font-style, inherit);
+}
+
+.block-list .readitor div.editor-quote > blockquote > .util-annotation {
+	color: var(--quote-author-color, var(--muted));
+}
+
+/* Les colonnes d'un tableau (`BlockTypeUi::renderTable()`) se partagent la largeur sans descendre sous
+   7 rem : en dessous, le tableau défile dans son cadre (`util-overflow`). Leur nombre est celui du
+   tableau, posé par le rendu en variable.
+
+   Les coins du tableau sont ceux du composant (`util-table`, reboot.css), que les fonds de la tête et des
+   lignes, peints par chaque cellule, recouvriraient : le tableau les rogne. `clip` et non `hidden`, qui
+   ferait du tableau le conteneur de défilement de sa colonne fixe (`util-table-sticky-column`), qui ne
+   tiendrait plus quand le cadre défile. */
+.block-table {
+	grid-template-columns: repeat(var(--block-table-columns), minmax(7rem, 1fr));
+	overflow: clip;
+}
+
+/* La vidéo (`BlockTypeUi::renderVideo()`). Le cadre tient le 16/9 de lui-même : la figure de l'éditeur
+   de texte est dimensionnée par un script (`Reador`), que la lecture d'un bloc ne charge pas. Avant le
+   clic il ne porte que le bouton et le nom de l'hébergeur, sur le fond de la page ; après, le lecteur
+   le remplit (`BlockVideo.play()`). La légende reprend celle d'une figure de l'éditeur (`editor.css`,
+   `div.readitor figure > figcaption`), pour qu'une vidéo et une photo légendée se lisent pareil.
+
+   La disposition est une classe de l'enveloppe de la figure (`BlockTypeUi::getVariantClass()`). La
+   petite taille prend la moitié de la colonne, centrée. À gauche ou à droite d'un texte, la vidéo et
+   lui se partagent la largeur en deux colonnes égales, alignées en haut, dans l'ordre du rendu, qui
+   est celui de la lecture. `minmax(0, 1fr)` et non `1fr` : le minimum automatique d'un élément de
+   grille laisserait une adresse ou un lien long élargir sa colonne au-delà de la moitié. Sous 576 px,
+   où la moitié d'un téléphone ne montre plus rien, la petite taille prend toute la largeur et les
+   deux colonnes s'empilent, ce qui est à gauche d'abord. Empilé, un tel bloc s'écarte de ses voisins
+   plus que la liste ne le fait : sans cela, le texte d'une vidéo « à gauche » et celui d'une vidéo
+   « à droite » qui la suit se touchent, et le second se lit comme la suite du premier. L'écart est
+   celui de la lecture seule (`.block-list > …`), l'éditeur séparant déjà ses blocs par son « + ».
+
+   Chaque règle part de l'enveloppe ou de la figure du bloc et descend d'enfant en enfant : cette
+   feuille reste chargée après l'écran qui l'a demandée, et une classe seule s'appliquerait à tout ce
+   qui la porte ailleurs, quel qu'en soit l'auteur. */
+figure.block-video {
+	margin: 0;
+}
+
+div.block-video-small > figure.block-video {
+	width: 50%;
+	margin-inline: auto;
+}
+
+div:is(.block-video-left, .block-video-right) {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-lg);
+	align-items: start;
+}
+
+@media (max-width: 575px) {
+
+	div.block-video-small > figure.block-video {
+		width: 100%;
+	}
+
+	div:is(.block-video-left, .block-video-right) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-md);
+	}
+
+	.block-list > div:is(.block-video-left, .block-video-right):not(:first-child),
+	.block-list > div:is(.block-video-left, .block-video-right) + * {
+		margin-top: var(--space-lg);
+	}
+
+}
+
+figure.block-video > .block-video-frame {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--background-body);
+}
+
+figure.block-video > .block-video-frame > iframe {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+/* L'adresse d'une vidéo que plus aucun hébergeur ne reconnait s'écrit à la place du bouton : elle se
+   coupe où il faut, une adresse n'ayant pas d'espace. */
+figure.block-video > .block-video-frame > .block-video-poster {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-sm);
+	overflow-wrap: anywhere;
+	text-align: center;
+}
+
+figure.block-video > .block-video-frame > .block-video-host {
+	position: absolute;
+	left: var(--space-sm);
+	bottom: var(--space-sm);
+	padding: var(--space-xxs) var(--space-xs);
+	border-radius: var(--radius);
+	background: var(--background-surface);
+	color: var(--text);
+	font-size: 0.9rem;
+}
+
+figure.block-video > figcaption {
+	margin-top: var(--space-xs);
+	text-align: center;
+	font-size: 0.9rem;
+	font-style: italic;
+}
+
+/* Un libellé long passe à la ligne dans le bouton (`BlockTypeUi::renderButton()`), que `.btn` garde
+   insécable (`component.css`) et qui sortirait sinon d'un écran de téléphone. L'interligne d'un texte
+   écarte ses lignes, et le rembourrage rend ce qu'il ajoute : un bouton d'une ligne garde la hauteur
+   des autres boutons. */
+.block-list .block-button .btn {
+	white-space: normal;
+	line-height: 1.3;
+	padding-block: calc(var(--space-xs) - 0.15em);
+}
+
+/* La légende d'une photo d'un bloc Texte, à l'allure de celle d'une vidéo. */
+.block-list .reador figure > figcaption {
+	color: var(--text);
+	font-size: 0.9rem;
+}
+
+/* La section (`BlockUi::render()`) : sa tête, puis les blocs qu'elle emporte jusqu'à la suivante,
+   dans une liste à elle qui garde l'écart de deux blocs. Par défaut (`BlockTypeLib::CARD`), le fond
+   court sous toute la section, tête et blocs : c'est lui qui dit où elle s'arrête. Il lit `--section-background`, que la formation
+   pose sur la teinte de son gabarit (`learning.css`), comme `--callout-background` pour l'encadré,
+   et prend sans gabarit une teinte de la couleur du produit ou du réseau.
+
+   Le fond déborde dans le retrait de la colonne, de son propre rembourrage : le texte des blocs
+   reste à l'aplomb de celui du reste de l'objet. Sous 768 px, le contenu n'a plus de retrait
+   latéral (`template-doc.css`), et le fond va d'un bord à l'autre de l'écran, sans coins. */
+.block-list > .block-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-md);
+	padding: var(--space-lg);
+	border-radius: var(--radius-lg);
+	background: var(--section-background, color-mix(in srgb, var(--primary) 10%, var(--background-surface)));
+}
+
+@media (min-width: 768px) {
+
+	.block-list > .block-section {
+		margin-inline: calc(-1 * var(--space-lg));
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	.block-list > .block-section {
+		margin-inline: calc(-1 * var(--container-padding));
+		padding-inline: var(--container-padding);
+		border-radius: 0;
+	}
+
+}
+
+/* Une section transparente (`BlockTypeLib::TRANSPARENT`) se lit sur le fond de la page, sans carte ni
+   débord : son texte est déjà à l'aplomb de celui de l'objet. Son titre se décolle alors d'un cran de
+   plus du bloc qui la précède, comme tout titre qui suit un cadre (`#convention-titre-decolle`, page
+   design system), puisqu'aucun fond ne marque plus où elle commence. */
+.block-list > .block-section.block-section-transparent {
+	padding: 0;
+	margin-inline: 0;
+	border-radius: 0;
+	background: none;
+}
+
+.block-list > .block-section.block-section-transparent:not(:first-child) {
+	margin-top: var(--space-xs);
+}
+
+/* Après une barre horizontale de premier niveau (`BlockUi::render()`), c'est la barre qui marque où la
+   section commence : le cran ne s'y ajoute pas, et la barre garde le même écart dessus et dessous. */
+.block-list > .block-divider + .block-section.block-section-transparent {
+	margin-top: 0;
+}
+
+/* Une section à la couleur de l'en-tête (`BlockTypeLib::HERO`) garde la forme de la carte, rembourrage,
+   coins et débord, sur le fond de la tête de la page (`--page-hero-background`), que pose une portée de
+   marque (`util-brand-scope`). Hors d'elle, le fond retombe sur celui de la tête sans portée. */
+.block-list > .block-section.block-section-hero {
+	background: var(--page-hero-background, var(--color-bg-turquoise));
+}
+
+/* Un exemple chiffré (`BlockTypeLib::EXAMPLE`) et un résumé (`BlockTypeLib::RECAP`) gardent la forme de la
+   carte, sur les couleurs des encadrés des articles d'aide : le blanc menthe pour
+   l'exemple, et pour le résumé le rose poudré, son texte à l'encre nuit, et le rouge de la phase 3 sur son
+   surtitre, son titre et les étoiles de sa liste (décidé le 2026-11-28). Dans une leçon, les deux vont d'un bord à l'autre de l'écran (`learning.css`).
+   Le crayon de l'exemple et l'étoile du résumé sont des masques, peints à l'encre du titre ou du rouge.
+   La teinte du résumé est une propriété de la section, que l'éditeur pose aussi sur sa tête ouverte. */
+.block-list > .block-section.block-section-example {
+	background: var(--color-bg-blanc-menthe);
+}
+
+.block-list > .block-section.block-section-recap {
+	--block-recap-ink: var(--color-phase-3);
+	background: var(--color-bg-rose-poudre);
+	color: var(--color-encre-nuit);
+}
+
+/* Le crayon tient dans la tête, contre le titre : la tête se décale de sa largeur, et le crayon se pose
+   au milieu de la première ligne du titre, sous le surtitre quand il y en a un. */
+.block-list > .block-section-example > .block-section-head,
+.block-section-head.block-section-example {
+	--block-section-mark-size: 1.375rem;
+	position: relative;
+	padding-left: calc(var(--block-section-mark-size) + var(--space-sm));
+}
+
+.block-list > .block-section-example > .block-section-head::before,
+.block-section-head.block-section-example::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: var(--block-section-mark-bottom, calc(var(--space-xs) + 0.5rem));
+	width: var(--block-section-mark-size);
+	height: var(--block-section-mark-size);
+	background-color: var(--color-encre-nuit);
+	mask: url("data:image/svg+xml,%3Csvg width='22' height='22' viewBox='0 0 22 22' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 21.3333V19.0413H21.3333V21.3333H0ZM4.26667 14.8099H5.76L14.08 6.58512L12.56 5.07769L4.26667 13.3289V14.8099ZM2.13333 16.9256V12.4298L14.08 0.608264C14.2756 0.414325 14.5022 0.264463 14.76 0.158678C15.0178 0.0528925 15.2889 0 15.5733 0C15.8578 0 16.1333 0.0528925 16.4 0.158678C16.6667 0.264463 16.9067 0.423141 17.12 0.634711L18.5867 2.1157C18.8 2.30964 18.9556 2.53884 19.0533 2.80331C19.1511 3.06777 19.2 3.34105 19.2 3.62314C19.2 3.8876 19.1511 4.14766 19.0533 4.40331C18.9556 4.65895 18.8 4.89256 18.5867 5.10413L6.66667 16.9256H2.13333Z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Le tableau d'un exemple se pose sur un cadre blanc, comme l'écriture d'un article. Sous 576 px, le cadre
+   se resserre et les colonnes prennent la largeur de leur contenu : leur plancher de 7 rem (plus haut)
+   ferait défiler un tableau de quatre colonnes dans un écran de 360 px. */
+.block-section-example .block-table-frame {
+	padding: var(--space-lg);
+	border-radius: var(--radius-lg);
+	background: var(--background-surface);
+	box-shadow: var(--shadow-v2);
+}
+
+@media not all and (min-width: 576px) {
+
+	.block-section-example .block-table-frame {
+		padding: var(--space-xs);
+	}
+
+	.block-section-example .block-table {
+		grid-template-columns: repeat(var(--block-table-columns), auto);
+	}
+
+}
+
+/* Le dernier texte d'un exemple en est la conclusion, grisée comme la légende de l'écriture, quand un
+   autre bloc le précède. Un texte est suivi de son <script>, d'où :last-of-type, qui ne compte que les
+   <div>. */
+.block-list > .block-section-example > .block-list > .reador:last-of-type:not(:first-of-type) {
+	color: var(--color-gris-ardoise);
+	font-style: italic;
+}
+
+/* Le titre du résumé lit --heading-color (`.util-title`), et --color-encre dans une bande, comme celle
+   d'une leçon (`.util-band h2`, `component.css`). */
+.block-section-recap > .block-section-head,
+.block-section-head.block-section-recap {
+	--heading-color: var(--block-recap-ink, var(--color-phase-3));
+	--color-encre: var(--block-recap-ink, var(--color-phase-3));
+	--label-color: var(--block-recap-ink, var(--color-phase-3));
+}
+
+/* La liste du résumé est celle d'util-check-list (`util-check-list-scope`, posé par
+   `BlockTypeUi::getVariantClass()`), l'étoile de l'article à la place de la coche, réglée sur la liste,
+   qui porte les valeurs d'util-check-list. */
+.block-list > .block-section-recap .reador ul {
+	--check-disc-icon: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 18V11.4L3.35 16.075L1.925 14.65L6.6 10H0V8H6.6L1.925 3.35L3.35 1.925L8 6.6V0H10V6.6L14.65 1.925L16.075 3.35L11.4 8H18V10H11.4L16.075 14.65L14.65 16.075L10 11.4V18H8Z'/%3E%3C/svg%3E");
+	--check-disc-size: 1.125rem;
+	--check-disc-color: var(--block-recap-ink);
+}
+
+/* Les sources d'un texte (`BlockTypeLib::SOURCES`) se posent comme une section transparente, dont elles
+   portent la classe, et se lisent en retrait de ce qu'elles appuient : titre, texte et liens au gris des
+   annotations (`--muted`, `util-annotation`), le texte à la petite taille de l'éditeur, qui ne descend pas
+   sous 12 px (`span[data-size="small"]`, `component.css`), le titre à la taille du texte courant. Les liens
+   gardent leur soulignement (`util-rich-text-links`), qui les distingue du texte gris. Tout passe par les
+   jetons que lisent les composants : --heading-* pour le titre (`.util-title`), --color-encre pour le titre
+   dans une bande (`.util-band h2`), --secondary pour un lien (`reboot.css`), --block-section-title-size
+   pour la taille du titre d'une section (plus bas). */
+.block-list > .block-section-sources {
+	--heading-color: var(--muted);
+	--heading-tracking: 0;
+	--color-encre: var(--muted);
+	--secondary: var(--muted);
+	--secondary-on-light: var(--muted);
+	--block-section-title-size: 1rem;
+	color: var(--muted);
+	font-size: max(0.9em, min(12px, 1em));
+}
+
+/* L'intro d'une définition ouvre sa première phrase (`BlockTypeUi::renderCallout()`), en gras, à l'encre
+   du filet. */
+.block-callout-intro {
+	font-weight: bold;
+	color: var(--accent-on-light, var(--accent));
+}
+
+.block-list > .block-section > .block-list {
+	margin-bottom: 0;
+}
+
+/* Un lien `#section-<anchor>` amène la section ou le texte en haut de l'écran, où la barre de
+   navigation fixe de la page cacherait son début : il s'arrête sous la barre, comme les cibles des liens
+   de `learning.css`. Tout texte porte un id (`EditorUi::value()`) : seul le préfixe désigne une ancre.
+   Un encadré, une étape ou un volet ancrés (`BlockTypeUi::getAnchor()`) s'y arrêtent de même. */
+.block-list > .block-section[id],
+.block-list > .reador[id^="section-"],
+.block-list :is(.util-card, .util-procedure-step, .util-deck)[id^="section-"] {
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+/* Le titre est un `util-title > h2`, que les gabarits habillent déjà (`--heading-*`,
+   `component.css`) : il en prend la casse, l'espacement et le filet. Il perd la marge et le filet
+   que le document pose sur tout `h2` (`div.doc-content h2`, `template-doc.css`) : la section
+   porte déjà son écart au-dessus, sa carte ou le cran d'une section transparente. Sa taille, son
+   interligne, son approche et l'air qui le sépare du contenu sont ceux du titre de partie de la
+   maquette des tutoriels, à toutes les largeurs ; l'approche d'un gabarit l'emporte. Le surtitre
+   est un `util-label` tel que le design system le dessine, écarté du titre d'un cran. */
+.block-list .block-section-head > .util-label {
+	margin-bottom: var(--label-gap, var(--space-xxs));
+}
+
+.block-list .block-section-head > .util-title {
+	margin-bottom: 0;
+}
+
+.block-list .block-section-head > .util-title > h2 {
+	margin: 0 0 var(--space-xs);
+	font-size: var(--block-section-title-size, 2.125rem);
+	line-height: 1.12;
+	letter-spacing: var(--heading-tracking, -0.02em);
+	border-bottom: var(--heading-border, none);
+}
+
+@media (max-width: 767px) {
+
+	.block-list .block-section-head > .util-title > h2 {
+		margin-bottom: 0;
+	}
+
+}
+
+/* Une Sous-section (`BlockTypeLib::SUBSECTION`) ouvre une sous-partie de sa Section sous un `h3` du socle
+   (« Titrer une sous-partie », page design system), que ses jetons font au dessin de la maquette des
+   tutoriels : 600, 1,3125 rem, en vert. Deux sous-parties sœurs se séparent d'un filet, avec 4,5 rem de
+   part et d'autre au bureau et 2,5 rem au téléphone, comme la barre horizontale, dont la marge s'ajoute à
+   l'écart de la liste (1,5 rem dans une leçon) ; l'air sous le filet est un rembourrage, qui ne s'y
+   ajoute pas. La première, après les contenus de sa Section, s'en écarte de 2,5 rem dans une leçon. */
+.block-list > .block-subsection:not(:first-child) {
+	margin-top: var(--space-md);
+}
+
+.block-list > .block-subsection + .block-subsection {
+	margin-top: var(--space-md);
+	padding-top: calc(var(--space-xl) + var(--space-xs));
+	border-top: 1px solid var(--border);
+}
+
+@media (min-width: 768px) {
+
+	.block-list > .block-subsection + .block-subsection {
+		margin-top: var(--space-xxl);
+		padding-top: calc(var(--space-xxl) + var(--space-lg));
+	}
+
+}
+
+.block-list > .block-subsection > .block-list {
+	margin-bottom: 0;
+}
+
+/* Le vert d'un titre de sous-partie est l'encre verte des pages publiques : une leçon se lit comme
+   une page de la marque (`learning.css`), et c'est le vert de la palette le plus proche de celui de la
+   maquette, hors des teintes réservées aux phases (décidé le 2026-11-13). */
+/* Les jetons sont ceux des titres (`--heading-*`), que lisent aussi un titre de bande (`.util-band h3`,
+   `component.css`) et celui du document (`div.doc-content h3`, `template-doc.css`). */
+.block-subsection-title {
+	--subhead-size: 1.3125rem;
+	--heading-weight: 600;
+	--heading-color: var(--color-encre-accent);
+	font-weight: var(--heading-weight);
+	color: var(--heading-color);
+	line-height: 1.3;
+	letter-spacing: -0.005em;
+}
+
+/* La marge du titre bat celle du document (`div.doc-content h3`, `template-doc.css`), comme le titre
+   d'une section. */
+.block-list > .block-subsection > .block-subsection-title {
+	margin: 0 0 var(--space-sm);
+}
+
+.block-list > .block-subsection[id] {
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+/* Un volet qui annonce sa sorte (`util-deck-kind`) est à la marque, et à la couleur du réseau sous
+   son gabarit, qui pose --primary-on-light : une leçon se lit aussi bien sans être connecté, et son
+   volet garde la même couleur pour qui l'est (décidé le 2026-11-12). */
+.block-list {
+	--deck-kind-ink: var(--primary-on-light, var(--color-brand));
+}
+
+/* Le lien d'un titre ancré (`BlockTypeUi::getAnchorTitle()`) suit le texte du titre, à sa taille
+   réduite. Il ne paraît qu'au survol du titre sur un écran qui survole, et reste visible au toucher,
+   où rien ne le ferait paraître. */
+.block-list .block-anchor-end {
+	white-space: nowrap;
+}
+
+.block-list .block-anchor {
+	margin-left: var(--space-xxs);
+	padding: 0 var(--space-xxs);
+	border: none;
+	background: none;
+	font-size: 0.75em;
+	line-height: 1;
+	color: var(--muted);
+	vertical-align: middle;
+	cursor: pointer;
+}
+
+.block-list .block-anchor:is(:hover, :focus-visible) {
+	color: var(--primary);
+}
+
+@media (hover: hover) {
+
+	.block-list .block-anchor {
+		opacity: 0;
+		transition: opacity var(--duration-xs);
+	}
+
+	.block-list :is(h2, h3, h4, .util-card-title, .util-deck-head):hover .block-anchor,
+	.block-list .block-anchor:focus-visible {
+		opacity: 1;
+	}
+
+}

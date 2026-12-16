@@ -1,0 +1,142 @@
+Configuration:
+  id: serial32
+  structure: structure\Structure
+  cardPartner: ?enum(STRIPE, SUMUP, NONE) # Le prestataire qui encaisse les paiements en ligne. Nul : rien choisi,
+                                          # le seul relié encaisse, et Stripe quand les deux le sont. NONE : personne.
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["structure"]
+  ]
+
+DateEnrollmentSale:
+  id: serial32
+  structure: structure\Structure
+  dateEnrollment: learning\DateEnrollment
+  sale: selling\Sale
+  customerCreated: bool = FALSE # Le client a été créé par ce chemin, pour cette vente ou une autre de ce client qui porte la case : lui seul peut partir si le paiement n'arrive pas
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["dateEnrollment"]
+  ]
+  UNIQUE: [
+    ["sale"]
+  ]
+
+Link:
+  id: serial32
+  source: enum(SALE, INVOICE, WALLET)
+  partner: enum(STRIPE, SUMUP) = STRIPE
+  sale: ?selling\Sale
+  invoice: ?selling\Invoice
+  invoicing: ?invoicing\Invoicing
+  customer: ?selling\Customer
+  structure: structure\Structure
+  amountIncludingVat: ?decimal(8, 2)
+  paymentLinkId: ?text8
+  checkoutId: ?text8
+  url: ?text8
+  redirectUrl: ?text8
+  validUntil: date
+  status: enum(ACTIVE, PAID, INACTIVE, EXPIRED) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  sentToClientAt: ?datetime
+  paidAt: ?datetime
+  INDEX: [
+    ["structure"],
+    ["customer"],
+    ["sale"],
+    ["invoice"],
+  ]
+  UNIQUE: [
+    ["paymentLinkId"]
+  ]
+
+Method:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  fqn: ?text8
+  structure: ?structure\Structure
+  online: bool = FALSE
+  cardProvider: ?enum(SQUARE, ZETTLE, MYPOS, UP2PAY, VIVA, OTHER) # Le prestataire d'un mode carte bancaire créé par la structure, qui en fait le nom ; vide : pas une carte. Le mode « Carte bancaire » du référentiel, Stripe et SumUp se reconnaissent à leur fqn
+  cardProviderOther: ?text8(1, 50) # le nom du prestataire saisi par la structure quand cardProvider vaut OTHER
+  phone: ?text8(1, null) # Le numéro auquel un client règle par Wero, sur le seul mode wero (MethodLib::getPropertiesUpdate()) ; chiffres, espaces et + seulement (Method::properties(), étape format)
+  customerType: enum(ALL, PRIVATE, PRO) = ALL # Les clients à qui le mode est proposé ; sans client, une vente compte pour un particulier
+  limitCustomers: json = PHP([])
+  limitGroups: json = PHP([])
+  excludeCustomers: json = PHP([])
+  excludeGroups: json = PHP([])
+  status: enum(ACTIVE, INACTIVE, DELETED) = ACTIVE
+  UNIQUE: [
+    ["structure", "fqn"]
+  ]
+
+Payment:
+  id: serial32
+  source: enum(SALE, INVOICE, WALLET, INVOICING)
+  sale: ?selling\Sale
+  invoice: ?selling\Invoice
+  invoiceProfile: ?enum(FINAL, DEPOSIT)
+  invoiceFinal: ?selling\Invoice
+  invoicing: ?invoicing\Invoicing
+  wallet: ?payment\Wallet
+  customer: ?selling\Customer
+  structure: structure\Structure
+  amountIncludingVat: ?decimal(8, 2)
+  method: payment\Method
+  methodName: text8
+  methodWallet: ?payment\Wallet
+  onlineCheckoutId: ?text8 # session de paiement en ligne d'une vente, ou clé de la demande de remboursement Stripe d'un avoir
+  externalId: ?text8 # identifiant du paiement chez le partenaire : PaymentIntent Stripe, remboursement Stripe d'un avoir, transaction SumUp
+  status: enum(NOT_PAID, PAID, FAILED)
+  cash: ?cash\Cash
+  register: ?cash\Register
+  cashStatus: enum(WAITING, VALID, IGNORED) = WAITING
+  paidAt: ?date
+  cashflow: ?bank\Cashflow
+  accountingHash: ?textFixed(20, 20) @charset(ascii)
+  accountingDifference: ?enum(AUTOMATIC, NOTHING)
+  accountingIgnoredAt: ?datetime
+  partnerId: ?int64 # événement d'encaissement ou de paiement transmis à superpdp
+  createdAt: datetime = SPECIAL(now)
+  updatable: bool = TRUE
+  onlineRefunded: bool = FALSE # remboursement d'un paiement en ligne fait chez le prestataire hors du bouton « Rembourser », constaté par `\stripe\RefundLib::createRefunded()` : il ne se supprime plus
+  locked: bool = FALSE
+  closed: bool = FALSE
+  closedAt: ?datetime
+  INDEX: [
+    ["structure"],
+    ["sale"],
+    ["invoice"],
+    ["invoicing"],
+    ["invoiceFinal"],
+    ["accountingHash"],
+    ["wallet"],
+    ["structure", "paidAt"],
+    ["structure", "source"]
+  ]
+  UNIQUE: [
+    ["onlineCheckoutId"],
+    ["externalId"]
+  ]
+
+Wallet:
+  id: serial32
+  customer: selling\Customer
+  structure: structure\Structure
+  balance: decimal(10, 2)
+  amount: decimal(10, 2)
+  source: enum(INITIAL, IN_MANUAL, IN_GIFT_VOUCHER, IN_PAYMENT, IN_OVERPAID, OUT_SALE, OUT_INVOICE, OUT_MANUAL, OUT_PAYMENT, OUT_OVERPAID)
+  payment: ?payment\Payment
+  accountNumber: ?text8
+  sale: ?selling\Sale
+  invoice: ?selling\Invoice
+  cashflow: ?bank\Cashflow
+  description: ?text8(1, null)
+  accountingHash: ?textFixed(20, 20) @charset(ascii)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["customer"],
+    ["accountingHash"]
+  ]

@@ -1,0 +1,61 @@
+
+.audit-intro {
+	max-width: 50rem;
+	margin-bottom: 1.5rem;
+}
+
+.audit-warning {
+	color: var(--muted);
+}
+
+.audit-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.audit-controls label {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	margin: 0;
+}
+
+.audit-controls label > span {
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+.audit-progress {
+	margin-bottom: 1rem;
+	font-weight: bold;
+}
+
+
+.audit-frame {
+	position: fixed;
+	top: 0;
+	left: -20000px;
+	height: 1400px;
+	border: 0;
+}
+
+.audit-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.audit-table th,
+.audit-table td {
+	border-bottom: 1px solid var(--border);
+	padding: 0.5rem;
+	text-align: left;
+	vertical-align: top;
+}
+
+.audit-table ul {
+	margin: 0;
+	padding-left: 1rem;
+}
