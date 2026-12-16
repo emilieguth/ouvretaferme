@@ -1,0 +1,346 @@
+/* Create */
+#shop-date-create:not(.form-error) .util-danger {
+	display: none;
+}
+
+#shop-date-create.form-error .util-danger {
+	display: block;
+}
+
+#shop-date-create:not(:has(input[name]:checked[value="date-catalog"])) [data-ref="date-catalog"] {
+	display: none;
+}
+
+#shop-date-create:not(:has(input[name]:checked[value="date-direct"])) [data-ref="date-direct"] {
+	display: none;
+}
+
+div.shop-write-fqn {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-column-gap: 1rem;
+	align-items: baseline;
+}
+
+@media (max-width: 991px) {
+
+	div.shop-write-fqn {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+/* Dans la colonne du parcours, le domaine passe au-dessus du champ quand il n'en laisse pas assez à
+   côté de lui. Le seuil se lit sur la largeur du bloc et non sur celle de l'écran : la colonne n'a
+   pas la même largeur à chaque point de rupture. */
+#shop-start div.shop-write-fqn {
+	grid-template-columns: 1fr;
+	container-type: inline-size;
+}
+
+/* Les coins de `form.css` sont posés en !important, d'où ceux-ci. */
+@container (max-width: 32rem) {
+
+	#shop-start div.shop-write-fqn .input-group-addon {
+		flex-basis: 100%;
+		text-align: left;
+		border-radius: var(--radius) var(--radius) 0 0 !important;
+	}
+
+	#shop-start div.shop-write-fqn .input-group > .form-control {
+		margin-left: 0;
+		margin-top: -1px;
+		border-radius: 0 0 var(--radius) var(--radius) !important;
+	}
+
+}
+
+div.shop-write-fqn label {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.date-products {
+	display: grid;
+	align-items: center;
+	grid-column-gap: 1rem;
+	grid-template-columns: auto auto 1fr max-content;
+	padding: 0;
+	border-bottom: 1px dashed #ddd;
+}
+
+.date-products-fields {
+	display: grid;
+	align-items: baseline;
+	grid-column-gap: 1rem;
+}
+
+.date-products-fields h4 {
+	font-size: 1.1rem;
+	margin-bottom: 0.5rem;
+}
+
+.date-products:not(.selected):not(.util-table-header) .date-products-fields {
+	opacity: 0.25;
+	pointer-events: none;
+}
+
+.date-products-info {
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	flex-direction: column;
+}
+
+@media (min-width: 992px) {
+
+	.date-products-fields h4 {
+		display: none;
+	}
+
+	.date-products .date-products-fields {
+		grid-template-columns: 8rem 22rem 10rem;
+	}
+
+	.date-products.date-products-with-stock .date-products-fields {
+		grid-template-columns: 8rem 20rem 10rem 5rem;
+	}
+
+	.date-products-multiple {
+		text-align: center;
+	}
+
+}
+
+@media (max-width: 991px) {
+
+	.date-products {
+		grid-template-columns: auto auto 1fr;
+	}
+
+	.date-products.util-table-header {
+		display: none;
+	}
+
+	.date-products .date-products-info {
+		padding-right: 0.5rem;
+	}
+
+	.date-products .date-products-fields {
+		grid-column: span 3;
+		grid-template-columns: 1fr;
+		grid-row-gap: 0.5rem;
+		padding-top: 1rem;
+	}
+
+	@media (max-width: 767px) {
+
+		.date-products .date-products-fields {
+			padding: 1rem;
+		}
+
+	}
+
+	.date-products .date-products-fields > * {
+		display: grid;
+		grid-template-columns: 2fr 3fr;
+	}
+
+	@media (max-width: 399px) {
+
+		.date-products .date-products-fields > * {
+			grid-template-columns: 1fr;
+		}
+
+	}
+
+	.date-products:not(.selected) .date-products-fields {
+		display: none;
+	}
+
+}
+
+.date-products > label {
+	cursor: pointer;
+}
+
+.date-products:not(.util-table-header):nth-child(odd) {
+	background-color: var(--background-odd);
+}
+
+.date-products > * {
+	padding-top: 0.5rem;
+	padding-bottom: 0.5rem;
+}
+
+.date-points-title {
+	padding: 0.5rem 0;
+	font-weight: bold;
+}
+
+.date-points-title:not(:first-child) {
+	padding-top: 0.75rem;
+}
+
+.date-points-item {
+	display: grid;
+	align-items: center;
+	grid-column-gap: 1rem;
+	grid-template-columns: auto 1fr;
+	padding: 0;
+}
+
+.date-points-item + .date-points-item {
+	border-top: 1px dashed var(--border);
+}
+
+.date-points-item:not(.util-table-header):hover {
+	background-color: #f5f5f5;
+}
+
+.date-points-item > * {
+	padding-top: 0.25rem;
+	padding-bottom: 0.25rem;
+}
+
+.date-points-label:hover {
+	cursor: pointer;
+}
+
+#shop-date-create-collection .date-points-days {
+	grid-template-columns: var(--touch-target) minmax(0, 1fr) repeat(var(--date-points-days), minmax(4rem, max-content));
+}
+
+#shop-date-create-collection .date-points-days-single {
+	grid-template-columns: minmax(0, 1fr) repeat(var(--date-points-days), minmax(4rem, max-content));
+}
+
+#shop-date-create-collection .date-points-days .util-table-row {
+	align-items: center;
+}
+
+#shop-date-create-collection .date-points-days-single .date-points-days-row {
+	display: none;
+}
+
+/* La case de ligne cachée reste le premier enfant : le nom ne reçoit pas le retrait que util-table pose sur :first-child */
+#shop-date-create-collection .date-points-days-single .date-points-days-name {
+	padding-left: 1rem;
+}
+
+@media (min-width: 1600px) {
+
+	#shop-date-create-collection .date-points-days-single .date-points-days-name {
+		padding-left: 1.5rem;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	/* Un form-control d'input-group rétrécit sous son contenu (flex: 1, min-width: 0) : l'heure se coupait derrière un jour long */
+	#shop-date-create-collection [data-window] .input-group > input[type="time"] {
+		flex: none;
+		width: auto;
+	}
+
+	#shop-date-create-collection .date-points-days:not(.date-points-days-single) {
+		grid-template-columns: repeat(var(--date-points-days), minmax(0, 1fr));
+	}
+
+	#shop-date-create-collection .date-points-days:not(.date-points-days-single) .util-table-head > .date-points-days-name,
+	#shop-date-create-collection .date-points-days:not(.date-points-days-single) .util-table-head > .date-points-days-row {
+		display: none;
+	}
+
+	#shop-date-create-collection .date-points-days:not(.date-points-days-single) .util-table-row > .date-points-days-name {
+		grid-row: 1;
+		grid-column: 1 / -1;
+		padding-left: var(--touch-target);
+	}
+
+	/* Le nom et la case de ligne occupent la même zone : sans z-index le nom, plus loin dans le document, recouvre la case et prend le clic */
+	#shop-date-create-collection .date-points-days:not(.date-points-days-single) .util-table-row > .date-points-days-row {
+		grid-row: 1;
+		grid-column: 1 / -1;
+		justify-self: start;
+		z-index: 1;
+	}
+
+	#shop-date-create-collection .date-points-days:not(.date-points-days-single) .util-table-row > [data-points-day] {
+		grid-row: 2;
+	}
+
+}
+
+.date-products.selected .field-checkbox-label {
+	background-color: var(--secondary);
+}
+
+.date-products-hide > * {
+	visibility: hidden;
+}
+
+.date-products.selected label {
+	font-weight: bold;
+}
+
+/* List of structures */
+.shop-structure-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	grid-gap: 1rem;
+	margin-bottom: 2rem;
+}
+
+@media (max-width: 1199px) {
+
+	.shop-structure-grid {
+		grid-template-columns: 1fr 1fr;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	.shop-structure-grid {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+.shop-structure-item {
+	display: grid;
+	grid-template: "vignette content" 1fr / 3rem 1fr;
+	grid-column-gap: 1rem;
+	align-items: center;
+}
+
+a.shop-structure-item {
+	text-decoration: none;
+	color: var(--secondary);
+	background: white;
+	border-radius: var(--radius);
+}
+
+@media (max-width: 767px) {
+
+	.shop-structure-item {
+		grid-column-gap: 1rem;
+	}
+
+}
+
+div.shop-structure-item-vignette {
+	grid-area: vignette;
+}
+
+div.shop-structure-item-content {
+	grid-area: content;
+	transition: color .5s;
+}
+
+div.shop-structure-item-content h4 {
+	margin-bottom: 0;
+	font-weight: lighter;
+}

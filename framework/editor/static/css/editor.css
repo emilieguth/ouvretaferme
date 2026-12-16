@@ -1,0 +1,1230 @@
+div.editor {
+	width: 100%;
+	min-height: 12rem;
+	height: initial;
+	cursor: text;
+	outline: 0;
+	padding: 8px;
+	z-index: 10;
+	position: relative;
+}
+
+div.editor.editor-inline {
+	min-height: 0;
+	padding: 0;
+}
+
+div.editor-intro {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 0.9rem;
+	background: #8881;
+	color: #0009;
+	padding: 0.25rem 0.5rem;
+	margin-left: var(--radius);
+	margin-right: var(--radius);
+	border-top-left-radius: var(--radius);
+	border-top-right-radius: var(--radius);
+}
+
+/* Signale une reprise de brouillon, dans la continuité de la barre editor-intro */
+div.editor-draft-bar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+	font-size: 0.9rem;
+	background: #8881;
+	font-weight: bold;
+	color: var(--text);
+	padding: 0.25rem 0.5rem;
+	margin-left: var(--radius);
+	margin-right: var(--radius);
+}
+
+div.editor:after {
+	clear: both;
+	content: ' ';
+	display: block;
+}
+
+
+div.editor:focus {
+	border-color: transparent;
+}
+
+div.editor.editor-highlight {
+	margin-top: 40px;
+	padding: 10px;
+	background-color: white;
+}
+
+body.template-editor-first div.editor:focus,
+div.editor.editor-bordered:focus {
+	border-color: var(--muted);
+}
+
+div.editor:not(:focus):empty:before {
+	content: attr(data-placeholder-empty);
+	font-style: italic;
+	font-weight: lighter;
+	color: var(--muted);
+	display: block; /* For Firefox */
+}
+
+div.editor [contenteditable]:focus {
+	outline: 0px solid transparent;
+}
+
+div.reador {
+	position: relative;
+}
+
+div.reador p {
+	position: relative;
+}
+
+div.editor p a {
+	pointer-events: none;
+}
+
+div.editor p button {
+	cursor: pointer;
+}
+
+div.editor-buttons {
+	margin-bottom: 2px;
+}
+div.editor-buttons>div.input-group {
+	margin-right: 2px;
+}
+
+div.editor-box-figure {
+	position: absolute;
+	z-index: 750;
+	width: 100%;
+	left: 0px;
+	top: -35px;
+	display: flex;
+	justify-content: center;
+	font-family: "Open Sans";
+}
+
+.editor-box-figure .editor-box-figure-toggle,
+.editor-action {
+	color: white;
+	border: 0;
+	background-color: transparent;
+	text-align: left;
+	appearance: none;
+	padding: 0.25rem 0;
+}
+
+div.editor-box-figure button span,
+.editor-action span {
+	font-weight: bold;
+	font-size: 0.875rem;
+	padding-left: 0.5rem;
+	display: inline-flex;
+	flex-direction: column;
+}
+
+figure[data-size="left"] div.editor-box-figure span.editor-box-figure-label,
+figure[data-size="right"] div.editor-box-figure span.editor-box-figure-label {
+	display: none;
+}
+
+div.editor-box-figure div.editor-box-figure-container {
+	border-top-left-radius: 0.25rem;
+	border-top-right-radius: 0.25rem;
+	background-color: black;
+	margin: 0 0.5rem;
+	padding: 0rem 0.75rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+div.editor-box-figure [data-action="figure-move"] {
+	color: white !important;
+	cursor: move;
+}
+
+.editor-action-plus {
+	position: relative;
+}
+
+.editor-action-plus .asset-icon:not(.asset-icon-plus-circle) {
+	opacity: 1;
+	transition: all 0.5s;
+}
+
+.editor-action-plus:hover .asset-icon:not(.asset-icon-plus-circle) {
+	opacity: 0;
+	transition-delay: 0.5s;
+}
+
+.editor-action-plus .asset-icon-plus-circle {
+	position: absolute;
+	top: 6px;
+	left: -5px;
+	border-radius: 50%;
+	background-color: black;
+	transition: all 0.5s;
+	font-size: 0.9rem;
+}
+
+.editor-action-plus:hover .asset-icon-plus-circle {
+	top: 11px;
+	left: 4px;
+	font-size: 1rem;
+	transition-delay: 0.5s;
+}
+
+div.editor-box-selection {
+	position: absolute;
+	z-index: 9999;
+	font-size: 1.2rem;
+	display: none;
+	border-radius: 10px;
+	padding: 0rem 0.3rem;
+	width: auto;
+	background-color: black;
+	/* Le texte gris des « fermer » et d'« Annuler », éclairci pour se lire à 4,5:1 sur ce noir. */
+	--editor-muted-on-black: color-mix(in srgb, var(--muted), white 10%);
+}
+
+body[data-touch="yes"] div.editor-box-selection {
+	position: fixed;
+	right: 0;
+	left: 0;
+	bottom: 0;
+	border-radius: 0;
+	justify-content: center;
+}
+
+div.editor-box-selection > div.editor-box-selection-icons {
+	display: flex;
+	align-items: center;
+}
+
+div.editor-box-selection .editor-action,
+div.editor-box-selection .editor-box-selection-link-submit {
+	color: white !important;
+	padding: 0.35rem 0.35rem;
+	border: 0;
+	background-color: transparent;
+	text-align: left;
+}
+
+/* Au doigt, la barre occupe toute la largeur de l'écran : les boutons se partagent ce qu'elle laisse et gagnent en hauteur */
+body[data-touch="yes"] div.editor-box-selection > div {
+	flex: 1;
+}
+
+body[data-touch="yes"] div.editor-box-selection-icons button {
+	flex: 1 1 auto;
+	padding-top: var(--space-md);
+	padding-bottom: var(--space-md);
+	text-align: center;
+}
+
+body[data-touch="yes"] div.editor-box-selection .separator {
+	margin: 0 var(--space-xxs);
+}
+
+/* Le lien Annuler garde sa couleur discrète au survol, et le lien de déplacement de la figure son blanc */
+.editor-box-figure .editor-action-plus:hover,
+.editor-box-figure [data-action="figure-remove"]:hover,
+.editor-box-figure .editor-box-figure-toggle:hover,
+div.editor-box-selection .editor-action:not(.selected):not(.disabled):not([data-action="link-close"]):hover,
+div.editor-box-selection .editor-box-selection-link-submit:hover {
+	color: #ddd !important;
+}
+
+div.editor-box-figure .selected,
+div.editor-box-selection .selected {
+	color: #afa !important;
+}
+
+div.editor-box-selection .editor-action.disabled {
+	color: var(--muted) !important;
+}
+
+
+div.editor-box-selection *.hidden {
+	display: none;
+}
+
+div.editor-box-selection .separator,
+div.editor-box-figure .separator {
+	border-left: 1px solid #555;
+	width: 1px;
+}
+
+div.editor-box-selection .separator {
+	margin: 0 0.5rem;
+}
+
+div.editor-box-figure .separator {
+	margin: 0 0.75rem;
+}
+
+@media (max-width: 575px) {
+
+	div.editor-box-figure .separator {
+		margin: 0 0.5rem;
+	}
+
+
+}
+
+div.editor-box-figcaption {
+	position: absolute;
+	bottom: 0;
+	right: 0.625rem;
+	background-color: #fafafa;
+	color: var(--muted);
+	padding: 0.125rem 0.5rem;
+	border-radius: var(--radius);
+	font-size: 0.85rem;
+	display: none;
+}
+
+div.editor-box-figcaption > .editor-action {
+	color: inherit;
+}
+
+div.editor-box-selection span.editor-header {
+	font-size: 1.25rem;
+	line-height: 1;
+}
+
+div.editor-box-selection span.editor-size {
+	font-size: 1.1rem;
+	line-height: 1;
+}
+
+div.editor-box-selection-size,
+div.editor-box-selection-header,
+div.editor-box-selection-align {
+	display: none;
+	align-items: center;
+}
+
+div.editor-box-selection .editor-box-selection-aligns {
+	display: none;
+}
+
+@media (min-width: 768px) {
+
+	div.editor-box-selection .editor-box-selection-aligns {
+		display: flex;
+		align-items: center;
+	}
+
+	div.editor-box-selection .editor-box-selection-align-open {
+		display: none;
+	}
+
+}
+
+div.editor-box-selection-size .editor-action,
+div.editor-box-selection-header .editor-action {
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+}
+
+div.editor-box-selection-header button[data-action="header-h2"] span {
+	font-size: 1.4rem;
+}
+
+div.editor-box-selection-header button[data-action="header-h3"] span {
+	font-size: 1.2rem;
+}
+
+div.editor-box-selection-header button[data-action="header-h4"] span {
+	font-size: 1.1rem;
+	font-weight: bold;
+}
+
+div.editor-box-selection-size .editor-action[data-action="sub-close"],
+div.editor-box-selection-header .editor-action[data-action="sub-close"],
+div.editor-box-selection-align .editor-action[data-action="sub-close"] {
+	border-left: 1px solid var(--muted);
+	margin-left: 0.25rem;
+	padding-left: 0.5rem;
+	color: var(--editor-muted-on-black) !important;
+}
+
+div.editor-box-selection-link {
+	display: none;
+}
+
+div.editor-box-selection-link form {
+	display: flex;
+	align-items: center;
+}
+
+div.editor-box-selection-link .editor-box-selection-link-input {
+	max-width: 12rem;
+	flex: 1;
+	/* Transparent, le bord ne se voit pas et laisse au champ refusé (form-error-field, form.css) de le colorer sans le déplacer */
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	background-color: transparent;
+	color: white;
+	padding: 0.2rem;
+}
+
+/* Le champ refusé garde le focus, dont l'anneau du navigateur recouvrirait le bord rouge */
+div.editor-box-selection-link .editor-box-selection-link-refused {
+	outline-color: var(--danger);
+}
+
+div.editor-box-selection-link .editor-action,
+div.editor-box-selection-link .editor-box-selection-link-submit {
+	text-decoration: none;
+	border-left: 1px solid var(--muted);
+	padding: 0.5rem;
+	font-size: 0.9rem;
+}
+
+div.editor-box-selection-link .editor-action[data-action="link-close"] {
+	color: var(--editor-muted-on-black) !important;
+}
+
+div.editor-box-selection-link ::-webkit-input-placeholder {
+	color: var(--background-light);
+	font-style: italic;
+}
+
+div.editor-box-selection-link ::-moz-placeholder {
+	color: var(--background-light);
+	font-style: italic;
+}
+
+div.editor-box-selection-link :-ms-input-placeholder {
+	color: var(--background-light);
+	font-style: italic;
+}
+
+div.editor-box-selection .editor-box-selection-color {
+	width: 4rem;
+	height: 1.5rem;
+	border-radius: var(--radius);
+	background-color: white;
+	padding: 0;
+	margin: 0.25rem 0;
+}
+
+div.editor-box-line {
+	display: none;
+	position: absolute;
+	z-index: 9999;
+	font-size: 1rem;
+	pointer-events: none;
+}
+
+div.editor-box-line div.editor-box-line-open {
+	display: flex;
+}
+
+div.editor-box-line:not(.selected) div.editor-box-line-open {
+	align-items: center;
+}
+
+div.editor-box-line div.editor-box-line-open button {
+	z-index: 20;
+}
+
+div.editor-box-line.selected div.editor-box-line-open button {
+	transform: rotate(45deg);
+}
+
+div.editor-box-line div.editor-box-line-helper {
+	z-index: 5;
+	color: #bbb;
+	font-style: italic;
+}
+
+div.editor-box-line div.editor-box-line-helper i {
+	border-radius: 50%;
+	border: 1px solid #eee;
+	display: inline-flex;
+	width: 1.375rem;
+	min-width: 1.375rem;
+	height: 1.375rem;
+	justify-content: center;
+	align-items: center;
+	font-size: 0.85rem;
+	margin: 0 0.375rem;
+}
+
+div.editor-box-line.selected div.editor-box-line-helper {
+	display: none;
+}
+
+div.editor-box-line div.editor-box-line-content {
+	display: none;
+	z-index: 20;
+}
+
+div.editor-box-line.selected div.editor-box-line-content {
+	display: flex;
+	/* Les actions de niveau de liste s'ajoutent aux autres : sur mobile la rangée doit pouvoir passer à la ligne */
+	flex-wrap: wrap;
+}
+
+@media (max-width: 991px) {
+
+	div.editor-box-line {
+		left: 0.625rem;
+		right: 0.625rem;
+		flex-direction: row-reverse;
+	}
+
+	div.editor-box-line div.editor-box-line-open {
+		flex-direction: row-reverse;
+	}
+
+	div.editor-box-line div.editor-box-line-helper {
+		flex: 1;
+		text-align: left;
+		margin-right: 8px;
+		font-size: 0.9rem;
+	}
+
+}
+
+/* La boîte posée dans l'éditeur au téléphone, ou quand la gouttière sort de l'écran (`EditorFormat.placeLine()`, qui
+   lui donne la position et la largeur de l'éditeur, et ne la pose que sur une ligne vide) : le « + » sur le bord droit,
+   l'invite et le menu à sa gauche, comme sous 991 px. Les règles reprennent celles du bloc 991 px : une même règle ne
+   vit pas à la fois dans une media query et hors d'elle. */
+div.editor-box-line.editor-box-line-inside {
+	flex-direction: row-reverse;
+}
+
+div.editor-box-line.editor-box-line-inside div.editor-box-line-open {
+	flex-direction: row-reverse;
+}
+
+div.editor-box-line.editor-box-line-inside div.editor-box-line-helper {
+	flex: 1;
+	text-align: left;
+	margin-right: var(--space-xs);
+	font-size: 0.9rem;
+}
+
+/* Dès 700 px, quand la gouttière sort de la fenêtre du panneau qui porte l'éditeur, la boîte se pose dans l'éditeur, à sa
+   position et à sa largeur (`EditorFormat.placeLine()`) : le « + » sur le bord gauche, comme dans la gouttière, l'invite
+   et le menu à sa droite. L'éditeur réserve à gauche du texte la place du « + » et de sa marge (2,5 et 0,5 rem,
+   `.editor-action`), pour que le « + » ne couvre jamais le texte, plus le retrait de la boîte, qui écarte le « + » du
+   bord. La boîte reprend le sens de la ligne que le bloc 991 px inverse. */
+div.editor.editor-line-reserve {
+	padding-left: calc(var(--space-xs) + var(--space-xxl));
+}
+
+div.editor-box-line.editor-box-line-reserve {
+	flex-direction: row;
+	padding-left: var(--space-xs);
+}
+
+div.editor-box-line.editor-box-line-reserve div.editor-box-line-open {
+	flex-direction: row;
+}
+
+div.editor-box-line .editor-action {
+	pointer-events: auto;
+	color: #515151;
+	border: 1px solid #515151;
+	background-color: white;
+	border-radius: 50%;
+	padding: 0.375rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	text-decoration: none;
+	cursor: pointer;
+	line-height: 1;
+	font-size: 1.5rem;
+	width: 2.5rem;
+	min-width: 2.5rem;
+	height: 2.5rem;
+	margin-right: 0.5rem;
+	transition: all 0.5s;
+	flex-wrap: wrap;
+}
+
+div.editor-box-line .editor-action:focus {
+	outline: 0;
+}
+
+div.editor-box-line .editor-action:hover {
+	background-color: #eee;
+	text-decoration: none;
+}
+
+div.editor-box-media {
+	position: absolute;
+	z-index: 500;
+}
+
+figure[data-interactive="true"] div.editor-box-media {
+	top: 0;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+figure[data-interactive="false"] div.editor-box-media {
+	top: 0;
+	right: 0;
+}
+
+div.editor-box-media div.editor-box-media-content {
+	text-align: center;
+}
+
+div.editor-box-media .editor-box-media-action {
+	border-radius: 50%;
+	min-width: 32px;
+	width: 32px;
+	height: 32px;
+	margin: 0.25rem;
+	background-color: rgba(0, 0, 0, 0.66);
+	border: 2px solid rgba(255, 255, 255, 0.75);
+	color: white !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: background-color 0.5s;
+	text-decoration: none;
+	pointer-events: auto;
+}
+
+div.editor-box-media .editor-box-media-action:last-child {
+	margin-right: 8px;
+}
+
+div.editor-box-media > [data-action="media-move"] {
+	cursor: move;
+}
+
+div.editor-box-media .editor-box-media-action:not(.editor-box-media-action-disabled):hover {
+	background-color: rgba(0, 0, 0, 0.75);
+}
+
+div.editor-box-media .editor-box-media-action.editor-box-media-action-disabled {
+	cursor: default;
+	border-color: rgba(255, 255, 255, 0.33);
+	color: rgba(255, 255, 255, 0.33) !important;
+}
+
+div.editor-media[data-border] .editor-action[data-action="media-border"] {
+	color: #afa !important;
+}
+
+#editor-media-configure {
+	margin-bottom: 1rem;
+}
+
+#media-rotate-list {
+	display: none;
+	margin: 0.75rem 0;
+	background-color: #fafafa;
+	text-align: center;
+}
+
+#media-rotate-list.processing {
+	opacity: 0.25;
+}
+
+#media-rotate-list > .editor-rotate-help {
+	margin: 0.5rem;
+	font-size: 0.9rem;
+}
+
+#media-rotate-list > .editor-rotate-angle {
+	position: relative;
+	padding: 25px;
+	display: inline-block;
+}
+
+#media-rotate-list > .editor-rotate-angle:hover {
+	background-color: #ddd;
+}
+
+#media-rotate-list .editor-rotate-image {
+	max-width: 100px;
+}
+
+#media-rotate-list .editor-rotate-image.angle-90 {
+	transform: rotate(90deg);
+}
+
+#media-rotate-list .editor-rotate-image.angle-180 {
+	transform: rotate(180deg);
+}
+
+#media-rotate-list .editor-rotate-image.angle-270 {
+	transform: rotate(270deg);
+}
+
+/* Figures */
+
+div.readitor figure {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	position: relative;
+	clear: both;
+}
+
+div.reador figure {
+	padding: 0;
+	margin: 2rem 0;
+}
+
+div.readitor figure[data-size="right"] div.editor-media[data-type="video"],
+div.readitor figure[data-size="left"] div.editor-media[data-type="video"] {
+	z-index: 1;
+}
+
+div.editor figure[data-interactive="true"] {
+	padding: 8px 0.625rem 12px 0.625rem;
+	margin: 2rem -0.625rem;
+	border-top: 2px solid transparent;
+}
+
+div.readitor figure[data-interactive="true"] > div.editor-media {
+	padding: 0px 5px 5px 0px;
+}
+
+@media (max-width: 991px) {
+
+	div.readitor figure[data-interactive="true"] > div.editor-media {
+		padding: 0px 3px 3px 0px;
+	}
+
+}
+
+div.readitor figure[data-interactive="false"] {
+	margin: 2rem 0;
+}
+
+div.readitor figure:first-child {
+	margin-top: 0;
+}
+
+div.readitor figure:last-child {
+	margin-bottom: 0;
+}
+
+body.template-editor-first div.editor figure {
+	padding: 6px 0 12px 0;
+	margin: 24px 0 18px 0;
+}
+
+div.readitor figure[data-size="left"] {
+	min-width: 0px;
+	float: left;
+}
+
+div.reador figure[data-size="left"] {
+	margin: 0.5rem 2rem 1rem 0px;
+}
+
+div.editor figure[data-size="left"] {
+	padding: 10px;
+	margin: -5px 2rem 1rem -10px;
+}
+
+div.readitor figure[data-size="right"] {
+	min-width: 0px;
+	float: right;
+}
+
+div.reador figure[data-size="right"] {
+	margin: 0.5rem 0px 1rem 2rem;
+}
+
+div.editor figure[data-size="right"] {
+	padding: 10px;
+	margin: -5px -10px 1rem 2rem;
+}
+
+@media (max-width: 575px) {
+
+	div.readitor figure[data-size="left"] {
+		margin-left: 0rem;
+		margin-right: 0.75rem;
+	}
+
+	div.readitor figure[data-size="right"] {
+		margin-right: 0rem;
+		margin-left: 0.75rem;
+	}
+
+}
+
+div.editor figure.selected {
+	border-top: 2px solid black;
+}
+
+div.editor figure:hover {
+	background-color: rgba(127, 127, 127, 0.05);
+}
+
+div.editor figure[data-interactive="true"]:not(.selected):hover {
+	cursor: pointer;
+}
+
+div.editor-media.editor-media-placeholder {
+	background-color: color-mix(in srgb, var(--success) 35%, white);
+}
+
+div.readitor figure[data-interactive="true"] > div.editor-media {
+	box-sizing: border-box;
+	width: 100px;
+	height: 100px;
+	position: relative;
+}
+
+div.readitor figure[data-interactive="true"] > div.editor-media:not([data-type="quote"]):not([data-type="grid"]) {
+	user-select: none;
+}
+
+div.readitor figure[data-interactive="false"] > div.editor-media {
+	width: 100%;
+	position: relative;
+}
+
+div.readitor figure[data-interactive="false"] > div.editor-media[data-type="image"] {
+	overflow: hidden;
+}
+
+div.readitor div.editor-media[data-border] {
+	border-width: 2px;
+	border-radius: var(--radius);
+}
+
+div.readitor div.editor-media[data-type="grid"][data-border] {
+	padding: 1rem;
+}
+
+div.readitor div.editor-media[data-border="solid-grey"] {
+	border-style: solid;
+	border-color: #888;
+}
+
+div.readitor div.editor-media[data-border="solid-primary"] {
+	border-style: solid;
+	border-color: var(--primary);
+}
+
+div.readitor div.editor-media[data-border="solid-text"] {
+	border-style: solid;
+	border-color: var(--textColor);
+}
+
+div.readitor div.editor-media[data-border="dashed-grey"] {
+	border-style: dashed;
+	border-color: #888;
+}
+
+div.readitor div.editor-media[data-border="dashed-primary"] {
+	border-style: dashed;
+	border-color: var(--primary);
+}
+
+div.readitor div.editor-media[data-border="dashed-text"] {
+	border-style: dashed;
+	border-color: var(--textColor);
+}
+
+div.editor figure [data-action="media-move"]:hover {
+	cursor: move;
+}
+
+div.readitor div.editor-video {
+	margin-left: 0px;
+	margin-top: 0px;
+	width: 100%;
+	height: 100%;
+}
+
+div.readitor figure > div.editor-media > .editor-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	position: relative;
+
+}
+
+div.readitor figure > div.editor-media > .editor-image img {
+	image-orientation: from-image;
+
+}
+
+div.readitor figure[data-size="left"] > div.editor-media > .editor-image,
+div.readitor figure[data-size="right"] > div.editor-media > .editor-image {
+	z-index: 1;
+
+}
+
+div.readitor figure > div.editor-media > .editor-image > div.editor-image-title {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	padding: 0.5rem 0.5rem;
+	color: white;
+	line-height: 1.2;
+	font-size: 0.875rem;
+	pointer-events: none;
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	transition: background 0.5s;
+	z-index: 1;
+	overflow: hidden;
+}
+
+div.readitor figure > div.editor-media > .editor-image > div.editor-image-title > i {
+	margin-left: 1rem;
+	border-radius: 50%;
+	font-size: 0.85rem;
+	width: 1.33rem;
+	min-width: 1.33rem;
+	height: 1.33rem;
+	min-height: 1.33rem;
+	line-height: 1;
+	padding-top: 2px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	transition: background-color 0.5s;
+	color: white;
+	background-color: rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 575px) {
+
+	div.readitor figure > div.editor-media > .editor-image > div.editor-image-title > i {
+		width: 1.1rem;
+		min-width: 1.1rem;
+		height: 1.1rem;
+		min-height: 1.1rem;
+		font-size: 0.85rem;
+	}
+
+}
+
+
+div.readitor figure > div.editor-media > .editor-image > div.editor-image-title > span {
+	align-self: center;
+	opacity: 0;
+	transition: opacity 0.5s;
+}
+
+@media (min-width: 576px) {
+
+	body[data-touch="no"] div.readitor figure > div.editor-media:hover > .editor-image > div.editor-image-title {
+		background: rgba(0, 0, 0, 0.5);
+	}
+
+	body[data-touch="no"] div.readitor figure > div.editor-media:hover > .editor-image > div.editor-image-title > i {
+		background-color: transparent;
+	}
+
+	body[data-touch="no"] div.readitor figure > div.editor-media:hover > .editor-image > div.editor-image-title > span {
+		opacity: 1;
+	}
+
+}
+
+div.readitor figure > div.editor-media > .editor-image > img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	position: relative;
+}
+
+div.reador figure > div.editor-media > .editor-image[data-zoom]:hover {
+	cursor: zoom-in;
+}
+
+div.editor figure > div.editor-media > div.progress-container {
+	padding: 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	background-size: cover;
+	background-position: center center;
+	background-repeat: no-repeat;
+	transition: background-image 0.5s;
+}
+
+div.readitor figure > div.editor-media iframe {
+	width: 100%;
+	height: 100%;
+}
+
+div.readitor figure > figcaption {
+	width: 100%;
+	text-align: center;
+	font-size: 0.9rem;
+	font-style: italic;
+	outline: none;
+	align-items: center;
+	justify-content: center;
+	padding: 0.5rem 1rem;
+	z-index: 20;
+}
+
+@media (min-width: 350px) and (max-width: 767px) {
+
+	div.readitor figure > figcaption {
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+
+}
+
+@media (max-width: 349px) {
+
+	div.readitor figure > figcaption {
+		font-size: 0.9rem;
+		line-height: 1.3;
+	}
+
+}
+
+div.editor figure > figcaption {
+	display: none;
+	margin-bottom: 0px;
+	color: #666;
+}
+
+div.editor[data-figure-caption="0"] figure > figcaption {
+	display: none !important;
+}
+
+/* Une figure à gauche ou à droite n'affiche jamais sa légende (editor.js), donc ni compteur ni place à réserver */
+div.editor[data-figure-caption="1"] figure[data-interactive="true"].selected:not([data-size="left"]):not([data-size="right"]) {
+	padding-bottom: 2rem;
+}
+
+div.editor figure > figcaption.figure-moving {
+	display: none !important;
+}
+
+div.editor figure > figcaption > div {
+	width: 100%;
+}
+
+div.reador figure > figcaption {
+	display: block;
+	color: var(--muted);
+}
+
+div.editor figure > figcaption:empty:not(:focus):before {
+	content: attr(placeholder);
+}
+
+.editor-file-line,
+.editor-file-figure {
+	display: none;
+}
+
+/* Default style for figures */
+div.readitor figure > div.editor-media.gallery-right {
+	padding-right: 0px;
+}
+
+/* Other styles (hr, quotes...) */
+div.readitor div.editor-reference {
+	border: 1px solid #ccc;
+	background-color: #efefef;
+	font-size: 1.125rem;
+	padding: 0.5rem 1rem;
+	border-radius: var(--radius);
+}
+
+div.readitor div.editor-hr {
+	height: 1rem;
+	text-align: center;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-size: 1.5rem;
+	color: var(--muted);
+	font-weight: bold;
+}
+
+div.readitor div.editor-grid {
+	display: grid;
+	grid-gap: 1rem;
+}
+
+div.readitor div.editor-grid[data-columns="2"] {
+	grid-template-columns: 1fr 1fr;
+}
+
+div.readitor div.editor-grid[data-columns="3"] {
+	grid-template-columns: 1fr 1fr 1fr;
+}
+
+div.readitor div.editor-grid[data-columns="4"] {
+	grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+@media (max-width: 991px) {
+
+	div.readitor div.editor-grid[data-columns="4"] {
+		grid-template-columns: 1fr 1fr;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	div.readitor div.editor-grid[data-columns="3"] {
+		grid-template-columns: 1fr;
+	}
+
+	div.reador div.editor-grid[data-columns="3"] > *:empty {
+		display: none;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	div.readitor div.editor-grid[data-columns="2"],
+	div.readitor div.editor-grid[data-columns="4"] {
+		grid-template-columns: 1fr;
+	}
+
+	div.reador div.editor-grid[data-columns="2"] > *:empty,
+	div.reador div.editor-grid[data-columns="4"] > *:empty {
+		display: none;
+	}
+
+}
+
+div.editor div.editor-grid > * {
+	border: 1px dashed var(--border);
+}
+
+/* La signature d'une citation de bloc est rendue hors de util-rich-text, qui replie les mots de
+   ses paragraphes. Elle reçoit le repli d'ici, par héritage. */
+div.readitor div.editor-quote {
+	display: flex;
+	align-items: center;
+	overflow-wrap: break-word;
+}
+
+div.readitor div.editor-quote > div.editor-quote-image {
+	width: 60px;
+	min-width: 60px;
+	height: 70px;
+	min-height: 70px;
+	margin: 5px 5px;
+	align-self: flex-start;
+	display: flex;
+	color: var(--muted);
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+	font-size: 45px;
+}
+
+div.readitor div.editor-media[data-border="solid-text"] div.editor-quote-image,
+div.readitor div.editor-media[data-border="dashed-text"] div.editor-quote-image {
+	color: var(--textColor);
+}
+
+div.readitor div.editor-media[data-border="solid-primary"] div.editor-quote-image,
+div.readitor div.editor-media[data-border="dashed-primary"] div.editor-quote-image {
+	color: var(--primary);
+}
+
+div.readitor div.editor-media[data-border="solid-grey"] div.editor-quote-image,
+div.readitor div.editor-media[data-border="dashed-grey"] div.editor-quote-image {
+	color: #8888;
+}
+
+div.editor div.editor-quote {
+	min-height: 90px;
+}
+
+div.editor div.editor-quote > div.editor-quote-image {
+	position: relative;
+}
+
+div.editor figure:hover div.editor-quote > div.editor-quote-image:hover {
+	cursor: pointer;
+}
+
+div.readitor div.editor-quote > blockquote {
+	width: 100%;
+	padding: 10px;
+	margin: 0;
+}
+
+div.editor div.editor-quote > blockquote {
+	border: 1px dashed var(--border);
+}
+
+div.readitor div.editor-quote > blockquote > *:last-child {
+	margin-bottom: 0 !important;
+}
+
+div.reador div.reador-cut-link {
+	position: absolute;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	right: 1rem;
+	bottom: 1rem;
+	width: 150px;
+	height: 150px;
+	z-index: 100;
+}
+
+div.reador div.reador-cut-link .reador-cut-link-action {
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+	border-radius: 50%;
+	background-color: rgba(0, 0, 0, 0.5);
+	transition: background-color 0.5s;
+	color: white !important;
+	font-size: 1.25rem;
+	border-width: 2px;
+	border-style: solid;
+	width: 80%;
+	height: 80%;
+	line-height: 1.2
+}
+
+div.reador div.reador-cut-link .reador-cut-link-number {
+	font-size: 2rem;
+	line-height: 1;
+}
+
+div.reador div.reador-cut-link .reador-cut-link-action:hover {
+	text-decoration: none;
+	background-color: rgba(0, 0, 0, 0.75);
+}

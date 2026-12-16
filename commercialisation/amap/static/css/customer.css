@@ -1,0 +1,126 @@
+/* Une piste par colonne facultative, vide tant que sa classe ne la pose pas : toutes les
+   combinaisons des colonnes s'écrivent ainsi en une seule règle. Adhésion prend la largeur de son
+   état, qui tient sur une ligne ; la ligne d'un renouvellement l'élargit jusqu'à 12rem au plus, puis
+   passe à la ligne sous lui. Contrats prend la sienne jusqu'à trois logos de front, puis passe à la
+   ligne. Le nom, Permanence et Absences, qui replient leurs mots, se partagent le reste, sans
+   descendre sous leur plus long mot : une adresse longue ne dicte plus la largeur de la colonne du
+   nom, et un adhérent absent tout un mois n'écrase pas les autres colonnes. Avec le règlement, les
+   autres colonnes passent à leur contenu (plus bas). La première piste porte la case de la barre de
+   sélection, quand une ligne de la page en a une.
+
+   Sans colonne facultative, la place libre irait aux pistes `auto` de la case et de la roue : le
+   nom la prend par sa fraction, et les rend à leur contenu.
+
+   Sous 768 px, `util-table-stack-compact` passe le rang en rangée souple : ces pistes n'y servent plus. */
+.amap-customers {
+	--amap-customers-name: minmax(min-content, 1fr);
+	--amap-customers-batch: ;
+	--amap-customers-membership: ;
+	--amap-customers-payment: ;
+	--amap-customers-method: ;
+	--amap-customers-remaining: ;
+	--amap-customers-contracts: ;
+	--amap-customers-duties: ;
+	--amap-customers-absences: ;
+}
+
+@media (min-width: 768px) {
+
+	.amap-customers {
+		grid-template-columns: var(--amap-customers-batch) var(--amap-customers-name) var(--amap-customers-membership) var(--amap-customers-payment) var(--amap-customers-method) var(--amap-customers-remaining) var(--amap-customers-contracts) var(--amap-customers-duties) var(--amap-customers-absences) auto;
+	}
+
+}
+
+.amap-customers-membership,
+.amap-customers-contracts,
+.amap-customers-duties,
+.amap-customers-absences {
+	--amap-customers-name: minmax(min-content, 3fr);
+}
+
+.amap-customers-batch {
+	--amap-customers-batch: auto;
+}
+
+.amap-customers-membership {
+	--amap-customers-membership: fit-content(12rem);
+}
+
+.amap-customers-contracts {
+	--amap-customers-contracts: fit-content(8rem);
+}
+
+.amap-customers-duties {
+	--amap-customers-duties: minmax(min-content, 2fr);
+}
+
+.amap-customers-absences {
+	--amap-customers-absences: minmax(min-content, 2fr);
+}
+
+/* Avec le règlement, les colonnes de données prennent leur contenu, qui tient sur une ligne. Le nom,
+   Permanence et Absences se partagent le reste à parts égales : le nom ne descend jamais sous la
+   largeur de « Invitation envoyée », et son adresse se coupe alors par des points de suspension ;
+   le libellé d'une activité replie ses mots au lieu de prendre la place du nom. */
+.amap-customers-payment {
+	--amap-customers-name: minmax(10.5rem, 1fr);
+	--amap-customers-payment: max-content;
+}
+
+.amap-customers-payment.amap-customers-membership {
+	--amap-customers-membership: max-content;
+}
+
+.amap-customers-method {
+	--amap-customers-method: max-content;
+}
+
+.amap-customers-remaining {
+	--amap-customers-remaining: max-content;
+}
+
+.amap-customers-payment.amap-customers-contracts {
+	--amap-customers-contracts: max-content;
+}
+
+.amap-customers-payment.amap-customers-duties {
+	--amap-customers-duties: minmax(min-content, 1fr);
+}
+
+.amap-customers-payment.amap-customers-absences {
+	--amap-customers-absences: minmax(min-content, 1fr);
+}
+
+.amap-customers-producers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xxs);
+}
+
+/* Au téléphone, la ligne ne garde que les repères : les logos et le poste se lisent sur la fiche, à
+   l'onglet Contrats et à l'onglet Permanences. */
+@media (max-width: 767px) {
+
+	.amap-customers-producers,
+	.amap-customers-duty {
+		display: none;
+	}
+
+}
+
+.amap-customer-subscriptions {
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto minmax(0, 2fr) minmax(0, 2fr) auto;
+}
+
+.amap-customer-duties,
+.amap-customer-absences {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+/* Le compte d'une souscription au retrait de l'adhérent : le libellé prend la place, les deux
+   chiffres gardent leur largeur. */
+.amap-customer-leave {
+	grid-template-columns: minmax(0, 2fr) max-content max-content;
+	max-width: 36rem;
+}

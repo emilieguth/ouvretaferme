@@ -1,0 +1,10 @@
+/* « Créditer des cagnottes » (`WalletUi::creditCollection()`). Au téléphone, la pile du socle
+   (util-table-stack) : le nom et la cagnotte en tête de carte, puis chaque champ sur sa ligne, nommé
+   par son data-label. Au bureau, cinq colonnes, la banque plus large que le montant. */
+@media (min-width: 768px) {
+
+	.amap-wallet-credit-collection {
+		grid-template-columns: minmax(0, 1fr) max-content minmax(0, 0.5fr) minmax(0, 1.2fr) max-content;
+	}
+
+}

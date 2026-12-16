@@ -1,0 +1,103 @@
+---
+# Contrôles d'une pull request reçue, joués avant toute relecture : les refus de la revue, les secrets, puis l'essai.
+#
+# GitHub joue le workflow tel que la pull request l'a écrit : elle peut retirer une étape ou la faire passer. Le vert
+# ne prouve donc rien. Ce workflow ne tourne qu'après l'approbation d'un mainteneur, qui lit d'abord la liste des
+# fichiers, et la revue de la contribution se rejoue de son côté avant qu'elle entre (skill `revue-pr`).
+# Pour la même raison, aucun job ne reçoit de secret, d'écriture, de cache ni d'artefact : il n'y a rien à prendre.
+
+name: 'Contribution'
+
+'on':
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  entree:
+    name: 'Refus et gitleaks'
+    # Une machine de GitHub, jetable : un runner auto-hébergé donnerait sa machine au code de la pull request.
+    # 24.04 fixe aussi la version de gitleaks que l'archive d'Ubuntu fournit.
+    runs-on: ubuntu-24.04
+    # Estimé : les deux contrôles prennent moins d'une seconde sur un poste, l'installation de gitleaks quelques minutes.
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      # Les scripts qui jugent viennent de la branche de base : ceux de la pull request sont ce qu'on juge.
+      - name: 'Branche de base'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: 'Pull request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Rien de la pull request ne s'exécute ici : `liste_blanche.py` lit ses jetons sans les inclure. Un fichier que le
+      # diff montre en binaire, vrai binaire ou texte masqué par un `.gitattributes`, est refusé comme tel.
+      - name: 'Liste blanche et fichiers refusés'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git -C pr diff --no-color --no-renames "$BASE...$HEAD" > pr.patch
+          python3 -I base/.claude/revue-pr/liste_blanche.py juger pr.patch pr
+
+      # Le paquet d'Ubuntu, signé par son archive, plutôt qu'une action tierce. `gitleaks.toml` décrit comment
+      # cette version lit son allowlist : une autre version se valide d'abord sur les valeurs de décor des tests.
+      - name: 'gitleaks'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q 'gitleaks=8.16.0*'
+          if [ -e pr/.gitleaksignore ]; then
+            echo 'La pull request pose un .gitleaksignore, qui tairait des trouvailles.'
+            exit 1
+          fi
+          # `--text` lit aussi un fichier qu'un `.gitattributes` donne pour binaire. `--diff-merges=remerge` montre ce
+          # qu'une fusion ajoute de son propre chef, sans les lignes que main apporte déjà.
+          if git -C pr log -p --diff-merges=remerge --text "$BASE..$HEAD" | grep -q '^+.*gitleaks:allow'; then
+            echo 'La pull request écrit gitleaks:allow, qui tairait la trouvaille de sa ligne.'
+            exit 1
+          fi
+          # `-m` : un secret posé dans la résolution d'une fusion se lit aussi.
+          gitleaks detect --no-banner --redact --source pr --log-opts "-m --text $BASE..$HEAD" --config base/.claude/open-source/gitleaks.toml
+
+  essai:
+    name: 'Essai'
+    needs: entree
+    runs-on: ubuntu-24.04
+    # Estimé, à remplacer par la durée du premier passage : l'installation et les sentinelles n'ont pas tourné sur un runner.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+
+    steps:
+      # `dev/try` juge la pull request face à `origin/main` : il lui faut l'historique et la branche principale.
+      - name: 'Pull request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # L'installation de INSTALL.md : base de démonstration de l'archive du dépôt, clés tirées sur la machine.
+      - name: 'Installation'
+        run: bash docker/install.sh
+
+      - name: 'dev/try'
+        run: docker compose -f docker/compose.yml exec -T -w /var/www/otf php-fpm-otf php framework/lime.php -e dev dev/try base=origin/main

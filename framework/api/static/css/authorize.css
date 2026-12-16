@@ -1,0 +1,23 @@
+.api-authorize {
+	max-width: 44rem;
+	margin: var(--space-xl) auto;
+	/* Le nom d'une application enregistrée seule vient d'un inconnu et peut tenir en un seul mot de cent lettres */
+	overflow-wrap: anywhere;
+}
+
+.api-authorize-buttons {
+	justify-content: flex-end;
+	margin-top: var(--space-lg);
+}
+
+@media not all and (min-width: 576px) {
+
+	.api-authorize {
+		margin-top: var(--space-md);
+	}
+
+	.api-authorize-buttons > .btn {
+		flex: 1;
+	}
+
+}

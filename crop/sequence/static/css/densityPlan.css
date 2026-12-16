@@ -1,0 +1,38 @@
+/*
+ * Les plans d'une culture (DensityPlanUi::getFigures()), un par format de planche, chacun en
+ * perspective (densityView.css) et légendé de son format, sous la ligne « Plan » de l'intervention.
+ * Un format par ligne (« Une taille de planche = 1 ligne », le 29/09), sur toute la place
+ * jusqu'à 36rem : à 20rem, les cotes ne se lisaient pas (« il faut agrandir l'élément sur cette
+ * page »). Ils partagent la même longueur dessinée et la même largeur, donc la même échelle.
+ */
+.density-plan-figures {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.density-plan-figure {
+	width: 36rem;
+	max-width: 100%;
+}
+
+/* Seul dans son panneau, le plan prend la largeur du panneau : la plafonner y laissait un vide à droite. */
+#panel-cultivation-density .density-plan-figure {
+	width: auto;
+}
+
+.density-plan-figure .density-view-svg {
+	margin-bottom: 0.25rem;
+}
+
+.density-plan-figure .density-view-svg + .density-view-svg {
+	margin-top: 1rem;
+}
+
+.density-plan-caption {
+	font-size: 0.875rem;
+}
+
+.density-plan-caption span {
+	color: var(--muted);
+}

@@ -1,0 +1,328 @@
+/* Le choix du profil, en tête de l'inscription. Chaque sélecteur est borné par le gabarit
+   `presentation`, la feuille restant chargée en navigation ajax sur les écrans suivants, qui le
+   perdent. `:where()` garde au sélecteur le poids de ses seules classes, pour que la borne ne fasse
+   gagner aucune règle de la page sur le design system. */
+
+:where(body[data-template~="presentation"]) div.home-user-types-container {
+	position: relative;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45rem;
+  max-width: calc(100vw - 3rem);
+  padding: 5rem 0;
+	margin: 2rem auto;
+}
+:where(body[data-template~="presentation"]) div.home-user-types-container::before {
+	content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/static/main/main/image/svg/background-landing-header.svg) center/cover no-repeat;
+  opacity: 50%;
+  transform: scaleY(-1);
+}
+
+:where(body[data-template~="presentation"]) div.home-user-types {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 2rem;
+	margin-top: 2rem;
+	z-index: 1;
+}
+
+:where(body[data-template~="presentation"]) .home-user-type {
+	width: 15rem;
+	height: 15rem;
+	background-color: white;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	padding: 2rem;
+	border: 2px solid var(--color-neutral-variant);
+	box-shadow: var(--shadow-vert);
+	text-align:center;
+}
+
+:where(body[data-template~="presentation"]) a.home-user-type:hover,
+:where(body[data-template~="presentation"]) .home-user-type-selected {
+	border-color: var(--color-brand);
+	background-color: var(--color-bg-vert-menthe);
+	text-decoration: none;
+}
+
+:where(body[data-template~="presentation"]) .home-user-type .home-user-type-icon {
+	font-size: 5rem;
+	margin-bottom: 0.5rem;
+}
+
+:where(body[data-template~="presentation"]) .home-user-type .home-user-type-label {
+	color: var(--text);
+	font-size: 1.2rem;
+	text-align: center;
+}
+
+:where(body[data-template~="presentation"]) div.home-user-already {
+	text-align: center;
+	font-weight: bold;
+	margin-top: 2rem;
+	margin-bottom: 2rem;
+	padding: 1rem 0.5rem;
+	border-radius: var(--radius);
+	color: var(--text);
+}
+
+/* L'encart des formations de la FRAB AuRA sur l'accueil connecté, servi sans le gabarit `presentation` : la
+   borne de l'inscription l'éteindrait. Il se pose sur le fond de la page, à l'encre de l'application. */
+div.home-training-plain {
+	margin-top: var(--space-md);
+	margin-bottom: var(--space-xl);
+	color: var(--primary-on-light, var(--primary));
+}
+
+div.home-training-header {
+	display: flex;
+	align-items: center;
+	gap: var(--space-md);
+	margin-bottom: var(--space-md);
+}
+
+div.home-training-header h2 {
+	margin-bottom: var(--space-xxs);
+}
+
+div.home-training-header p {
+	margin-bottom: 0;
+	opacity: .9;
+}
+
+div.home-training-logo {
+	flex: none;
+	width: 3.4rem;
+}
+
+div.home-training-logo svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+a.home-training-all {
+	display: inline-block;
+	margin-top: var(--space-md);
+	color: inherit;
+	font-weight: 500;
+}
+
+@media not all and (min-width: 768px) {
+
+	div.home-training-header {
+		align-items: flex-start;
+	}
+
+}
+
+/* Sous le bloc de chiffres, le bouton passe à la ligne en vue étroite : l'écart des gestes d'util-action ne le détache pas de la carte. */
+.home-aids-action {
+	row-gap: var(--space-sm);
+}
+
+/* Centré sur ses chiffres, le bouton tomberait au-dessus de celui de la formation, avec qui il partage la rangée. */
+@media (min-width: 992px) {
+
+	.util-tiles-even > .util-tile:not(.util-tile-wide) > .home-aids-action {
+		align-items: flex-end;
+	}
+
+}
+
+/* Les structures de l'accueil : les favorites en grand, puis le lanceur, une icône par structure.
+   Planche « dashboard-169-cartes-structures » (validée le 13/11/2026). */
+#home-structures .home-favorites {
+	display: grid;
+	grid-template-columns: var(--launcher-favorites-columns);
+	gap: var(--space-lg);
+	margin-bottom: var(--space-xxl);
+}
+
+/* Une favorite seule dans sa grille, comme la structure seule d'un compte, ne s'étire pas sur toute la
+   page : elle garde une largeur où ses raccourcis restent groupés sous son nom, sur l'axe gauche du titre
+   (décidé le 2026-11-14). */
+#home-structures .home-favorites:has(> .home-favorite:only-child),
+#home-structures > .home-favorite {
+	max-width: var(--launcher-favorite-alone-width);
+}
+
+#home-structures .home-favorite {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-md);
+	text-align: center;
+}
+
+/* Sans grille autour, la structure seule s'écarte elle-même de ce qui la suit. */
+#home-structures > .home-favorite {
+	margin-bottom: var(--space-lg);
+}
+
+/* Ce qu'elle peut encore essayer ferme sa carte, sous un filet, sur toute la largeur : ses cases se
+   comparent entre elles, pas au nom centré au-dessus. */
+#home-structures .home-favorite-start {
+	align-self: stretch;
+	padding-top: var(--space-md);
+	border-top: 1px solid var(--border);
+	text-align: left;
+}
+
+#home-structures .home-favorite .util-chips {
+	justify-content: center;
+}
+
+/* Une bande grise coiffe chaque favorite, la même pour toutes : c'est le logo qui à cheval dessus la
+   distingue de ses voisines. */
+#home-structures .home-favorite-cover {
+	align-self: stretch;
+	height: 5rem;
+	background-color: var(--background-even);
+}
+
+/* Le logo remonte de la moitié de sa hauteur dans la bande, en plus de l'écart qui l'en sépare. */
+#home-structures .home-favorite-cover + .home-app-logo {
+	margin-top: calc(var(--home-app-logo-size) / -2 - var(--space-md));
+	margin-bottom: 0;
+	border-radius: var(--radius-xl);
+}
+
+/* Le liseré de la surface suit l'ombre de tuile (plus bas) : il ne détache que le dessin d'une structure
+   sans logo. */
+#home-structures .home-favorite-cover + .home-app-logo:has(.structure-logo-default) {
+	box-shadow: 0 0 0 3px var(--background-surface);
+}
+
+#home-structures .home-launcher {
+	display: grid;
+	grid-template-columns: var(--launcher-columns);
+	gap: var(--space-xl) var(--space-lg);
+	padding-block: var(--space-lg);
+}
+
+#home-structures .home-app {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 0;
+}
+
+#home-structures .home-app-link {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-xs);
+	max-width: 100%;
+	color: inherit;
+	text-align: center;
+	text-decoration: none;
+}
+
+#home-structures .home-app-logo {
+	--home-app-logo-size: 6rem;
+	position: relative;
+	display: block;
+	width: var(--home-app-logo-size);
+	height: var(--home-app-logo-size);
+	margin-bottom: var(--space-xs);
+}
+
+/* L'ombre de tuile ne porte que le dessin d'une structure sans logo, posé sur son fond teinté. Un logo
+   déposé se lit tel qu'il est dessiné : une ombre dessinerait autour de lui un carré que son fond
+   transparent laisse voir. Le rayon reste, qui arrondit les coins d'un logo au fond plein. */
+#home-structures .home-app-logo .structure-logo-view {
+	border-radius: var(--radius-xl);
+}
+
+#home-structures .home-app-logo .structure-logo-default {
+	box-shadow: var(--shadow-card);
+}
+
+#home-structures a.home-app-link:hover .structure-logo-view {
+	outline: 2px solid var(--primary);
+}
+
+#home-structures .home-app-demo {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: white;
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-card);
+}
+
+#home-structures .home-app-demo > img {
+	width: 70%;
+}
+
+#home-structures .home-app-name {
+	display: -webkit-box;
+	max-width: 100%;
+	overflow: hidden;
+	font-weight: bold;
+	line-height: 1.25;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+/* L'étoile se pose sur le coin droit du logo. */
+#home-structures .home-app-star {
+	position: absolute;
+	top: -0.4rem;
+	right: -0.4rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	background-color: var(--background-surface);
+	color: var(--warning);
+	box-shadow: var(--shadow-card);
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+
+/* L'étoile met en favori ou en retire d'un clic : au survol, sa pastille se soulève et sa teinte fonce. */
+#home-structures .home-app-star:hover {
+	color: var(--warning-on-light);
+	box-shadow: var(--shadow-v2-selected);
+}
+
+/* Dans le lanceur, elle se pose sur le coin droit du logo, que le nom de l'icône élargit : elle se mesure depuis le milieu, une demi-largeur de logo plus un peu. */
+#home-structures .home-launcher .home-app-star {
+	right: calc(50% - 4rem);
+}
+
+@media not all and (min-width: 576px) {
+
+	#home-structures .home-launcher {
+		grid-template-columns: var(--launcher-columns-phone);
+		gap: var(--space-lg) var(--space-sm);
+	}
+
+	#home-structures .home-launcher .home-app-logo {
+		--home-app-logo-size: 4.5rem;
+	}
+
+	#home-structures .home-app-name {
+		font-size: 0.9rem;
+	}
+
+	#home-structures .home-launcher .home-app-star {
+		right: calc(50% - 3.2rem);
+	}
+
+}

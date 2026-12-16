@@ -1,0 +1,68 @@
+.campaign-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+}
+
+#campaign-write .autocomplete-items {
+	font-size: 0.9rem;
+}
+
+/* La date et le menu se règlent sur leur contenu, le titre prend ce qui reste. Les quatre
+   statistiques gardent la largeur de leur plus long mot : en max-content, l'échéance d'une campagne
+   programmée, qui en couvre trois, les élargirait sur sa phrase entière et reprendrait cette place au
+   titre de toutes les campagnes. */
+@media (min-width: 768px) {
+
+	.campaign-table {
+		grid-template-columns: max-content minmax(0, 1fr) repeat(4, min-content) max-content;
+	}
+
+}
+
+.campaign-table-stats {
+	grid-column: span 4;
+}
+
+/* Une campagne programmée n'a encore ni réception, ni lecture, ni blocage à compter : son échéance
+   occupe leurs trois colonnes. */
+.campaign-table-scheduled {
+	grid-column: span 3;
+}
+
+.campaign-table-icon {
+	margin-bottom: var(--space-xxs);
+}
+
+.campaign-item-stat {
+	text-align: center;
+}
+
+.campaign-item-stat span {
+	font-weight: bold;
+}
+
+.campaign-item-stat-percent {
+	color: var(--muted);
+	font-size: .8rem;
+}
+
+/* Le poids d'une pièce jointe s'écrit sans gras, y compris dans la valeur en gras d'une présentation */
+.campaign-attachment-size {
+	font-weight: normal;
+}
+
+/* En carte, une statistique se lit sur une ligne, son nom puis son chiffre et sa part : le voile, qui
+   distingue le groupe de colonnes, n'a plus de colonne à distinguer. */
+@media (max-width: 767px) {
+
+	.campaign-table .util-table-veil {
+		background-image: none;
+	}
+
+	.campaign-table .campaign-item-stat-percent {
+		display: inline;
+		margin-left: var(--space-xs);
+	}
+
+}

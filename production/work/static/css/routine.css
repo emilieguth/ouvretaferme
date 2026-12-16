@@ -1,0 +1,70 @@
+div.routine-fertilizer-wrapper {
+	display: grid;
+	grid-template-columns: repeat(5, min-content);
+	grid-column-gap: 1rem;
+	align-items: center;
+}
+
+div.routine-fertilizer-element {
+	text-align: center;
+	background-color: rgba(0, 0, 0, 0.05);
+	padding: 0.5rem;
+	border-radius: var(--radius);
+	min-width: 3rem;
+}
+
+div.routine-fertilizer-element h5 {
+	text-align: center;
+	margin-bottom: 0.5rem;
+}
+
+div.routine-fertilizer-wrapper-field div.routine-fertilizer-element div.routine-fertilizer-value input {
+	width: 5rem;
+}
+
+.routine-phyto-list {
+	grid-template-columns: minmax(0, 1fr) auto auto auto auto auto;
+}
+
+div.input-group.routine-phyto-dose > select {
+	flex: none;
+	width: auto;
+}
+
+.routine-phyto-usages {
+	grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 1fr) auto auto;
+}
+
+/* L'unité d'une dose passe à la ligne d'un seul tenant, sans sa valeur : en bloc dans la ligne, elle
+   ne se coupe qu'en dépassant à elle seule la largeur de sa colonne, d'abord après sa barre, chaque
+   morceau étant lui-même un bloc, puis à ses espaces (« L/ », « 100 m² »). Un mot plus large que la
+   colonne (« diffuseurs », 61 px pour 49 à 360 px) se coupe par césure ; la largeur minimale d'un
+   bloc l'ignorant, `overflow-wrap` le retient de sortir de la colonne. */
+.routine-dose-unit,
+.routine-dose-unit > span {
+	display: inline-block;
+	max-width: 100%;
+	hyphens: auto;
+	overflow-wrap: anywhere;
+}
+
+@media not all and (min-width: 768px) {
+
+	/* La vignette du matériel (4.8rem) est plus large que celle du composant : le rang décale ses lignes suivantes d'autant */
+	.tool-manage > tbody > .util-table-stack-lead {
+		--util-table-stack-lead: 4.8rem;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	.routine-phyto-list {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	#panel-tool-display .util-vignette {
+		grid-template-columns: 1fr;
+	}
+
+}

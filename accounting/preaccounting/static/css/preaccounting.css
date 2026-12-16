@@ -1,0 +1,717 @@
+.dropdown-list-minimalist:has([data-ajax-form="/@module/selling/Product/doQuick"]) {
+	min-width: 50%;
+}
+.dropdown-list-minimalist:has([data-ajax-form="/@module/selling/Product/doQuick"]) div.util-quick-form > div {
+	margin: 1rem 0 2rem;
+}
+
+/* Frise de l'exercice en tête de la précomptabilité : un mois par case, la période en dessous */
+
+.preaccounting-timeline {
+	padding: 1rem 1.5rem 1.5rem;
+	margin-bottom: 1rem;
+}
+
+.preaccounting-timeline-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.75rem;
+}
+
+.preaccounting-timeline-header h4 {
+	margin: 0;
+}
+
+.preaccounting-timeline-year {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+@media (max-width: 575px) {
+
+	.preaccounting-timeline {
+		padding: 0.75rem 1rem 1rem;
+	}
+
+}
+
+/* Synthèse de l'import en comptabilité : un bandeau d'état de l'exercice, puis un mois par
+   util-deck, déplié tant qu'il y reste à importer. */
+
+.preaccounting-import-section {
+	font-size: 0.8125rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--muted);
+	margin: 2rem 0 0.75rem;
+}
+
+/* -- Bandeau d'état de l'exercice -- */
+
+.preaccounting-import-resume {
+	padding: 1.5rem;
+}
+
+.preaccounting-import-resume-headline {
+	font-size: 1.5rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.preaccounting-import-resume-headline b {
+	color: var(--accounting);
+	font-size: 2rem;
+}
+
+.preaccounting-import-progress {
+	margin: 1rem 0 0.5rem;
+}
+
+.preaccounting-import-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.25rem;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+.preaccounting-import-legend b {
+	color: var(--text);
+}
+
+.preaccounting-import-legend-blocked {
+	color: var(--danger);
+	font-weight: 600;
+}
+
+.preaccounting-import-legend-pending {
+	color: var(--warning);
+	font-weight: 600;
+}
+
+/* Ce qui reste à compléter est une étape, pas une panne : la teinte de util-deck-accent-todo, et non le
+   rouge de ce que l'écran ne répare pas */
+.preaccounting-import-legend-incomplete {
+	color: var(--commercialisation-light);
+	font-weight: 600;
+}
+
+/* -- Frise des mois de l'exercice : le composant util-timeline, plus la pastille d'alerte
+      qui n'a de sens qu'ici -- */
+
+.preaccounting-import-timeline {
+	margin-top: 1.5rem;
+}
+
+.preaccounting-import-timeline-blocked {
+	position: absolute;
+	top: -0.375rem;
+	right: -0.375rem;
+	width: 1.125rem;
+	height: 1.125rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background-color: white;
+	color: var(--danger);
+	font-size: 0.75rem;
+}
+
+.preaccounting-import-timeline-incomplete {
+	color: var(--commercialisation-light);
+}
+
+/* Mois dont la file d'import est vide mais qui porte des ventes à régulariser : ni vert ni bleu */
+.preaccounting-import-timeline-pending {
+	--timeline-color: var(--warning);
+	--timeline-background: color-mix(in srgb, white 88%, var(--warning) 12%);
+}
+
+.preaccounting-import-timeline-pending-pin {
+	color: var(--warning);
+}
+
+/* -- En-tête d'un mois -- */
+
+.preaccounting-import-month {
+	position: relative;
+	overflow: hidden; /* réserve la place du liseré de progression dans les coins arrondis */
+}
+
+.preaccounting-import-month-name {
+	font-size: 1.0625rem;
+}
+
+.preaccounting-import-month-todo {
+	color: var(--accounting);
+	font-weight: 600;
+}
+
+.preaccounting-import-month-pending {
+	color: var(--warning);
+	font-weight: 600;
+}
+
+.preaccounting-import-month-incomplete {
+	color: var(--commercialisation-light);
+	font-weight: 600;
+}
+
+.preaccounting-import-month-progress {
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: normal;
+}
+
+.preaccounting-import-month-progress b {
+	color: var(--success);
+	font-weight: 600;
+}
+
+/* Part déjà importée du mois, lisible que la pile soit ouverte ou repliée */
+.preaccounting-import-month-bar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 0.1875rem;
+	background-color: var(--border-light);
+}
+
+.preaccounting-import-month-bar > div {
+	height: 100%;
+	background-color: var(--success);
+}
+
+/* -- Sources d'un mois -- */
+
+.preaccounting-import-source-todo {
+	font-weight: bold;
+	font-size: 1.125rem;
+	color: var(--accounting);
+}
+
+.preaccounting-import-month-sources-neutral .preaccounting-import-source-todo {
+	color: var(--text);
+}
+
+.preaccounting-import-source-done {
+	color: var(--success);
+	font-size: 0.9rem;
+	white-space: nowrap;
+}
+
+.preaccounting-import-source-full .util-deck-row-name,
+.preaccounting-import-source-later .util-deck-row-name {
+	color: var(--muted);
+	font-weight: normal;
+}
+
+/* Un nom suivi d'une seconde ligne garde ses compteurs et son chevron en face de lui, pour un seul
+   alignement par carte */
+.preaccounting-import-source-lines {
+	align-items: start;
+}
+
+.preaccounting-import-source-blocked {
+	background-color: color-mix(in srgb, white 90%, var(--danger) 10%);
+}
+
+.preaccounting-import-source-blocked:hover {
+	background-color: color-mix(in srgb, white 85%, var(--danger) 15%);
+}
+
+.preaccounting-import-source-blocked .util-deck-row-name,
+.preaccounting-import-source-blocked .preaccounting-import-source-todo {
+	color: var(--danger);
+}
+
+.preaccounting-import-source-incomplete {
+	background-color: color-mix(in srgb, var(--background-surface) 92%, var(--commercialisation-light) 8%);
+}
+
+.preaccounting-import-source-incomplete:hover {
+	background-color: color-mix(in srgb, var(--background-surface) 86%, var(--commercialisation-light) 14%);
+}
+
+.preaccounting-import-source-incomplete .preaccounting-import-source-fix {
+	color: var(--commercialisation-light);
+	text-decoration: none;
+}
+
+.preaccounting-import-source-fix {
+	display: block;
+	font-weight: normal;
+	font-size: 0.875rem;
+	text-decoration: underline;
+}
+
+.preaccounting-import-source-detail {
+	display: block;
+	font-weight: normal;
+	font-size: 0.875rem;
+	color: var(--muted);
+}
+
+.preaccounting-import-source-when {
+	color: var(--accounting-light);
+	font-size: 0.875rem;
+	text-align: right;
+}
+
+/* -- Règlements du mois sans trace en banque ni en caisse : une phrase, le détail est ailleurs -- */
+
+a.preaccounting-import-pending {
+	background-color: color-mix(in srgb, white 94%, var(--warning) 6%);
+}
+
+a.preaccounting-import-pending:hover {
+	background-color: color-mix(in srgb, white 88%, var(--warning) 12%);
+}
+
+.preaccounting-import-pending .util-deck-row-name {
+	font-weight: 600;
+	color: var(--warning);
+}
+
+.preaccounting-pending-batch {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 0.5rem;
+}
+
+/* -- Écran des règlements sans trace -- */
+
+.preaccounting-pending-actions {
+	white-space: nowrap;
+}
+
+/* Le bouton tient sur une ligne, la raison qui le suit prend la largeur que la colonne lui laisse */
+.preaccounting-pending-actions .util-annotation {
+	white-space: normal;
+}
+
+/* -- Mois sans rien à importer, en pied de page -- */
+
+.preaccounting-import-none {
+	color: var(--muted);
+	padding: 0.875rem 1.25rem;
+	border: 1px dashed var(--border);
+	border-radius: var(--radius);
+}
+
+/* -- Repérage du mois atteint depuis la frise : il se déplie et s'allume brièvement -- */
+
+.preaccounting-import-month-target .util-deck-fold,
+.preaccounting-import-month-target .util-deck-head {
+	animation: preaccounting-import-target 3s ease-out;
+}
+
+@keyframes preaccounting-import-target {
+	0%, 50% { background-color: var(--info); }
+	100% { background-color: white; }
+}
+
+@media (max-width: 767px) {
+
+	.preaccounting-import-timeline {
+		grid-template-columns: repeat(6, 1fr);
+		gap: 0.5rem;
+	}
+
+	.preaccounting-import-resume {
+		padding: 1rem;
+	}
+
+	.preaccounting-import-resume-headline {
+		font-size: 1.25rem;
+	}
+
+	.preaccounting-import-resume-headline b {
+		font-size: 1.625rem;
+	}
+
+}
+
+.sale-accounts tbody + tbody > tr:first-child > * {
+	border-top: 2px solid var(--border);
+}
+
+.sale-accounts tbody > tr:not(:first-child) > td:first-child {
+	padding-left: 0.5rem;
+}
+
+table.sale-accounts tbody:last-child > tr:last-child > td:first-child:not([rowspan]) {
+	border-bottom-left-radius: 0;
+}
+
+.sale-accounts tbody:last-child > tr:first-child > td:first-child {
+	border-bottom-left-radius: var(--radius);
+}
+
+.sale-accounts-head,
+.sale-accounts-name {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.sale-accounts-name {
+	cursor: pointer;
+}
+
+.sale-accounts-panel-subtitle {
+	overflow-wrap: anywhere;
+}
+
+.purchase-accounts {
+	grid-template-columns: minmax(6rem, auto) minmax(0, auto) minmax(12rem, 1fr) auto minmax(0, auto) auto;
+}
+
+.purchase-accounts-followup .purchase-accounts-supplier,
+.purchase-accounts-followup .purchase-accounts-referent {
+	visibility: hidden;
+}
+
+/* Un nom revient à la ligne entre ses mots et se lit entier : tronqué, il ne se lirait nulle part sur
+   un écran tactile. Seul un mot plus large que la carte se coupe */
+.purchase-accounts-supplier,
+.purchase-accounts-referent,
+.purchase-accounts-name {
+	overflow-wrap: break-word;
+}
+
+.purchase-accounts .util-table-row:not(.purchase-accounts-followup) {
+	border-top: 2px solid var(--border);
+}
+
+.purchase-accounts .util-table-head + .util-table-row {
+	border-top: 0;
+}
+
+.purchase-accounts-field .input-group,
+.sale-accounts-field .input-group {
+	min-width: 200px;
+}
+
+/* Sur un téléphone, le tableau de l'étape tient dans la largeur : le champ prend la place qui reste */
+@media (max-width: 575px) {
+	.sale-accounts-field .input-group {
+		min-width: 0;
+	}
+}
+
+.sale-accounts-group {
+	vertical-align: top;
+}
+
+.purchase-accounts-invoice,
+.sale-accounts-invoice {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: baseline;
+}
+
+.purchase-accounts-head {
+	gap: 0.75rem;
+	margin-bottom: 0.5rem;
+}
+
+.purchase-accounts-head-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+	margin-left: auto;
+}
+
+.purchase-accounts-filter label {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	cursor: pointer;
+}
+
+.purchase-accounts-actions {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+.purchase-accounts-menu {
+	max-width: min(16rem, calc(100vw - 2rem));
+}
+
+/* Les blocs de la bêta des propositions par nature : les colonnes se partagent la largeur dans des
+   proportions fixes, sans minimum tiré du contenu, pour s'aligner d'un bloc à l'autre, que le titre seul
+   sépare. Celle du compte lit « Numéro ou intitulé du compte… » entier dans son champ à 1199 px, et y
+   range deux comptes à cliquer côte à côte. */
+.purchase-accounts.purchase-accounts-nature {
+	grid-template-columns: minmax(0, 9fr) minmax(0, 9fr) minmax(0, 10fr) minmax(0, 7.5fr) minmax(0, 26fr) minmax(0, 8fr);
+}
+
+.purchase-accounts-nature .util-table-head > .text-end {
+	white-space: nowrap;
+}
+
+/* La colonne couvre le 95e centile des numéros de facture reçus (20 caractères) ; un numéro plus long se
+   coupe dans sa pastille plutôt que de déborder sur l'article, et la facture ouverte le porte entier */
+.purchase-accounts-nature .purchase-accounts-referent .btn {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.purchase-accounts-nature .purchase-accounts-actions .btn {
+	flex-shrink: 0;
+}
+
+/* Le champ se règle sur sa colonne et non sur son contenu : un intitulé de compte long y défile */
+.purchase-accounts-nature .purchase-accounts-field .input-group {
+	flex-wrap: nowrap;
+	max-width: 100%;
+}
+
+.purchase-accounts-nature .purchase-accounts-field .form-control {
+	min-width: 0;
+}
+
+.purchase-accounts-pills {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-xxs);
+	margin-top: var(--space-xxs);
+	font-size: 0.9rem;
+}
+
+.purchase-accounts-pills-label {
+	color: var(--muted);
+}
+
+/* Un bouton rendu en flex ignore text-overflow : l'ellipse demande un bloc, et le `title` porte l'intitulé
+   entier */
+.purchase-accounts-pills .btn {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.purchase-accounts-help {
+	white-space: nowrap;
+}
+
+/* Sortir et remettre se posent au même endroit, à la taille des comptes à cliquer : passer de l'un à
+   l'autre ne change pas la hauteur de la ligne */
+.purchase-accounts-under {
+	margin-top: var(--space-xxs);
+	font-size: 0.9rem;
+}
+
+/* Plusieurs gestes se suivent sur la même ligne (« Détacher · Laisser une part en charge ») : un lien passe
+   entier à la ligne, jamais coupé en deux */
+.purchase-accounts-under a {
+	white-space: nowrap;
+}
+
+/* La répartition d'une ligne de frais prend la place de son champ (`PurchaseUi::getShareTable()`). Le champ
+   d'une part a la largeur de ceux de la ventilation des ventes à la clôture, aligné sous « Montant ». La
+   largeur se pose sur le wrapper et non sur le champ : le refus du framework s'y insère sous le champ, et
+   il passe à la ligne dans cette largeur au lieu d'élargir la colonne et de redessiner le tableau */
+.purchase-accounts-share-amount {
+	width: 9rem;
+	max-width: 100%;
+	margin-left: auto;
+	text-align: start;
+}
+
+/* Une ligne de groupe porte ses deux formes, et sa classe choisit celle qui se lit : dans le groupe, le
+   compte de la tête, hors de lui, ce qu'elle propose seule (`PurchaseUi::getNatureContent()`). La tête
+   décide pour ses lignes, qui n'ont pas de geste à elles tant qu'elles y restent. */
+.purchase-accounts-set-sub .purchase-accounts-place-alone,
+.purchase-accounts-nature .util-table-row:not(.purchase-accounts-set-sub) .purchase-accounts-place-set,
+.purchase-accounts-set-sub .purchase-accounts-actions {
+	display: none;
+}
+
+/* Le retour n'est offert qu'à une ligne qu'on a sortie, et seulement s'il referait le groupe
+   (`Preaccounting.offerPurchaseRejoin()`) */
+.purchase-accounts-nature .util-table-row:not([data-left]) .purchase-accounts-place-alone > .purchase-accounts-under,
+.purchase-accounts-under[hidden] {
+	display: none;
+}
+
+/* Un seul trait entre deux factures, comme `util-table-break` : le tireté du rang d'avant se retire. La tête
+   d'un groupe ouvre sa facture, donc le séparateur passe au-dessus d'elle, et son propre filet suffit
+   au-dessous (#design-listStates) */
+.purchase-accounts-nature .util-table-row:has(+ .util-table-row:not(.purchase-accounts-followup)),
+.purchase-accounts-nature .util-table-row:has(+ .util-table-title) {
+	border-bottom: 0;
+}
+
+.purchase-accounts-nature .util-table-row + .util-table-title {
+	border-top: 2px solid var(--border);
+}
+
+/* Une tête masquée reste à sa place, derrière les lignes qu'elle a rendues : le rang qui la suit garde son filet */
+.purchase-accounts-nature .util-table-title:not([hidden]) + .util-table-row {
+	border-top: 0;
+}
+
+/* La tête d'un groupe pose son libellé sur les trois premières colonnes, son total sous les montants, et
+   son champ et ses comptes dans la colonne du compte. Elle se lit comme le texte d'un rang et non comme un titre. */
+.purchase-accounts-nature > .purchase-accounts-set {
+	display: grid;
+	grid-template-columns: subgrid;
+	grid-column: 1 / -1;
+	padding: 0;
+	font-size: inherit;
+	font-weight: normal;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+/* Masquée quand le groupe ne dépasse plus le seuil (`Preaccounting.recountPurchaseSet()`) */
+.purchase-accounts-nature > .purchase-accounts-set[hidden] {
+	display: none;
+}
+
+.purchase-accounts-set > * {
+	padding: var(--space-xs);
+}
+
+.purchase-accounts-set > .purchase-accounts-set-label {
+	grid-column: 1 / 4;
+	padding-left: var(--table-edge);
+	font-weight: 550;
+}
+
+.purchase-accounts-set > .purchase-accounts-set-amount {
+	grid-column: 4;
+}
+
+.purchase-accounts-set > .purchase-accounts-set-accounts {
+	grid-column: 5;
+}
+
+@media (min-width: 768px) {
+
+	.purchase-accounts-field .autocomplete-list {
+		min-width: 22rem;
+	}
+
+}
+
+/* Le nom coupé à deux lignes se déroule d'un clic (`Preaccounting.unfoldPurchaseName()`) */
+.purchase-accounts-name > .util-text-clamp {
+	cursor: pointer;
+}
+
+.purchase-accounts-note {
+	margin: 1rem 0 1.5rem;
+}
+
+@media not all and (min-width: 768px) {
+
+	.purchase-accounts {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	.purchase-accounts-field .input-group-addon {
+		display: none;
+	}
+
+	.purchase-accounts .util-table-head {
+		display: none;
+	}
+
+	/* Le nom et le compte prennent la largeur de la carte, parce que sous le fournisseur le nom n'aurait
+	   que la largeur que le compte laisse à la première colonne, quelques lettres à 360 px. */
+	.purchase-accounts .util-table-row {
+		grid-template-areas:
+			"supplier referent amount"
+			"name     name     name"
+			"account  account  buttons";
+		align-items: baseline;
+		row-gap: 0.25rem;
+		padding-top: 0.5rem;
+		padding-bottom: 0.5rem;
+	}
+
+	.purchase-accounts-followup .purchase-accounts-supplier,
+	.purchase-accounts-followup .purchase-accounts-referent {
+		visibility: visible;
+	}
+
+	.purchase-accounts-supplier {
+		grid-area: supplier;
+		font-weight: 550;
+	}
+
+	.purchase-accounts-referent {
+		grid-area: referent;
+	}
+
+	.purchase-accounts-name {
+		grid-area: name;
+	}
+
+	.purchase-accounts-amount {
+		grid-area: amount;
+	}
+
+	.purchase-accounts-account {
+		grid-area: account;
+	}
+
+	.purchase-accounts-buttons {
+		grid-area: buttons;
+		padding-left: 0;
+	}
+
+	.purchase-accounts .util-table-row > * {
+		padding-top: 0.125rem;
+		padding-bottom: 0.125rem;
+	}
+
+	/* Ce qui passe sous le fournisseur part du même bord que lui, le retrait de la première colonne d'un
+	   util-table */
+	.purchase-accounts-name,
+	.purchase-accounts-account {
+		padding-left: var(--space-md);
+	}
+
+	.purchase-accounts-buttons:empty,
+	.purchase-accounts-account:empty {
+		display: none;
+	}
+
+	.purchase-accounts-field .input-group {
+		min-width: 13.5rem;
+	}
+
+	.purchase-accounts.purchase-accounts-nature {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	.purchase-accounts-set > .purchase-accounts-set-label {
+		grid-column: 1 / 3;
+	}
+
+	/* Les colonnes du compte d'une ligne, celle de son geste restant vide : le champ de tête a la largeur des
+	   leurs */
+	.purchase-accounts-set > .purchase-accounts-set-accounts {
+		grid-column: 1 / 3;
+		padding-left: var(--space-md);
+	}
+
+}

@@ -1,0 +1,200 @@
+/* La feuille de distribution. L'adhérent, son panier et son règlement se partagent la largeur, la
+   case d'émargement tient dans son contenu. Les colonnes ne valent qu'à partir de 768 px : en
+   dessous, `util-table-stack` (`component.css`) met le rang en carte, sur trois pistes que ces
+   quatre-là déferaient. */
+@media (min-width: 768px) {
+
+	.amap-sheet {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2fr) max-content;
+	}
+
+}
+
+/* Au téléphone, « Créditer » se range sur la ligne de la cagnotte, le montant gardant ce qui reste,
+   et l'interrupteur reste en haut du rang quelle que soit la hauteur de la carte. */
+@media (max-width: 767px) {
+
+	.amap-sheet > .util-table-row > .amap-sheet-collect {
+		align-self: start;
+	}
+
+	.amap-sheet-payment {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-xs);
+	}
+
+	.amap-sheet-payment-value {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+}
+
+/* Une date de plusieurs points de retrait tient une section par point, et chacune ouvre sur le nom
+   du point : sans écart, il se lirait comme la dernière ligne des absents du point précédent. */
+.amap-sheet-point + .amap-sheet-point {
+	margin-top: var(--space-xxl);
+}
+
+/* La feuille imprimée, une page par producteur et par point. */
+.amap-sheet-pdf {
+	break-after: page;
+}
+
+.amap-sheet-pdf:last-child {
+	break-after: auto;
+}
+
+/* La tête en bande : la marque à gauche, la structure, la date et le lieu au centre, le logo à droite. Les morceaux
+   sont ceux de la charte (`PdfUi::getHeader()`, `getStructure()`) : le bloc de la structure s'efface dans la grille
+   pour en ranger les lignes, et la liste garde la hauteur que le bloc centré prenait. */
+.amap-sheet-pdf-head {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	column-gap: 5mm;
+	padding-bottom: 2.5mm;
+	margin-bottom: 3mm;
+	border-bottom: 2px solid #1a1a1a;
+}
+
+.amap-sheet-pdf-head > .pdf-brand {
+	grid-column: 1;
+	grid-row: 1 / 4;
+}
+
+.amap-sheet-pdf-head > .pdf-structure {
+	display: contents;
+}
+
+.amap-sheet-pdf-head .pdf-structure-name,
+.amap-sheet-pdf-head .pdf-structure-heading,
+.amap-sheet-pdf-head .pdf-structure-meta {
+	grid-column: 2;
+	text-align: center;
+	line-height: 1.25;
+}
+
+.amap-sheet-pdf-head .pdf-structure-heading {
+	font-size: 1.6rem;
+	font-weight: 600;
+	margin: 0.5mm 0;
+}
+
+.amap-sheet-pdf-head .pdf-structure-logo {
+	grid-column: 3;
+	grid-row: 1 / 4;
+	justify-self: end;
+	width: 30mm;
+	height: 11mm;
+}
+
+/* Les tableaux du document. Le pointage d'une échéance (`PdfUi::getPointage()`) porte la même classe et garde
+   ces deux règles à leurs valeurs : ce que la feuille de distribution règle pour elle ne l'atteint pas. */
+.amap-sheet-pdf-table {
+	width: 100%;
+}
+
+.amap-sheet-pdf-table td,
+.amap-sheet-pdf-table th {
+	padding: var(--amap-sheet-pdf-row, 1.5mm) 2mm;
+}
+
+/* La feuille de distribution : une bande grise sur deux, et les marges du socle sur la première et la dernière
+   cellule d'un rang aux mêmes 2 mm que les autres. La seconde ligne d'un adhérent commence par son produit et finit
+   par sa quantité, qui restent ainsi alignés sur ceux de la première. */
+.amap-sheet-pdf-table:not(.amap-pointage-pdf-table) {
+	--background-odd: #ffffff;
+	--background-even: #efefef;
+}
+
+.amap-sheet-pdf-table:not(.amap-pointage-pdf-table) :is(td, th) {
+	--table-cell-start: 2mm;
+	--table-cell-end: 2mm;
+}
+
+.amap-sheet-pdf-table:not(.amap-pointage-pdf-table) td {
+	line-height: 1.3;
+}
+
+.amap-sheet-pdf-summary-name {
+	width: 60mm;
+	font-weight: bold;
+}
+
+/* Les en-têtes de colonne gardent la voix des tableaux du socle, posés sur un trait. */
+.amap-sheet-pdf-thead {
+	border-bottom: 1px solid #1a1a1a;
+}
+
+/* Un adhérent par `tbody`, que l'impression ne coupe pas, avec un filet sous chacun. Les filets sont ceux des `tbody`
+   et de la case à signer : la table n'en pose aucun sur ses cellules. */
+.amap-sheet-pdf-member {
+	break-inside: avoid;
+	border-bottom: 1px solid #8c8c8c;
+}
+
+/* Les rangs des adhérents et leurs en-têtes sont plus serrés que ceux du récapitulatif, qui gardent leur air. */
+.amap-sheet-pdf-thead,
+.amap-sheet-pdf-member {
+	--amap-sheet-pdf-row: 1.1mm;
+}
+
+/* Le nom, en bloc : sa hauteur garde à la case d'un adhérent d'un seul produit la place d'une signature à la main. */
+.amap-sheet-pdf-name {
+	display: block;
+	min-height: 5.8mm;
+	font-size: 1.1rem;
+}
+
+/* La colonne des produits tient sa largeur, celle d'un nom de produit courant sur une ligne, et l'adhérent prend le
+   reste. Laissées à leur contenu, les deux colonnes se partageaient la place : un seul nom d'adhérent long
+   (« l'un ou l'autre ») mettait presque chaque produit du tableau sur deux lignes, un seul produit long en faisait
+   autant des noms. Ainsi, seul ce qui est long passe à la ligne. */
+.amap-sheet-pdf-product {
+	width: 45mm;
+}
+
+.amap-sheet-pdf-quantity {
+	width: 16mm;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.amap-sheet-pdf-signature {
+	width: 36mm;
+	border-left: 1px solid #8c8c8c;
+}
+
+.amap-sheet-pdf-thead .amap-sheet-pdf-signature {
+	border-left: 0;
+}
+
+/* La feuille d'émargement : signer y est le seul geste, la case s'élargit, et le nom garde sa place pour que les
+   contrats se lisent en face de lui. */
+.amap-sheet-pdf-signing .amap-sheet-pdf-signature {
+	width: 60mm;
+}
+
+.amap-sheet-pdf-signing-member {
+	width: 62mm;
+}
+
+/* Le pointage d'une échéance : ses deux parties, « Réglées » et « À régler », sur une même grille, la
+   colonne Règlement prenant le reste. */
+.amap-pointage-pdf-table {
+	table-layout: fixed;
+}
+
+.amap-pointage-pdf-member {
+	width: 36%;
+}
+
+.amap-pointage-pdf-contract {
+	width: 26%;
+}
+
+.amap-pointage-pdf-amount {
+	width: 14%;
+}

@@ -1,0 +1,82 @@
+.panel-unlock {
+	position: relative;
+	overflow: hidden;
+}
+
+.panel-unlock .util-deck-head {
+	min-height: 17rem;
+	padding-right: 0;
+}
+
+/* Le deck porte une image deux fois plus haute que du texte courant : à la taille
+   commune, le titre et le résumé se lisaient comme une légende de l'aperçu. */
+.panel-unlock .util-deck-title {
+	font-size: 1.3rem;
+}
+
+.panel-unlock .util-deck-head p {
+	font-size: 1.05rem;
+}
+
+.panel-unlock-action {
+	display: inline-block;
+	margin-top: 1rem;
+}
+
+/* L'aperçu déborde le deck au lieu d'y tenir : il entre par la droite, coupé par
+   le bord, et le lecteur comprend qu'il y a un écran derrière plutôt qu'une
+   vignette posée dedans. Le dégradé de masque le fond dans le deck à gauche,
+   sinon l'arête franche de l'image se lit comme une seconde bordure. */
+.panel-unlock-preview {
+	position: relative;
+	flex: none;
+	align-self: stretch;
+	width: 26rem;
+	perspective: 1600px;
+}
+
+.panel-unlock-preview img {
+	position: absolute;
+	top: 1.5rem;
+	left: 2rem;
+	width: 42rem;
+	height: auto;
+	border-radius: var(--radius) 0 0 0;
+	box-shadow: -0.5rem 0.5rem 1.5rem rgba(0, 0, 0, 0.16);
+	transform: rotateY(-16deg) rotate(-1deg);
+	transform-origin: left top;
+	transition: transform 0.45s ease;
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 10%);
+	mask-image: linear-gradient(to right, transparent, #000 10%);
+}
+
+.panel-unlock:hover .panel-unlock-preview img {
+	transform: rotateY(-8deg) rotate(0deg) translate(-1.5rem, -0.75rem);
+}
+
+.panel-veil {
+	display: inline-block;
+	width: 3.5rem;
+	height: 0.7rem;
+	border-radius: 0.1875rem;
+	vertical-align: middle;
+	background-image: repeating-linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--secondary) 22%, transparent) 0,
+		color-mix(in srgb, var(--secondary) 22%, transparent) 2px,
+		transparent 2px,
+		transparent 5px
+	);
+}
+
+@media (max-width: 991px) {
+
+	.panel-unlock .util-deck-head {
+		padding-right: 1.25rem;
+	}
+
+	.panel-unlock-preview {
+		display: none;
+	}
+
+}

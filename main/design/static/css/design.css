@@ -1,0 +1,1366 @@
+.design-pdf-brick {
+	margin-bottom: 3rem;
+}
+
+.design-pdf-frame {
+	width: 100%;
+	max-width: 40rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background-color: white;
+	box-shadow: var(--shadow-v2);
+	/* La hauteur se dit en rem de la brique, dont le html est à 12px dans pdf.css : le rem de la page, qui change par paliers
+	   (reboot.css), ferait grandir le cadre sans grandir ce qu'il montre. */
+	height: calc(var(--pdf-height) * 12px);
+}
+
+.design-pdf-rules {
+	max-width: 55rem;
+}
+
+.design-pdf-rules li {
+	margin-bottom: 0.75rem;
+}
+
+.design-pdf-tag {
+	display: inline-block;
+	padding: 0.1rem 0.5rem;
+	border-radius: var(--radius);
+	background-color: var(--background);
+	font-size: 0.8rem;
+	white-space: nowrap;
+}
+
+.design-pdf-tag-none {
+	background-color: var(--background-light);
+	color: var(--muted);
+}
+
+.design-pdf code,
+.design-decor code {
+	display: inline;
+	padding: 0.1rem 0.35rem;
+	font-size: 0.9em;
+}
+
+.design-pdf p {
+	max-width: 55rem;
+}
+
+.design-pdf-frame {
+	overflow: hidden;
+}
+
+/* Dans l'aperçu seul (design.css n'est chargé par aucun PDF, et la classe vient de design/view/pdf.v.php) : le cadre prend la hauteur de son contenu (pdf.js), donc le body
+   n'a plus la hauteur minimale de l'écran ni la barre verticale posées par root.css, qui y laissaient du blanc et une gouttière. */
+.design-pdf-sample {
+	min-height: 0;
+	overflow-y: visible;
+}
+
+/* L'index se lit en fin de page, en survol : trois colonnes de lignes courtes plutôt qu'un tableau,
+   pour qu'il tienne en un écran et laisse la place aux composants eux-mêmes. */
+.design-finder {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	gap: 1rem 2.5rem;
+	font-size: 0.85rem;
+	line-height: 1.35;
+}
+
+.design-finder ul {
+	margin: 0.25rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Deux éléments flex rétrécissent au prorata de leur largeur, et le besoin, plus long, laisserait au nom
+   une colonne étroite où il se coupe à chaque tiret. Le besoin garde donc 14rem, ou sa largeur entière
+   s'il est plus court, et le nom qui n'y tient pas à côté passe dessous, sur toute la colonne. */
+.design-finder li {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 var(--space-sm);
+	padding: 0.15rem 0;
+	border-bottom: 1px dotted var(--border);
+}
+
+/* Un nom de classe ou de variable (`DesignUi::getName()`) reste entier : le navigateur le coupe à tout trait d'union, et
+   le nom passe à la ligne suivante plutôt que de se couper. Un nom plus large que sa cellule se coupe encore.
+   Un nom dans une phrase suit sa ligne de base, un nom de cellule s'aligne en haut du rang : la ligne de base d'un
+   inline-block est celle de sa dernière ligne, et un nom sur deux lignes tirerait vers le bas le texte des autres cellules. */
+.design-name {
+	display: inline-block;
+	vertical-align: baseline;
+}
+
+td .design-name,
+th .design-name {
+	vertical-align: top;
+}
+
+.design-finder code {
+	display: inline;
+	padding: 0;
+	background: none;
+	color: var(--text-intermediate);
+	font-size: 0.95em;
+	text-align: right;
+	/* space-between pose à gauche un élément seul sur sa ligne, et la marge garde le nom à droite. */
+	margin-left: auto;
+	/* Un nom de classe ne se coupe pas au milieu : `code` casse n'importe où depuis reboot.css, ce qui
+	   rendait « util-welcome » en deux morceaux. Le retour reste possible entre deux noms. */
+	overflow-wrap: normal;
+}
+
+.design-finder li > a {
+	flex: 1 1 14rem;
+	/* Sans cette borne, le lien seul sur sa ligne grandirait jusqu'au bout de la colonne, cliquable à droite du texte. */
+	max-width: max-content;
+	overflow-wrap: break-word;
+}
+
+.design-grids {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 2rem;
+}
+
+.design-grid-header {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0 1rem;
+}
+
+/* Les pistes de la démonstration de util-table-stack, bornées comme celles d'un écran : en dessous,
+   ce sont celles du composant, que des pistes posées en style= écraseraient. */
+@media (min-width: 768px) {
+
+	.design-table-stack {
+		grid-template-columns: auto minmax(min-content, max-content) minmax(0, 1fr) minmax(0, 1fr) auto;
+	}
+
+	.design-table-unit {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.design-table-answer {
+		grid-template-columns: minmax(0, 1fr) auto auto auto auto auto;
+	}
+
+	.design-fold-row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.design-table-placed {
+		grid-template-columns: [document] auto [customer] minmax(0, 1fr) [date] auto [state] auto [amount] auto;
+	}
+
+	.design-table-placed > * > * {
+		grid-row: 1;
+	}
+
+	.design-table-placed > * > .design-table-placed-document { grid-column: document; }
+	.design-table-placed > * > .design-table-placed-customer { grid-column: customer; }
+	.design-table-placed > * > .design-table-placed-date { grid-column: date; }
+	.design-table-placed > * > .design-table-placed-state { grid-column: state; }
+	.design-table-placed > * > .design-table-placed-amount { grid-column: amount; }
+
+}
+
+/* Le nom et sa marque : la marque passe entière sous le nom plutôt que de se couper. */
+.design-table-stack-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: var(--space-xs);
+	row-gap: var(--space-xxs);
+}
+
+@media not all and (min-width: 768px) {
+
+	.design-grids {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+/* La feuille se pose en position fixe sur la fenêtre : le cadre la contient pour la montrer ici. */
+.design-sheet-frame {
+	position: relative;
+	height: 26rem;
+	max-width: 26rem;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 1.5rem;
+	background-color: white;
+	transform: translateZ(0);
+}
+
+.design-sheet-frame .util-sheet:not([hidden]) {
+	position: absolute;
+	justify-content: flex-end;
+	align-items: stretch;
+}
+
+.design-sheet-frame .util-sheet-panel {
+	width: auto;
+	max-width: none;
+	border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+}
+
+.design-sheet-frame .util-sheet-grab {
+	display: block;
+}
+
+/* Un panneau posé en place dans la page : le cadriciel en étire l'intérieur sur toute la hauteur de la
+   fenêtre, et c'est .panel qui porte son fond (reboot.css), classe que le cadre ne peut pas prendre. */
+.design-panel-frame {
+	--panel-background: var(--background-light);
+	overflow: hidden;
+	background-color: var(--panel-background);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.design-panel-frame .panel-dialog {
+	min-height: 0;
+}
+
+/* Les trois largeurs d'un panneau dessinées à la moitié de leur taille : à la vraie, la colonne de la page, plus
+   étroite que 64rem, donnerait la même largeur à la fiche et au panneau large. */
+.design-panel-frame[data-panel-width] {
+	zoom: 0.5;
+}
+
+/* Une fenêtre courte posée sous son bouton, leurs bords droits alignés, 5 px plus bas comme Lime.Panel.anchor(). */
+.design-panel-anchor {
+	display: grid;
+	justify-items: end;
+	row-gap: 5px;
+}
+
+.design-panel-anchor > .design-panel-frame {
+	width: min(100%, var(--panel-short-width));
+}
+
+.design-sheet-page {
+	padding: 1rem;
+	color: var(--text-intermediate);
+}
+
+/* L'en-tête collant se cale sous la barre du haut : le cadre lui donne ici un conteneur défilant. */
+.design-sticky-frame {
+	max-height: 14rem;
+	overflow: auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.design-sticky-frame thead.thead-sticky,
+.design-sticky-frame .util-table-sticky > .util-table-head {
+	top: 0;
+}
+
+/* La démonstration de util-table-sticky-column : bornée en largeur, la table défile dès le grand
+   écran, là où on lit la page. */
+.design-sticky-frame-column {
+	max-width: 30rem;
+}
+
+/* La table qui est son propre cadre, ses lignes rangées par groupes sans boîte comme celles de la grille du
+   planning. L'intertitre prend les colonnes de la table pour poser sa case dans la première, et le titre part
+   de la même colonne, décalé de la case : `--table-title-sticky-left` le garde à cet écart une fois collé. */
+.design-sticky-grouped {
+	--design-sticky-box: 2rem;
+	--table-title-sticky-left: var(--design-sticky-box);
+	overflow-x: auto;
+}
+
+.design-sticky-grouped > .design-sticky-group {
+	display: contents;
+}
+
+.design-sticky-grouped .util-table-title {
+	display: grid;
+	grid-template-columns: subgrid;
+	align-items: center;
+}
+
+.design-sticky-grouped .util-table-title > * {
+	grid-row: 1;
+}
+
+.design-sticky-grouped .util-table-title > :first-child {
+	grid-column: 1;
+}
+
+.design-sticky-grouped .util-table-title > h4 {
+	grid-column: 1 / -1;
+	margin: 0 0 0 var(--design-sticky-box);
+}
+
+/* Les démonstrations vont deux par deux au large et une par une dès que la place manque : posées à
+   deux colonnes fixes, leurs tableaux poussaient la page de 149px à 360px de large. */
+.design-pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+	gap: 1rem;
+}
+
+.design-pair-lg {
+	gap: 2rem;
+}
+
+/* Deux tableaux l'un sous l'autre, à toute la largeur de la page : côte à côte, chacun coupe des valeurs que la page a
+   la place de montrer. */
+.design-pair-stack {
+	display: flex;
+	flex-direction: column;
+}
+
+.design-columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+	gap: 1.5rem;
+}
+
+/* Les images de la démonstration de l'agrandi prennent la largeur de leur colonne */
+.design-zoom-image {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* Les images d'un sprite ou d'un dossier, autant par rangée que la largeur en loge. auto-fill et non
+   auto-fit : une dernière rangée incomplète garde la largeur des pistes au lieu de s'étirer. Un nom de
+   fichier n'a pas forcément d'espace, d'où la coupure n'importe où plutôt qu'un débord. */
+.design-gallery {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gallery-width)), 1fr));
+	gap: 1rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+/* L'échelle d'espacements : un pas par rangée, son nom, sa valeur, puis une barre qui a ce pas pour
+   largeur. La colonne du nom est en `max-content` : un nom de token ne se replie pas. Celle de la valeur
+   se replie quand la place manque, pour que la barre la plus large tienne à 360 px. */
+.design-spaces {
+	display: grid;
+	grid-template-columns: max-content auto 1fr;
+	align-items: center;
+	gap: var(--space-xs) var(--space-md);
+}
+
+.design-space-bar {
+	height: var(--space-md);
+	border-radius: 2px;
+	background-color: var(--secondary);
+}
+
+/* Les tableaux de l'onglet Dev. `util-table` déclare ses colonnes en CSS et non par le balisage :
+   c'est ici, et nulle part ailleurs, qu'elles se redistribuent quand la place manque.
+
+   Les deux premières colonnes sont en `max-content` bornée : une commande (`/chef-de-produit`) et
+   un moment (« Avant le code, puis sur le diff ») ne se replient pas bien, et une piste fixe les
+   couperait sur la plus longue ou gâcherait la place sur les autres. */
+.design-dev-2 {
+	grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+}
+
+.design-dev-3 {
+	grid-template-columns: minmax(0, max-content) minmax(0, max-content) minmax(0, 1fr);
+}
+
+/* Sous 768px, la troisième colonne n'a plus de place : chaque rang passe sur une seule colonne et
+   l'en-tête disparaît, ses intitulés ne surmontant plus rien. Ce que la première cellule perd en
+   étiquette, elle le regagne en graisse : le balisage la rend déjà en `<b>`. */
+@media not all and (min-width: 768px) {
+
+	.design-dev-2,
+	.design-dev-3 {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.design-dev-2 > .util-table-head,
+	.design-dev-3 > .util-table-head {
+		display: none;
+	}
+
+	/* Le rang devient un bloc : ses cellules s'empilent au lieu de suivre les pistes de la grille,
+	   qui n'en a plus qu'une. Le retrait du padding haut sur la suite resserre ce qui est devenu un
+	   paragraphe sous son titre. */
+	.design-dev-2 > .util-table-row,
+	.design-dev-3 > .util-table-row {
+		display: block;
+	}
+
+	.design-dev-2 > .util-table-row > * + *,
+	.design-dev-3 > .util-table-row > * + * {
+		padding-top: 0;
+	}
+
+	/* Empilées, les cellules partagent un bord gauche : le reboot donne 1rem à la première cellule
+	   d'un rang et 0,5rem aux suivantes, un écart pensé pour des colonnes côte à côte et non pour un
+	   paragraphe sous son titre. Même spécificité que `.util-table-row > *:first-child`, gagnée par
+	   l'ordre de chargement. */
+	.design-dev-2 > .util-table-row > *,
+	.design-dev-3 > .util-table-row > * {
+		padding-left: 1rem;
+	}
+
+}
+
+.design-heading {
+	margin-top: 1.5rem;
+}
+
+.design-chips-narrow {
+	max-width: var(--design-chips-narrow-width);
+}
+
+/* Le fond sombre de la démonstration d'util-chip is-inverted, qui tient lieu de la photo d'un bandeau. */
+.design-chips-dark {
+	padding: var(--space-sm);
+	border-radius: var(--radius);
+	background-color: var(--primary);
+}
+
+.design-omnibox-frame {
+	display: flex;
+	flex-direction: column;
+	max-width: 22rem;
+	height: 42rem;
+	padding: 0.75rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background-color: var(--background-body);
+}
+
+.design-sample-plant {
+	background-color: #099A89;
+	color: white;
+}
+
+/* Le support d'un compteur de coin (`util-counter-corner`) : le rond d'icône du socle, en position relative. La marge
+   de droite laisse au compteur la place où il s'allonge, jusqu'à trois chiffres. */
+.design-counter-corner {
+	position: relative;
+	margin-right: var(--space-xl);
+}
+
+/* Le socle sombre d'une démonstration. Deux composants ne se jugent que sur un fond qui n'est pas
+   blanc : un aplat de compteur y perd sa forme si rien ne le détache, et la page ne le montrait
+   nulle part, toutes ses démonstrations étant sur fond clair. La teinte est celle de la bande de
+   l'accueil, `--primary`, parce que c'est le fond réel où le défaut a été vu. Comme tout util-block
+   sur fond plein, il perd le contour gris et garde l'ombre. */
+.design-dark-stage {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-md);
+	margin-top: var(--space-xs);
+	border-color: transparent;
+	background-color: var(--primary);
+	color: white;
+}
+
+/* Le fond des outils de carte : ils se posent sur une photo satellite, et se jugent donc sur une
+   teinte sombre et saturée, celle d'un champ, où un blanc et un jaune doivent rester lisibles. */
+.design-maptool-stage {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-lg);
+	margin-top: var(--space-xs);
+	padding: var(--space-md);
+	border-radius: var(--radius);
+	/* Le fond sombre de la photo satellite, que la scène imite : pas la couleur du plein champ */
+	background-color: var(--production);
+}
+
+/* Le fond « Dessin » de la carte, clair : le cas le plus dur, où le blanc des noms et du bord des
+   poignées n'a plus de fond et où le jaune se lit le moins. */
+.design-maptool-stage-light {
+	background-color: var(--background-surface);
+	border: 1px solid var(--border);
+}
+
+/* La rangée posée sur la carte ne passe jamais à la ligne : sur un téléphone, la scène la fait défiler à
+   sa vraie largeur plutôt que de pousser la page. */
+@media not all and (min-width: 576px) {
+
+	.design-maptool-stage {
+		overflow-x: auto;
+	}
+
+}
+
+/* La forme désignée d'une carte à côté d'un contour voisin, aux épaisseurs de MapCartography.SELECTED :
+   un trait de 6px au milieu d'un cerne de 11px, qui dépasse donc de 2,5px de chaque côté. */
+.design-map-shape {
+	width: 9rem;
+	height: 5rem;
+	border: 2px solid var(--map-selected);
+}
+
+.design-map-shape.selected {
+	border-width: 6px;
+	outline: 2.5px solid var(--map-selected-casing);
+	box-shadow: inset 0 0 0 2.5px var(--map-selected-casing);
+}
+
+.design-maptool-stage-light .design-map-shape {
+	border: 1.5px solid var(--text-intermediate);
+}
+
+.design-maptool-stage-light .design-map-shape.selected {
+	border: 6px solid var(--map-selected-ink);
+	outline-color: var(--background-surface);
+	box-shadow: inset 0 0 0 2.5px var(--background-surface);
+}
+
+/* Le contour d'un jardin, de plein champ puis sous abri, aux épaisseurs de MapCartography.PLOT :
+   un trait de 4px au milieu d'un cerne de 7px sur la photo, le trait seul sur le dessin. */
+.design-map-plot {
+	width: 9rem;
+	height: 5rem;
+	border: 4px solid var(--map-plot-line-open-field);
+	border-radius: 2px;
+	outline: 1.5px solid var(--map-plot-casing);
+	box-shadow: inset 0 0 0 1.5px var(--map-plot-casing);
+}
+
+.design-map-plot.greenhouse {
+	border-color: var(--map-plot-line-greenhouse);
+}
+
+.design-maptool-stage-light .design-map-plot {
+	border-color: var(--open-field);
+	outline: none;
+	box-shadow: none;
+}
+
+.design-maptool-stage-light .design-map-plot.greenhouse {
+	border-color: var(--greenhouse);
+}
+
+/* Des planches voisines sur une carte, aux valeurs de bed-fill, bed-line et bed-label de MapCartography */
+.design-map-beds {
+	display: flex;
+}
+
+.design-map-bed {
+	width: 2rem;
+	height: 5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1.25px solid var(--map-bed-line);
+	background-color: color-mix(in srgb, var(--open-field-background) 70%, transparent);
+	color: var(--background-surface);
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-shadow: 0 0 2px var(--text), 0 0 2px var(--text);
+}
+
+.design-map-bed + .design-map-bed {
+	margin-left: -1px;
+}
+
+.design-maptool-stage-light .design-map-bed {
+	border: 0.75px solid var(--map-bed-line-ink);
+	background-color: color-mix(in srgb, var(--soil) 72%, transparent);
+	text-shadow: 0 0 2px var(--soil), 0 0 2px var(--soil);
+}
+
+/* L'échelle de taille de texte, pour montrer où est le plancher. Les deux dernières lignes sont
+   sous le seuil : elles existent pour qu'on voie ce que la règle écarte, et c'est le seul endroit
+   de la page où une taille descend là. */
+.design-type-line {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-md);
+	padding: var(--space-xxs) var(--space-xs);
+}
+
+.design-type-line-under {
+	background-color: var(--background);
+	color: var(--muted);
+}
+
+.design-type-base {
+	font-size: 1rem;
+}
+
+.design-type-floor {
+	font-size: var(--font-size-floor);
+}
+
+.design-type-under {
+	font-size: 0.8rem;
+}
+
+.design-type-under-min {
+	font-size: 0.7rem;
+}
+
+/* Le fond d'une carte d'intervention faite (`planning.css`, `.planning-task-done`). Le temps passé est
+   posé au contour parce qu'un fond dilué de la même teinte s'y confondrait : la démonstration le montre
+   sur ce fond, le seul où le choix se juge. */
+.design-done-stage {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-md);
+	margin-top: var(--space-xs);
+	background-color: var(--color-bg-vert-bleu);
+}
+
+/* La section Mouvement (JuicinessUi). Les tokens s'alignent en une rangée qui se replie. */
+.design-motion-tokens {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs) var(--space-md);
+	margin-bottom: var(--space-md);
+}
+
+.design-motion-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+}
+
+/* La hauteur réservée garde le bouton « Rejouer » à sa place pendant que la démonstration bouge. */
+.design-motion-demo {
+	min-height: 7rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	margin-block: var(--space-sm);
+}
+
+/* La vue que couvre util-logo-wait, positionnée comme toute vue qui le porte, assez haute pour que le logo y ait de la marge
+   comme dans une scène, et bordée pour que le fond par défaut s'y distingue de celui du bloc */
+.design-motion-wait {
+	position: relative;
+	min-height: 12rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.design-motion-wait-sky {
+	--util-logo-wait-background: #cfe8f5;
+}
+
+.design-motion-move .util-block {
+	margin: 0 0 var(--space-xs);
+	padding: var(--space-xs) var(--space-sm);
+}
+
+/*
+ * Rejouer sans script : chaque animation a deux @keyframes identiques, et la case cochée par le
+ * bouton « Rejouer » fait passer de l'un à l'autre. Un changement de animation-name relance
+ * l'animation depuis le début.
+ * Seule la colonne design-motion-after s'anime : la colonne « Sans mouvement » n'a aucune règle.
+ */
+.design-motion-after .design-motion-up {
+	animation: design-motion-up var(--duration-md) var(--ease-in-out) both;
+}
+
+.design-motion-after .design-motion-down {
+	animation: design-motion-down var(--duration-md) var(--ease-in-out) both;
+}
+
+.design-motion-replay:checked ~ .design-motion-after .design-motion-up,
+.design-motion-replay:checked ~ * .design-motion-after .design-motion-up {
+	animation-name: design-motion-up-again;
+}
+
+.design-motion-replay:checked ~ .design-motion-after .design-motion-down,
+.design-motion-replay:checked ~ * .design-motion-after .design-motion-down {
+	animation-name: design-motion-down-again;
+}
+
+/* « Simuler le mouvement réduit » applique la règle de juiciness.css à la démonstration : une
+   durée infime, jamais animation: none, pour que la fin d'animation parte quand même. */
+.design-motion-reduce:checked ~ .design-motion-after :is(.design-motion-up, .design-motion-down) {
+	animation-duration: 0.01ms;
+}
+
+/* La simulation enclenchée prend le rendu plein de btn-secondary (component.css), mêmes variables et
+   même survol : le libellé est celui d'une case cachée, il ne peut pas changer de classe sans script. */
+.design-motion-reduce:checked ~ .design-motion-tools label[for="design-motion-reduce"] {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: white;
+}
+
+.design-motion-reduce:checked ~ .design-motion-tools label[for="design-motion-reduce"]:hover {
+	box-shadow: inset 0px 0px 0 100px rgba(0, 0, 0, .1);
+}
+
+@keyframes design-motion-up {
+	from {
+		transform: translateY(calc(100% + var(--space-xs)));
+	}
+}
+
+@keyframes design-motion-up-again {
+	from {
+		transform: translateY(calc(100% + var(--space-xs)));
+	}
+}
+
+@keyframes design-motion-down {
+	from {
+		transform: translateY(calc(-100% - var(--space-xs)));
+	}
+}
+
+@keyframes design-motion-down-again {
+	from {
+		transform: translateY(calc(-100% - var(--space-xs)));
+	}
+}
+
+/* Le retour sur geste : le voile est le vrai util-flash de juiciness.css, rejoué sous un second nom
+   de keyframes identique au sien, comme le refus (util-refused, que la démonstration rejoue par
+   design-motion-refused). Les deux boutons se lisent côte à côte, au repos puis en attente. */
+.design-motion-demo > .util-flash,
+.design-motion-demo > .design-motion-refused {
+	margin: 0;
+	padding: var(--space-xs) var(--space-sm);
+}
+
+.design-motion-replay:checked ~ * .util-flash::after {
+	animation-name: design-motion-flash-again;
+}
+
+.design-motion-replay:checked ~ * .design-motion-refused {
+	animation-name: design-motion-refused-again;
+}
+
+@keyframes design-motion-refused-again {
+	25% {
+		transform: translateX(-0.25rem);
+	}
+	75% {
+		transform: translateX(0.25rem);
+	}
+}
+
+.design-motion-buttons {
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-start;
+	gap: var(--space-xs);
+}
+
+@keyframes design-motion-flash-again {
+	0%, 40% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+/* Le retrait : la copie est la vraie util-vanish de juiciness.css, posée sur la place du premier
+   nœud, que la liste a refermée. Son animation porte !important dans juiciness.css : le second nom
+   de keyframes doit en porter un aussi pour la rejouer. */
+.design-motion-list {
+	position: relative;
+}
+
+.design-motion-list > .util-block {
+	margin: 0 0 var(--space-xs);
+	padding: var(--space-xs) var(--space-sm);
+}
+
+.design-motion-list > .util-vanish {
+	position: absolute;
+	inset: 0 0 auto;
+}
+
+.design-motion-replay:checked ~ * .util-vanish {
+	animation-name: design-motion-vanish-again !important;
+}
+
+@keyframes design-motion-vanish-again {
+	to {
+		opacity: 0;
+	}
+}
+
+/* Un thème de démonstration pour la section des jetons de thème (#design-themeTokens) : il ne pose que des jetons, comme
+   la feuille d'un vrai thème, et les composants de la colonne se redessinent d'eux-mêmes. */
+.design-theme-demo {
+	--background-surface: #fffaf0;
+	--background-odd: var(--background-surface);
+	--border-width: 2px;
+	--callout-accent-width: 2px;
+	--marker-radius: var(--radius);
+	--tab-active-background: color-mix(in srgb, var(--primary) 10%, white);
+	--calendar-radius: 50%;
+}
+
+/* Les démonstrations suivent la règle qu'elles montrent : sous mouvement réduit, les lignes
+   rejoignent leur place en 0.01ms. */
+@media (prefers-reduced-motion: reduce) {
+
+	.design-motion-after :is(.design-motion-up, .design-motion-down) {
+		animation-duration: 0.01ms;
+	}
+
+	.design-motion-replay:checked ~ * .design-motion-refused {
+		animation-duration: 0.01ms;
+	}
+
+}
+
+/* La démonstration de util-brushed, qui ne pose ni padding, ni marge, ni couleur : la page les pose comme le
+   ferait un appelant, ici le vert menthe des bandes du tableau de bord. La marge couvre le pinceau, qui
+   dépasse de la bande jusqu'à 1rem, et laisse encore au moins 1rem de vide entre lui et l'élément
+   voisin. */
+.design-brushed-demo {
+	--util-brushed-color: var(--color-bg-vert-menthe);
+	padding: var(--space-xxl) var(--space-lg);
+	margin-block: var(--space-xl);
+}
+
+/* Les pastilles hors de l'affiche, sur le fond teinté que l'affiche leur donne : une pastille blanche ne se détache
+   pas du fond de page. */
+.design-start-pills-demo {
+	padding: var(--space-lg);
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--production) 11%, var(--background-surface));
+}
+
+/* Une feuille de démonstration à droite d'un pan de colonne, à la teinte que le gabarit structure
+   donne à la sienne et séparée d'elle par le même filet, dans l'univers de la production : `--primary`,
+   sur lequel `--domain` retombe hors du gabarit, est un gris qui ne montre pas ce que l'univers change. */
+.design-paper-frame {
+	--domain: var(--production);
+	--domain-light: var(--production-light);
+	padding-left: var(--space-xxl);
+	--structure-cadre-filet: color-mix(in srgb, color-mix(in srgb, var(--domain-light) var(--frame-line-tint), var(--background-surface)), #000 var(--frame-shade));
+	background-color: color-mix(in srgb, color-mix(in srgb, var(--domain-light) var(--frame-tint), var(--background-surface)), #000 var(--frame-shade));
+}
+
+.design-paper-frame > .util-paper {
+	padding: var(--space-lg);
+	border-left: var(--design-paper-frame-rule, 1px solid var(--structure-cadre-filet));
+}
+
+/* Au téléphone, le gabarit structure n'a plus de pan de colonne à gauche de sa feuille : le cadre n'en
+   montre pas non plus, et une liste util-list-cards qu'il porte va d'un bord à l'autre de l'écran comme
+   sur la feuille, au lieu de déborder à droite du décalage du pan. */
+@media not all and (min-width: 768px) {
+	.design-paper-frame {
+		--design-paper-frame-rule: 0;
+		padding-left: 0;
+	}
+}
+
+/* La même feuille sur une page sans univers, comme le bureau : le gris que le gabarit structure pose et qu'il ne
+   pose pas hors de lui. L'affiche y prend la marque par util-start-home, posée avec cette classe. */
+.design-paper-frame-home {
+	--domain: var(--primary);
+	--domain-light: var(--primary);
+}
+
+/* Les onglets de tête ne se posent dans la tête d'un écran que sur le gabarit structure, à toutes les
+   largeurs. Ce cadre en pose les réglages (`template-structure.css`) sur sa propre feuille, dont la
+   tête et le contenu portent pour cela les classes du gabarit et en reprennent les retraits : l'étage
+   que la tête garde aux onglets, l'écart du contenu sous elle. La feuille rend son remplissage à ses
+   deux parts, pour que le filet la traverse d'un bord à l'autre.
+   Le cadre isole son empilement : les onglets passent devant la tête d'un écran par leur `z-index`, et
+   passeraient ici devant la barre fixe de la page au défilement.
+   Chaque cadre dit aussi l'étage que sa tête garde aux onglets. La tête et chaque rangée d'onglets
+   posent elles-mêmes cette hauteur (`component.css`) ; celle du cadre sert de repli à ce qui n'est ni
+   l'une ni l'autre. Comme la bande
+   d'une démonstration (`DesignUi::getBandFrame()`), il rend au container de sa tête la largeur de sa
+   colonne, qui sinon prendrait celle de l'écran et déborderait du cadre. */
+.design-tabs-page-frame {
+	--screen-width: 100%;
+	--structure-onglets-hauteur: var(--tab-item-height);
+	--structure-onglets-montes: 1;
+	--structure-onglets-alignement: flex-start;
+	--structure-feuille-retrait: 0px;
+	isolation: isolate;
+}
+
+.design-tabs-page-frame:has(.tabs-page-head:not(.tabs-h-folded) > .tabs-item > .tab-item .tab-item-detail) {
+	--structure-onglets-hauteur: calc(var(--tab-item-height) + var(--tab-item-detail-height));
+}
+
+/* L'onglet choisi prend le fond de la feuille du cadre et l'encre du texte, comme sur le gabarit d'une
+   structure (`template-structure.css`) : déclaré sur le cadre, son fond se résoudrait à celui de la
+   page. */
+.design-tabs-page-frame > .util-paper {
+	--structure-onglet-ouvert-fond: var(--background-body);
+	--structure-onglet-ouvert-encre: var(--text);
+}
+
+/* L'écart entre la tête et le contenu, que la colonne du gabarit pose seule, au premier palier du dépôt
+   au-dessus de son seuil. Plus étroit, le contenu suit la tête sans écart, comme sur le gabarit, et les
+   onglets qui montent ne franchissent que leur propre hauteur. */
+@media (min-width: 1200px) {
+
+	.design-tabs-page-frame {
+		--structure-feuille-retrait: var(--space-md);
+	}
+
+}
+
+.design-tabs-page-frame > .util-paper {
+	padding: 0;
+}
+
+/* Le bandeau d'un collectif montré sans son titre : son rembourrage haut et l'écart des onglets, qui
+   les séparent du nom du collectif, n'y laisseraient qu'une bande vide. */
+.design-community-header.community-header {
+	padding-top: 0;
+}
+
+.design-community-header .community-header-tabs {
+	margin-top: 0;
+}
+
+/* Les démonstrations de util-scroll-fade : bornées, la rangée et la colonne défilent à toutes les
+   largeurs de la page. La largeur de la rangée est celle des cadres étroits, plus bas. */
+.design-scroll-fade-row {
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	scrollbar-width: none;
+	white-space: nowrap;
+}
+
+.design-scroll-fade-column {
+	width: fit-content;
+	max-height: 12rem;
+	margin-top: var(--space-md);
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+
+/* La démonstration de util-scroll-top : le disque, fixé à l'écran, se montre à sa place dans un cadre qui
+   a la hauteur du bas d'un écran. `contain: layout` fait du cadre le repère de ce qui y est fixé. */
+.design-scroll-top {
+	height: 6rem;
+	contain: layout;
+	border: 1px dashed var(--border);
+	border-radius: var(--radius);
+}
+
+/* Un écran trop étroit pour ses onglets, un tableau trop étroit pour ses valeurs, une rangée trop étroite pour ses
+   options, ou une colonne trop étroite pour ses valeurs ou pour une phrase, qui montre le repli des onglets, la coupe
+   d'util-text-ellipsis, le fondu d'util-scroll-fade, la valeur d'util-with-icon ou badge-long sur deux lignes à toutes
+   les largeurs de la page. */
+.design-tabs-page-frame-narrow,
+.design-table-frame-narrow,
+.design-scroll-fade-row,
+.design-with-icon-frame,
+.design-badge-long-frame {
+	max-width: 25rem;
+}
+
+.design-with-icon-frame {
+	display: grid;
+	gap: var(--space-xs);
+}
+
+.design-tabs-page-frame .structure-template-main-title {
+	--masthead-tabs-height: calc(var(--structure-onglets-hauteur, 0px) * var(--structure-onglets-montes, 0));
+}
+
+.design-tabs-page-frame .structure-template-main-container {
+	padding: var(--structure-feuille-retrait, var(--space-md)) var(--space-lg) var(--space-lg);
+}
+
+/* Un type de bouton, une ligne par classe : le nom, le bouton au repos, le même désactivé. Sous
+   576 px le nom prend sa ligne, les deux boutons se partagent la suivante. */
+.design-buttons {
+	display: grid;
+	grid-template-columns: repeat(3, max-content);
+	align-items: center;
+	gap: var(--space-sm) var(--space-lg);
+	margin-bottom: var(--space-md);
+}
+
+/* Le nom de la classe se lit comme une étiquette de colonne : sans le fond de `code`, qui ferait de
+   chaque ligne un bloc plus haut que son bouton. */
+.design-buttons > code {
+	padding: 0;
+	background: none;
+}
+
+@media not all and (min-width: 576px) {
+
+	/* Les colonnes peuvent passer sous la largeur de leur contenu : un nom de classe va à la ligne
+	   plutôt que de pousser la page au-delà de l'écran. */
+	.design-buttons {
+		grid-template-columns: repeat(2, minmax(0, max-content));
+	}
+
+	.design-buttons > :nth-child(3n + 4) {
+		grid-column: 1 / -1;
+	}
+
+	.design-buttons > .util-annotation:first-child {
+		display: none;
+	}
+
+}
+
+.design-button-named {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-xxs);
+}
+
+.design-button-named > code {
+	padding: 0;
+	background: none;
+	font-size: 0.75rem;
+}
+
+/* Un bouton posé sur un contenu : la case porte un texte, le bouton se pose au milieu et le couvre par
+   le fond des contours. La case a le fond de la page pour que ce disque blanc se voie. */
+.design-button-over {
+	position: relative;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	padding: var(--space-sm) var(--space-md);
+	border-radius: var(--radius);
+	background-color: var(--background);
+}
+
+.design-button-over > .btn {
+	--button-outline-background: var(--background-surface);
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+/* L'anneau de `:focus-visible`, posé sans clavier. */
+.design-button-focus {
+	outline: var(--btn-focus-ring);
+	outline-offset: 3px;
+}
+
+.design-button-palette {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-sm);
+	margin-bottom: var(--space-md);
+}
+
+/* Une règle d'emploi et les boutons qu'elle demande, les règles alignées sur deux colonnes communes.
+   Un libellé de bouton ne passe pas à la ligne (`.btn`, `component.css`) : la colonne des boutons ne
+   descend donc pas sous le plus large d'entre eux, et c'est la règle qui cède la place. */
+.design-button-rules {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(min-content, 2fr);
+	margin-bottom: var(--space-md);
+}
+
+.design-button-rule {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	gap: var(--space-xs) var(--space-lg);
+	padding-block: var(--space-sm);
+	border-top: 1px solid var(--border);
+}
+
+.design-button-rule > p {
+	margin: 0;
+}
+
+/* Une démonstration montre le bouton comme l'espace connecté le rend, en Open Sans hérité de la
+   feuille (`reboot.css`, `body`), et non dans le DM Sans que le gabarit base donne au texte de la
+   page. La règle pèse un élément, autant que `button { font-family: inherit }` (`reboot.css`), et
+   passe après lui par l'ordre de chargement : toute classe qui pose sa police la garde, la tête de
+   page, un badge ou un chiffre, et une boutique ou un site celle de son thème. */
+:where(section[id^="design-"] .btn:not(.website-wrapper .btn)):is(a, button, input, label, span) {
+	font-family: "Open Sans", sans-serif;
+}
+
+/* Une police de structure posée comme `Shop.php` la pose, pour que le thème se voie au repos. */
+.design-button-custom-font {
+	--customFont: 'PT Serif', serif;
+	font-family: var(--customFont);
+}
+
+@media not all and (min-width: 576px) {
+
+	.design-button-rules {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+}
+
+/* La page du design system n'est pas celle d'une structure : chaque ligne pose l'univers qu'elle
+   montre, comme `template-structure.css` le pose sur la page. */
+.design-button-universes {
+	display: grid;
+	grid-template-columns: repeat(4, max-content);
+	align-items: center;
+	gap: var(--space-sm) var(--space-md);
+	margin-bottom: var(--space-md);
+}
+
+.design-button-universe {
+	display: contents;
+}
+
+@media not all and (min-width: 768px) {
+
+	.design-button-universes {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.design-button-universe {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-sm);
+	}
+
+	.design-button-universe > .util-annotation {
+		flex-basis: 100%;
+	}
+
+}
+
+/* Chaque univers redonne une couleur à l'encre du gabarit commun, et avec elle le fond teinté d'une valeur
+   retenue (`template-base.css`). */
+:is(.design-button-universe-production, .design-button-universe-commercialisation, .design-button-universe-accounting, .design-button-universe-settings, .design-button-universe-amap, .design-segments-production) {
+	--chosen-share: var(--chosen-tint);
+}
+
+.design-button-universe-production {
+	--domain: var(--production);
+	--secondary: var(--production);
+}
+
+.design-button-universe-commercialisation {
+	--domain: var(--commercialisation);
+	--secondary: var(--commercialisation);
+}
+
+.design-button-universe-accounting {
+	--domain: var(--accounting);
+	--secondary: var(--accounting);
+}
+
+.design-button-universe-settings {
+	--domain: var(--settings);
+	--secondary: var(--settings);
+}
+
+.design-button-universe-amap {
+	--domain: var(--amap);
+	--secondary: var(--amap);
+}
+
+/* La démonstration du contrôle segmenté dans l'univers de la production : sa piste se mélange au neutre de
+   l'univers, que reboot.css pose sur une page qui porte le jeton de l'univers et que /design n'a pas. */
+.design-segments-production {
+	--secondary: var(--production);
+	--secondary-neutral: var(--production-neutral);
+}
+
+/* --util-piles-max est une propriété CSS et non un attribut, contrairement à data-pile-width, pour qu'une media query la règle. */
+@media (min-width: 992px) {
+
+	.design-piles-max {
+		--util-piles-max: 2;
+	}
+
+}
+
+/* Les conventions de l'interface : ce qu'elles écartent est écrit ici, pour qu'aucune classe du
+   socle ne le porte. */
+.design-convention-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+.design-convention-row + .design-convention-row {
+	margin-top: var(--space-xs);
+}
+
+.design-convention-row-spread {
+	justify-content: space-between;
+}
+
+.design-convention-row-top {
+	align-items: flex-start;
+}
+
+.design-convention-border {
+	border: 3px solid var(--primary);
+}
+
+.design-convention-reveal {
+	opacity: 0;
+}
+
+.util-block:hover .design-convention-reveal {
+	opacity: 1;
+}
+
+.design-convention-swatch {
+	height: 3rem;
+	margin-bottom: var(--space-xs);
+	border-radius: var(--radius);
+}
+
+.design-convention-mix-100 {
+	background-color: var(--primary);
+}
+
+.design-convention-mix-30 {
+	background-color: color-mix(in srgb, var(--primary) 30%, white);
+}
+
+.design-convention-mix-10 {
+	background-color: color-mix(in srgb, var(--primary) 10%, white);
+}
+
+/* La frise du rail gradué, montée comme la liste des emprunts : une colonne de noms, puis l'axe, dont
+   la grille trace une case par année derrière les rails à plat, filet de fin compris. La grille se
+   peint dans la boîte de contenu, celle où le rail pose ses pourcentages. */
+.design-frieze {
+	grid-template-columns: var(--timeline-name-column) minmax(0, 1fr);
+}
+
+.design-frieze > .util-table-row > :nth-child(2) {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	background-origin: content-box;
+	background-clip: content-box;
+	background-image:
+		linear-gradient(to left, var(--border) 0 1px, transparent 1px),
+		repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px calc(100% / var(--design-frieze-years)));
+}
+
+/* Le quadrillage des semaines sous util-bars-before-full : un filet par semaine, que la récolte du plan de culture
+   dessine elle-même (seriesPlan.css, series-grid-weeks). La couche s'arrête une semaine avant le bord droit, où un
+   dernier filet doublerait le cadre de l'axe, et se multiplie avec les barres qu'elle couvre. */
+.design-bars-weeks {
+	position: absolute;
+	inset: 0 calc(100% / 52) 0 0;
+	pointer-events: none;
+	mix-blend-mode: multiply;
+	background-image: linear-gradient(to right, transparent calc(100% - 1px), var(--border-strong) 0);
+	background-size: calc(100% / 51) 100%;
+}
+
+/* Une section se vise depuis le « Lequel ? » de sa famille, et un exemple depuis l'index : la cible
+   s'arrête sous la barre. */
+#design-summary .design-family,
+#design-summary .design-family [id^="design-"] {
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+/* La démonstration d'une section rangée en fiche se sépare de la fiche suivante. Une bande brossée
+   en dernier laisse dépasser son pinceau du bas de `--util-separator-shift` hors de sa boîte. La marge
+   basse de util-start, qui compense ce débord, se fond dans celle de la démonstration, plus grande :
+   la seconde règle ajoute donc le débord elle-même. */
+#design-summary .design-demo {
+	--design-demo-gap: 3rem;
+	margin-bottom: var(--design-demo-gap);
+}
+
+#design-summary .design-demo:has(> .util-brushed:last-child) {
+	margin-bottom: calc(var(--design-demo-gap) + var(--util-separator-shift));
+}
+
+/* Une famille coiffe des sections titrées en h2 de même taille : elle s'en distingue par la graisse
+   du titre de page (`template-base.css`), sans en prendre la taille. */
+#design-summary .design-family-title {
+	font-weight: 700;
+}
+
+/* Le « Lequel ? » d'une famille nomme parfois un helper et sa classe (« DesignUi::getGear() +
+   btn-color-primary »), plus long que les 15rem d'util-literal, qui revient alors à la ligne. La colonne
+   des classes prend la largeur de sa plus longue pastille, et sous 576px la moitié du tableau, faute de
+   quoi les pastilles sortiraient de la page. */
+#design-summary .design-which {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@media not all and (min-width: 576px) {
+
+	#design-summary .design-which {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+}
+
+@media (min-width: 992px) {
+
+	/* Dix-sept familles dépassent la hauteur d'un écran portable : collé, le sommaire défile seul. Sa
+	   colonne en max-content ne compte pas toujours la barre de défilement selon l'ordre du calcul de la
+	   grille, et le contenu changeait alors de largeur d'un chargement à l'autre : la gouttière est
+	   réservée d'office, des deux côtés pour que la pastille reste au milieu du rail. Un rail qui défile
+	   coupe ce qui dépasse de son remplissage : le sien contient l'ombre de la pastille, et sa hauteur
+	   rend l'écart que le socle laisse au-dessus du rail collé. */
+	#design-summary > .tabs-item {
+		max-height: calc(100vh - var(--mainSticky) - 2 * var(--space-md));
+		padding: var(--space-sm);
+		overflow-y: auto;
+		scrollbar-gutter: stable both-edges;
+	}
+
+}
+
+/* Le lien posé sur la plage du rail fin, en pointillé pour montrer sa cible, comme celui de la liste de
+   l'équipe : il déborde de --util-rail-reach au-dessus de l'axe, et moins dessous, où le texte du rang le
+   suit sans écart. */
+.design-rail-reach {
+	position: absolute;
+	top: calc(-1 * var(--util-rail-reach));
+	bottom: calc(-1 * var(--space-xxs));
+	outline: 1px dashed var(--muted);
+	outline-offset: -1px;
+}
+
+/* Un élément en ligne plus haut que la ligne de texte, comme la pastille de journal, pour la démo de util-checkbox-baseline. */
+.design-checkbox-baseline-demo {
+	display: inline-block;
+	padding: var(--space-sm);
+	border-radius: var(--radius);
+	background-color: var(--primary);
+	color: white;
+}
+
+/* Les colonnes des démonstrations de la fiche drag, comme une feuille de package pose celles de ses tables :
+   la poignée, le contenu, et la croix des lignes de formulaire. */
+.design-sort {
+	grid-template-columns: auto minmax(0, 1fr);
+}
+
+.design-form-rows {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+:is(.design-sort, .design-form-rows) > .util-table-row > * {
+	align-self: center;
+}

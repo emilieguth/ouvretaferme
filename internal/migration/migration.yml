@@ -1,0 +1,13 @@
+History:
+  id: serial32
+  server: enum(PROD, SANDBOX, DEV)
+  name: text8(1, null)
+  step: int16(0, null) = 0 # 0 pour un script de data/upgrade
+  state: enum(PLAYED, ALREADY_PLAYED, SKIPPED, DECLARED, DENIED)
+  blob: ?text8(40, 40) # empreinte git du texte joué
+  way: ?enum(TERMINAL, ORDER) # pour une déclaration
+  account: ?text8(1, null) # pour une déclaration tapée d'un terminal
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["server", "name", "step"]
+  ]

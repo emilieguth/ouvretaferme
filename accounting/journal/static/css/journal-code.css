@@ -1,0 +1,75 @@
+.journal-code-container {
+	background-color: var(--primary);
+	color: white !important;
+	border-radius: var(--radius);
+	padding: 0.5rem 0.75rem;
+}
+
+/* Dans le libellé d'une case, la pastille suit le texte dans un même flux, et un nom trop long revient
+   sous le libellé au lieu de se replier contre son propre bord. En bloc en ligne, son remplissage
+   vertical agrandit la ligne au lieu de chevaucher la ligne voisine ; c'est pourquoi la case se pose
+   sur la ligne de base (util-checkbox-baseline). */
+.util-checkbox-baseline .journal-code-container {
+	display: inline-block;
+}
+
+/* Au téléphone, chaque colonne d'un journal est un réglage qu'on change sur place : le rang s'empile au
+   lieu de défiler, sur le modèle de `util-table-stack` (`main/main/static/css/component.css`).
+   Numéro, code, nom et corbeille restent sur la première rangée, chaque réglage prend la sienne, précédé de
+   l'intitulé de sa colonne puisque l'en-tête part. L'impression garde le tableau. */
+@media screen and (max-width: 575px) {
+
+	#journal-code-list,
+	#journal-code-list > tbody {
+		display: block;
+	}
+
+	#journal-code-list > thead {
+		display: none;
+	}
+
+	#journal-code-list > tbody > tr {
+		display: grid;
+		grid-template-columns: max-content max-content minmax(0, 1fr) max-content;
+	}
+
+	/* Le fond de l'alternance est posé sur chaque cellule (reboot.css, `table.tr-even`) : la cellule
+	   occupe toute la hauteur de sa rangée et centre son contenu elle-même, et la marge de la carte va
+	   aux cellules du bord et non au rang, sinon le fond laisse des trous. Le `width: 1%` de
+	   `td-min-content` se résout contre la grille et réduit la piste sous son contenu : la largeur revient
+	   au contenu. */
+	#journal-code-list > tbody > tr > td {
+		width: auto;
+		display: flex;
+		align-items: center;
+		padding-top: 0.25rem;
+		padding-bottom: 0.25rem;
+	}
+
+	#journal-code-list > tbody > tr > :nth-child(-n + 3),
+	#journal-code-list > tbody > tr > .journal-code-list-delete {
+		padding-top: 0.5rem;
+	}
+
+	#journal-code-list > tbody > tr > :nth-last-child(2) {
+		padding-bottom: 0.5rem;
+	}
+
+	#journal-code-list > tbody > tr > .journal-code-list-delete {
+		grid-row: 1;
+		grid-column: 4;
+	}
+
+	#journal-code-list > tbody > tr > [data-label] {
+		grid-column: 1 / -1;
+		justify-content: space-between;
+		gap: 1rem;
+		text-align: left;
+	}
+
+	#journal-code-list > tbody > tr > [data-label]::before {
+		content: attr(data-label);
+		color: var(--color-neutral);
+	}
+
+}

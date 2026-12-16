@@ -1,0 +1,62 @@
+.dashboard-metrics {
+	margin-bottom: 1.5rem;
+}
+
+.dashboard-chart {
+	height: 18rem;
+}
+
+/* Bascule histogramme / camembert, poussée à droite du titre de la carte */
+.dashboard-breakdown > .util-card-title {
+	justify-content: space-between;
+}
+
+.dashboard-breakdown-switch {
+	display: flex;
+	gap: 0.25rem;
+}
+
+.dashboard-breakdown-switch a {
+	display: flex;
+	align-items: center;
+	padding: 0.25rem 0.5rem;
+	border-radius: var(--radius);
+	color: var(--muted);
+	cursor: pointer;
+}
+
+.dashboard-breakdown-switch a:hover {
+	background-color: var(--background);
+}
+
+.dashboard-breakdown-switch a.selected {
+	background-color: var(--accounting-neutral);
+	color: var(--accounting);
+}
+
+@media not all and (min-width: 768px) {
+
+	.dashboard-metrics {
+		margin-bottom: 1rem;
+	}
+
+	.dashboard-chart {
+		height: 15rem;
+	}
+
+	/* La cible du lien d'une carte s'étend jusqu'à `--touch-target` sans que la ligne grandisse. Elle ne
+	   remonte que de la marge de util-mores : plus haut, elle couvrirait le chiffre de la carte */
+	.dashboard-metrics .util-more {
+		position: relative;
+	}
+
+	.dashboard-metrics .util-more::before {
+		content: '';
+		position: absolute;
+		top: calc(-1 * var(--space-md));
+		left: 0;
+		right: 0;
+		height: var(--touch-target);
+	}
+
+}

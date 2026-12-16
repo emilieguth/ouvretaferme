@@ -1,0 +1,162 @@
+/* Une absence se pose par-dessus la période, qu'elle ne coupe pas (décidé le 17/10). La période la
+   rogne à ses bouts arrondis (util-rail-range), et la hachure d'absence du produit (`--absent-hatch`, reboot.css)
+   laisse voir entre ses traits la couleur de la période. */
+.hr-teammate-absence {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	background: var(--absent-hatch);
+}
+
+/* La période ouvre sa modification depuis la frise de l'onglet Personnes (`TeammateUi::getRail()`), et chaque
+   absence la sienne, par des liens posés sur l'axe à l'étendue de ce qu'ils ouvrent. Ils couvrent la hauteur de
+   l'axe, et débordent de --util-rail-reach au-dessus et de --hr-teammate-reach-below dessous quand l'écran
+   les règle. L'axe ne laisse voir que --util-rail-reach autour de lui : le débord du dessous ne le dépasse
+   pas. Sur la liste, où le nom ouvre la fiche depuis le rang entier (`util-link-cover-wide`, component.css), ils
+   passent à l'étage des gestes : ils mènent à la période ou à l'absence, pas à la fiche. */
+.hr-teammate-range-link,
+.hr-teammate-absence-link {
+	position: absolute;
+	top: calc(-1 * var(--util-rail-reach, 0px));
+	bottom: calc(-1 * var(--hr-teammate-reach-below, 0px));
+	z-index: var(--link-cover-gesture-layer);
+	/* Le rail rogne ce qui dépasse : l'anneau du clavier se trace dans le lien. */
+	--focus-offset: -3px;
+}
+
+/* Le trait d'aujourd'hui couvre 2 px d'une absence d'un jour, qui en fait 4 à 1199 px : il laisse passer le clic. */
+.util-rail-track:has(.hr-teammate-range-link, .hr-teammate-absence-link) > .util-rail-marker {
+	pointer-events: none;
+}
+
+/* Le survol fait ressortir ce qu'il ouvre, sans rien griser : la période fonce sous un voile de l'encre du texte,
+   par le même geste que le survol d'un bouton plein mais plus franc sur sa couleur, et l'absence prend un contour
+   de la teinte de sa hachure, qui reste visible dessous. Le voile se pose sur la plage et le contour à sa hauteur,
+   que les liens débordent. */
+@media (hover: hover) {
+
+	.hr-teammate-range:has(+ .hr-teammate-range-link:hover) {
+		box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--text) 20%, transparent);
+	}
+
+	.hr-teammate-absence-link:hover::before {
+		content: "";
+		position: absolute;
+		inset: calc(var(--util-rail-reach, 0px) + var(--util-rail-inset)) 0 calc(var(--hr-teammate-reach-below, 0px) + var(--util-rail-inset));
+		box-shadow: inset 0 0 0 2px var(--muted);
+	}
+
+}
+
+/* Sous chaque nom de la liste, la frise se lit plus fine que sur la fiche d'une personne (décidé le 2026-11-04), et ses
+   liens gardent une cible à la mesure d'une souris, plus haute que le trait. Elle prend surtout sur la marge de la
+   cellule au-dessus, la période écrite suivant la frise sans écart. */
+.hr-teammate-table {
+	--util-rail-height: 0.875rem;
+	--util-rail-inset: 0.125rem;
+	--util-rail-reach: var(--space-xs);
+	--hr-teammate-reach-below: var(--space-xxs);
+}
+
+/* Sous 768 px, les deux tableaux de l'onglet Personnes (`TeammateUi::getManage()`) se lisent en cartes
+   (util-table-stack) : la vignette, le nom et le chevron sur la première rangée, puis la période, le rôle et le
+   contrat sur une ligne, et la frise sur toute la largeur. Une seule écriture de la page, que seul le CSS dispose
+   (skill ui, « Une page n'a qu'un balisage »). Le rang entier ouvre ce qu'ouvre son chevron (`TeammateUi::getOpen()`) :
+   la frise n'y est plus un lien, et les boutons d'une ligne qui ouvre un écran y partent, l'écran les portant (sauf
+   `hr-teammate-open-keep`). */
+@media not all and (min-width: 768px) {
+
+	/* Les valeurs de la période (repère, période à venir, frise) se rangent dans le rang, avec celles des autres
+	   cellules, après la coupure de la première rangée. */
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-period {
+		display: contents;
+	}
+
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-period > :not(.util-rail) {
+		order: 5;
+	}
+
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-access {
+		order: 6;
+	}
+
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-contract {
+		order: 7;
+	}
+
+	/* Un bouton d'accès vient après les valeurs, pour qu'aucun point ne le suive. */
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-access:has(> .btn) {
+		order: 8;
+	}
+
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-period > .hr-teammate-coming {
+		order: 9;
+	}
+
+	/* La frise vient après la ligne qui suit le nom, pour que le nom et sa sous-ligne se lisent ensemble
+	   (décidé le 2026-11-08) ; son écart vient de util-list-cards. */
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-period > .util-rail {
+		order: 10;
+		pointer-events: none;
+	}
+
+	/* Un contrat non renseigné se lit « - » dans sa colonne, et ne dit rien au bout d'une phrase. */
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-contract:has(> .util-none:only-child) {
+		display: none;
+	}
+
+	/* Le point sépare une valeur de celle qui la précède à l'écran, et l'ordre de l'écran n'est pas celui des
+	   cellules : le contrat vient avant le rôle dans la ligne du tableau. Un bouton se lit seul, sans point devant
+	   lui. */
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-period:not(:empty) ~ .hr-teammate-access:not(:empty):not(:has(> .btn))::before,
+	.hr-teammate-table > tbody > tr.tr-sub:has(> .hr-teammate-period:not(:empty), > .hr-teammate-access:not(:empty)) > .hr-teammate-contract:not(:empty)::before {
+		content: "·";
+		margin-right: var(--space-sm);
+		color: var(--muted);
+	}
+
+	.hr-teammate-table > tbody > tr.tr-sub > .hr-teammate-period > [data-label]::before {
+		content: attr(data-label) " ";
+	}
+
+	.hr-teammate-table > tbody > tr.tr-sub:has(> .hr-teammate-open:not(.hr-teammate-open-keep) > a) .btn,
+	.hr-teammate-table > tbody > tr.tr-sub:has(> .hr-teammate-open:not(.hr-teammate-open-keep) > a) > td:has(> .btn:only-child),
+	.hr-teammate-table > tbody > tr.tr-sub:has(> .hr-teammate-open:not(.hr-teammate-open-keep) > a) > .hr-teammate-actions {
+		display: none;
+	}
+
+}
+
+/* La forme d'une personne sur le fond de l'affiche du suivi RH (TeammateUi::getStart()) : son avatar en rond, son
+   nom et ses jours. L'enveloppe, le fondu et la barre du nom sont ceux du socle (lock.css). */
+.hr-teammate-locked-person {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+	padding: var(--space-md);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+/* Le rond de l'avatar, à la taille de la vignette de la liste des personnes au-dessus (TeammateUi::getManage()). */
+.hr-teammate-locked-avatar {
+	flex: 0 0 auto;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 50%;
+	background: var(--util-locked-shade);
+}
+
+.hr-teammate-locked-lines {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+}
+
+.hr-teammate-locked-days {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+}

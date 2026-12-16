@@ -1,0 +1,305 @@
+
+body[data-template~="shop-epure"] {
+
+	--radius: 1.5rem;
+	--radius-sheet: var(--radius);
+	--radius-lg: 2rem;
+
+	--shop-epure-ink: #3b3550;
+	--shop-epure-sheet: #fffdff;
+	--shop-epure-line: color-mix(in srgb, var(--secondary) 14%, transparent);
+	--border: var(--shop-epure-line);
+
+	background:
+		radial-gradient(50% 35% at 85% 30%, color-mix(in srgb, var(--background) 50%, transparent) 0, color-mix(in srgb, var(--background) 20%, transparent) 0 100%),
+		linear-gradient(to bottom, var(--background) 0, color-mix(in srgb, var(--background) 40%, white) 40rem);
+	color: var(--shop-epure-ink);
+
+}
+
+body[data-template~="shop-epure"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: #fffdffe0;
+	backdrop-filter: blur(1rem);
+	box-shadow: none;
+	border-bottom: none;
+}
+
+body[data-template~="shop-epure"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-epure"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-epure"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-epure-ink);
+}
+
+body[data-template~="shop-epure"] header:not(:empty) {
+	margin-top: 4rem;
+	margin-bottom: 4rem;
+}
+
+body[data-template~="shop-epure"] .shop-header-content h1 {
+	font-size: 3.25rem;
+	font-weight: 200;
+	letter-spacing: 0.01em;
+	line-height: 1.15;
+	color: var(--shop-accent-text);
+	margin-bottom: 1rem;
+}
+
+body[data-template~="shop-epure"] .shop-header-description {
+	color: color-mix(in srgb, var(--shop-epure-ink) 90%, transparent);
+}
+
+
+body[data-template~="shop-epure"] .shop-banner {
+	border-radius: 0;
+	padding: 5rem var(--container-padding) 2rem;
+	mask-image: radial-gradient(120% 120% at 50% 45%, #000 55%, transparent 100%);
+}
+
+body[data-template~="shop-epure"] .shop-banner .shop-header {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+body[data-template~="shop-epure"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-epure"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+body[data-template~="shop-epure"] .shop-header-flow h3,
+body[data-template~="shop-epure"] main .util-title h3,
+body[data-template~="shop-epure"] main .util-title h2,
+body[data-template~="shop-epure"] main > .container > h2,
+body[data-template~="shop-epure"] .sale-confirmation-container > h2,
+body[data-template~="shop-epure"] .sale-confirmation-container > h3,
+body[data-template~="shop-epure"] .shop-payment h4 {
+	color: var(--shop-accent-text);
+	font-weight: 300;
+}
+
+body[data-template~="shop-epure"] .shop-header-date-days a {
+	background-color: #ffffffa6;
+	border: none;
+	color: var(--shop-epure-ink);
+	padding: 0.75rem 1.75rem;
+	border-radius: 3rem;
+}
+
+body[data-template~="shop-epure"] .shop-header-date-days a.selected {
+	background-color: var(--shop-accent-solid);
+	color: white;
+}
+
+body[data-template~="shop-epure"] .shop-header-block {
+	border: none;
+	background-color: #ffffff8c;
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-epure"] #shop-menu-list {
+	background-color: #ffffffb3;
+	backdrop-filter: blur(0.75rem);
+	border: none;
+	border-radius: 3rem;
+	padding: 0.375rem;
+	color: var(--shop-epure-ink);
+}
+
+body[data-template~="shop-epure"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-epure-ink);
+	border-right: none;
+	border-radius: 3rem;
+	font-weight: 400;
+}
+
+body[data-template~="shop-epure"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-epure"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-accent-solid);
+	color: white;
+}
+
+body[data-template~="shop-epure"] .shop-title-group {
+	color: var(--shop-accent-text);
+	font-size: 1.8rem;
+	font-weight: 200;
+	border-bottom: none;
+	padding-bottom: 0.5rem;
+	margin-bottom: 2rem;
+}
+
+body[data-template~="shop-epure"] .shop-title-group-label {
+	font-weight: 300;
+	color: color-mix(in srgb, var(--shop-epure-ink) 50%, transparent);
+}
+
+body[data-template~="shop-epure"] .shop-product {
+	background-color: #ffffffbf;
+	border: none;
+	border-radius: var(--radius-lg);
+	box-shadow: none;
+	color: var(--shop-epure-ink);
+}
+
+body[data-template~="shop-epure"] .shop-product-name-link {
+	color: var(--shop-epure-ink);
+	font-size: 1rem;
+	font-weight: 400;
+	letter-spacing: 0.02em;
+}
+
+body[data-template~="shop-epure"] .shop-product-buy-price {
+	color: var(--shop-accent-text);
+	font-size: 1.25rem;
+	font-weight: 300;
+}
+
+body[data-template~="shop-epure"] .shop-product-additional,
+body[data-template~="shop-epure"] .shop-product-origin,
+body[data-template~="shop-epure"] .shop-product-description,
+body[data-template~="shop-epure"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-epure-ink) 75%, transparent);
+}
+
+body[data-template~="shop-epure"] .shop-product-buy-packaging,
+body[data-template~="shop-epure"] .shop-product-buy-info {
+	background-color: color-mix(in srgb, var(--secondary) 10%, transparent);
+	border: none;
+	border-radius: 3rem;
+	color: var(--shop-accent-text);
+	font-size: 0.72rem;
+}
+
+body[data-template~="shop-epure"] .shop-product-volume {
+	background-color: var(--shop-epure-ink);
+	border: none;
+	border-radius: 3rem;
+	color: var(--shop-epure-sheet);
+}
+
+body[data-template~="shop-epure"] .shop-header-image-promotion {
+	background-color: var(--shop-accent-solid);
+	border-radius: 3rem;
+}
+
+body[data-template~="shop-epure"] .shop-product-number .btn,
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-number .btn {
+	border: none;
+	border-radius: 50%;
+	height: 2.75rem;
+	padding: 0;
+	background-color: color-mix(in srgb, var(--secondary) 12%, white);
+	color: var(--shop-accent-text);
+	font-weight: 300;
+}
+
+body[data-template~="shop-epure"] .shop-product-number .btn:hover,
+body[data-template~="shop-epure"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--shop-accent-solid);
+	color: white;
+}
+
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 3rem;
+	column-gap: 1.5rem;
+}
+
+
+/* Pas de masque sur la carte elle-même : il crée une couche de composition que
+   Chrome laisse traîner d'une carte à l'autre, et le texte d'une carte se
+   redessine par-dessus sa voisine. Le fondu reste porté par la photo. */
+body[data-template~="shop-epure"] .shop-display-grid .shop-product {
+	padding-bottom: 1rem;
+}
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-image {
+	padding-top: 0;
+	margin: 0.75rem 0.75rem 0;
+	border-radius: var(--radius);
+	background-color: color-mix(in srgb, var(--secondary) 8%, white);
+	mask-image: radial-gradient(130% 130% at 50% 50%, #000 60%, transparent 100%);
+}
+
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-image-empty {
+	background-color: transparent;
+	mask-image: none;
+}
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-image-empty .shop-product-image-placeholder {
+	font-size: 2.5rem;
+	opacity: 0.1;
+}
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-name {
+	margin-top: 1rem;
+	text-align: center;
+}
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-title {
+	align-items: center;
+}
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-buy-infos {
+	justify-content: center;
+}
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-product-volumes {
+	justify-content: center;
+}
+
+body[data-template~="shop-epure"] .shop-display-line .shop-product {
+	padding: 0.875rem;
+}
+
+body[data-template~="shop-epure"] .shop-display-line .shop-product-image {
+	background-color: color-mix(in srgb, var(--secondary) 8%, white);
+}
+
+body[data-template~="shop-epure"] .shop-product-ordered {
+	background-color: #fffdffe6;
+	backdrop-filter: blur(1rem);
+	box-shadow: none;
+	border-top: none;
+}
+
+body[data-template~="shop-epure"] .shop-product-ordered-icon {
+	background-color: var(--shop-accent-solid);
+}
+
+body[data-template~="shop-epure"] .shop-product-ordered .btn {
+	border-radius: 3rem;
+	padding-left: 1.75rem;
+	padding-right: 1.75rem;
+}
+
+body[data-template~="shop-epure"] {
+	--shop-surface: #ffffffd9;
+	--shop-surface-line: transparent;
+	--shop-flow-background: color-mix(in srgb, var(--secondary) 10%, white);
+	--shop-flow-color: var(--shop-epure-ink);
+}
+
+body[data-template~="shop-epure"] .shop-block,
+body[data-template~="shop-epure"] .shop-payment {
+	border: none;
+	border-radius: var(--radius);
+	box-shadow: none;
+}
+
+body[data-template~="shop-epure"] .basket-buttons .btn,
+body[data-template~="shop-epure"] .shop-payment-submit .btn {
+	border-radius: 3rem;
+}
+
+
+/* La pastille de mise en avant accroche son bord ici : le châssis ne pose que
+   sa mécanique. */
+
+body[data-template~="shop-epure"] .shop-display-grid .shop-header-image-promotion {
+	left: 0.5rem;
+	right: auto;
+}

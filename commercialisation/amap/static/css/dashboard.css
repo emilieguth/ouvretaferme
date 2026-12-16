@@ -1,0 +1,17 @@
+/* La bande de la saison prolonge le bandeau de l'AMAP : les deux marges du gabarit, qui séparent
+   le bandeau du contenu sur toutes les autres pages, s'annulent sous le jeton que pose la seule vue
+   du tableau de bord, et ne suivent donc pas la feuille après une navigation ajax. Sous
+   circuitscourts.fr, la saison est dans la tête et aucune bande ne la prolonge : les marges restent. */
+body[data-template~="amap-dashboard"]:not([data-template~="local"]) .community-header {
+	margin-bottom: 0;
+}
+
+body[data-template~="amap-dashboard"]:not([data-template~="local"]) .community-wrapper {
+	margin-top: 0;
+}
+
+/* La teinte de l'AMAP, que util-brand-scope reporte sur le fond, l'encre et les disques de la bande,
+   et sur le filet de la carte des chiffres. */
+.amap-dashboard-hero {
+	--primary-on-light: var(--amap);
+}

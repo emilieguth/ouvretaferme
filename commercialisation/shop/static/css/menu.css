@@ -1,0 +1,565 @@
+
+
+/* L'encre est portée par le menu et non plus seulement par ses entrées : le
+   titre, la recherche et l'identité en héritent, et chaque thème n'a qu'un
+   endroit à reprendre pour recolorer l'ensemble. */
+
+#shop-menu-list {
+	/* L'échelle des icônes de la barre — la loupe comme le filtre producteur —
+	   suit celle des vignettes de catégorie, aux mêmes paliers. */
+	--shop-menu-search-icon: 1.5rem;
+
+	display: flex;
+	row-gap: 1rem;
+	margin-bottom: 2rem;
+	position: sticky;
+	/* Sans décalage haut, une barre collante ne colle jamais. Elle se pose sous
+	   la barre de navigation, dont la hauteur dépend de la résolution — le jeton
+	   vaut 0 là où la navigation ne reste pas à l'écran. */
+	top: var(--nav-main-sticked, 0);
+	z-index: 800;
+	/* Surtout pas `all` : la transition porterait aussi sur `top`, et la barre
+	   mettrait un quart de seconde à rejoindre sa position collée. Le repérage du
+	   rayon en cours compare justement cette position à la hauteur de la
+	   navigation — pendant l'animation elle n'y est jamais, et l'entrée ne
+	   s'allume pas. */
+	transition: background-color 0.25s, box-shadow 0.25s, border-radius 0.25s;
+	background-color: var(--shop-accent-solid, var(--secondary));
+	color: white;
+	border-radius: var(--radius);
+}
+
+/* Les entrées sont regroupées : le menu porte aussi une recherche, et en colonne
+   un titre et l'identité de la boutique. C'est cette liste-là qui se plie quand
+   les catégories ne tiennent plus en ligne, pas le menu entier. */
+
+.shop-menu-items {
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-x: auto;
+}
+
+/* Recherche. Ses couleurs se dérivent de l'encre courante : le menu est blanc
+   sur aplat d'accent dans le thème historique et sombre sur fond clair dans la
+   plupart des autres.
+
+   Replié, le champ se réduit à sa loupe : dans la barre horizontale la place
+   revient aux catégories. Il s'ouvre au clic, et le reste tant qu'une recherche
+   est en cours. */
+
+.shop-menu-search {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.375rem;
+	flex: 0 0 auto;
+	width: calc(var(--shop-menu-search-icon) + 2rem);
+	padding: 0.5rem;
+	transition: width 0.2s;
+	order: 1;
+}
+
+/* La classe se pose sur le même élément : deux sélecteurs pour ne pas dépendre
+   de l'ordre des règles. */
+
+
+/* La largeur ouverte est une cible, pas un plancher : sur un écran étroit, où la
+   barre porte déjà un filtre producteur au nom parfois long, elle se resserre
+   plutôt que de pousser la barre hors de l'écran. */
+
+.shop-menu-search.shop-menu-search-open,
+.shop-menu-search.shop-menu-search-filled {
+	width: 13rem;
+	flex-shrink: 1;
+	min-width: 0;
+}
+
+/* C'est le cadre qui s'ouvre, pas le champ : une largeur nulle sur un champ de
+   saisie se laisse mal animer et mal cliquer. Le champ garde une largeur
+   ordinaire, le cadre le rogne tant qu'il est replié.
+
+   Replié, le cadre s'efface : la loupe se lit alors comme une entrée du menu,
+   au même dessin et à la même échelle que les vignettes de catégorie, et non
+   comme un champ de formulaire posé dans la barre. Il ne reprend fond et
+   bordure qu'une fois ouvert, où c'est bien une saisie qu'il faut désigner. */
+
+.shop-menu-search-field {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	width: 100%;
+	margin: 0;
+	padding: 0.5rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	overflow: hidden;
+	cursor: pointer;
+	transition: background-color 0.2s, border-color 0.2s;
+}
+
+.shop-menu-search-field:hover,
+.shop-menu-search-open .shop-menu-search-field,
+.shop-menu-search-filled .shop-menu-search-field {
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.shop-menu-search-open .shop-menu-search-field,
+.shop-menu-search-filled .shop-menu-search-field {
+	justify-content: flex-start;
+	gap: 0.5rem;
+	border-color: color-mix(in srgb, currentColor 25%, transparent);
+	cursor: text;
+}
+
+/* Le filtre par producteur d'une boutique partagée arrive avec l'habillage des
+   boutons de l'application. Dans la barre il se lit comme la loupe voisine : une
+   pastille à l'icône seule, qui ne s'habille qu'au survol. Les deux font le même
+   travail, masquer une partie des produits ; un aplat de couleur au milieu des
+   entrées se lirait comme un bouton d'action. */
+
+#shop-menu-list #basket-search,
+#shop-menu-list #basket-in {
+	display: flex;
+	align-items: center;
+	flex: 0 1 auto;
+	min-width: 0;
+	padding: 0.5rem;
+	order: 1;
+}
+
+#shop-menu-list #basket-search .btn,
+#shop-menu-list #basket-in .btn {
+	display: flex;
+	align-items: center;
+	gap: 0;
+	min-width: 0;
+	padding: 0.375rem 0.5rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	background-color: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+#shop-menu-list #basket-search .btn:hover,
+#shop-menu-list #basket-in .btn:hover {
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* Le nom du producteur se coupe avant que la barre ne déborde : c'est la seule
+   partie de la barre dont la longueur ne se prévoit pas. */
+
+#shop-menu-list #basket-search-label,
+#shop-menu-list #basket-in-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* L'icône est mise à l'échelle de la loupe par son dessin et non par sa boîte :
+   le tracé de la loupe touche les bords de son carré, celui du producteur
+   s'arrête à 13,95 sur 16 en hauteur. À boîtes égales, il paraît donc plus
+   petit. Le facteur remet les deux tracés à la même hauteur. */
+
+#shop-menu-list #basket-search .asset-icon {
+	flex: none;
+	width: calc(var(--shop-menu-search-icon) * 16 / 13.95);
+	height: calc(var(--shop-menu-search-icon) * 16 / 13.95);
+}
+
+/* Tant qu'aucun producteur n'est choisi, rien que l'icône — comme la loupe
+   repliée. Le nom et le chevron n'apparaissent qu'une fois le filtre posé, où
+   c'est justement ce nom qui dit ce qui est masqué ; le cadre se dessine alors,
+   exactement comme celui de la recherche en cours. */
+
+#shop-menu-list #basket-search:not(:has(#basket-search-close:not(.hide))) #basket-search-label,
+#shop-menu-list #basket-search:not(:has(#basket-search-close:not(.hide))) .dropdown-toggle:after {
+	display: none;
+}
+
+#shop-menu-list #basket-search:has(#basket-search-close:not(.hide)) .btn,
+#shop-menu-list #basket-in.active .btn {
+	gap: 0.5rem;
+	border-color: color-mix(in srgb, currentColor 25%, transparent);
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+#shop-menu-list #basket-search-close,
+#shop-menu-list #basket-in-close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	margin-left: 0.75rem;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	color: inherit;
+	opacity: 0.7;
+}
+
+#shop-menu-list #basket-search-close:hover,
+#shop-menu-list #basket-in-close:hover {
+	background-color: transparent;
+	opacity: 1;
+}
+
+#shop-menu-list #basket-search-close.hide,
+#shop-menu-list #basket-in.hide {
+	display: none;
+}
+
+#shop-menu-list #basket-in .asset-icon {
+	flex: none;
+	width: var(--shop-menu-search-icon);
+	height: var(--shop-menu-search-icon);
+}
+
+#shop-menu-list #basket-in:not(.active) #basket-in-label,
+#shop-menu-list #basket-in:not(.active) #basket-in-close {
+	display: none;
+}
+
+/* Menu déroulant des rayons sur écran étroit.
+ *
+ * Les entrées ne tiennent en ligne que si la barre est assez large : au-delà de
+ * 768px on les garde côte à côte tant qu'elles tiennent (ShopMenu.fold() plie
+ * sinon la barre), en dessous elles passent derrière un bouton et
+ * se déroulent dans la liste du framework. Entre 576 et 767px le pli se fait à
+ * partir de deux entrées, en dessous de 576px dès la première — une seule y
+ * occupe déjà toute la largeur.
+ *
+ * Le décompte est fait par le sélecteur : une entrée de rang 2 suffit à dire
+ * qu'il y en a au moins deux. */
+
+.shop-menu-burger {
+	display: none;
+	align-items: center;
+	gap: 0.5rem;
+	flex: 0 1 auto;
+	min-width: 0;
+	/* La rangée d'entrées, qui poussait les filtres au bout de la barre, est
+	   masquée dès que ce bouton paraît : c'est lui qui reprend l'écart. */
+	margin-right: auto;
+	padding: 0.5rem 0.75rem;
+	color: inherit;
+	cursor: pointer;
+	user-select: none;
+}
+
+/* Le nom du rayon en cours peut être long : il se coupe plutôt que de pousser
+   les deux filtres hors de la barre. */
+
+.shop-menu-burger-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.shop-menu-burger .asset-icon {
+	width: var(--shop-menu-search-icon);
+	height: var(--shop-menu-search-icon);
+}
+
+/* En liste, l'entrée garde l'habillage que le framework donne à ses
+   dropdown-item — encre comprise. Le package n'ajoute que la mise en ligne de la
+   vignette, qui surmonterait sinon le nom. */
+
+.shop-menu-dropdown a.shop-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+/* Sans vignette, le nom viendrait buter contre le bord et casserait la colonne
+   que forment les autres : il garde sa place en réservant la largeur de la
+   vignette absente. */
+
+.shop-menu-dropdown a.shop-menu-item:not(:has(.category-vignette))::before {
+	content: "";
+	flex: 0 0 auto;
+	width: 2.5rem;
+}
+
+@media not all and (min-width: 768px) {
+
+	#shop-menu-list:has(.shop-menu-items .shop-menu-item:nth-child(2)) .shop-menu-burger {
+		display: flex;
+	}
+
+	#shop-menu-list:has(.shop-menu-items .shop-menu-item:nth-child(2)) .shop-menu-items {
+		display: none;
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	#shop-menu-list:has(.shop-menu-items .shop-menu-item) .shop-menu-burger {
+		display: flex;
+	}
+
+	#shop-menu-list:has(.shop-menu-items .shop-menu-item) .shop-menu-items {
+		display: none;
+	}
+
+	#shop-menu-list #basket-search:has(#basket-search-close:not(.hide)) ~ #basket-in #basket-in-label {
+		display: none;
+	}
+
+	#shop-menu-list #basket-search:has(#basket-search-close:not(.hide)) ~ #basket-in .btn {
+		gap: 0;
+	}
+
+}
+
+/* À toute largeur, une barre dont les rayons ne tiennent pas en ligne se plie
+   de même : c'est le script qui le mesure et pose la classe (ShopMenu.fold()). */
+
+#shop-menu-list.shop-menu-list-folded .shop-menu-burger {
+	display: flex;
+}
+
+#shop-menu-list.shop-menu-list-folded .shop-menu-items {
+	display: none;
+}
+
+/* La mesure lit le débordement de la rangée : sa largeur ne doit donc rien
+   imposer à la page, qui s'élargirait sinon à la mesure de tous ses rayons, et
+   la rangée ne déborderait jamais. */
+
+#shop-menu-list .shop-menu-items:has(> a.shop-menu-item > .shop-menu-item-name) {
+	contain: inline-size;
+}
+
+/* Une boutique dont les produits ne sont rangés ni en rayons ni en catégories
+   n'a rien à faire parcourir : ne restent alors que ses filtres. Plutôt qu'une
+   barre pleine largeur pour une loupe, le menu se réduit à eux et se range à
+   droite — la recherche s'ouvre au clic comme partout ailleurs. */
+
+.shop-menu-list-search {
+	width: fit-content;
+	max-width: 100%;
+	margin-left: auto;
+}
+
+.shop-menu-list-search .shop-menu-items {
+	display: none;
+}
+
+/* La marge intérieure n'existe que pour dégager la loupe des entrées voisines :
+   seule dans sa barre, elle n'a plus rien à côtoyer.
+
+   Sa largeur repliée se resserre d'autant, sur la loupe et les bords du cadre :
+   sans cela le champ garderait la place que la marge occupait, et sa première
+   lettre dépasserait de la pastille. Elle reste une longueur calculée et non un
+   auto, sans quoi l'ouverture ne s'animerait plus. */
+
+.shop-menu-list-search .shop-menu-search:not(.shop-menu-search-open):not(.shop-menu-search-filled) {
+	width: calc(var(--shop-menu-search-icon) + 1rem + 2px);
+	padding: 0;
+}
+
+
+.shop-menu-search-input::-webkit-search-cancel-button {
+	appearance: none;
+}
+
+.shop-menu-search-clear {
+	display: none;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	background-color: color-mix(in srgb, currentColor 15%, transparent);
+	color: inherit;
+	cursor: pointer;
+	transition: background-color 0.15s;
+}
+
+.shop-menu-search-clear:hover {
+	background-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.shop-menu-search-filled .shop-menu-search-clear {
+	display: flex;
+}
+
+/* La loupe suit l'échelle des vignettes de catégorie, aux mêmes paliers */
+
+.shop-menu-search-icon {
+	flex: none;
+	width: var(--shop-menu-search-icon);
+	height: var(--shop-menu-search-icon);
+	stroke-width: 1.25;
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+
+	#shop-menu-list {
+		--shop-menu-search-icon: 1.75rem;
+	}
+
+}
+
+/* L'identifiant est nécessaire : le framework habille tous les champs de saisie
+   d'une encre sombre, illisible sur les menus à fond d'accent. */
+
+#shop-menu-list .shop-menu-search-input {
+	flex: 1 1 auto;
+	width: 100%;
+	min-width: 0;
+	padding: 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	outline: none;
+}
+
+#shop-menu-list .shop-menu-search-input::placeholder {
+	color: inherit;
+	opacity: 0.65;
+}
+
+/* Titre et identité n'ont de place que dans la colonne de gauche */
+
+.shop-menu-head {
+	display: none;
+}
+
+/* Le compte des produits n'est lisible qu'en colonne, où l'entrée se lit sur une
+   ligne : dans la barre horizontale il se glisserait sous la vignette. */
+
+.shop-menu-item-count {
+	display: none;
+}
+
+/* Dans une boutique intégrée rien ne défile, donc rien ne colle : la barre est descendue par
+   ShopMenu.followEmbedded() de ce que le site a fait monter de la boutique. */
+body[data-template~="shop-embedded"] #shop-menu-list {
+	position: relative;
+	top: var(--shop-menu-embedded-top, 0);
+	transition: background-color var(--duration-md), box-shadow var(--duration-md), border-radius var(--duration-md), opacity var(--duration-sm);
+}
+
+/* Effacée d'un coup quand le site défile, elle revient en fondu à l'arrêt. */
+body[data-template~="shop-embedded"] #shop-menu-list.shop-menu-list-scrolling {
+	opacity: 0;
+	pointer-events: none;
+	transition: none;
+}
+
+#shop-menu-list.shop-menu-list-sticky {
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+	box-shadow: 1px 1px 1px var(--border);
+}
+
+/* Un nom de rayon peut être long — « Plants petits fruits/herbacées/vivaces ».
+   En ligne, il se replie sur deux lignes plutôt que d'étirer son entrée à
+   travers toute la barre, et ce qui dépasse encore est rogné ; en liste
+   déroulante, la place ne manque pas. */
+
+.shop-menu-items a.shop-menu-item {
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	align-items: center;
+	overflow: hidden;
+	text-align: center;
+	color: inherit;
+	text-decoration: none;
+	line-height: 1.2;
+	user-select: none;
+	font-size: .9rem;
+	letter-spacing: -0.1px;
+	margin: 0;
+}
+
+/* L'entrée se resserre tant que son nom le permet, puis la barre déborde et
+   se plie (ShopMenu.fold()) : `overflow: hidden` ramènerait sinon sa largeur
+   minimale de flex à zéro, et une barre trop pleine écraserait ses entrées
+   jusqu'à couper chaque mot sans jamais déborder. Ne
+   sont visées que les entrées dont le nom est enveloppé, celles de la
+   boutique : la caisse reprend ces entrées sans l'envelopper et règle leur
+   largeur elle-même (market.css), en ligne comme en grille. */
+
+.shop-menu-items .shop-menu-item:has(> .shop-menu-item-name) {
+	min-width: min-content;
+}
+
+/* Resserré, un nom garde deux lignes entières : sa largeur ne descend pas sous
+   les deux tiers environ de celle qu'il prend sur une ligne, la moitié laissant
+   déborder sur une troisième le mot qui ne tombe pas à la coupure. Le plancher
+   se mesure sur le nom rendu, donc il suit la police, les capitales et
+   l'interlettrage que chaque thème lui donne. Un navigateur qui ignore
+   calc-size() s'arrête au mot le plus long, et la troisième ligne est rognée. */
+
+.shop-menu-items .shop-menu-item-name {
+	min-width: calc-size(max-content, size * 0.65);
+}
+
+.shop-menu-items a.shop-menu-item:hover,
+.shop-menu-items a.shop-menu-item.selected {
+	background-color: #fff2;
+}
+
+.shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: white;
+}
+
+/* Le marché ajoute une entrée « Non catégorisé » dont l'icône n'est pas une
+   vignette de catégorie : elle prend le même écart, sans quoi son nom remonte
+   d'un demi-cran par rapport aux autres. */
+
+.shop-menu-items a.shop-menu-item .category-vignette,
+.shop-menu-items a.shop-menu-item > .asset-icon {
+	margin-bottom: 0.5rem;
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+
+	.shop-menu-items a.shop-menu-item {
+		padding: 0.75rem 1rem;
+	}
+
+	.shop-menu-list-sticky .shop-menu-items a.shop-menu-item .category-vignette {
+		width: 2.25rem !important;
+		height: 2.25rem !important;
+		min-width: 2.25rem !important;
+	}
+
+}
+
+@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+	.shop-menu-items a.shop-menu-item {
+		padding: 0.5rem 0.75rem;
+	}
+
+	.shop-menu-list-sticky {
+		font-size: 0.9rem;
+	}
+
+	.shop-menu-items a.shop-menu-item .category-vignette {
+		width: 1.75rem !important;
+		height: 1.75rem !important;
+		min-width: 1.75rem !important;
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	#shop-menu-list {
+		font-size: 0.85rem;
+		letter-spacing: -0.1px;
+	}
+
+}

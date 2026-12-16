@@ -1,0 +1,404 @@
+.community-header {
+	position: relative;
+	padding: 3rem 0 0 0;
+	background-color: var(--community);
+	color: var(--community-ink);
+	--surface-focus-ink: var(--community-ink);
+	margin-bottom: 2rem;
+}
+
+.community-header-media {
+	position: absolute;
+	inset: 0;
+	background-size: cover;
+	background-position: center;
+}
+
+/* Le voile d'une photo, --image-veil (reboot.css), dont la note dit la mesure sur une photo blanche. */
+.community-header-media:after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background-image: var(--image-veil);
+}
+
+.community-header > .container {
+	position: relative;
+}
+
+/* La barre de portée prolonge le bandeau, mais elle ne s'habille pas comme lui : **claire sans
+   image**, sombre sur sombre ne tenait pas — un `#2b2b2b` sous un `#373737` rend une bande
+   fantôme, et la trace de 5 px à 12 % de blanc que chaque onglet pose en `bottom: 0` s'y détachait
+   en pastille flottante, alors qu'elle est dessinée pour se lire contre le blanc de la page.
+
+   Avec une photo, rien : la barre **est** de la photo, et c'est le seul cas où elle allonge
+   vraiment le bandeau. Un aplat ou un filet y couperaient l'image d'un trait horizontal à quarante
+   pixels du bas, ce qui annulerait exactement le gain cherché.
+
+   Le voile du dégradé n'a pas eu à bouger : mesuré sur le rendu, le libellé de portée occupe 87 à
+   96 % de la hauteur de l'en-tête, où le dégradé vaut 0,79 à 0,85. Sur le pire cas possible, une
+   photo entièrement blanche, le blanc du libellé y garde 9,2:1 en haut et 11,5:1 en bas — le seuil
+   de 4,5:1 est franchi deux fois. Le cas serré reste le nom, en haut du bandeau, à 0,37. */
+.community-header-scope {
+	position: relative;
+	background-color: white;
+	border-bottom: 1px solid #e5e5e5;
+	padding: 0.625rem 0;
+}
+
+.community-header:has(.community-header-media) .community-header-scope {
+	background-color: transparent;
+	border-bottom: 0;
+}
+
+/* Le titre de la ligne de portée garde sa couleur de marque sur la barre claire, et ne passe au
+   blanc que sur la photo. La classe ne bouge pas, c'est le contexte qui décide.
+   ⚠️ Sur la photo, le blanc reste un blanc et non l'encre du groupe : ce qui est derrière est le
+   dégradé de l'image, pas la couleur choisie. */
+.community-header:has(.community-header-media) .community-header-scope .util-scope-line-title {
+	color: white;
+}
+
+
+/* La rangée ne porte que les onglets, les commandes ayant leur propre case dans la grille du bandeau
+   (`community-header-layout`). Trop large, elle défile de côté : elle ne se replie pas en menu, qui
+   cacherait des rubriques au bureau, et la barre du bas la remplace sous 768 px. */
+.community-header-tabs {
+	margin-top: var(--space-md);
+	display: flex;
+	align-items: flex-end;
+}
+
+.community-tabs-row {
+	min-width: 0;
+	overflow-x: auto;
+}
+
+/* La barre de défilement native se dessinerait en gris clair sur la couleur du groupe : fine, elle
+   prend l'encre des onglets sur une piste transparente. Elle se pose sur la liste des onglets,
+   car c'est elle qui défile. */
+.community-tabs-row div.tabs-item {
+	scrollbar-width: thin;
+	scrollbar-color: var(--community-ink) transparent;
+}
+
+/* Le soulignement de l'onglet actif ferme le bandeau : il doit toucher son bord, sinon la bande
+   sombre continue sur 1,5 rem de vide sous les onglets.
+
+   ⚠️ `tabs-item-sticked` est censée annuler cette marge, et elle le fait — mais **seulement sous
+   992 px** : `component.css:18631` la déclare dans le bloc `not all and (min-width: 992px)`,
+   et le bloc `min-width: 992px` repose `margin-bottom: 1.5rem` sur `:not(div.tabs-v) div.tabs-item` sans
+   son pendant. Les sept écrans qui emploient la classe portent donc la marge sur grand écran.
+   Le sélecteur du cadriciel pèse (0,2,2), d'où les trois classes ici, qui font (0,3,1). */
+.community-header-tabs div.tabs-item.tabs-item-sticked {
+	margin-bottom: 0;
+}
+
+/* Les onglets inactifs à l'encre pleine, et l'onglet choisi reconnu à son seul soulignement : une
+   encre atténuée passe sous 4,5:1 sur toute couleur de luminance comprise entre 0,091 et 0,529, quelle
+   que soit l'encre, alors que la pleine garde le plus fort contraste que l'encre puisse donner.
+   L'état choisi est nommé : la couleur de `.tab-item.selected` du composant le battrait sinon. */
+.community-header-tabs .tab-item,
+.community-header-tabs .tab-item.selected {
+	color: var(--community-ink);
+}
+
+/* Au repos, l'onglet ne porte pas le trait pâle du composant : posé au bord de l'aplat, sous chaque
+   libellé, il dessine une ligne de tirets à la limite du bandeau, et le trait de l'onglet choisi n'y
+   est plus le seul à dire où l'on est. Le survol d'un onglet non choisi suit celui du composant, à la
+   souris seulement, et tire son trait dilué de l'encre de la bande par `--tab-hover-ink`. */
+.community-header-tabs .tab-item {
+	--tab-bar-color: transparent;
+	--tab-hover-ink: var(--community-ink);
+}
+
+.community-header-tabs .tab-item.selected:after {
+	background-color: var(--community-ink);
+}
+
+/* La pastille claire de l'onglet ouvert prend la teinte de la bande claire qui suit (N1), que le
+   bandeau déclare pour un réseau, un groupe de formation ou une AMAP. */
+.community-header-network {
+	--page-hero-background: var(--network-background);
+}
+
+.community-header-amap {
+	--page-hero-background: var(--amap-background);
+}
+
+.community-header-tabs.community-tabs-pill .tab-item {
+	padding: var(--space-xs) var(--space-sm);
+	border-radius: 2rem;
+}
+
+.community-header-tabs.community-tabs-pill .tab-item:after {
+	display: none;
+}
+
+.community-header-tabs.community-tabs-pill div.tabs-item.tabs-item-sticked {
+	gap: var(--space-xxs);
+}
+
+/* Sans soulignement à poser contre le bord, rien ne retient les pastilles en bas : la rangée centre
+   onglets et menu sur un même axe et porte seule l'espace qui la sépare du bord. Aligner par le bas
+   des éléments de hauteurs différentes décale leurs milieux. */
+.community-header-tabs.community-tabs-pill {
+	align-items: center;
+	padding-bottom: var(--space-sm);
+}
+
+/* Trois classes dans chaque sélecteur de pastille, le choisi étant nommé plus haut en (0,3,0). Le
+   survol ne marque qu'à la souris, comme celui du composant : au doigt, il resterait collé après le
+   toucher. */
+[data-touch="no"] .community-header-tabs.community-tabs-pill .tab-item:not(.selected):hover {
+	background-color: color-mix(in srgb, var(--community-ink) 14%, transparent);
+}
+
+.community-header-tabs.community-tabs-pill .tab-item.selected {
+	background-color: var(--page-hero-background, var(--color-bg-turquoise));
+	color: var(--color-encre);
+	/* Un plein recule l'anneau de 2 px, pour qu'il se détache du bandeau (component.css). */
+	--surface-focus-ink: currentColor;
+	--focus-offset: -5px;
+}
+
+/* La bande claire de l'écran prolonge le bandeau, sans la marge qui les séparait. */
+.community-header:has(+ .community-masthead),
+.community-header:has(+ .tabs > .community-masthead:first-child) {
+	margin-bottom: 0;
+}
+
+/* La ligne du surtitre donne au surtitre (`util-scope-line-title-sm`) l'encre du bandeau, opaque et
+   non translucide : sa hiérarchie tient à sa taille, ses capitales et son interlettrage, pas à sa
+   transparence.
+   ⚠️ L'encre se déclare sur la ligne du surtitre, pas sur le bandeau : la ligne de portée, plus bas
+   dans le bandeau, porte le même composant et en hériterait. */
+.community-header .community-main-back {
+	grid-column: 1;
+	grid-row: 1;
+	margin-bottom: 0.5rem;
+	min-height: 1.4em;
+	--scope-line-title-ink: var(--community-ink);
+}
+
+.community-header .community-main-actions {
+	grid-column: 2;
+	grid-row: 1;
+	align-self: center;
+}
+
+/* Le bandeau d'un écran de collectif (`GroupTemplate`) se tient en une seule grille, la ligne du
+   surtitre comprise (`display: contents`), pour que les commandes changent de ligne avec la largeur
+   sans changer de place dans le balisage. À 992 px et au-dessus, elles restent au bout des onglets,
+   où elles n'ajoutent rien à la hauteur du bandeau, et le nom prend toute la largeur. Sous 992 px,
+   les onglets ont besoin de toute la largeur de leur rangée. Dans un bandeau qui a un surtitre, les
+   commandes montent sur sa ligne et le nom garde toute la largeur, sans se plier contre elles
+   (décidé le 2026-10-28). Dans un bandeau qui n'en a pas, elles vont au bout de la ligne du nom,
+   comme sous 768 px pour tous les bandeaux (décidé le 2026-12-01). */
+.community-header-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: var(--space-md);
+}
+
+.community-header-layout > .community-header-inner {
+	display: contents;
+}
+
+.community-header-layout > .community-header-tabs {
+	grid-column: 1 / -1;
+	grid-row: 3;
+}
+
+/* Le pendant de la rangée d'onglets, marge et rembourrage compris, pour que les commandes s'y centrent
+   sur le même axe que les pastilles, rangée vide comprise chez l'adhérent sans onglet. */
+@media (min-width: 992px) {
+
+	.community-header-layout .community-main-actions {
+		grid-row: 3;
+		align-self: stretch;
+		margin-top: var(--space-md);
+		padding-bottom: var(--space-sm);
+	}
+
+	.community-header-layout > .community-header-tabs {
+		grid-column: 1;
+	}
+
+}
+
+body[data-template~="base"] .community-header h1 {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	font-size: var(--h1-size);
+	text-transform: uppercase;
+	margin-bottom: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Le nom vit en haut du bandeau, où le dégradé pèse peu : sur une photo claire, l'ombre le détache.
+   Sur l'aplat, l'encre peut être sombre, et l'ombre y baverait en halo noir. */
+body[data-template~="base"] .community-header:has(.community-header-media) h1 {
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* Le nom qui ouvre la liste des structures du compte (`GroupTemplate::getBand()`) garde l'encre du titre,
+   sur l'aplat comme sur la photo, et marque son survol par un fond tiré de cette encre, comme le nom de la
+   colonne d'une ferme (`a.structure-nav-switch:hover`, template-structure.css). */
+.community-header a.community-header-switch,
+.community-header a.community-header-switch:hover {
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.community-header a.community-header-switch {
+	border-radius: var(--radius);
+	transition: background-color var(--duration-xs);
+}
+
+.community-header a.community-header-switch:hover {
+	background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.community-header .community-header-switch-end {
+	white-space: nowrap;
+}
+
+/* Le chevron pose son pied sur la ligne de base du titre, ce qui centre ses 0.6em sur ses capitales ;
+   `middle` le centrerait sur la hauteur d'x, plus bas. */
+.community-header .community-header-switch .structure-nav-switch-icon {
+	font-size: 0.6em;
+	vertical-align: baseline;
+}
+
+.community-header .community-header-switch .structure-nav-switch-icon svg {
+	vertical-align: baseline;
+}
+
+/* La variante de la page de saisie publique d'un réseau : sans onglets, le bandeau n'a plus de
+   talon, et c'est son rembourrage qui le ferme à la place de la marge qu'il réservait pour eux. */
+.community-header.is-public {
+	padding-bottom: 2.5rem;
+	margin-bottom: 0;
+}
+
+@media not all and (min-width: 768px) {
+
+	.community-header.is-public {
+		padding-top: var(--space-sm);
+		padding-bottom: var(--space-sm);
+	}
+
+	.community-header.is-public h1 + div {
+		display: none;
+	}
+
+}
+
+.community-wrapper {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin-top: 1.5rem;
+}
+
+.community-main {
+	min-width: 0;
+}
+
+.community-main-back {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+	min-width: 0;
+}
+
+.community-main-back > a {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.community-main-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+/* La cloche descend jusqu'au bas du bandeau, et la page claire effacerait ce qui en dépasse : l'anneau du clavier se trace
+   en dedans. */
+.community-main-actions > .notification-bell > a.nav-item {
+	--focus-offset: -3px;
+}
+
+@media not all and (min-width: 768px) {
+
+	/* Sous 768 px la barre du bas porte les rubriques de la rangée (`StructureCommunityUi::getBarTabs()`). */
+	.community-tabs-row {
+		display: none;
+	}
+
+}
+
+/* Sous 768 px, le bandeau tient en une ligne : le nom, coupé d'une ellipse s'il dépasse, suivi des
+   commandes, sans le surtitre (décidé le 2026-11-13). La rangée d'onglets, masquée, se fond dans la
+   grille pour n'y laisser aucune ligne vide. La variante publique n'a pas de rangée et garde sa forme, et
+   la démonstration du design system, sans grille, n'est atteinte par aucune règle. */
+@media not all and (min-width: 768px) {
+
+	.community-header:not(.is-public):has(> .community-header-layout) {
+		padding-top: var(--space-md);
+	}
+
+	.community-header:not(.is-public) .community-header-layout {
+		padding-bottom: var(--space-md);
+	}
+
+	.community-header:not(.is-public) .community-header-layout > .community-header-tabs {
+		display: contents;
+	}
+
+	.community-header:not(.is-public) .community-header-layout .community-main-back {
+		display: none;
+	}
+
+	body[data-template~="base"] .community-header:not(.is-public) .community-header-layout h1 {
+		grid-column: 1;
+		grid-row: 1;
+		align-self: center;
+	}
+
+	/* Le nom partage sa ligne avec la cloche et le menu de la personne, et une taille réduite
+	   lui garde plus de lettres avant l'ellipse (décidé le 2026-11-13). */
+	body[data-template~="base"] .community-header:not(.is-public) .community-header-layout h1 {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		overflow-wrap: normal;
+		font-size: 1.5rem;
+	}
+
+}
+
+/* Sous 992 px, le bandeau d'un réseau ou d'une AMAP, qui n'a pas de surtitre, pose aussi le nom sur la
+   ligne des commandes : seules sur la leur, elles y garderaient la hauteur que l'absence de surtitre
+   retire. Le nom garde sa taille et passe à la ligne dans sa colonne, sans passer sous les commandes. */
+@media not all and (min-width: 992px) {
+
+	body[data-template~="base"] .community-header-network .community-header-layout h1,
+	body[data-template~="base"] .community-header-amap .community-header-layout h1 {
+		grid-column: 1;
+		grid-row: 1;
+		align-self: center;
+	}
+
+}
+
+.community-main > .util-page-band {
+	margin-bottom: var(--space-lg);
+}
+
+/* Un gabarit peint le fond de sa portée : la bande du corps le laisse voir. */
+.learning-public[data-learning-design] .util-band {
+	--band-background: transparent;
+}

@@ -1,0 +1,170 @@
+/* Customers */
+td.customer-item-year-before {
+	font-size: 0.8rem;
+}
+
+/* La liste des clients, sur le socle des listes de pièces (util-list-cards) : au bureau, le contact garde ses lignes
+   entières. */
+@media (min-width: 768px) {
+
+	.customer-list-table .customer-list-contact {
+		min-width: 15rem;
+		white-space: nowrap;
+	}
+
+	/* Le numéro de la seconde ligne est celui du téléphone : seul, il ne justifie pas la ligne au bureau. */
+	.customer-list-marks:not(:has(> :not(.hide-md-up))) {
+		display: none;
+	}
+
+}
+
+/* La catégorie d'un client dite par l'encre de son numéro, quand la structure en a plusieurs ; un point de vente
+   prend celle des particuliers. */
+.customer-list-number-pro {
+	--btn-number-ink: var(--pro);
+}
+
+.customer-list-number-private {
+	--btn-number-ink: var(--private);
+}
+
+/* Le socle .badges passe à la ligne, cette rangée non : la règle qui suit dit comment elle tient sur une seule. */
+.customer-list-marks {
+	flex-wrap: nowrap;
+	margin-top: var(--space-xs);
+}
+
+/* Les marques tiennent sur une ligne, à côté du numéro : seuls les groupes, dont le nom est saisi sans borne, se
+   resserrent et se coupent, le numéro et l'état restent entiers. La coupe n'est pas util-text-ellipsis, qui dans une
+   cellule passe en boîte d'une ligne serrée dont la seconde ligne affleure sous le texte d'un badge, par son padding. */
+.customer-list-marks > * {
+	flex: none;
+}
+
+.customer-list-marks > .customer-list-group {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* La fiche d'un tiers de la comptabilité (accounting/thirdParty) montre le client qui lui est lié par ce bloc, posé
+   ici parce qu'il décrit un client. */
+.customer-item-info {
+	display: grid;
+	grid-gap: 0.5rem;
+	grid-template-columns: auto auto;
+	align-items: start;
+}
+
+@media (max-width: 1199px) {
+
+	.customer-item-info {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+.customer-panel-header {
+	margin-top: .5rem;
+	font-size: 1.1rem;
+}
+
+/* Prices */
+.customer-price td {
+	line-height: 1.4;
+}
+@media (min-width: 992px) {
+
+	.customer-price thead br {
+		display: none;
+	}
+
+}
+
+.customer-price input {
+	min-width: 5rem;
+}
+
+@media (max-width: 991px) {
+
+	.customer-price-product {
+		max-width: 10rem;
+	}
+
+}
+
+.customer-circle {
+	display: inline-block;
+	border-radius: 50%;
+	width: 1rem;
+	height: 1rem;
+	vertical-align: middle;
+}
+
+/* Sans catégorie choisie, le formulaire ne montre que le choix, sans les phrases propres à chaque catégorie */
+form.customer-form-unknown .customer-form-type,
+form.customer-form-unknown .customer-form-category {
+	display: none;
+}
+
+form.customer-form-pro .customer-form-category:not(.customer-form-pro),
+form.customer-form-private .customer-form-category:not(.customer-form-private),
+form.customer-form-collective .customer-form-category:not(.customer-form-collective) {
+	display: none;
+}
+
+/* Le groupe vit dans la tête du formulaire, où la grille des colonnes de form.css l'emporte sur les règles par
+ * catégorie : il se cache par son identifiant, sans catégorie choisie et pour un point de vente */
+form.customer-form-unknown #customer-group-field,
+form.customer-form-collective #customer-group-field {
+	display: none;
+}
+
+.customer-form-address label:has(input[type="checkbox"]) {
+	margin-bottom: 0.5rem;
+}
+
+.customer-form-address:has(input[type="checkbox"]:checked) .form-control-address {
+	display: none;
+}
+
+div.customer-write-restriction {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-gap: 1rem;
+}
+
+@media (max-width: 575px) {
+
+	div.customer-write-restriction {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+div.customer-write:has([data-wrapper="defaultPaymentMethod"] option:checked:not([data-fqn="wallet"])) .customer-write-wallet-alert {
+	display: none;
+}
+
+div.customer-write:has([data-wrapper="invoiceCountry"] option:checked[data-france="0"]) {
+
+	& [data-wrapper="siret"],
+	& [data-wrapper="electronicAddress"] {
+		display: none;
+	}
+}
+
+div.customer-write:has([data-wrapper="invoiceCountry"] option:checked[data-eu="0"]) {
+
+	& [data-wrapper="vatNumber"] {
+		display: none;
+	}
+}
+
+/* L'en-tête du panneau est collant : sans marge, le champ atteint par l'ancre passe dessous. */
+#customer-electronic-address {
+	scroll-margin-top: 6rem;
+}

@@ -1,0 +1,50 @@
+div.timesheet-time-field-value {
+	display: inline-flex;
+	align-items: center;
+	column-gap: 1rem;
+}
+
+div.timesheet-time-field-value > div.timesheet-time-field-group {
+	display: grid;
+	grid-template-columns: 3.75rem 0 2.75rem;
+}
+
+.timesheet-time-field input[name="timeAddHour"] {
+	width: 3.75rem;
+	text-align: center;
+	position: relative;
+	padding-right: 1.25rem;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.timesheet-time-field input[name="timeAddHour"]:not(:focus) {
+	border-right: 0;
+}
+
+.timesheet-time-field-hour {
+	width: .75rem;
+	transform: translateX(-0.75rem);
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	text-align: right;
+	font-size: 0.9rem;
+	padding-top: 0.25rem;
+}
+
+.timesheet-time-field input[name="timeAddMinute"] {
+	width: 2.75rem;
+	text-align: center;
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.timesheet-time-field input[name="timeAddMinute"]:not(:focus) {
+	border-left: 0;
+}

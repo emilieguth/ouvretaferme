@@ -1,0 +1,2482 @@
+/* Le visuel d'une formation, en attendant une image déposée : un aplat aux couleurs de la section
+   que sa thématique désigne, posé en tête d'une carte util-deck-top ou à côté du titre d'une fiche.
+   Positionné, pour que util-card-badges s'accroche à son coin et non à celui de la carte. */
+.learning-cover {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	aspect-ratio: 16 / 5;
+	border-radius: var(--radius) var(--radius) 0 0;
+	/* Pas le raccourci `background` : à poids égal avec media-banner-view, il remettait à zéro son
+	   cover et son centrage chaque fois que media.css précédait cette feuille dans le document. */
+	background-color: var(--learning-cover-background);
+	color: var(--learning-cover);
+	padding: 0 0.75rem;
+}
+
+/* La typographie du nom de la thématique, posée sur lui seul : un badge suit la taille de son parent
+   quand elle est plus petite que la sienne, et les marques de util-card-badges rapetissaient. */
+.learning-cover > span {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	text-align: center;
+}
+
+/* L'icône de l'aplat seule, pas celles des marques de util-card-badges, qui gardent la taille du badge. */
+.learning-cover > .asset-icon {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.learning-cover-production {
+	--learning-cover: var(--production);
+	--learning-cover-background: var(--production-neutral);
+}
+
+.learning-cover-commercialisation {
+	--learning-cover: var(--commercialisation);
+	--learning-cover-background: var(--commercialisation-neutral);
+}
+
+.learning-cover-accounting {
+	--learning-cover: var(--accounting);
+	--learning-cover-background: var(--accounting-neutral);
+}
+
+.learning-cover-settings {
+	--learning-cover: var(--settings);
+	--learning-cover-background: var(--settings-neutral);
+}
+
+/* Une formation pas encore classée : le gris structurel du socle et l'icône des formations, jamais
+   --muted, qui dit « inactif » alors que cette formation-là est celle sur laquelle on travaille. */
+.learning-cover-neutral {
+	--learning-cover: var(--primary);
+	--learning-cover-background: var(--background-dark);
+}
+
+/* La pastille d'un bloc pas encore classé, mêmes tokens que l'aplat ci-dessus. `util-icon` ne lit
+   que ces deux variables. */
+.learning-icon-neutral {
+	--icon: var(--primary);
+	--icon-background: var(--background-dark);
+}
+
+/* Sur 4 rem de large l'icône générique ne distingue plus rien d'une ligne à l'autre : l'aplat seul
+   suffit à marquer la ligne. */
+.learning-cover-neutral.learning-cover-xs .asset-icon {
+	display: none;
+}
+
+.learning-cover-lg {
+	aspect-ratio: 16 / 9;
+	border-radius: var(--radius);
+}
+
+.learning-cover-lg > span {
+	font-size: 0.9375rem;
+}
+
+/* Sous des marques, l'icône et le nom de la thématique descendent au bas de l'aplat, à l'écart du
+   rang qu'elles occupent en haut. */
+.learning-cover-badges {
+	align-items: flex-end;
+	padding-bottom: 0.75rem;
+}
+
+/* media-banner-view (media.css) pose width, min-width et height à 100 % et un inline-flex pour remplir
+   un conteneur déjà dimensionné, et les deux feuilles arrivent dans un ordre qui dépend de la
+   navigation (media.css d'abord quand l'écran précédent la portait déjà) : la boîte de la formation
+   garde sa propre taille, que portent la bande, la fiche et la liste. */
+.learning-cover.media-banner-view {
+	display: flex;
+	width: auto;
+	min-width: 0;
+	height: auto;
+}
+
+/* Le visuel en tête d'une ligne de la liste d'administration : il fait reconnaître la ligne, jusque
+   sous 575 px. Le nom de la thématique n'y tient pas, l'icône seule reste sur l'aplat. */
+.learning-cover.learning-cover-xs {
+	width: 4rem;
+	aspect-ratio: 16 / 9;
+	border-radius: var(--radius);
+	padding: 0;
+}
+
+.learning-cover-xs > span {
+	display: none;
+}
+
+.learning-cover-xs .asset-icon {
+	width: 1rem;
+	height: 1rem;
+}
+
+/* Le visuel d'une ligne des listes de formations mène à la fiche : un bouton de lecture posé en son
+   centre, le même sur une image, un aplat de thématique et l'aplat neutre. L'icône de la thématique
+   se retire, deux pictogrammes superposés ne se lisent pas. Le visuel est moins haut qu'une cible
+   tactile : le ::after la porte à --touch-target sans rien changer à la hauteur du rang. */
+.learning-cover-play {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: fit-content;
+}
+
+.learning-cover-play::after {
+	content: '';
+	position: absolute;
+	inset: 50% 0 auto 0;
+	height: var(--touch-target);
+	transform: translateY(-50%);
+}
+
+/* Le visuel et le bouton partagent la seule case de la grille, qui centre le bouton sans le sortir du
+   flux. Le bouton est positionné pour passer devant l'aplat, qui l'est aussi : entre deux éléments
+   positionnés, c'est le second qui se peint par-dessus. */
+.learning-cover-play > .learning-cover {
+	grid-area: 1 / 1;
+}
+
+.learning-cover-play > .btn {
+	grid-area: 1 / 1;
+	position: relative;
+}
+
+.learning-cover-play .learning-cover > .asset-icon {
+	display: none;
+}
+
+/* Le survol du socle (.btn-white:hover) ne joue que sur le bouton : ici c'est le visuel entier qui
+   se clique, le bouton répond donc au survol du lien, avec le voile du socle. */
+.learning-cover-play:hover > .btn-white {
+	box-shadow: inset 0px 0px 0 100px rgba(0, 0, 0, .1);
+}
+
+/* Le visuel en logo de l'en-tête de l'éditeur (util-page-header, qui ne fixe pas la taille d'un
+   logo) : 3rem de haut, la taille unique d'une image d'identité de getPageHeader(), à toutes les
+   largeurs, la largeur suivant le 16/9. Trop petit pour le nom de la thématique, dont l'icône reste
+   seule sur l'aplat. */
+.learning-cover.learning-cover-md {
+	height: 3rem;
+	width: auto;
+	aspect-ratio: 16 / 9;
+	border-radius: var(--radius);
+	padding: 0;
+}
+
+.learning-cover-md > span {
+	display: none;
+}
+
+.learning-cover-md .asset-icon {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+/* Les marques de l'en-tête de l'éditeur. Une marque suit son parent à 95 % sous un plafond
+   (.badge, component.css), et le contexte d'en-tête est plus petit que le texte courant
+   (.util-page-header-context) : posée à 1rem, une marque y reprend son plafond, la taille
+   qu'elle a dans une phrase. */
+.learning-course-edition-marks {
+	font-size: 1rem;
+}
+
+/* Le visuel est un enfant direct de .util-deck, qui ne porte pas de marge intérieure : il en
+   épouse les coins hauts, un pixel en retrait pour rester sous la bordure. */
+.learning-card > .learning-cover {
+	border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+/* L'ami de la thématique à la place de son icône et de son nom, sur l'aplat d'une carte sans
+   vignette (planche catalogue-attractif v3). Sous les marques, il se centre dans la place qu'elles
+   laissent au lieu de descendre au bas de l'aplat comme le nom. */
+.learning-cover-friend > svg {
+	flex: none;
+	width: auto;
+	height: 4rem;
+}
+
+.learning-cover-friend.learning-cover-badges {
+	align-items: center;
+	padding-top: var(--space-xl);
+	padding-bottom: var(--space-xs);
+}
+
+.learning-cover-friend.learning-cover-badges > svg {
+	height: 3.5rem;
+}
+
+.learning-cover-md.learning-cover-friend > svg {
+	height: 2.25rem;
+}
+
+/* Une date de l'agenda du catalogue : util-calendar lit sa taille et sa teinte dans des variables,
+   posées ici pour une pastille plus grande que celle d'une carte, pleine à la teinte de la section
+   de sa thématique. Le visuel à droite est plus haut que celui de l'en-tête de l'éditeur. */
+.learning-date {
+	--calendar-size: 4rem;
+	--calendar-day-size: 1.6rem;
+}
+
+.learning-date-production {
+	--accent: var(--production);
+}
+
+.learning-date-commercialisation {
+	--accent: var(--commercialisation);
+}
+
+.learning-date-accounting {
+	--accent: var(--accounting);
+}
+
+.learning-date-settings {
+	--accent: var(--settings);
+}
+
+.learning-date > .util-deck-head {
+	align-items: center;
+}
+
+/* Un état qui attend un geste le porte à droite de sa ligne, et dessous quand elle ne le tient pas. */
+.learning-date-band-action {
+	justify-content: space-between;
+}
+
+.learning-date .learning-cover.learning-cover-md {
+	height: 4.5rem;
+}
+
+.learning-date .learning-cover-md.learning-cover-friend > svg {
+	height: 3.5rem;
+}
+
+/* Sous 576 px, la vignette prendrait un tiers de la carte et ferait passer titre, horaire et lieu
+ * sur deux lignes : le pavé de date suffit. */
+@media (max-width: 575px) {
+
+	.learning-date > .util-deck-head > .util-deck-aside {
+		display: none;
+	}
+
+}
+
+/* util-icon est un bloc flex : sans ligne flex sur le titre, la pastille de la thématique passait
+   au-dessus de son nom. */
+.learning-theme-title {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+/* Deux onglets et la loupe tiennent sur une ligne jusqu'à 360 px : la colonne unique que
+   tabs-item-wrapper prend sous 768 px poserait la loupe seule sur un rang. */
+div.learning-tabs div.tabs-item-wrapper {
+	grid-template-columns: 1fr max-content;
+}
+
+.learning-card-goals {
+	margin: 0.5rem 0 0;
+	padding-left: 1rem;
+	font-size: 0.8125rem;
+	color: var(--muted);
+}
+
+.learning-card-goals li + li {
+	margin-top: 0.125rem;
+}
+
+/* Le jour de la prochaine date, ou les leçons d'une formation en ligne : la seule ligne forte sous le
+   titre. Deux classes pour passer devant `.util-deck-head p`, qui pose la couleur intermédiaire et
+   0,9 rem sur tout paragraphe de tête. */
+.learning-card .learning-card-when {
+	margin-top: var(--space-xxs);
+	font-size: 1rem;
+	color: var(--text);
+}
+
+.learning-card .learning-card-more {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+
+.learning-progress {
+	flex: 1 1 6rem;
+	margin-left: 0.75rem;
+}
+
+/* Avec l'échéance à sa suite, le texte ne laisse plus de place à la barre : elle prend sa ligne,
+   sans le retrait qui la sépare du texte, et passe après « Mon suivi » de la fiche, qui suit le
+   texte au lieu de tomber sur une troisième ligne. La carte et la fiche rendent la même bande. */
+.learning-progress-due > .learning-progress {
+	flex-basis: 100%;
+	order: 1;
+	margin-left: 0;
+}
+
+/* Sept thématiques ne se basculent pas d'un clic sur un téléphone : le groupe porte une liste, qui
+   garde la largeur de son groupe plutôt que celle de la barre entière. */
+.learning-filters select {
+	width: auto;
+	min-width: 14rem;
+	max-width: 100%;
+}
+
+.learning-format {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	white-space: nowrap;
+}
+
+.learning-row-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.75rem;
+	font-weight: 400;
+}
+
+.learning-row-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.5rem;
+}
+
+.learning-follow {
+	column-gap: 1rem;
+}
+
+.learning-fiche-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 1.5rem;
+	flex-wrap: wrap;
+	margin-bottom: 1rem;
+}
+
+.learning-fiche-head > .learning-cover-lg {
+	flex: 0 0 16rem;
+}
+
+/* En tête de fiche, le nom du réseau se lit en entier : ses marques sont dans le flux de l'aplat
+   (util-card-badges-wrap), où elles prennent le premier rang en entier, l'icône et le nom de la
+   thématique passant dessous. */
+.learning-fiche-head > .learning-cover-badges {
+	flex-wrap: wrap;
+	align-content: space-between;
+	padding-top: var(--space-sm);
+}
+
+.learning-fiche-head > .learning-cover-badges > .util-card-badges {
+	flex: 0 0 100%;
+}
+
+.learning-fiche-head > div {
+	flex: 1 1 22rem;
+}
+
+/* La colonne des libellés est fixe : plusieurs fiches se suivent sur un écran, et leurs valeurs doivent partir
+   du même bord, quel que soit le plus long libellé de chacune. Elle compte aussi le retrait de la rangée. */
+.learning-fiche > .util-record-list {
+	grid-template-columns: 16rem minmax(0, 1fr) auto;
+}
+
+/* Une adresse e-mail n'a pas de point de césure : longue, elle sortait de sa cellule à 360 px et
+   poussait la page. La coupe ne joue que sur un mot qui ne tient pas. */
+.learning-fiche .util-record-value {
+	overflow-wrap: anywhere;
+}
+
+/* Une formation soumise à abonnement n'a qu'un prix pour les structures qu'elle admet, toutes
+   abonnées : le prix abonné se masque, et le serveur l'écrit vide (`Course::priceSubscribed`). */
+#panel-learning-course-price:has(select[name="reserved"] option:checked:not([value="0"])) [data-wrapper="priceSubscribed"] {
+	display: none;
+}
+
+/* Une formation dont l'organisme tient les inscriptions n'a pas de clôture sur Ouvretaferme : la
+   liste se masque sur oui, et sa valeur reste en base pour un retour sur Ouvretaferme. */
+#panel-learning-course-external:has(input[name="externalOnly"][value="1"]:checked) .learning-course-enrollment-end {
+	display: none;
+}
+
+/* Un encadrant présenté prend son bloc : l'écart sépare deux encadrants, la présentation reste
+   collée au nom qu'elle suit. Le nom et son rôle sont enveloppés en un seul enfant, sans quoi la
+   colonne empilerait le nom en gras et le texte qui le suit. */
+.learning-fiche-staff {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xxs);
+}
+
+.learning-fiche-staff + .learning-fiche-staff {
+	margin-top: var(--space-sm);
+}
+
+.learning-table-courses {
+	grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto auto;
+}
+
+/* La rangée s'aligne sur la ligne de base (util-table), et une boîte sans texte prend la sienne à son
+   bord bas : le visuel abaissait alors le titre et toute la rangée. Centré, il sort de cet alignement. */
+.learning-table-courses > .util-table-row > :first-child,
+.learning-table-community > .util-table-row > :first-child,
+.learning-table-network > .util-table-row > :first-child,
+.learning-table-themes > .util-table-row > :first-child {
+	align-self: center;
+}
+
+.learning-table-community {
+	grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+}
+
+/* Les formations d'un réseau : autant de pistes que de cellules visibles à chaque palier, les rangées
+   lisant la grille en subgrid (util-table). Le visuel ouvre la ligne à toutes les largeurs, dans sa
+   piste `auto`. L'état et le type suivent le nom ; la diffusion a sa colonne, juste après lui.
+   « À confirmer » (-requested) est une colonne de plus quand le tableau la porte, d'où deux grilles
+   par palier. Les leçons tombent à 1199 px (hide-lg-down), la diffusion à 991 px (hide-md-down),
+   où elle passe sous le nom : sa piste prendrait sinon presque toute la place du nom. Sous 768 px,
+   le tableau passe en rangs (util-table-stack-compact), qui posent leurs propres pistes. Chaque
+   grille est d'une seule classe : à poids égal, la dernière déclarée gagne, donc -requested suit la
+   grille de base à chaque palier. Un réseau sans formation en ligne n'a ni leçons ni lecteurs
+   (-dated, -dated-requested) : deux pistes de moins, à redire aux paliers 1199 et 991 après la
+   grille de base, qui les écraserait sinon. Un réseau sans formation à dates n'a pas de prochaine
+   date (-online) : une piste de moins que la grille de base, qui reste la sienne avec « À confirmer ». */
+.learning-table-network {
+	grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto;
+}
+
+.learning-table-network-requested {
+	grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto auto;
+}
+
+.learning-table-network-dated {
+	grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+}
+
+.learning-table-network-dated-requested {
+	grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+}
+
+.learning-table-network-online {
+	grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+}
+
+/* Les réponses aux questionnaires de tout un réseau : le nom de la formation, puis trois nombres. */
+.learning-table-surveys {
+	grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
+/* Une piste `auto` s'élargit jusqu'au contenu le plus long de sa colonne avant que le nom, en `1fr`,
+   reçoive quoi que ce soit : « PROCHAINE DATE » tenait 135 px au-dessus d'un simple tiret, pris sur
+   le nom. Un titre en `min-content` ne pèse plus que son mot le plus long, et passe à la ligne entre
+   deux mots ; la colonne se règle alors sur ses valeurs. Les titres alignés à droite sont des nombres
+   courts, et « À confirmer », seul d'entre eux à porter deux mots, se lisait coupé sur deux lignes à
+   1199 px (retour du 01/10) : ceux-là restent sur une ligne, en `max-content`. Leur boîte ne remplit
+   plus la piste, un titre aligné à droite se pose donc lui-même au bord. */
+.learning-table-network > .util-table-head > :nth-child(n+3) {
+	width: min-content;
+}
+
+.learning-table-network > .util-table-head > .text-end {
+	width: max-content;
+	justify-self: end;
+}
+
+@media (max-width: 1199px) {
+
+	.learning-table-network {
+		grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+	}
+
+	.learning-table-network-requested {
+		grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto;
+	}
+
+	.learning-table-network-dated {
+		grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+	}
+
+	.learning-table-network-dated-requested {
+		grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+	}
+
+	.learning-table-network-online {
+		grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+	}
+
+}
+
+@media (max-width: 991px) {
+
+	.learning-table-network {
+		grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+	}
+
+	.learning-table-network-requested {
+		grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+	}
+
+	.learning-table-network-dated {
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+	}
+
+	.learning-table-network-dated-requested {
+		grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+	}
+
+	.learning-table-network-online {
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+	}
+
+}
+
+/* Les marques sont dans le lien du nom : un bloc atomique ne reçoit pas son soulignement au survol,
+   qui tracerait sinon un trait sous l'espace entre « Brouillon » et le type. */
+.learning-table-network-type {
+	display: inline-block;
+	margin-left: var(--space-xxs);
+}
+
+.learning-table-themes {
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.learning-table-levels {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+/* Les encadrants d'un réseau : le nom, l'adresse, le nombre de formations, l'interrupteur, le crayon.
+   Le nom et l'adresse se partagent la largeur à parts égales : en piste auto, une adresse longue
+   prendrait la sienne entière et réduirait le nom à un mot par ligne. Un mot plus long que sa piste
+   s'y coupe en dernier recours, après les coupures que l'adresse propose (wbr,
+   SupervisorUi::getEmail()). */
+.learning-table-supervisors {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto;
+}
+
+.learning-table-supervisors > .util-table-row > * {
+	overflow-wrap: anywhere;
+}
+
+/* La roue de la date regardée, au bout de la rangée Date de la page des inscrits
+   (DateUi::getEnrolledGear()). */
+.learning-date-gear {
+	margin-left: auto;
+}
+
+/* Le partage des places entre financements, dans la tête d'une date de l'éditeur : un seul nœud à
+   retirer sous 768 px, qui ne change rien à la rangée des chiffres au-dessus. */
+.learning-date-figures-vivea {
+	display: contents;
+}
+
+/* Le nombre de formations ne se coupe pas de son unité, que le téléphone écrit après lui. */
+.learning-supervisor-courses {
+	white-space: nowrap;
+}
+
+/* Les prochaines dates d'un réseau : chez l'équipe, la date, la formation, quatre comptes et le
+   prix ; chez le membre, la date, la formation et son geste. Le tableau de l'équipe se replie par
+   palier, autant de pistes que de cellules visibles : la date passe sous le nom à 1199 px
+   (learning-dates-when, hide-xl-up), puis le tableau passe en rangs sous 768 px
+   (util-table-stack-compact), où la date redevient le titre. Celui du membre passe directement à
+   une piste à 575 px. */
+.learning-table-dates {
+	grid-template-columns: var(--date-column) minmax(0, 1fr) auto auto auto auto auto;
+}
+
+.learning-table-dates-member {
+	grid-template-columns: var(--date-column) minmax(0, 1fr) auto;
+}
+
+/* Les dates qui attendent leurs certificats VIVEA ajoutent les présents avant le geste. Sous 576 px, le
+   tableau passe à une piste comme celui du membre. */
+.learning-table-dates-closing {
+	grid-template-columns: var(--date-column) minmax(0, 1fr) auto auto;
+}
+
+/* « Inscriptions » coiffe les trois comptes. Sous 768 px, la tête du tableau part avec eux
+   (util-table-stack). */
+.learning-table-dates-enrollments {
+	grid-column: span 3;
+}
+
+.learning-dates-course-name {
+	font-weight: bold;
+}
+
+/* Le type suit le nom sur sa ligne, le lieu passe dessous. Sous 768 px, le lieu suit le type.
+   En bloc atomique pour la même raison que `.learning-table-network-type`. */
+.learning-dates-course-type {
+	display: inline-block;
+	margin-left: var(--space-xxs);
+}
+
+.learning-dates-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--space-xs);
+}
+
+@media (max-width: 1199px) {
+
+	.learning-table-dates {
+		grid-template-columns: minmax(0, 1fr) auto auto auto auto auto;
+	}
+
+}
+
+/* De 768 à 1199 px, la date passe sous le nom (hide-xl-up) : sa colonne part. Plus bas, le rang la
+   reprend en titre. */
+@media (min-width: 768px) {
+
+	@media not all and (min-width: 1200px) {
+
+		.learning-dates-when {
+			display: none;
+		}
+
+		/* La date masquée laisse au nom la première colonne, mais pas le retrait que reboot.css pose
+		   sur la première cellule (`--table-edge`, qui vaut --space-md sous 1600 px) : sans lui, le
+		   nom commencerait avant l'intitulé du mois qui le coiffe. */
+		.learning-table-dates > :is(.util-table-head, .util-table-row) > :nth-child(2) {
+			padding-left: var(--space-md);
+		}
+
+	}
+
+}
+
+/* Sous 768 px, le rang d'une date (util-table-stack-compact) : la date et ses horaires en titre,
+   puis la formation, son type, son prix et son état, à la suite. */
+@media not all and (min-width: 768px) {
+
+	.learning-dates-when {
+		font-weight: bold;
+	}
+
+	/* Le point remplace l'espace que util-annotation-inline-sm-down pose devant les horaires : il la
+	   reprend en tête, pour garder l'écart avec la date et laisser la ligne se couper avant lui, et
+	   s'attache aux horaires par une espace insécable. */
+	.learning-dates-when > .learning-dates-hours::before {
+		content: " ·\00a0";
+	}
+
+	/* L'unité, que le titre de la colonne porte au bureau, suit le montant quand la tête part. */
+	.learning-dates-price .learning-dates-amount::after {
+		content: " €";
+	}
+
+	.learning-dates-course-name {
+		font-weight: normal;
+	}
+
+	.learning-dates-course-place {
+		display: inline;
+		margin-left: var(--space-xxs);
+	}
+
+	/* L'état précède le prix dans le balisage, pour le bord du bureau : il le suit dans le rang. */
+	.learning-table-dates > .util-table-row > .learning-dates-state {
+		order: 5;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	.learning-table-dates-member {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* Le même retrait que celui du nom chez l'équipe, pour le nom et le geste rangé dessous. */
+	.learning-table-dates-member > :is(.util-table-head, .util-table-row) > :nth-child(n+2) {
+		padding-left: var(--space-md);
+	}
+
+	.learning-dates-actions {
+		justify-content: flex-start;
+	}
+
+}
+
+/* Le catalogue public dans l'administration (lot L14) : la formation, le réseau, la date et les
+   gestes. Sous 575 px, le réseau et la date passent sous le nom (hide-xs-down, hide-sm-up). */
+/* Les trois tableaux de l'onglet se suivent sur la même page : des colonnes à largeur fixe les
+   alignent entre eux, là où `auto` suivrait le contenu de chacun. La dernière tient les trois gestes
+   d'une demande (voir, accepter, refuser). */
+.learning-table-catalog {
+	grid-template-columns: minmax(0, 1fr) 12rem 8rem 17rem;
+}
+
+@media (max-width: 575px) {
+
+	.learning-table-catalog {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+}
+
+/* Les avis dans l'administration : l'avis, le signalement ou le motif, la formation, les gestes.
+   Sous 575 px, le signalement et le motif passent sous l'avis (hide-xs-down, hide-sm-up).
+   La colonne des gestes a une largeur fixe et non `auto` : les tableaux Signalés et Masqués se
+   suivent sur la page, et une colonne réglée sur son contenu (deux boutons dans l'un, une roue dans
+   l'autre) décalerait tous leurs bords. 14rem tient Masquer et Garder côte à côte ; sous 575 px ils
+   s'empilent pour laisser la place à l'avis, et 7rem tient le plus large des deux. */
+.learning-table-reviews {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 12rem 14rem;
+}
+
+@media (max-width: 575px) {
+
+	.learning-table-reviews {
+		grid-template-columns: minmax(0, 1fr) 7rem;
+	}
+
+	.learning-table-reviews .learning-row-actions {
+		flex-direction: column;
+		align-items: flex-end;
+	}
+
+}
+
+/* La section « Avis » de la fiche : la grande note à gauche, la répartition par note à droite. */
+.learning-reviews-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem 2rem;
+	margin-bottom: 1rem;
+}
+
+/* Le Bilan de l'éditeur : la barre de chaque leçon prend la place que le nom lui laisse. */
+#learning-usage .learning-usage-progress {
+	width: 30%;
+}
+
+.learning-review-text {
+	margin: 0.25rem 0 0;
+}
+
+/* La réponse de qui écrit la formation, en filet gauche et non en bloc coloré : elle ne pèse pas plus
+   que l'avis auquel elle répond (planche L15, décision de la réponse). */
+.learning-review-answer {
+	margin-top: 0.5rem;
+	padding-left: 0.75rem;
+	border-left: 2px solid var(--border);
+}
+
+/* La graisse normale d'une ligne de liste ne vise que le paragraphe enfant direct du nom
+   (`.util-deck-row-name > p`) : celui du filet est un niveau plus bas. */
+.util-deck-row-name .learning-review-answer p {
+	font-weight: normal;
+}
+
+.learning-table-attachment {
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.learning-table-question {
+	grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+}
+
+/* Chaque cellule porte un contrôle de hauteur différente (case, champ, appareil photo) : la ligne
+   de base de `util-table` n'aligne rien entre eux, le milieu si. */
+.learning-table-choice {
+	grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+}
+
+.learning-table-choice > .util-table-row > * {
+	align-self: center;
+}
+
+.learning-table-enrollment-question {
+	grid-template-columns: auto minmax(0, 1.4fr) auto minmax(0, 1fr) auto;
+}
+
+/* Le lien du crayon couvre le rang (util-table-row-open) : la poignée passe au-dessus, à l'étage que le
+   rang donne à ses réponses, pour se saisir. Sous 768 px, le rang la tient dans sa marge
+   (util-table-stack-lead). */
+.learning-enrollment-question-handle {
+	position: relative;
+	z-index: var(--table-row-answer-layer);
+}
+
+.learning-table-enrollment-choice,
+.learning-table-objective {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.learning-table-enrollment-choice > .util-table-row > *,
+.learning-table-objective > .util-table-row > * {
+	align-self: center;
+}
+
+/* Un objectif long passe à la ligne dans son champ, qui prend la hauteur de ce qu'il porte : `field-sizing`
+   la règle, et sous Firefox le script de l'écran la tient à jour à la frappe (`LearningObjective.size()`). */
+.learning-objective-label {
+	resize: none;
+	overflow: hidden;
+	field-sizing: content;
+}
+
+/* Ce que la proposition laisse du texte, sous la liste : une phrase par ligne, son geste à la suite,
+   qui passe sous la phrase quand la place manque. */
+.learning-objective-left-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.75rem;
+	padding: 0.25rem 0;
+}
+
+/* Les deux bouts d'une échelle côte à côte, l'un sous l'autre au téléphone. */
+.learning-enrollment-question-scale {
+	display: grid;
+	grid-template-columns: var(--learning-question-scale-columns);
+	gap: 0.5rem;
+}
+
+/* Le crayon d'une question du réseau, au bout de sa rangée : les crayons forment une colonne. */
+.learning-course-survey-question {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.learning-course-survey-question-label {
+	flex: 1;
+	min-width: 0;
+}
+
+.learning-attachments {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 0.5rem;
+}
+
+/* Une colonne par leçon, leur nombre posé par l'écran (`--learning-lessons`), derrière celle du
+   stagiaire qui porte aussi son compte de leçons suivies : elle reste en vue quand le tableau
+   défile dans son `util-overflow` (`util-table-sticky-column`), le compte avec elle. Le tableau
+   prend la largeur de son contenu et ne défile que lorsqu'il ne tient plus. */
+.learning-table-suivi {
+	grid-template-columns: minmax(10rem, 1.8fr) max-content repeat(var(--learning-lessons), minmax(min-content, 1fr));
+	min-width: min-content;
+	column-gap: 0.5rem;
+}
+
+/* Les cellules d'un rang prennent toute sa hauteur : la cellule fixe du stagiaire en porte le fond,
+   et un rang dont une leçon a son score sur deux lignes laisserait sinon voir les leçons défiler
+   sous elle. */
+.learning-table-suivi .util-table-row > * {
+	align-self: stretch;
+}
+
+/* Le stagiaire à gauche, le compte de ses leçons suivies à droite ; en tête, « Stagiaire » et
+   « Leçons » au-dessus d'eux. */
+.learning-track-person {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.learning-track-person > span:last-child {
+	flex: none;
+}
+
+/* La cellule d'une leçon, une ligne par morceau : le badge de ce qu'a fait le stagiaire, son score,
+   puis le constat de l'équipe. Chacun d'un seul tenant, pour que la colonne ne se resserre pas
+   jusqu'à couper « 4 sur 5 ». */
+.learning-track > * {
+	display: block;
+	white-space: nowrap;
+}
+
+.learning-track > .badge {
+	display: inline-block;
+}
+
+/* Sous 768 px, le rang d'un stagiaire est un bloc (util-table-stack-line) qui ne défile plus : le tableau
+   quitte la largeur de son contenu, et la leçon à refaire, seule restée sur le rang, se lit sous son nom
+   (data-label), le badge et le score sur une ligne. */
+@media not all and (min-width: 768px) {
+
+	.learning-table-suivi {
+		min-width: 0;
+	}
+
+	.learning-track-lesson-cell {
+		margin-top: var(--space-xxs);
+	}
+
+	.learning-track-lesson-cell > .learning-track {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 var(--space-xs);
+	}
+
+}
+
+/* Le menu des leçons nomme la leçon regardée : borné à la largeur de l'écran, son libellé se coupe
+   en ellipse par la fin, pour que le numéro et le début du nom restent lisibles. Un élément flex
+   ne descend pas sous la largeur de son contenu sans min-width: 0, d'où les deux niveaux. Quand
+   l'export passe sous le menu, l'espace qui les séparait disparaît au retour à la ligne : l'écart
+   est un gap, celui de util-title, dans les deux sens. */
+.learning-track-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.learning-track-actions > .learning-track-lesson {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+}
+
+.learning-track-actions > .learning-track-lesson > span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* La vue d'une leçon : stagiaire, état, constat ; une leçon à quiz y ajoute son score et les
+   tentatives. Sous 768 px, chaque rang se lit en carte (util-table-stack), dont les pistes pèsent une
+   classe de plus que celles-ci. */
+.learning-table-suivi-lesson-view {
+	grid-template-columns: minmax(8rem, 1fr) auto auto;
+}
+
+.learning-table-suivi-lesson-view-quiz {
+	grid-template-columns: minmax(8rem, 1fr) auto auto auto auto;
+}
+
+/* Les tableaux d'inscrits : la personne et sa structure, puis ce que chaque tableau en suit, la roue au
+   bout. Sous 768 px, chaque rang se lit en carte (util-table-stack) : les pistes de leurs variantes
+   s'arrêtent donc à 768 px, sans quoi elles l'emporteraient sur celles de la carte. La base garde les
+   siennes à toutes les largeurs : elle pèse une classe de moins que util-table-stack. Elle sert telle
+   quelle aux demandes à confirmer d'une formation en ligne (`EnrollmentUi::getRequests()`), qui ouvrent
+   devant la roue la piste du bouton qui confirme (`.learning-table-enrolled-answer`). */
+.learning-table-enrolled {
+	grid-template-columns: minmax(10rem, 1.4fr) minmax(0, 1fr) auto var(--learning-enrolled-answer, ) 6rem;
+}
+
+/* La page d'une date pose d'abord ce que le réseau recopie dans l'extranet VIVEA (nom, prénom,
+   naissance, code postal, VIVEA), puis le suivi (jour de la demande) et ses gestes. Ses tableaux
+   (places, attente, annulées) sont empilés sous des en-têtes identiques et doivent tomber les uns sous
+   les autres : chaque grille est pourtant calculée seule, d'après ses propres cellules. Seules les
+   colonnes de texte libre (nom, prénom, VIVEA, quiz) se partagent donc la place, toutes les autres
+   ont une largeur fixe, qui ne dépend pas de ce que porte la section, et une section sans réponse ni
+   pointage garde ces pistes, vides. Chaque colonne facultative ouvre sa piste par sa classe, posée par
+   la date et non par la section (`DateEnrollmentUi::getColumns()`). */
+@media (min-width: 768px) {
+
+	.learning-table-enrolled.learning-table-enrolled-date {
+		grid-template-columns: var(--learning-enrolled-name, minmax(9rem, 1.4fr)) minmax(6rem, 1fr) var(--learning-enrolled-birth, ) var(--learning-enrolled-postcode, ) var(--learning-enrolled-vivea, ) var(--learning-enrolled-day, 5.5rem) var(--learning-enrolled-closing, ) var(--learning-enrolled-before, ) var(--learning-enrolled-diagnostic, ) var(--learning-enrolled-quiz, ) var(--learning-enrolled-survey, ) var(--learning-enrolled-attendance, ) var(--learning-enrolled-answer, ) var(--learning-enrolled-gear, );
+	}
+
+}
+
+/* Entre 768 et 991 px, les colonnes de la page ne tiennent plus côte à côte : le jour de la demande
+   sort, et le nom et VIVEA baissent leur plancher pour laisser au bouton
+   qui répond à une ligne sa largeur sans pousser la roue hors de la page. Au téléphone, la carte remet
+   le jour dans sa phrase. La piste de VIVEA se règle sur deux classes : sur une
+   seule, la règle qui l'ouvre, plus loin dans la feuille, l'emporterait. */
+@media (min-width: 768px) and (max-width: 991px) {
+
+	.learning-table-enrolled-date {
+		--learning-enrolled-name: minmax(6rem, 1.4fr);
+		--learning-enrolled-day: ;
+	}
+
+	.learning-table-enrolled-date.learning-table-enrolled-vivea {
+		--learning-enrolled-vivea: minmax(6rem, 1.6fr);
+	}
+
+	.learning-table-enrolled-date > * > .learning-table-enrolled-date-track {
+		display: none;
+	}
+
+}
+
+/* Au téléphone, une valeur de la phrase reste dans la phrase : l'annotation qu'elle porte dessous au
+   bureau (raison VIVEA, somme demandée) la suit sur la même ligne, sans quoi la valeur suivante
+   commencerait la ligne d'après par son point médian. */
+@media not all and (min-width: 768px) {
+
+	.learning-table-enrolled-date > .util-table-row > .util-table-stack-line-value > div {
+		display: inline;
+	}
+
+	.learning-table-enrolled-date > .util-table-row > .util-table-stack-line-value > div::before {
+		content: " ";
+	}
+
+	/* Le score du quiz suit sa pastille sur la même ligne, comme l'annotation d'une pastille de fiche. */
+	.learning-table-enrolled-date > .util-table-row > .util-table-stack-line-block > .learning-track > * {
+		display: inline-block;
+		margin-right: var(--space-xs);
+	}
+
+}
+
+/* La pastille la plus large, « Page manquante », et le padding de la cellule : 129 px et 13 px mesurés
+   à un rem de 13 px, soit un peu moins de 11 rem. Une pastille ne passe pas à la ligne : plus étroite,
+   la piste la laisserait déborder sur la présence. */
+.learning-table-enrolled-closing {
+	--learning-enrolled-closing: 11rem;
+}
+
+.learning-table-enrolled-vivea {
+	--learning-enrolled-vivea: minmax(10rem, 1.6fr);
+}
+
+/* La naissance et le code postal, toujours sur une date que VIVEA finance, ailleurs quand une ligne les porte. */
+.learning-table-enrolled-birth {
+	--learning-enrolled-birth: 6.5rem;
+}
+
+.learning-table-enrolled-postcode {
+	--learning-enrolled-postcode: 7.5rem;
+}
+
+/* Une formation aux objectifs listés gagne le repère du niveau de départ, centré sous le titre de la
+   colonne et son compte, comme le questionnaire. */
+.learning-table-enrolled-before {
+	--learning-enrolled-before: 7.5rem;
+}
+
+/* Une formation que le diagnostic de positionnement recommande gagne son résultat, centré sous le titre
+   de la colonne et son compte, à la largeur de la pastille « À discuter ». */
+.learning-table-enrolled-diagnostic {
+	--learning-enrolled-diagnostic: 7.5rem;
+}
+
+/* Le quiz prend sa part de la place libre, avec un plancher qui ne dépend pas de ses lignes. */
+.learning-table-enrolled-quiz {
+	--learning-enrolled-quiz: minmax(8rem, 1fr);
+}
+
+/* Après l'envoi du questionnaire de satisfaction, son repère, centré sous le titre de la colonne. */
+.learning-table-enrolled-survey {
+	--learning-enrolled-survey: 7.5rem;
+}
+
+/* La case de présence et les heures d'une date finie (lot L8e). */
+.learning-table-enrolled-attendance {
+	--learning-enrolled-attendance: 5.5rem 5.5rem;
+}
+
+/* Une date à venir et les demandes à confirmer d'une formation en ligne gagnent, devant la roue, la piste
+   de ce qui répond à l'état d'une ligne (la confirmer, lui donner une place), au bout de la ligne, à la
+   largeur de « Confirmer l'inscription ». */
+.learning-table-enrolled-answer {
+	--learning-enrolled-answer: 12.25rem;
+}
+
+/* La roue a une largeur fixe, comme toute piste qui ne prend pas sa part de la place libre, et une annulée
+   n'a pas de roue. Au-delà de 1599 px, la marge droite de util-table passe à 1.5rem, la roue déborde tout plancher
+   de 5rem et les annulées se décalaient de 3 à 5 px. 6rem tient la roue et cette marge. Une date passée
+   n'a plus de geste : la piste ne revient qu'avec l'attestation d'une place pointée (lot L8f). */
+.learning-table-enrolled-gear {
+	--learning-enrolled-gear: 6rem;
+}
+
+/* Les fichiers de la feuille signée d'une date : le nom prend la place, le type, le jour du dépôt
+   et la roue suivent leur contenu. */
+.learning-table-sheet {
+	grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
+/* Les dernières inscriptions d'un réseau : la formation prend la place libre, la date et
+   les places suivent leur contenu, celui des places étant la jauge. Le nom de la structure tient
+   sur une ligne sous le stagiaire, coupé au bord de sa colonne quand il la dépasse (util-text-ellipsis).
+   Sous 768 px, chaque rang se lit en bloc, ses valeurs en une phrase (util-table-stack-line). */
+@media (min-width: 768px) {
+
+	.learning-table-last {
+		grid-template-columns: minmax(10rem, 1fr) minmax(0, 1.6fr) auto auto;
+	}
+
+}
+
+/* La jauge tient la ligne du nom et le décompte celle de la structure, comme le Stagiaire de la
+   même ligne. Une jauge n'a pas de ligne de base : alignée sur celle du rang, la cellule poserait
+   le décompte à hauteur du nom et la jauge au-dessus. La cellule part donc du haut, et sa première
+   rangée, haute d'une ligne, centre la jauge quelle que soit son épaisseur. */
+.learning-table-last-seats {
+	align-self: start;
+	display: grid;
+	grid-template-rows: 1lh auto;
+	align-items: center;
+}
+
+/* La jauge d'une inscription a la même largeur à toutes les largeurs, assez pour qu'une date presque
+   pleine se distingue d'une date pleine, sans prendre au stagiaire la ligne du nom de sa structure. */
+.learning-table-last-gauge {
+	width: 4.5rem;
+}
+
+/* Les barres des dates de la tuile ont une même largeur, qui ne suit pas celle du décompte voisin
+   (décidé le 2026-12-02) : leurs bords droits s'alignent d'un rang à l'autre, et le décompte qui les
+   suit commence au même bord. Il revient à la ligne plutôt que de rétrécir la barre. */
+.learning-dates-gauge {
+	flex: none;
+	width: 10rem;
+	max-width: 100%;
+}
+
+/* La ligne du jour d'une date (`DateUpcomingUi::getDay()`) : la marque au bord droit, en face du jour,
+   à toutes les largeurs (décidé le 2026-12-03, le téléphone aligné sur le bureau le 2026-12-06). Faute de
+   place, elle passe dessous. Le jour repousse le reste à droite : la formule d'une date sans plafond
+   reste collée à la marque. */
+.learning-dates-day {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--space-sm);
+}
+
+.learning-dates-day > :first-child {
+	margin-right: auto;
+}
+
+/* Au téléphone, la jauge se lit dans la phrase du rang, assez large pour que la
+   part au-delà des places se voie (3 inscrits de plus sur 30). Les cartes de la liste
+   vont aux bords de la tuile qui les porte, et non à ceux de l'écran comme sur une page
+   (util-list-cards, component.css) : la tuile a son propre cadre, que la liste dépasserait. */
+@media not all and (min-width: 768px) {
+
+	.learning-table-last-gauge {
+		display: inline-block;
+		margin-right: var(--space-xs);
+		vertical-align: middle;
+	}
+
+	.util-tile > .learning-table-last {
+		margin-inline: calc(-1 * var(--space-md));
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	/* Le nom et la roue seuls : le type se lit sur l'icône, le jour du dépôt n'aide pas à choisir. */
+	.learning-table-sheet {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.learning-table-sheet > * > :is(:nth-child(2), :nth-child(3)) {
+		display: none;
+	}
+
+	.learning-table-courses {
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+	}
+
+	.learning-table-community {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.learning-table-themes {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.learning-table-levels {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.learning-table-question {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.learning-table-question > * > :nth-child(3),
+	.learning-table-question > * > :nth-child(4) {
+		display: none;
+	}
+
+	/* La ligne d'un choix passe sur deux rangs : la case et le libellé sur toute la largeur, puis
+	   l'image et la croix. La poignée disparaît, le tri se fait sur un écran plus large. */
+	.learning-table-choice {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.learning-table-choice > * > :first-child,
+	.learning-table-choice > .util-table-head > :nth-child(4) {
+		display: none;
+	}
+
+	.learning-table-choice > .util-table-row > :nth-child(2) {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.learning-table-choice > .util-table-row > :nth-child(3) {
+		grid-column: 2 / -1;
+		grid-row: 1;
+	}
+
+	.learning-table-choice > .util-table-row > :nth-child(4) {
+		grid-column: 2;
+		grid-row: 2;
+		justify-self: start;
+	}
+
+	.learning-table-choice > .util-table-row > :nth-child(5) {
+		grid-column: 3;
+		grid-row: 2;
+	}
+
+}
+
+/* La barre de l'écran d'une leçon : les deux déplacements aux extrémités. Le conteneur de gauche
+   reste dans le flux même vide, sur la première leçon du programme, pour que « Leçon suivante »
+   garde sa place à droite. */
+.learning-lesson-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}
+
+.learning-lesson-bar > div {
+	display: flex;
+	gap: 0.5rem;
+}
+
+/* Le conteneur de droite est un flex : son bouton se pousse par l'axe principal, `text-end` n'ayant
+   aucune prise dessus. Sans cette règle il reste collé au milieu dès que la barre passe en grille. */
+.learning-lesson-bar-move:last-child {
+	justify-content: flex-end;
+}
+
+/* Sous 575 px les deux déplacements se partagent la ligne à parts égales, plutôt que de laisser le
+   second passer dessous, à gauche. */
+@media (max-width: 575px) {
+
+	.learning-lesson-bar {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
+}
+
+/* La sortie d'une leçon (`lesson:leave`) ramène à la formation sur la leçon qu'on vient d'écrire,
+   « Commencer la formation » sur le quiz (`QuizUi::url()`), les étoiles de la fiche et la
+   notification d'un avis sur la section des avis (`ReviewUi::urlCourse()`) : l'en-tête collant
+   cacherait la ligne ou le titre visés. Un module du programme (`CourseUi::getProgram()`) est de
+   même la cible des liens `#module-{id}` de la FAQ sur la fiche, et une date de l'éditeur celle des
+   prochaines dates du réseau (`#learning-date-deck-{id}`). */
+.learning-table-program tr[id^="lesson-"],
+.learning-program-chapter,
+#learning-quiz,
+.learning-reviews,
+.util-deck[id^="learning-date-deck-"] {
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+/* Le numéro d'un module ou d'une leçon a sa colonne, pour que les noms partagent leur bord gauche.
+   Sur la ligne d'un module, le gras de `tr.tr-title` revient au nom seul. */
+.learning-table-program .learning-program-number {
+	font-weight: normal;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+
+/* Sur un écran étroit, le mot « Module » élargirait la colonne de toutes les lignes aux dépens des
+   noms : la colonne ne garde que les chiffres, et celui du module reprend le poids de sa ligne de
+   titre, seul moyen de le distinguer alors de ceux des leçons. */
+@media (max-width: 449px) {
+
+	.learning-table-program tr.tr-title > .learning-program-number {
+		font-weight: inherit;
+		color: inherit;
+	}
+
+}
+
+/* Le chevron d'une leçon mène à son écran, comme son nom : il en prend la couleur, celle du texte. */
+.learning-table-program .learning-program-open {
+	color: var(--text);
+}
+
+/* Sous 768 px, les gestes d'un module passent sous son nom plutôt que de le réduire à un mot par
+   ligne, et le numéro ne se coupe pas de son mot. */
+@media not all and (min-width: 768px) {
+
+	.learning-table-program .learning-program-chapter-line {
+		flex-wrap: wrap;
+		row-gap: var(--space-xxs);
+	}
+
+	.learning-table-program tr.tr-title > .learning-program-number {
+		white-space: nowrap;
+	}
+
+}
+
+.learning-quiz {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+
+.learning-quiz-question > h4 {
+	margin-bottom: 0.5rem;
+}
+
+.learning-quiz-question > h4 > .badge {
+	vertical-align: 0.1em;
+}
+
+.learning-quiz-question > .util-annotation {
+	margin-top: -0.25rem;
+	margin-bottom: 0.5rem;
+}
+
+.learning-quiz .learning-quiz-question img.learning-quiz-image {
+	display: block;
+	width: 100%;
+	max-width: 20rem;
+	height: auto;
+	border-radius: var(--radius);
+	margin-bottom: 0.75rem;
+}
+
+.learning-quiz .field-radio-group-item img.learning-quiz-choice-image,
+.learning-quiz .learning-quiz-reading img.learning-quiz-choice-image {
+	display: block;
+	width: 100%;
+	max-width: 12rem;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: var(--radius);
+}
+
+/* Des choix en images se lisent côte à côte, comme dans le formulaire, et une puce devant une
+   image ne distinguerait rien. */
+.learning-quiz-reading-images {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	padding-left: 0;
+	list-style: none;
+}
+
+/* La correction est du texte : la règle du cadriciel qui met en gras le choix `:checked` n'a plus
+   de champ où s'appliquer. */
+.learning-quiz-picked {
+	font-weight: bold;
+}
+
+/* La correction reprend la liste de la lecture, chaque choix marqué de la case qu'il a été, cochée ou
+   non : la marque tient lieu de puce. */
+.learning-quiz-marked {
+	padding-left: 0;
+	list-style: none;
+}
+
+.learning-quiz-result {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+/* La page publique des formations intégrée au site d'un réseau : ni navigation, ni pied, la page
+   hôte portant les siens. Le défilement vertical est celui de la page hôte, qui règle la hauteur de
+   l'iframe (`LearningPublic`) ; une barre dans l'iframe doublerait la sienne. */
+body[data-template~="learning-embed"] {
+	overflow-y: hidden;
+}
+
+body[data-template~="learning-embed"] > nav,
+body[data-template~="learning-embed"] > footer {
+	display: none;
+}
+
+/* Sur la page d'un réseau, la bande de la leçon (`LessonUi::getBody()`) laisse voir le fond de la
+   page, sans l'aplat blanc qu'elle a dans le produit : la leçon garde la surface de l'accueil, des
+   formations et des relevés du réseau, qui ne sont pas en bande. La FAQ d'un réseau pose aussi une
+   `util-band` dans `.learning-public` : la règle se borne à la bande de la leçon. */
+.learning-public .learning-lesson {
+	--band-background: transparent;
+}
+
+/* Une leçon des tutoriels se lit aux couleurs qu'elle a pour un visiteur déconnecté, même connecté : la
+   documentation reste une page de marque, en exception à la règle de `reboot.css` qui réserve la marque
+   aux pages vues déconnecté. Comme les couleurs de la maquette (plus bas), la règle se borne aux leçons
+   qui portent un sommaire, la compta et l'aide gardant les leurs (décidé le 2026-11-20). :where() laisse
+   passer devant la couleur d'un univers, plus bas. --secondary, que `template-base.css` tire de
+   --primary-on-light sur <body>, se calcule là-haut et n'en hériterait pas : il prend la marque comme
+   il la prend déconnecté. */
+:where(body[data-nav][data-template~="learning-lesson"] .learning-public:has(.learning-summary)) {
+	--primary-on-light: var(--color-brand);
+	--secondary: var(--color-brand);
+	--btn-light-background: var(--color-bg-vert-amande);
+}
+
+/* Une leçon dont la phase a une couleur prend celle de son univers (`DatePublicUi::getPublic()`).
+   `util-brand-scope`, posé sur le même conteneur, en recalcule la bande, ses disques, l'encre des
+   titres et l'étape choisie. */
+.learning-public[data-learning-phase="production"] {
+	--primary-on-light: var(--production);
+}
+
+.learning-public[data-learning-phase="commercialisation"] {
+	--primary-on-light: var(--commercialisation);
+}
+
+.learning-public[data-learning-phase="accounting"] {
+	--primary-on-light: var(--accounting);
+}
+
+.learning-public[data-learning-phase="settings"] {
+	--primary-on-light: var(--settings);
+}
+
+/* Les blocs d'une leçon d'un réseau s'écartent d'un cran de plus que dans le produit (`read.css`,
+   `.block-list`), et deux volets voisins d'un accordéon gardent l'écart de deux blocs. */
+.learning-public .learning-lesson .block-list {
+	gap: var(--space-lg);
+}
+
+.learning-public .learning-lesson .block-list .util-deck + .util-deck {
+	margin-top: var(--space-lg);
+}
+
+/* Le titre de la carte mène aux étapes (`LearningVideoCard`), à la Section qui les porte quand elles
+   en ont une, pour que son titre se lise avec elles, et l'instant d'une étape ramène à la vidéo de la
+   carte (`BlockVideo.jump()`) : l'une et l'autre arrivent sous la barre collée en haut de la page, que
+   `--mainSticky` compte (`reboot.css`), et non dessous. */
+#learning-lesson-steps,
+.block-section:has(#learning-lesson-steps),
+.learning-lesson-video .block-video-frame {
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+/* Sous 576 px, une leçon se tient à `--space-md` du bord de l'écran, comme la fiche de sa formation
+   (`template-doc.css`, `--doc-gutter`) : la bande et le corps (`LessonUi::getHero()`, `getBody()`)
+   prennent cette gouttière à la place de celle du conteneur. Au-dessus, le conteneur la pose déjà. */
+@media (max-width: 575px) {
+
+	body[data-template~="learning-lesson"] > main {
+		--container-padding: var(--space-md);
+	}
+
+}
+
+/* Un bloc à onglets d'une leçon resserre ses onglets pour que le trait de chacun reste sous son nom,
+   par le jeton du composant comme les onglets d'une espèce (`crop/plant`, `community.css`). */
+.learning-lesson .block-list .tabs {
+	--tab-item-padding: var(--space-xs);
+}
+
+/* Le lecteur d'une liste d'étapes (`LessonUi::getReader()`), un par liste qui a une capture, où
+   qu'elle soit dans la leçon : les étapes à gauche, à droite la capture de l'étape choisie
+   (`LearningReader`) et son bouton d'agrandissement, collés au défilement pour que le geste reste en vue
+   pendant qu'on lit les étapes, jusqu'au bas de la liste. Le reste de la leçon garde toute la largeur. Le
+   script recopie la capture : tant qu'il n'a pas tourné (`learning-reader-ready`), chaque étape garde
+   la sienne sous son texte, comme sur une colonne. Les étapes prennent la part que leur donne la
+   maquette des tutoriels (sa règle `.od-cols .tc-gif`), 42 % du lecteur entre 15 et 27 rem, et la
+   capture le reste. La maquette les écrit en rem sur une racine de 13 px sous 1300 px, comme le
+   produit : les mêmes rem rendent les mêmes pixels. Colonne des leçons masquée
+   (`util-layout-aside-hidden`), les étapes plafonnent et la capture prend la largeur rendue. La vue
+   se colle sous ce qui colle en haut de la page, que `--mainSticky` compte (`reboot.css`), comme le
+   plan de l'éditeur (`block.css`).
+
+   Sur une colonne, sous 992 px, il n'y a plus de côté où poser la capture : la vue passe au-dessus
+   des étapes et colle sous la barre, comme dans la maquette sous 900 px. Le choix de l'étape, le cadre
+   de la capture et son bouton d'agrandissement valent à toutes les largeurs.
+
+   Ses étapes se lisent comme celles de la maquette des tutoriels, à toutes les largeurs : leur titre
+   à la taille de leur texte (`util-procedure-text-titles`, posé par `LessonUi::getReader()`), sans
+   trait entre les pastilles, et l'encre de la page pour marquer l'étape choisie. L'encre est
+   --primary-on-light avec --primary pour repli (`reboot.css`) : la marque sur une page vue
+   déconnecté, la couleur du réseau pour un visiteur connecté. Les règles sont bornées à
+   `.learning-reader-text`, que seul `LessonUi::getReader()` pose, et ne règlent que les jetons du
+   composant (`util-procedure`). */
+.learning-reader-text .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step {
+	--step-accent: var(--primary-on-light, var(--primary));
+	--step-line: transparent;
+}
+
+/* L'éditeur d'une leçon (`data-owner`, `BlockOwnerLib::LESSON`) montre ses étapes sans trait entre les
+   pastilles, toutes ses listes comprises. */
+.block-editor[data-owner="learning-lesson"] .util-procedure {
+	--step-line: transparent;
+}
+
+/* La pastille de la maquette, plus petite, évidée sur le fond de la page, d'un anneau et d'un numéro
+   à l'encre de la page, le numéro à la taille plancher d'un texte, et posée comme dans la maquette, un pixel sous le haut
+   du titre, qui descend de sa marge haute (0,3 rem, `read.css`). Un gabarit de réseau garde la
+   sienne : posés sur l'étape, ces jetons l'emporteraient sur les --marker-* qu'il pose plus haut, et
+   n'en laisseraient que la forme et la numérotation. Le gabarit se lit sur l'ancêtre qui le porte, quel qu'il soit : une
+   leçon hors réseau et l'aperçu de l'éditeur n'ont pas la portée d'une page publique de réseau. */
+.learning-reader-text:not([data-learning-design] *) .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step {
+	--marker-size: 1.5rem;
+	--marker-font-size: var(--font-size-floor);
+	--marker-background: transparent;
+	--marker-color: var(--step-accent);
+	--marker-ring: inset 0 0 0 1.5px var(--step-accent);
+	--marker-offset: calc(0.3rem + 1px);
+}
+
+@media (min-width: 992px) {
+
+	.learning-reader {
+		display: grid;
+		grid-template-columns: minmax(15rem, min(27rem, 42%)) minmax(0, 1fr);
+		gap: var(--space-lg);
+		align-items: start;
+	}
+
+	.learning-reader-view {
+		position: sticky;
+		top: calc(var(--mainSticky) + var(--space-md));
+	}
+
+}
+
+/* L'étape se choisit d'un clic, ou au survol sous une souris (`LearningReader`), et se marque comme au
+   socle (`util-procedure-step.selected`), par la teinte de la bande de la leçon, ou à défaut un sauge
+   pâle, et un liseré à l'encre de la page, aux mesures de la maquette : 0,625 rem au-dessus du titre
+   et sous le texte, 0,75 rem de fond de part et d'autre (--step-bleed), le liseré de 3 px au-delà, et
+   0,25 rem entre deux étapes, que la marge laisse hors du fond. L'air au-dessus du titre est le
+   rembourrage de l'étape, complété par la marge de 0,3 rem du titre (`read.css`) : la pastille et le
+   titre descendent ensemble, et le lecteur n'a pas de trait entre les pastilles que ce rembourrage
+   décalerait. Une liste posée dans une étape porte les mêmes réglages. Un critère d'une liste cochée et
+   une étape qui se lit dans le texte ne se choisissent pas (`LearningReader.getSteps()`) : elles
+   gardent leur capture sous leur texte. L'étape où mène un clic sur la capture revient en vue sous
+   la barre collée, et sur une colonne sous la capture qui y colle (--learning-reader-view-offset). */
+.learning-reader-text .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step {
+	--step-pad-y: calc(var(--space-xs) + var(--space-xxs) / 2);
+	cursor: pointer;
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md) + var(--learning-reader-view-offset, 0px));
+	--step-gap: var(--space-xxs);
+	--step-padding-top: calc(var(--step-pad-y) - 0.3rem);
+	--step-padding-bottom: var(--step-pad-y);
+	--step-bleed: var(--space-sm);
+	--step-selected-background: var(--page-hero-background, color-mix(in srgb, var(--color-bg-vert-sauge) 30%, white));
+	--step-ink: var(--step-accent);
+}
+
+/* L'étape choisie, et sous une souris l'étape survolée (plus bas), remplit sa pastille de l'encre de la
+   page, numéro en blanc, hors d'un gabarit de réseau, qui garde ses pastilles. Au doigt, le survol
+   reste sur l'étape touchée en dernier : il n'en remplit pas la pastille. */
+.learning-reader-text:not([data-learning-design] *) .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step.selected {
+	--marker-background: var(--step-accent);
+	--marker-color: white;
+	--marker-ring: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+	.learning-reader-text:not([data-learning-design] *) .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step:hover {
+		--marker-background: var(--step-accent);
+		--marker-color: white;
+		--marker-ring: none;
+	}
+
+}
+
+/* La capture de chaque étape s'efface devant celle de la vue à l'écran ; une leçon imprimée garde la
+   capture de chaque étape sous son texte, et pas la vue (plus bas). */
+@media screen {
+
+	.learning-reader-ready .learning-reader-text .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step > .block-step-media,
+	.learning-reader-ready .learning-reader-text .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step > .util-procedure-sub > .util-procedure-substep > .block-step-media {
+		display: none;
+	}
+
+}
+
+/* Une sous-étape se choisit comme son étape (`util-procedure-sub`), qui perd alors son fond et son
+   liseré et garde sa pastille pleine : c'est la sous-étape qui porte le choix, comme dans la
+   maquette. */
+.learning-reader-text .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step {
+	--substep-cursor: pointer;
+	--substep-hover-background: color-mix(in srgb, var(--color-bg-vert-sauge) 12%, white);
+	--substep-selected-background: var(--page-hero-background, color-mix(in srgb, var(--color-bg-vert-sauge) 30%, white));
+	--substep-ink: var(--step-accent);
+}
+
+.learning-reader-text .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step:has(> .util-procedure-sub > .util-procedure-substep.selected) {
+	--step-selected-background: transparent;
+	--step-ink: transparent;
+}
+
+/* Dans une section à la couleur de l'en-tête (`read.css`), la teinte de la bande est déjà le fond de la
+   section : l'étape et la sous-étape choisies ou survolées prennent le fond des surfaces, sans quoi
+   seuls le liseré et la pastille les distingueraient. Une étape dont une sous-étape est choisie garde
+   son fond transparent (plus haut), d'un sélecteur plus lourd. */
+.block-section-hero .learning-reader-text .util-procedure:not(.util-procedure-check, .block-steps-inline) > .util-procedure-step {
+	--step-selected-background: var(--background-surface);
+	--substep-hover-background: var(--background-surface);
+	--substep-selected-background: var(--background-surface);
+}
+
+.learning-reader-capture .block-step-media {
+	display: block;
+}
+
+/* La capture recopiée sort de la liste des blocs, dont `read.css` borne la règle de la capture
+   d'une étape : elle la reprend ici, marges comprises, avec le filet clair du cadre de la maquette
+   (#edf0f0, --border-light le plus proche). La vue entre dans le sélecteur pour passer devant la
+   règle de `read.css`, de même poids et chargée après. Sa largeur et sa hauteur se règlent par
+   --learning-reader-capture-width et --learning-reader-capture-height, que la lecture sur une colonne
+   pose (plus bas). */
+.learning-reader-view .learning-reader-capture .block-step-media > img:not(.asset-icon) {
+	display: block;
+	width: var(--learning-reader-capture-width, 100%);
+	max-width: 100%;
+	max-height: var(--learning-reader-capture-height, none);
+	height: auto;
+	border: 1px solid var(--border-light);
+	border-radius: var(--radius);
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+/* La capture du lecteur et son bouton d'agrandissement, aux mesures de la maquette des tutoriels : un
+   clic sur la capture passe à l'étape suivante, d'où le curseur de lien, et le bouton, toujours visible
+   dans le coin bas droit, l'agrandit, la loupe recopiée restant masquée. Son encre est l'encre de la
+   page calculée comme `--color-encre` (`reboot.css`), qu'une page de leçon redéfinit pour son texte,
+   en gris. */
+.learning-reader-view {
+	--learning-ink: color-mix(in srgb, var(--primary-on-light, var(--primary)) 55%, black);
+}
+
+/* Le cadre de la capture flotte sur une ombre douce, plus marquée au survol, comme dans la maquette
+   (`0 0.25rem 1.125rem 2px` à 7 %, puis `0 0.5rem 1.625rem 0.25rem` à 12 %) : les ombres du socle
+   les plus proches, --shadow-v2 et --shadow-v2-selected. Le survol se borne à la souris : au doigt, il
+   resterait sur la capture touchée. */
+.learning-reader-capture .block-step-media {
+	cursor: pointer;
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-v2);
+	transition: box-shadow var(--duration-xs);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+	.learning-reader-capture .block-step-media:hover {
+		box-shadow: var(--shadow-v2-selected);
+	}
+
+	.learning-reader-zoom:hover {
+		background-color: var(--learning-ink);
+	}
+
+}
+
+/* La capture recopiée perd la marge haute et la largeur ajustée qu'elle a sous le texte d'une étape
+   (`read.css`), que la vue fait passer devant : elle remplit la boîte qui la tient avec son bouton. */
+.learning-reader-view .learning-reader-capture .block-step-media {
+	width: 100%;
+	margin-top: 0;
+}
+
+@media (min-width: 992px) {
+
+	/* Le haut du cadre tombe sur le haut du fond de la première étape, comme dans la maquette : la
+	   vue descend de l'écart que chaque étape garde au-dessus d'elle (--step-gap, --space-xxs). */
+	.learning-reader-view {
+		margin-top: var(--space-xxs);
+	}
+
+	/* À côté des étapes, une étape sans capture n'en montre pas : la capture gardée pour la lecture sur
+	   une colonne (`LearningReader.select()`) s'efface. */
+	.learning-reader-capture-stale {
+		display: none;
+	}
+
+	/* Une capture plus haute que large ne s'étire pas au-delà de sa taille ni ne dépasse l'écran sous la
+	   barre collée, où la vue colle : elle se cale à droite, sur le bord des blocs, et son bouton dans
+	   son coin. La maquette n'en a pas : ses captures, en paysage, remplissent la vue. Sur une
+	   colonne, toute capture se centre (plus bas). */
+	.learning-reader-view .learning-reader-capture-portrait .block-step-media {
+		width: fit-content;
+		margin-left: auto;
+	}
+
+	.learning-reader-view .learning-reader-capture.learning-reader-capture-portrait .block-step-media > .learning-reader-portrait:not(.asset-icon) {
+		width: auto;
+		max-width: 100%;
+		max-height: calc(100vh - var(--mainSticky) - 2 * var(--space-md));
+	}
+
+}
+
+/* La loupe de l'étape, recopiée avec la capture, laisse la place au bouton du lecteur. La vue entre
+   dans le sélecteur pour passer devant la règle de `read.css`, de même poids et chargée après. */
+.learning-reader-view .learning-reader-capture .block-step-zoom {
+	display: none;
+}
+
+/* Le bouton se pose dans le cadre de la capture, à 0,5 rem de son coin bas droit, comme dans la
+   maquette : la capture recopiée et lui se tiennent dans une boîte à la largeur de la vue, que
+   l'image remplit, pour que son bord droit tombe sur celui des blocs de la leçon. */
+.learning-reader-capture {
+	position: relative;
+}
+
+.learning-reader-zoom {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: white;
+	background-color: color-mix(in srgb, var(--learning-ink) 72%, transparent);
+	font-size: var(--font-size-floor);
+	cursor: zoom-in;
+	transition: background-color var(--duration-xs);
+	right: var(--space-xs);
+	bottom: var(--space-xs);
+}
+
+.learning-reader-zoom[hidden] {
+	display: none;
+}
+
+/* Au doigt, le bouton prend la taille d'un doigt, comme dans la maquette (44 px sous un pointeur
+   grossier). */
+@media (pointer: coarse) {
+
+	.learning-reader-zoom {
+		width: var(--touch-target);
+		height: var(--touch-target);
+	}
+
+}
+
+/* Sous 992 px, la vue passe au-dessus des étapes et colle sous la barre, comme dans la maquette sous
+   900 px : la capture de l'étape choisie reste en vue pendant qu'on lit les étapes, jusqu'au bas de la
+   liste, puis part avec elle. Ni le défilement ni le toucher d'une étape ne font défiler la page ;
+   l'avance par la capture et le glissé ramènent l'étape sous la capture, la marge de
+   défilement comptant la hauteur de la vue, que `LearningReader` écrit. La vue prend le fond de la
+   surface qui porte le lecteur, page ou volet (`--background-body`). Elle colle à la barre et porte
+   au-dessus de la capture l'air qui l'en sépare : une marge négative couvrirait au repos le bas du
+   bloc précédent, dont l'écart varie (1 rem entre deux blocs, moins sous un titre). Sur les côtés, le
+   fond va jusqu'au liseré d'une étape choisie, qui déborde d'autant (`--space-sm` et 3 px), par deux
+   ombres décalées, qui ne font pas défiler la page en largeur là où la gouttière est plus étroite,
+   comme dans l'aperçu de l'éditeur. Rien de ce qui défile ne paraît autour de la capture.
+
+   La capture garde sa forme et se centre, avec son bouton dans son coin, à 60 % de la hauteur de
+   l'écran au plus : la maquette, mesurée à 768 px de large, en donne 58 % à une capture en paysage,
+   qui ne change donc pas, et un téléphone tenu en largeur ou une capture en portrait laissent ainsi
+   les étapes lisibles. */
+@media (max-width: 991px) {
+
+	.learning-reader {
+		--learning-reader-view-layer: 1;
+		/* La vue colle à la barre et porte au-dessus de la capture l'air que l'étape garde sous la barre. */
+		--learning-reader-view-offset: calc(var(--learning-reader-view-height, var(--space-md)) - var(--space-md));
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-sm);
+	}
+
+	.learning-reader-view {
+		order: -1;
+		position: sticky;
+		top: var(--mainSticky);
+		z-index: var(--learning-reader-view-layer);
+		padding: var(--space-md) 0 var(--space-xs);
+		background-color: var(--background-body);
+		box-shadow: calc(-1 * var(--space-sm) - 3px) 0 0 var(--background-body), calc(var(--space-sm) + 3px) 0 0 var(--background-body);
+	}
+
+	.learning-reader-capture {
+		--learning-reader-capture-width: auto;
+		--learning-reader-capture-height: 60svh;
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+	}
+
+}
+
+@media print {
+
+	.learning-reader-view {
+		display: none;
+	}
+
+}
+
+/* `onboarding-panel-plain` se centre par `margin-inline: auto` dans `.onboarding`, une colonne flex :
+   la marge automatique annule l'étirement, et le panneau prend la largeur de son contenu. La fiche et
+   le formulaire changeraient donc de largeur de l'un à l'autre ; le panneau prend toute la place que
+   sa borne de 60 rem lui laisse. */
+.learning-public-steps > .onboarding-panel-plain {
+	width: 100%;
+}
+
+/* Les autres dates de la formation, sous le résumé de la colonne de droite : une date par ligne,
+   un filet entre deux. Une date complète ou suspendue reste un lien, sa page dit son état. */
+.learning-public-others {
+	margin-top: var(--space-lg);
+}
+
+.learning-public-other {
+	display: block;
+	padding: var(--space-xs) 0;
+	border-top: 1px solid var(--border);
+	color: inherit;
+	text-decoration: none;
+}
+
+.learning-public-other-off {
+	color: var(--muted);
+}
+
+/* La formation en ligne qui prolonge la formation, entre l'encart et les autres dates. */
+.learning-public-online {
+	margin-top: var(--space-lg);
+}
+
+/* Une autre date choisie remonte à l'encart (`:side`), qui s'arrête sous la barre collée du site, à toute
+   largeur. Une page intégrée au site d'un réseau n'a pas cette barre. */
+#learning-public-summary {
+	scroll-margin-top: calc(var(--nav-main) + var(--space-md));
+}
+
+body[data-template~="learning-embed"] #learning-public-summary {
+	scroll-margin-top: var(--space-md);
+}
+
+/* L'enveloppe de l'état reste vide sur une date ouverte, pour que `:side` la remplace : vide, elle ne
+   prend pas sa part de l'écart de la colonne. */
+#learning-public-state:empty {
+	display: none;
+}
+
+/* Sous 992 px, la fiche n'a plus qu'une colonne, où le panneau s'ouvre (onboarding-panel-merge-md-down).
+   L'encart de la date garde le rang head que le gabarit laisse poser à la page : il se range sous le titre,
+   avant le contenu, le geste en vue dès l'arrivée. Le contenu prend le rang content, puis la formation en
+   ligne et les autres dates le rang next, dans leur ordre du balisage. */
+@media (max-width: 991px) {
+
+	.util-layout-aside-merge-md-down > .learning-public-steps .onboarding-step {
+		order: var(--util-layout-aside-rank-content);
+	}
+
+	.util-layout-aside-merge-md-down .learning-public-online,
+	.util-layout-aside-merge-md-down .learning-public-others {
+		order: var(--util-layout-aside-rank-next);
+	}
+
+}
+
+/* Dépliée, la liste dépasse la fenêtre : la colonne collée en cacherait la fin tant que la page n'est
+   pas au bout (même remède que subscription-basket-loose, subscription.css). Sous 992 px, elle ne colle
+   déjà plus. */
+@media (min-width: 992px) {
+	#learning-public-side:has(.util-fold-open) {
+		position: static;
+	}
+}
+
+/* La bannière d'une date close désigne la liste là où elle se trouve : à droite, puis dessous quand
+   la colonne de droite passe sous la colonne principale (util-layout-aside). Un seul balisage, la
+   phrase lue dans l'attribut. */
+.learning-public-where::before {
+	content: attr(data-wide);
+}
+
+@media (max-width: 991px) {
+	.learning-public-where::before {
+		content: attr(data-narrow);
+	}
+}
+
+/* Le lien de la visio dans la carte d'une date de l'éditeur : même adresse sans point de césure,
+   posée dans une bande en flex, dont elle fixerait la largeur minimale et sortirait à 360 px. */
+.learning-date-link {
+	overflow-wrap: anywhere;
+}
+
+/* La bande qui porte ce lien passe au-dessus de celui qui couvre la carte (util-deck-line) : une
+   glissade y sélectionne l'adresse pour la copier, là où elle tirerait le lien de la carte. */
+.util-deck-line > .learning-date-link-band {
+	position: relative;
+	z-index: var(--deck-line-gesture-layer);
+}
+
+/* Les cartes des formations mises en avant : une ligne par date, son calendrier, son jour et son
+   bouton. Celles des formations à la comptabilité, au Bureau, gardent au titre deux lignes de haut
+   sur un rang, pour que les dates des cartes voisines s'alignent. Celles du réseau,
+   sur l'accueil et au catalogue, alignent leurs dates par le pied de la carte (util-card-foot), sous
+   des objectifs dont le nombre varie. */
+div.learning-highlight-course {
+	position: relative;
+	color: var(--text);
+}
+
+div.learning-highlight-course h4 {
+	min-height: 2.5em;
+	margin-bottom: var(--space-xxs);
+}
+
+/* Le titre d'une carte de formation du réseau, à la taille et à la graisse des titres du catalogue
+   (.util-band h3, component.css), qui le rendent au catalogue et qu'il prend aussi hors d'une bande.
+   La graisse est celle des titres de l'ancêtre qui en pose une (`--heading-weight`). */
+.learning-highlight-title {
+	font-size: 1.3rem;
+	font-weight: var(--heading-weight, 700);
+}
+
+/* La tête d'une carte sur la page d'un réseau : le visuel bord à bord au-dessus du titre, comme au
+   catalogue, puis, sous 768 px où les cartes s'empilent, à côté du titre comme sur l'accueil, pour ne
+   pas reculer la première date de la hauteur d'une image. Le bord à bord reprend les marges et les
+   coins de util-card-bleed (component.css), à suivre s'ils changent : le socle n'en a pas qui
+   s'arrête à un palier. La marge négative va à la tête entière et le titre reprend le retrait de la
+   carte, pour que le visuel reste dans la boite de son parent, comme util-card-bleed. */
+div.learning-highlight-head {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-md);
+	margin: calc(-1 * var(--space-md)) calc(-1 * var(--space-md)) 0;
+}
+
+div.learning-highlight-head > .learning-cover {
+	border-radius: var(--radius) var(--radius) 0 0;
+}
+
+div.learning-highlight-head > div {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xxs);
+	padding-inline: var(--space-md);
+}
+
+div.learning-highlight-head .learning-highlight-title {
+	margin-bottom: 0;
+}
+
+@media not all and (min-width: 768px) {
+
+	div.learning-highlight-head {
+		flex-direction: row;
+		align-items: flex-start;
+		margin: 0;
+	}
+
+	div.learning-highlight-head > .learning-cover {
+		flex: 0 0 8rem;
+		border-radius: var(--radius);
+	}
+
+	/* La vignette porte la marque du type, et le nom de la thématique n'y tient plus à côté : l'icône
+	   reste seule sur l'aplat, centrée au bas de la vignette, sous la marque. */
+	div.learning-highlight-head > .learning-cover > span {
+		display: none;
+	}
+
+	div.learning-highlight-head > .learning-cover-badges {
+		align-items: center;
+		justify-content: flex-end;
+		padding-bottom: var(--space-xxs);
+	}
+
+	div.learning-highlight-head > div {
+		flex: 1 1 0;
+		min-width: 0;
+		padding-inline: 0;
+	}
+
+}
+
+div.learning-highlight-date {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+	padding: var(--space-xs) 0;
+}
+
+div.learning-highlight-date + div.learning-highlight-date {
+	border-top: 1px solid var(--border);
+}
+
+div.learning-highlight-date > span {
+	flex: 1;
+}
+
+/* Le jour au-dessus de l'horaire : en tiers de largeur, la phrase entière passerait sur trois lignes. */
+div.learning-highlight-date > span.learning-highlight-schedule {
+	display: flex;
+	flex-direction: column;
+}
+
+/* La tête de la page publique d'une date, visuel à côté du titre, dans une carte : ses largeurs de
+   fiche (16rem de visuel, 22rem de titre) passeraient sur deux rangs dans un tiers de largeur. */
+div.learning-highlight-course > div.learning-fiche-head > * {
+	flex-basis: 8rem;
+}
+
+/* Le visuel arrondit ses quatre coins pour se poser seul : bord à bord en tête de carte, c'est
+   util-card-bleed qui découpe le haut, et le bas reste droit contre le corps de la carte. */
+div.learning-highlight-course > div.util-card-bleed > .learning-cover {
+	border-radius: 0;
+}
+
+@media (max-width: 767px) {
+
+	div.learning-highlight-course h4 {
+		min-height: 0;
+	}
+
+}
+
+/* Le lien des autres dates allonge le pied de sa carte : une carte voisine qui n'en a pas réserve une
+   ligne de la même taille, pour que les dates d'un rang s'alignent encore par leur dernier rang. La
+   ligne reprend la marge de util-mores et le corps de util-more (component.css), à suivre s'ils
+   changent. Les cartes s'empilent sous 768 px, où il n'y a plus rien à aligner. La condition vaut pour
+   la grille et non pour le rang : sur deux colonnes, une carte seule sur le sien garde la ligne. */
+@media (min-width: 768px) {
+
+	div.util-cards:has(div.learning-highlight-more) > div.learning-highlight-course:not(:has(div.learning-highlight-more)) div.learning-highlight-dates::after {
+		content: "\00a0";
+		display: block;
+		margin-top: var(--space-md);
+		font-size: 1rem;
+		font-weight: 700;
+	}
+
+}
+
+/* Les couleurs de la maquette des tutoriels, sur les leçons des tutoriels seulement, la compta et l'aide
+   gardant les leurs (décidé le 2026-11-20). Le modèle ne distingue pas une leçon de compta ou de l'aide
+   d'un tutoriel, toutes dans le même réseau (`Course::acceptTutorial()`) : seule une leçon écrite à la
+   maquette pose un sommaire (`learning-summary`), qui borne les deux règles comme il borne sa bande,
+   plus bas. Les titres de la bande et de la leçon (`h1` par --page-hero-ink, `h2` d'une `util-band`
+   par --color-encre, que chaque bande recalcule pour elle-même, `reboot.css`) y prennent l'encre de
+   la page, la marque, et le sommaire et les titres de section la reprennent. Le texte prend l'encre
+   foncée qui en dérive, le mélange de --color-encre ailleurs, et les titres d'un texte et d'une étape
+   en héritent. */
+body[data-template~="learning-lesson"] .learning-public:has(.learning-summary) {
+	--text: color-mix(in srgb, var(--primary-on-light, var(--primary)) 55%, black);
+	color: var(--text);
+}
+
+body[data-template~="learning-lesson"] .learning-public:has(.learning-summary) :is(.util-page-hero, .util-band) {
+	--color-encre: var(--primary-on-light, var(--primary));
+	--page-hero-ink: var(--primary-on-light, var(--primary));
+}
+
+/* Un lien dans un texte lu d'une leçon des tutoriels se distingue du texte par sa teinte, la compta et
+   l'aide gardant celle du socle (décidé le 2026-11-20) : la borne est le sommaire, comme pour les
+   couleurs de la maquette ci-dessus, posé sur la liste de blocs pour valoir aussi dans l'aperçu de
+   l'éditeur. L'encre est le bleu des liens de la maquette de la documentation, tiré de la lavande de
+   la marque, qui seule est trop claire pour un texte (5,7:1 sur blanc, 4,8:1 sur le fond gris d'une
+   section). Aucune teinte ne tient à la fois 4,5:1 sur ce fond et 3:1 contre le texte : le souligné
+   du survol reste le seul signe qui ne soit pas une couleur. Le lien garde la règle du socle (`a`,
+   `reboot.css`), qui lit cette encre : seule la variable change, sur le texte lu. L'éditeur
+   (`#block-list`) garde la sienne ; `:where()` l'écarte sans donner à la règle le poids d'un id. */
+.block-list:has(> .learning-summary) .reador:not(:where(#block-list *)) {
+	--secondary-on-light: color-mix(in srgb, var(--color-lavande), black 33%);
+}
+
+/* La tête d'une leçon, toutes formations comprises, sans les deux disques de util-page-hero
+   (décidé le 2026-11-13) : leurs jetons sont transparents. La règle passe devant celle d'une portée
+   (`.util-brand-scope .util-page-hero`, reboot.css), qui repeindrait les disques d'un réseau. */
+body[data-template~="learning-lesson"] .util-page-hero {
+	--page-hero-disc-large: transparent;
+	--page-hero-disc-small: transparent;
+}
+
+/* ===== Le sommaire d'une leçon (`learning-summary`, `BlockTypeUi`) =====
+   Une bande à bords droits, au fond de la tête de la leçon (`util-page-hero`, décidé le 2026-11-13),
+   qu'elle prolonge quand elle ouvre le contenu, avec la liste des sections à gauche et la colonne de
+   ses blocs à droite, comme la bande de partie de la maquette V3. Tous ses textes et ses filets
+   prennent l'encre de la marque, celle des titres de la leçon (`--page-hero-ink`, plus haut).
+   Liste à filets, numéros posés par un compteur. Les petits textes de la V3 (numéros, numéro de la
+   vidéo) montent au plancher du design system, 0,9 rem. */
+.learning-summary {
+	/* Pas util-band, bande à bords droits du socle : elle resserre son espacement au téléphone, quand
+	   le sommaire règle le sien. */
+	background-color: var(--page-hero-background, var(--color-bg-turquoise));
+	padding-block: var(--space-xxl);
+	color: var(--page-hero-ink, var(--primary-on-light, var(--primary)));
+}
+
+/* Dans l'éditeur d'une leçon, hors de la portée de la page lue, le sommaire porte la sienne
+   (`BlockTypeUi::renderSummary()`) sur la marque, comme une leçon la prend lue (plus haut) : la portée en
+   tire le fond de la tête, et l'encre est celle que la bande de lecture donne aux titres. Un thème de
+   réseau ou la couleur d'une phase ne s'y voient pas. */
+.block-editor[data-owner="learning-lesson"] .learning-summary {
+	--primary-on-light: var(--color-brand);
+	--page-hero-ink: var(--primary-on-light);
+}
+
+/* Une section à la couleur de l'en-tête (`block.css`) prend dans l'éditeur d'une leçon le fond de la tête
+   qu'une portée tire de la marque (`.util-brand-scope`, reboot.css), le mélange recopié faute de portée
+   ici : la poser sur l'enveloppe en recalculerait aussi l'encre et les filets des blocs qu'elle porte.
+   Sans color-mix(), le jeton refusé rendrait le fond transparent : la section garde alors le repli. */
+@supports (color: color-mix(in srgb, white, black)) {
+
+	.block-editor[data-owner="learning-lesson"] #block-list > [data-block-section] {
+		--page-hero-background: color-mix(in srgb, var(--color-brand) 9%, white);
+	}
+
+}
+
+/* Le chapô d'une bande (`util-band-lead`), à l'encre de la marque, sur la largeur de lecture. */
+.learning-summary-head {
+	max-width: var(--reading-width);
+	margin-bottom: var(--space-xl);
+}
+
+.learning-summary-grid {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-xxl);
+}
+
+.learning-summary-nav,
+.learning-summary-main {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+/* Sans la liste, le chapô tient la place de la liste, face à la colonne : il n'a plus rien sous lui à
+   écarter. */
+.learning-summary-main > .learning-summary-head {
+	margin-bottom: 0;
+}
+
+/* Sans la liste ni rien dans la colonne, le chapô reste seul : la colonne vide ne garde pas l'écart de
+   la grille sous lui au téléphone. */
+.learning-summary-without-list .learning-summary-aside:empty {
+	display: none;
+}
+
+.learning-summary-aside {
+	flex: 0 0 24rem;
+	min-width: 0;
+}
+
+.learning-summary-list {
+	counter-reset: learning-summary;
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--border-brand);
+	column-gap: var(--space-xl);
+}
+
+.learning-summary-item {
+	counter-increment: learning-summary;
+	display: flex;
+	align-items: center;
+	padding-block: var(--space-xs);
+	border-bottom: 1px solid var(--border-brand);
+}
+
+.learning-summary-item::before {
+	content: counter(learning-summary);
+	flex: 0 0 1.75rem;
+	font-size: 0.9rem;
+	font-weight: 700;
+	opacity: 0.8;
+}
+
+.learning-summary-link {
+	display: flex;
+	flex: 1 1 0;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-md);
+	min-width: 0;
+	color: inherit;
+	font-size: 1rem;
+	font-weight: 500;
+	line-height: 1.4;
+	text-decoration: none;
+	text-underline-offset: 0.22em;
+}
+
+.learning-summary-link:is(:hover, :focus-visible) {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+}
+
+.learning-summary-arrow {
+	flex: none;
+	align-self: center;
+	width: 0.9rem;
+	height: 0.9rem;
+}
+
+/* À côté de la vidéo, une ligne a la hauteur d'une ligne d'un sommaire de quatre sections face à
+   elle ; au-delà de cinq sections, la liste passe sur deux colonnes, la première moitié à gauche. */
+@media (min-width: 768px) {
+
+	.learning-summary-item {
+		min-height: 3.375rem;
+		padding-block: var(--space-xxs);
+	}
+
+	.learning-summary-list:has(> .learning-summary-item:nth-child(6)) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-flow: column;
+		grid-template-rows: repeat(3, auto);
+	}
+
+	.learning-summary-list:has(> .learning-summary-item:nth-child(7)) {
+		grid-template-rows: repeat(4, auto);
+	}
+
+	.learning-summary-list:has(> .learning-summary-item:nth-child(9)) {
+		grid-template-rows: repeat(5, auto);
+	}
+
+	.learning-summary-list:has(> .learning-summary-item:nth-child(11)) {
+		grid-template-rows: repeat(6, auto);
+	}
+
+	.learning-summary-list:has(> .learning-summary-item:nth-child(13)) {
+		grid-template-rows: none;
+		grid-auto-flow: row;
+	}
+
+}
+
+/* Au téléphone, la colonne des blocs passe au-dessus de la liste, comme la vidéo de la V3. */
+@media not all and (min-width: 768px) {
+
+	.learning-summary-grid {
+		flex-direction: column-reverse;
+		align-items: stretch;
+		gap: var(--space-lg);
+	}
+
+	/* Sans la liste, le chapô reste en tête, la colonne dessous, dans l'ordre de la bande au bureau. */
+	.learning-summary-without-list .learning-summary-grid {
+		flex-direction: column;
+	}
+
+	/* La vignette garde la largeur qu'elle a au bureau : pleine largeur sur une tablette, elle repousserait
+	   la liste sous l'écran. */
+	.learning-summary-aside {
+		flex-basis: auto;
+		width: min(100%, 24rem);
+	}
+
+}
+
+/* À la lecture, la bande du sommaire, d'un exemple ou d'un résumé (`block-section-example`,
+   `block-section-recap`, `read.css`) sort de la colonne de lecture jusqu'au bord droit de la fenêtre, et
+   à gauche jusqu'au bord gauche, derrière la colonne des leçons quand elle est ouverte. La boîte déborde
+   d'une fenêtre de chaque côté, et la leçon qui en porte une coupe ce qui sort de la fenêtre, sans
+   défilement horizontal ; les autres leçons ne changent pas. Une section en bande perd les coins de sa
+   carte, qu'aucun bord ne montre plus. */
+.learning-lesson:has(.learning-summary, .block-section-example, .block-section-recap) {
+	overflow-x: clip;
+}
+
+.learning-lesson .learning-summary,
+.learning-lesson .block-list > .block-section:is(.block-section-example, .block-section-recap) {
+	margin-inline: -100vw;
+	padding-inline: 100vw;
+}
+
+.learning-lesson .learning-summary {
+	margin-block: var(--space-lg);
+}
+
+.learning-lesson .block-list > .block-section:is(.block-section-example, .block-section-recap) {
+	border-radius: 0;
+}
+
+/* La colonne des leçons, transparente, laisse voir la bande du sommaire qui passe derrière elle jusqu'au
+   bord de la fenêtre (décidé le 2026-11-13) : elle se peint au-dessus, la bande venant après elle dans
+   la page. Quand le sommaire ouvre le contenu, elle remonte comme lui du retrait de la bande de lecture,
+   pour que sa première leçon s'aligne sur le haut du sommaire ; collée, elle garde sa hauteur sous la
+   barre, que la marge ne change pas. */
+@media (min-width: 992px) {
+
+	#learning-lesson-side {
+		z-index: var(--learning-lesson-side-layer);
+	}
+
+	.learning-lesson .util-layout-aside-start:has(> :not(.util-layout-aside-side) > .block-list:first-child > .learning-summary:first-child) > #learning-lesson-side {
+		margin-top: calc(-1 * var(--band-padding));
+	}
+
+}
+
+/* Sous 992 px, la colonne des leçons devient une rangée entre la tête et le contenu : elle prend le fond
+   de la tête (décidé le 2026-11-13), qu'elle prolonge en remontant du retrait de la bande de lecture,
+   et le sommaire qui ouvre le contenu la continue sans écart. Sans lui, la bande s'arrête sous la
+   rangée. Le fond passe d'un bord de la fenêtre à l'autre par une ombre, que la découpe borne à sa
+   hauteur : une leçon sans sommaire ne coupe pas ce qui déborde (`overflow-x`, plus haut), et une
+   boîte élargie la ferait défiler. */
+@media not all and (min-width: 992px) {
+
+	.learning-lesson #learning-lesson-side {
+		margin-top: calc(-1 * var(--band-padding));
+		padding-block: var(--band-padding) var(--space-lg);
+		background-color: var(--page-hero-background, var(--color-bg-turquoise));
+		box-shadow: 0 0 0 100vmax var(--page-hero-background, var(--color-bg-turquoise));
+		clip-path: inset(0 -100vmax);
+	}
+
+	.learning-lesson .util-layout-aside-start:has(> :not(.util-layout-aside-side) > .block-list:first-child > .learning-summary:first-child) > #learning-lesson-side {
+		margin-bottom: 0;
+	}
+
+}
+
+/* Le bouton de la colonne des leçons (`LessonUi::getSideToggle()`) : ses deux libellés, empilés par
+   util-btn-labels, et celui de l'autre état caché, pour que sa largeur ne change pas quand il bascule. */
+#learning-lesson-side-toggle[data-side="shown"] .learning-lesson-side-label-show,
+#learning-lesson-side-toggle[data-side="hidden"] .learning-lesson-side-label-hide {
+	visibility: hidden;
+}
+
+/* En tête du contenu, la bande prolonge la tête de la leçon (décidé le 2026-11-13) : elle remonte du
+   retrait de la bande de lecture (`util-band`) et de sa propre marge, et son chapô se tient sous la ligne
+   de la tête à l'écart que la tête garde déjà, la moitié de celui de deux bandes. Sous 992 px, la colonne
+   des leçons passe entre les deux, et l'écart qui l'en sépare se réduit de moitié de même. */
+.learning-lesson .util-layout-aside-start > :not(.util-layout-aside-side) > .block-list:first-child > .learning-summary:first-child {
+	margin-top: 0;
+	padding-top: var(--space-lg);
+}
+
+@media (min-width: 992px) {
+
+	.learning-lesson .util-layout-aside-start > :not(.util-layout-aside-side) > .block-list:first-child > .learning-summary:first-child {
+		margin-top: calc(-1 * var(--band-padding));
+		padding-top: 0;
+	}
+
+}
+
+
+/* La vidéo à venir : la vignette d'une vidéo, en 16/9, la capture de la leçon grisée en fond, qui
+   s'efface vers le bas sur l'encre pour que le numéro s'y lise. Ses marques suivent la capture dans
+   l'ordre du document, et se peignent au-dessus d'elle. */
+.learning-video-soon {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: var(--radius);
+	background-color: var(--color-encre);
+}
+
+.learning-video-soon-image {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: left top;
+	filter: grayscale(0.35);
+	opacity: 0.45;
+	mask-image: linear-gradient(black 40%, transparent);
+}
+
+.learning-video-soon-play {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: grid;
+	place-items: center;
+	width: 3.5rem;
+	height: 3.5rem;
+	border-radius: 50%;
+	background-color: color-mix(in srgb, white 92%, transparent);
+	color: var(--color-encre);
+	box-shadow: var(--shadow-v2-raised);
+	font-size: 1.5rem;
+	transform: translate(-50%, -50%);
+}
+
+.learning-video-soon-badge {
+	position: absolute;
+	top: var(--space-xs);
+	left: var(--space-xs);
+}
+
+.learning-video-soon-kicker {
+	position: absolute;
+	bottom: var(--space-xs);
+	left: var(--space-sm);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xxs) var(--space-sm);
+	margin: 0;
+	color: white;
+	font-size: 0.9rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	line-height: 1.3;
+	text-transform: uppercase;
+	text-shadow: 0 1px 2px color-mix(in srgb, black 35%, transparent);
+}
+
+.learning-video-soon-duration {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xxs);
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.learning-video-soon-fields {
+	display: grid;
+	gap: var(--space-xs);
+	margin-top: var(--space-xs);
+}
+
+/* La page d'un article (`HelpArticleUi::getArticle()`) : les leçons du module à la suite, chacune
+   détachée de la précédente comme une section de l'ancien article. */
+.learning-article .learning-article-lesson + .learning-article-lesson {
+	margin-top: var(--space-xxl);
+}
+
+/* Sur la page d'un article, une image de leçon garde la taille que l'ancien article donnait à son
+   illustration (`max-height: 45rem` sur l'arbre de décision, 1414 x 2000 px). La galerie de l'éditeur
+   tire la taille de l'image de la largeur de sa figure (`GalleryEditor.computeWidth()`, gallery.js),
+   que la règle borne à 32 rem (`--learning-article-figure-width`), centrée. Une image en largeur reste
+   donc sous 32 rem de large. */
+.learning-article .learning-article-lesson .reador figure[data-interactive="true"] {
+	max-width: var(--learning-article-figure-width);
+	margin-inline: auto;
+}
+
+/* L'accueil de l'équipe d'un réseau (`NetworkHomeUi::get()`) n'a que « À faire » et « À suivre » :
+   les trois colonnes de l'accueil d'une structure y laisseraient un tiers vide. Une colonne seule
+   garde la largeur (`dashboard-columns-single`, `dashboard.css`). */
+@media (min-width: 992px) {
+
+	#dashboard .learning-home-columns > .dashboard-columns-grid:not(.dashboard-columns-single) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+}

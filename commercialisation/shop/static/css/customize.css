@@ -1,0 +1,5 @@
+
+
+body:has(#shop-customize-bar) #shop-basket {
+	display: none;
+}

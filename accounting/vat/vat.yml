@@ -1,0 +1,93 @@
+
+Declaration:
+  id: serial32
+  from: date # Début de la période de déclaration
+  to: date
+  limit: date
+  status: enum(DRAFT, DECLARED, ACCOUNTED, PAID) = DRAFT
+  associates: ?int(0, null)
+  cerfa: enum(CA3, CA12, CA12A) # Type de formulaire
+  cerfaYear: ?int16(2000, 2100) # Millésime du formulaire ; NULL pour les déclarations antérieures au versionnage (millésime déduit de "from")
+  data: ?json = PHP([])
+  collectedData: ?json # Ce que disait la comptabilité au dernier enregistrement ; NULL sur les déclarations antérieures
+  expertMode: bool = FALSE # Les cases calculées ont été déverrouillées : les valeurs enregistrées ne sont plus recalculées
+  refundApplicant: ?text8(1, null) @collate(general) # Nom et prénom du demandeur du remboursement
+  refundQuality: ?text8(1, null) @collate(general)
+  refundMethod: ?enum(BANK, IMPUTATION) # Versement sur le compte ou imputation sur une échéance future (3516)
+  refundBankAccount: ?bank\BankAccount
+  refundIban: ?text8(15, 34) # Figé à l'enregistrement de la demande : c'est celui qui a été déclaré, même si le compte change ou disparaît
+  refundBic: ?text8(8, 11) # Figé à l'enregistrement de la demande avec refundIban (R-84) : c'est celui qui a été déclaré
+  refundFirst: ?bool # Réponse à « première demande de remboursement de la structure ? » de la 3519 (R-86) ; NULL si la question n'a pas été posée
+  refundEvent: ?enum(TRANSFER, CESSATION, DEATH, VAT_GROUP) # Lève le minimum de remboursement
+  refundEventDate: ?date
+  refundPlace: ?text8(1, null) @collate(general)
+  refundAt: ?datetime
+  refundReceived: ?bool # Réponse de l'utilisateur quand aucune écriture du 44583 ne dit que le remboursement est arrivé
+  financialYear: financialYear\FinancialYear
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  updatedAt: ?datetime = SPECIAL(now)
+  updatedBy: user\User = SPECIAL(user)
+  declaredAt: ?datetime
+  declaredBy: ?user\User
+  accountedAt: ?datetime
+  accountedBy: ?user\User
+  accountedWithOperations: ?bool
+  liquidatedByClosing: ?bool # Posé par la comptabilisation : le virement de TVA de la clôture tenait déjà lieu de liquidation, seule la taxe a été écrite
+  paidAt: ?datetime
+  paidBy: ?user\User
+  UNIQUE: [
+    ["from", "to"],
+  ]
+  INDEX: [
+    ["financialYear"],
+  ]
+
+DeclarationHistory:
+  id: serial32
+  declaration: vat\Declaration
+  action: enum(DECLARE, PAY, REOPEN)
+  doneAt: datetime = SPECIAL(now)
+  doneBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["declaration"],
+  ]
+
+DeclarationProof:
+  id: serial32
+  declaration: vat\Declaration
+  proof: proof\Proof
+  thirdPartyName: text8(1, null) @collate(general) # Figé à l'enregistrement de la demande, comme refundIban : c'est ce qui a été déclaré, même si le justificatif est corrigé ensuite
+  number: text8(1, null) @collate(general)
+  date: date
+  amount: decimal(10, 2) # TTC
+  vat: decimal(10, 2) # TVA déductible, somme de vatByRate
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["declaration", "proof"],
+  ]
+  INDEX: [
+    ["proof"],
+  ]
+
+DeclarationPurchase:
+  id: serial32
+  declaration: vat\Declaration
+  invoicing: invoicing\Invoicing
+  rightOrigin: enum(VAT_DUE_DATE, VAT_DUE_DATE_CODE, BUSINESS_PROCESS, LINE_NATURE, USER) # Ce qui a fixé la naissance du droit à déduction
+  rightDate: date # Date de naissance du droit retenue
+  caughtUp: bool = FALSE # Prise en case 0059, droit né avant la période déclarée
+  amountExcludingVat: decimal(10, 2) # Base prise, signée comme la pièce
+  vat: decimal(10, 2) # TVA prise au 44566, signée comme la pièce
+  vatAsset: decimal(10, 2) = 0.0 # TVA prise au 44562 (immobilisations)
+  vatAccrued: decimal(10, 2) = 0.0 # TVA créditée au 44586, signée comme la pièce
+  hash: ?textFixed(20, 20) @charset(ascii) # Écriture de constatation, NULL au livre des recettes
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["declaration", "invoicing"]
+  ]
+  INDEX: [
+    ["invoicing"]
+  ]

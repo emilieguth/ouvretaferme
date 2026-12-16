@@ -1,0 +1,53 @@
+# La déclaration des honoraires (DAS-2) d'une année civile. Le relevé se calcule à la lecture
+# (`BeneficiaryLib::getByYear()`) : les tables ne gardent que les choix de la structure, et la photo de
+# ce qui a été déposé (`History.snapshot`).
+Amount:
+  id: serial32
+  beneficiary: fees\Beneficiary
+  computedGroup: enum(H, C, DA, DI, AR, UNPROPOSED) # Clé du groupe calculé : la nature que FeesSetting::ACCOUNTS propose, UNPROPOSED pour un compte sans nature proposée
+  nature: enum(H, C, CO, R, JP, DA, DI, AR) # Nature choisie par la structure pour ce groupe
+  amountDeclared: ?decimal(10, 2) # Montant choisi à la place du montant calculé, NULL pour le calculé
+  UNIQUE: [
+    ["beneficiary", "computedGroup"]
+  ]
+
+Assignment:
+  id: serial32
+  declaration: fees\Declaration
+  operation: journal\Operation # Écriture sans tiers qui ne se modifie plus (`\journal\Operation::acceptUpdate()` faux)
+  thirdParty: thirdParty\ThirdParty # Bénéficiaire pour qui la structure compte la somme, l'écriture restant sans tiers
+  UNIQUE: [
+    ["declaration", "operation"]
+  ]
+  INDEX: [
+    ["thirdParty"]
+  ]
+
+Beneficiary:
+  id: serial32
+  declaration: fees\Declaration
+  thirdParty: thirdParty\ThirdParty
+  dsn: bool = FALSE # Sommes déjà déclarées en DSN, qui ne se déclarent pas ici
+  UNIQUE: [
+    ["declaration", "thirdParty"]
+  ]
+
+Declaration:
+  id: serial32
+  year: int16(2025, null)
+  status: enum(DRAFT, DECLARED) = DRAFT
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["year"]
+  ]
+
+History:
+  id: serial32
+  declaration: fees\Declaration
+  action: enum(DECLARE, REOPEN)
+  doneAt: datetime = SPECIAL(now)
+  doneBy: ?user\User = SPECIAL(user)
+  snapshot: ?json # Sur DECLARE, la seule photo de ce qui a été déposé, avec sa version de format ; NULL sur REOPEN
+  INDEX: [
+    ["declaration"]
+  ]

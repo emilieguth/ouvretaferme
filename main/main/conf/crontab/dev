@@ -1,0 +1,97 @@
+############################
+# www.dev-ouvretaferme.org #
+############################
+
+* * * * * php /var/www/otf/framework/lime.php -e dev shop/cron/delivery:open
+* * * * * php /var/www/otf/framework/lime.php -e dev website/cron/certbot:ping
+* * * * * php /var/www/otf/framework/lime.php -e dev website/cron/certbot:rewrite
+*/10 * * * * php /var/www/otf/framework/lime.php -e dev security/cron/access:events
+0 8 * * * php /var/www/otf/framework/lime.php -e dev security/cron/access:summary
+5 * * * * php /var/www/otf/framework/lime.php -e dev security/cron/refusal:watch
+0 9 * * * php /var/www/otf/framework/lime.php -e dev security/cron/software
+*/5 * * * * php /var/www/otf/framework/lime.php -e dev session/cron/sessionClean
+0 * * * * php /var/www/otf/framework/lime.php -e dev amap/cron/sale:create
+0 * * * * php /var/www/otf/framework/lime.php -e dev amap/cron/sale:deliver
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=notification.shop-sale,notification.shop-sale-updated,notification.shop-sale-canceled,notification.shop-date-end,notification.shop-share,notification.pass-subscription,notification.pass-card-failed,notification.payment-sale,notification.payment-invoice,notification.payment-wallet,notification.selling-customer,notification.selling-invoice-due,notification.selling-market-device-set-aside,notification.selling-market-device-card,notification.quotation-prices
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=notification.structure-member-joined,notification.structure-member-left,notification.structure-producer-joined,notification.structure-producer-left,notification.structure-producer-excluded,notification.hr-absence-requested,notification.invoicing-received,notification.preaccounting-suggestion,notification.bank-access-expired,notification.learning-enrollment,notification.learning-completed,notification.learning-review,notification.toolbox-maintenance,notification.toolbox-reading,notification.toolbox-water-reading,notification.help-message,notification.help-status,invoicing.notify
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=invoicing.event-retry,invoicing.synchronize
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=financialYear.document,preaccounting.reconciliate
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=financialYear.fec-import
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=financialYear.fec-attach
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=external.read,proof.read,proof.match,proof.third-parties,bank.read,loan.read
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=proof.bank-statement
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=company.dictionary-item-classify
+0 * * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=api.webhook-delivery
+56 4 * * * php /var/www/otf/framework/lime.php -e dev queue/cron/run action=portability.archive
+0 * * * * php /var/www/otf/framework/lime.php -e dev mail/cron/send
+0 * * * * php /var/www/otf/framework/lime.php -e dev pass/cron/invoice
+0 * * * * php /var/www/otf/framework/lime.php -e dev selling/cron/invoice
+0 * * * * php /var/www/otf/framework/lime.php -e dev selling/cron/campaign
+0 * * * * php /var/www/otf/framework/lime.php -e dev shop/cron/delivery:finish
+0 * * * * php /var/www/otf/framework/lime.php -e dev storage/cron/buffer
+0 0 * * * php /var/www/otf/framework/lime.php -e dev amap/cron/membership:expire
+0 0 * * * php /var/www/otf/framework/lime.php -e dev selling/cron/sale:auto
+0 0 * * * php /var/www/otf/framework/lime.php -e dev user/cron/seniority
+0 0 1 * * php /var/www/otf/framework/lime.php -e dev website/cron/clean:clean
+0 0 1 1 * php /var/www/otf/framework/lime.php -e dev selling/cron/configuration:newYear
+5 0 * * * php /var/www/otf/framework/lime.php -e dev structure/cron/configuration:vat
+0 0 1 10 * php /var/www/otf/framework/lime.php -e dev structure/cron/newSeason
+0 12 * * * php /var/www/otf/framework/lime.php -e dev mail/cron/clean
+0 2 * * * php /var/www/otf/framework/lime.php -e dev media/cron/clean
+0 2 * * * php /var/www/otf/framework/lime.php -e dev notification/cron/clean
+0 3 * * * php /var/www/otf/framework/lime.php -e dev queue/cron/clean
+0 3 1,15 * * php /var/www/otf/framework/lime.php -e dev plant/cron/plantCriteria
+20 3 * * * php /var/www/otf/framework/lime.php -e dev plant/cron/varietyStructures
+17 2 * * * php /var/www/otf/framework/lime.php -e dev main/cron/backup:database
+0 3 * * * php /var/www/otf/framework/lime.php -e dev company/cron/backup
+15 3 * * * php /var/www/otf/framework/lime.php -e dev main/cron/backup
+15 5 * * * php /var/www/otf/framework/lime.php -e dev portability/cron/purge
+0 4 * * * php /var/www/otf/framework/lime.php -e dev plant/cron/community
+0 5 * * * php /var/www/otf/framework/lime.php -e dev financialYear/cron/pdf:clean
+0 5 * * 1 php /var/www/otf/framework/lime.php -e dev planning/cron/due
+0 6 * * * php /var/www/otf/framework/lime.php -e dev cron/sitemap
+0 6 * * * php /var/www/otf/framework/lime.php -e dev user/cron/close
+0 6 * * * php /var/www/otf/framework/lime.php -e dev user/cron/log
+0 6 * * 1 php /var/www/otf/framework/lime.php -e dev toolbox/cron/maintenance
+0 6 5 * * php /var/www/otf/framework/lime.php -e dev toolbox/cron/reading
+0 7 * * * php /var/www/otf/framework/lime.php -e dev selling/cron/invoiceDue
+0 8 * * * php /var/www/otf/framework/lime.php -e dev amap/cron/membership:remind
+0 7 * * * php /var/www/otf/framework/lime.php -e dev pass/cron/payment:card
+5 * * * * php /var/www/otf/framework/lime.php -e dev pass/cron/payment:cardResume
+25 4 * * * php /var/www/otf/framework/lime.php -e dev pass/cron/payment:cardCustomers
+0 8 * * * php /var/www/otf/framework/lime.php -e dev pass/cron/payment:due
+0 8 * * * php /var/www/otf/framework/lime.php -e dev pass/cron/wallet:low
+0 9 * * 1 php /var/www/otf/framework/lime.php -e dev learning/cron/article:review
+15 * * * * php /var/www/otf/framework/lime.php -e dev shop/cron/clean:expired
+15 4 * * * php /var/www/otf/framework/lime.php -e dev shop/cron/clean:customers
+15 * * * * php /var/www/otf/framework/lime.php -e dev shop/cron/delivery:email
+16 0 * * * php /var/www/otf/framework/lime.php -e dev structure/cron/invite:clean
+17 4 * * * php /var/www/otf/framework/lime.php -e dev securing/cron/clean
+40 4 * * * php /var/www/otf/framework/lime.php -e dev proof/cron/clean
+17 7 * * * php /var/www/otf/framework/lime.php -e dev dev/cron/minifyClean
+20 1 * * * php /var/www/otf/framework/lime.php -e dev quotation/cron/attach
+20 2 * * * php /var/www/otf/framework/lime.php -e dev quotation/cron/catalog
+20 3 * * * php /var/www/otf/framework/lime.php -e dev quotation/cron/tracking
+20 4 * * * php /var/www/otf/framework/lime.php -e dev quotation/cron/reference
+28 4 * * * php /var/www/otf/framework/lime.php -e dev website/cron/certbot:clean
+29 0 * * * php /var/www/otf/framework/lime.php -e dev api/cron/clean
+17 6 * * * php /var/www/otf/framework/lime.php -e dev api/cron/watch
+29 0 * * * php /var/www/otf/framework/lime.php -e dev dev/cron/integrity
+37 2 * * * php /var/www/otf/framework/lime.php -e dev website/cron/certbot:certificate
+30 6 1 * * php /var/www/otf/framework/lime.php -e dev quotation/cron/alert
+30 7 * * * php /var/www/otf/framework/lime.php -e dev amap/cron/duty:remind
+30 7 * * * php /var/www/otf/framework/lime.php -e dev learning/cron/dateEnrollment:remind
+0 9 * * * php /var/www/otf/framework/lime.php -e dev learning/cron/dateEnrollment:invite
+15 4 * * * php /var/www/otf/framework/lime.php -e dev learning/cron/dateEnrollment:purgePaying
+45 4 * * * php /var/www/otf/framework/lime.php -e dev learning/cron/dateCertificate:purge
+5 * * * * php /var/www/otf/framework/lime.php -e dev learning/cron/course:type
+30 8 * * * php /var/www/otf/framework/lime.php -e dev amap/cron/duty:alert
+15 7 * * * php /var/www/otf/framework/lime.php -e dev amap/cron/remind:distribution
+5 0 * * * php /var/www/otf/framework/lime.php -e dev payment/cron/linkExpire
+47 5 * * * php /var/www/otf/framework/lime.php -e dev dev/cron/error
+35 * * * * php /var/www/otf/framework/lime.php -e dev company/cron/proofRegister
+20 * * * * php /var/www/otf/framework/lime.php -e dev company/cron/dictionaryItem
+50 16 * * 1-5 php /var/www/otf/framework/lime.php -e dev company/cron/exchangeRate
+5 0 * * * php /var/www/otf/framework/lime.php -e dev quotation/cron/collect
+7 */3 * * * php /var/www/otf/framework/lime.php -e dev structure/cron/weather:refresh
+45 3 * * * php /var/www/otf/framework/lime.php -e dev structure/cron/placeCodes

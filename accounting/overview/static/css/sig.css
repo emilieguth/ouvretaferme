@@ -1,0 +1,79 @@
+/* Barre d'actions au-dessus du tableau, hors du thead pour ne pas alourdir le sticky */
+.sig-panel-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: end;
+	gap: 0.75rem 1.5rem;
+	margin-bottom: var(--space-md);
+}
+
+.sig-legend {
+	margin: 0.5rem 0 0;
+	color: var(--muted);
+	font-size: 0.85rem;
+	font-style: italic;
+}
+
+/* Pendant PDF de .sig-legend : dans un tfoot, pour rester solidaire du tableau */
+table.pdf-table-bordered tfoot tr.sig-legend-row td {
+	border: 0;
+	padding-top: 0.15cm;
+	color: #555;
+	font-style: italic;
+}
+
+.sig-hide-empty .sig-empty {
+	display: none;
+}
+
+.sig-hide-empty .sig-toggle-empty {
+	background-color: var(--primary);
+	border-color: var(--primary);
+	color: white;
+}
+
+/* Les grands soldes de l'exercice */
+.sig-chart {
+	margin-bottom: 1.5rem;
+}
+
+.sig-chart-canvas {
+	height: 20rem;
+}
+
+/* sig.css est aussi chargé par le PDF (SigUi::__construct), qui n'a pas la classe .overview
+   sur sa table : tout ce qui suit .overview ne concerne que le web. */
+.sig-title {
+	font-weight: bold;
+}
+
+/* Hiérarchie : les soldes portent la lecture, les composants sont en retrait.
+   Pas de zébrage, il découpait des blocs qui n'existent pas dans la cascade. */
+table.overview tbody tr.sig-title > td {
+	background-color: var(--background-light);
+	border-top: 2px solid var(--border);
+	font-weight: bold;
+}
+
+table.overview tbody tr.sig-content > td {
+	color: var(--text-intermediate);
+}
+
+.sig-content > td.sig-category-name {
+	padding-left: 2rem;
+}
+
+table.overview tbody tr.sig-title > td.sig-category-name {
+	color: var(--text);
+}
+
+/* Ces couleurs doivent primer sur le gris des lignes de composant, d'où la spécificité */
+table.overview tbody tr > td.sig-favourable {
+	color: var(--success);
+}
+
+table.overview tbody tr > td.sig-unfavourable,
+table.overview tbody tr > td.sig-negative {
+	color: var(--danger);
+}

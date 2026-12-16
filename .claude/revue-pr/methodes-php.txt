@@ -1,0 +1,21 @@
+# Écrit par liste_blanche.py internes, ne pas corriger à la main : méthodes et constructeurs à paramètre callable des classes que charge PHP 8.6.0, puis les classes réservées des extensions redis.
+constructeur callbackfilteriterator 1
+constructeur fiber 0
+constructeur recursivecallbackfilteriterator 1
+methode enumcharnames 2
+methode enumchartypes 0
+methode newlazyghost 0
+methode newlazyproxy 0
+methode registerphpfunctionns 2
+methode resetaslazyghost 1
+methode resetaslazyproxy 1
+methode setprogressmonitor 0
+methode uasort 0
+methode uksort 0
+methode webphar 4
+reservee redis
+reservee redisarray
+reservee rediscluster
+reservee redisclusterexception
+reservee redisexception
+reservee redissentinel

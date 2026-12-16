@@ -1,0 +1,196 @@
+Event:
+  id: serial32
+  partnerId: int64(1, null)
+  partner: int32(1, null)
+  invoicing: invoicing\Invoicing
+  statusCode: text8 @charset(ascii)
+  statusText: text8
+  reason: ?text16
+  details: ?json(PHP[])
+  attachmentHash: ?textFixed(20, 20) @charset(ascii)
+  attachmentFilename: ?text8
+  createdAt: datetime
+  user: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["partner", "partnerId"]
+  ]
+  INDEX: [
+    ["invoicing"]
+  ]
+
+# File d'attente des events sortants (émis par OTF vers la PA) : persistée avant l'appel réseau pour rejeu au cron
+OutgoingEvent:
+  id: serial32
+  invoicing: invoicing\Invoicing
+  partner: int32(1, null)
+  invoicingPartnerId: int64(1, null)  # invoice_id de la facture cible sur la PA (≠ id de l'event, cf. superpdpEventId)
+  statusCode: text8 @charset(ascii)
+  payment: ?payment\Payment        # si l'event reporte un encaissement (fr:212) : repropage superpdpEventId → payment.partnerId au succès, même différé (cron)
+  options: ?json(PHP[])            # reason, details… : payload rejouable
+  attachmentHash: ?textFixed(20, 20) @charset(ascii)
+  attachmentFilename: ?text8
+  status: enum(WAITING, SENDING, SENT, FAILED, ABANDONED, IGNORED) = WAITING # IGNORED : abandon acté manuellement après inspection, plus jamais renvoyé ni signalé
+  attempts: int8(0, null) = 0
+  lastError: ?text16
+  superpdpEventId: ?int64          # id de l'event renvoyé par la PA quand SENT (rapproche avec Event)
+  lastTriedAt: ?datetime
+  nextTryAt: ?datetime             # prochaine tentative (backoff)
+  createdAt: datetime = SPECIAL(now)
+  user: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["status", "nextTryAt"],
+    ["invoicing"]
+  ]
+
+Invoicing:
+  id: serial32
+  partnerId: int64(1, null)
+  partner: int32(1, null)
+  direction: ?enum(IN, OUT)
+  # Nature du flux telle que la plateforme la calcule, recopiée et jamais déduite : elle décide de ce
+  # que la facture accepte comme statut. Un flux d'e-reporting (B2BInt) n'a pas de cycle de vie et ne
+  # tolère que l'encaissement, XP Z12-012 BR-FR-CDV-CL-01 réservant les CDV aux flux régulés.
+  # Texte libre et non enum : la plateforme la donne en `string` (« the computed processing rule ») et
+  # sa liste s'allonge (B2B, B2BInt, B2C, B2G, B2GInt, OutOfScope, B2GOutOfScope, ArchiveOnly,
+  # NotApplicable au 06/09/2026) ; un enum ferait échouer la synchronisation sur une valeur nouvelle.
+  processingRule: ?text8 @charset(ascii)
+  profile: enum(FINAL, DEPOSIT) = FINAL
+  number: ?text8
+  date: ?date
+  comment: ?text16
+  paymentDueDate: ?date
+  periodStartDate: ?date
+  periodEndDate: ?date
+  deposits: json = PHP([])
+  depositsReference: json = PHP([]) # numéros (BT-25) des factures d'acompte ; pendant de deposits (qui contient les ids)
+  type: ?int16 # type_code EN 16931 (380=facture, 381=avoir…)
+  purchaseOrderReference: ?text8
+  notes: ?json = PHP([])
+  buyer: ?thirdParty\ThirdParty
+  buyerElectronicAddress: ?text8
+  buyerReference: ?text32
+  buyerCountry: ?user\Country
+  seller: ?thirdParty\ThirdParty
+  sellerCountry: ?user\Country
+  sellerElectronicAddress: ?text8
+  # Pas de borne basse sur ce qui vient de la PA : une facture de régularisation peut être
+  # négative, et build() la refuserait, ce qui perd la facture entière (cf. SuperpdpBuilderLib).
+  priceExcludingVat: decimal(10, 2)
+  priceIncludingVat: decimal(10, 2)
+  netPriceIncludingVat: decimal(10, 2)
+  depositOf: ?invoicing\Invoicing
+  depositOfReference: ?text8 # numéro de la facture finale ; pendant de depositOf (qui contient l'id)
+  paymentDepositAmount: ?decimal(10, 2)
+  paymentAmount: ?decimal(10, 2) # Négatif sur un avoir, comme sur la facture de vente dont le squelette le recopie (`PaymentTransactionLib::recalculate()` l'écrit aussi signé)
+  paymentStatus: ?enum(PAID, PARTIAL_PAID, OVERPAID, NOT_PAID, NEVER_PAID, FAILED) # Rempli par OTF
+  paidAt: ?date
+  pdpPaymentAmount: ?decimal(10, 2, 0.0, null)
+  pdpPaymentStatus: ?enum(PAID, PARTIAL_PAID, OVERPAID, NOT_PAID, NEVER_PAID, FAILED)
+  pdpPaidAt: ?date
+  amountDueForPayment: ?decimal(10, 2) # BT-115 : négatif dès qu'un acompte dépasse le total
+  allowances: ?json = PHP([]) # document_level_allowances (BG-20) : remises niveau document
+  charges: ?json = PHP([]) # charges (BG-21) : frais/majorations niveau document
+  hasVat: bool
+  vatByRate: ?json
+  vat: decimal(10, 2)
+  vatDueDateCode: ?text8 @charset(ascii) # BT-8 : code de la norme (UNTDID 2475 en UBL, 2005 en CII)
+  vatDueDate: ?date # BT-7
+  vatDeductionChoice: ?enum(PERIOD, PAYMENT) # Choix de l'utilisateur dans l'onglet Contrôle, NULL quand la règle décide
+  pdpStatus: ?text8 @charset(ascii)   # dernier fr:xxx ou api:xxx
+  pdpStatusAt: ?datetime
+  pdpPendingStatus: ?text8 @charset(ascii)   # dernier statut envoyé
+  pdpPendingStatusAt: ?datetime
+  status: enum(WAITING, SYNCHRONIZED, ERROR)
+  content: ?invoicing\PdfContent
+  generation: ?enum(WAITING, NOW, PROCESSING, FAIL, SUCCESS)
+  generationAt: ?datetime
+  createdAt: datetime
+  notificationStatus: ?enum(NO, WAITING, SENDING, SENT)
+  notificationAt: ?datetime
+  synchronizedAt: datetime = SPECIAL(now)
+  invoice: ?selling\Invoice
+  accountingHash: ?textFixed(20, 20) @charset(ascii)
+  raw: ?json = PHP([]) # valeur de en_invoice
+  rawUbl: ?text32
+  visible: bool = TRUE # Si l'adresse (seller ou buyer) est synchronisée : la facture est visible
+  UNIQUE: [
+    ["partner", "partnerId"],
+    ["accountingHash"],
+  ]
+  INDEX: [
+    ["seller", "direction"]
+  ]
+
+Line:
+  id: serial32
+  invoicing: invoicing\Invoicing
+  identifier: text8
+  subtype: ?enum(DETAIL, GROUP, INFORMATION)
+  name: text16 # BT-153 : non borné par la norme, 263 caractères vus sur une facture PayFit
+  description: text32
+  sellerIdentifier: ?text32   # BT-155 : référence article côté vendeur
+  buyerIdentifier: ?text32    # BT-156 : référence article côté acheteur
+  buyerOrderReference: ?text8
+  buyerAccountingReference: ?text32
+  initialPriceExcludingVat: ?decimal(14, 6)
+  unitPriceExcludingVat: ?decimal(14, 6)
+  unitPriceDiscount: ?decimal(14, 6)
+  unitCodeQuantity: ?text8
+  netPriceExcludingVat: ?decimal(10, 2)     # net_amount (BT-131)
+  netPriceIncludingVat: ?decimal(10, 2)
+  periodStartDate: ?date
+  periodEndDate: ?date
+  packaging: ?decimal(10, 2) # BT-149 : item_price_base_quantity, non borné par la norme
+  allowances: ?json = PHP([])
+  attributes: json = PHP([])
+  vatRate: ?decimal(4, 2, 0.0, 100)
+  vatCode: ?text8 @charset(ascii)
+  vatDueDateCode: ?text8 @charset(ascii)
+  vatExemptionReason: ?text8   # BT-120 : texte libre, accentué (« Exonération de TVA article 262,1 du CGI »), à la différence du code BT-121
+  unitVatRate: ?decimal(4, 2, 0.0, 100)
+  vatAmount: ?decimal(14, 6)
+  number: ?decimal(16, 4)    # BT-129 : la norme ne borne pas la quantité facturée (50 009 359 kilooctets reçus le 13/10/2026)
+  numberCode: ?text8 @charset(ascii)
+  nature: enum(GOOD, SERVICE) = GOOD
+  accountNumber: ?text8
+  proposedAccountNumber: ?text8(1, 8) @charset(ascii)
+  proposedAccountOrigin: ?enum(LOCAL, SHARED, VENDOR_LOCAL, VENDOR_SHARED)
+  dictionaryNature: ?text8(1, 40) @charset(ascii) # Code de company\NatureLib retenu sur la ligne
+  accountNumberHistory: ?int16(1, null) # Nombre d'autres factures dont l'historique a posé le compte, NULL quand la structure l'a posé ou confirmé
+  isNotInRaw: bool = FALSE
+  UNIQUE: [
+    ["invoicing", "identifier"]
+  ]
+
+LineShare:
+  id: serial32
+  # La ligne de frais (livraison, installation) dont une part entre dans la valeur d'un bien de la même
+  # facture (PCG art. 213-8). Ce qu'aucune part ne prend reste dans le compte de la ligne de frais.
+  line: invoicing\Line
+  lineAsset: invoicing\Line
+  amount: decimal(10, 2, 0.0, null)
+  UNIQUE: [
+    ["line", "lineAsset"]
+  ]
+  INDEX: [
+    ["lineAsset"]
+  ]
+
+Pdf:
+  id: serial32
+  invoicing: invoicing\Invoicing
+  name: text8(1, null)
+  used: int16(0, null) = 1
+  content: ?invoicing\PdfContent
+  crc32: ?int32(0, null)
+  version: ?int16(0, null)
+  emailedAt: ?datetime
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["content"]
+  ]
+
+PdfContent:
+  id: serial32
+  hash: ?textFixed(20, 20) @charset(ascii)
+  createdAt: datetime = SPECIAL(now)

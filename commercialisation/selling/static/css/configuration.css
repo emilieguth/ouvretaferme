@@ -1,0 +1,44 @@
+div.selling-configuration-example-wrapper {
+	width: 100%;
+	max-width: 22cm;
+	height: 29.7cm;
+	overflow: auto;
+	background-color: white;
+}
+
+div.selling-configuration-example {
+	position: relative;
+	width: 21cm;
+	padding: 1cm;
+	font-size: 12px;
+}
+
+div.selling-configuration-due-date {
+	margin-top: 1rem;
+	display: none;
+}
+
+div.selling-configuration-due:has(input[name="invoiceDue"][value="1"]:checked) div.selling-configuration-due-date {
+	display: grid;
+	grid-template-columns: 1fr max-content;
+	gap: 1rem;
+	align-items: center;
+	max-width: 40rem;
+}
+
+.selling-configuration-wallet-accounting:has(input[name="walletHasAccounts"][value="0"]:checked) [data-wrapper="walletCustomerAccountNumber"],
+.selling-configuration-wallet-accounting:has(input[name="walletHasAccounts"][value="0"]:checked) [data-wrapper="walletGiftVoucherAccountNumber"] {
+	display: none;
+}
+
+#selling-configuration-wallet:has(input[name="walletShopNegative"][value="0"]:checked) [data-field="walletShopAutoCreate"] {
+	display: none;
+}
+
+#selling-configuration-wallet:not(:has(input[name="walletShopNegative"][value="0"]:checked)) .selling-configuration-wallet-autocreate-disabled {
+	display: none;
+}
+
+#selling-configuration-wallet:not(:has(input[name="walletOnline"][value="1"]:checked)) .selling-configuration-wallet-online {
+	display: none;
+}

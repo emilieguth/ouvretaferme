@@ -1,0 +1,307 @@
+MapDecorUpload:
+  # File commune de modération des modèles 3D importés : l'envoi vit dans la base de sa structure, cette ligne dit où le trouver.
+  id: serial32
+  structure: structure\Structure
+  upload: map\DecorUpload
+  shared: bool = FALSE
+  status: enum(WAITING, EXAMINED) = WAITING
+  createdAt: datetime = SPECIAL(now)
+  examinedAt: ?datetime
+  INDEX: [
+    ["status"]
+  ]
+  UNIQUE: [
+    ["structure", "upload"]
+  ]
+
+Phyto:
+  # Le catalogue E-Phy de l'ANSES (data.gouv.fr), rechargé chaque semaine par work/cron/phyto :
+  # les produits phytopharmaceutiques autorisés, et les produits retirés tant qu'un de leurs usages
+  # reste utilisable (usableUntil), pour écouler un stock. Le produit d'une structure (work\Tool à
+  # routine phyto) recopie ce qu'il en prend et ne pointe que l'AMM : un produit qui sort du
+  # catalogue ne casse rien chez ceux qui l'ont noté.
+  id: serial32
+  amm: text8(1, 50) @charset(ascii)
+  name: text8(1, null) @collate(general)
+  otherNames: json = PHP([])
+  functions: ?text8
+  formulation: ?text8
+  organic: bool = FALSE
+  # La gamme « Amateur / emploi autorisé dans les jardins » : ces produits restent au catalogue, un
+  # produit noté par une structure devant garder son AMM, mais la recherche des produits autorisés
+  # de la Boîte à outils les écarte.
+  amateur: bool = FALSE
+  # Les substances actives, chacune sous son nom international et le nom français le plus court
+  # que le catalogue lui donne (« soufre » pour « soufre micronisé » et « soufre triture »).
+  substances: json = PHP([])
+  # biocontrol et lowRisk reprennent deux mentions de la colonne « mentions autorisees » d'E-Phy,
+  # comme organic en reprend une. lowRisk vaut TRUE pour un « Produit à faible risque article 47 »
+  # (règlement (CE) n° 1107/2009).
+  biocontrol: bool = FALSE
+  lowRisk: bool = FALSE
+  # reentryDelay porte le délai de rentrée en heures, lu dans les conditions d'emploi du produit.
+  # reentryDelayClosed porte le délai en milieu fermé quand E-Phy en donne un autre (« 6 heures en
+  # plein champ, 8 heures en milieu fermé ») ; quand il est NULL, reentryDelay vaut partout.
+  # reentryCondition garde telle quelle la consigne qu'E-Phy écrit sans heure (« Attendre le séchage
+  # complet de la zone traitée »), qui dépasse 255 caractères pour un produit à deux consignes.
+  # Quand les trois sont NULL, E-Phy ne dit rien du délai de rentrée de ce produit.
+  reentryDelay: ?int8(0, null)
+  reentryDelayClosed: ?int8(0, null)
+  reentryCondition: ?text16
+  status: enum(AUTHORIZED, WITHDRAWN) = AUTHORIZED
+  usableUntil: ?date
+  UNIQUE: [
+    ["amm"]
+  ]
+
+PhytoUsage:
+  id: serial32
+  product: reference\Phyto
+  crop: text8(1, null) @collate(general)
+  treatment: ?text8
+  target: ?text8 @collate(general)
+  dose: ?float32(0.0, null)
+  doseUnit: ?text8
+  harvestDelay: ?int16(0, null)
+  # Les zones non traitées en mètres, une par ce qu'elle protège (points d'eau, arthropodes non
+  # cibles, plantes non cibles). Une valeur NULL dit qu'E-Phy n'en fixe pas pour cet usage.
+  zntWater: ?int8(0, null)
+  zntArthropods: ?int8(0, null)
+  zntPlants: ?int8(0, null)
+  # applicationMax est le nombre maximal d'applications, applicationInterval l'intervalle minimal
+  # entre deux applications, en jours comme harvestDelay.
+  applicationMax: ?int8(0, null)
+  applicationInterval: ?int16(0, null)
+  plants: json = PHP([])
+  INDEX: [
+    ["product"]
+  ]
+
+Plant:
+  # Les espèces du référentiel, que chaque structure recopie à sa naissance (`plant\PlantLib::duplicateForStructure()`)
+  # et que `plant\Plant.reference` cite. Leurs ids viennent de `plant`, et les suivants partent de
+  # `PlantLib::ID_FLOOR` : plusieurs lecteurs prennent un même id dans l'une ou l'autre table.
+  id: serial32
+  name: text8(1, null) @collate(general)
+  fqn: fqn
+  aliases: ?text8(0, null)
+  tagsAccepted: json = PHP([])
+  color: color = PHP('#373737')
+  family: ?reference\PlantFamily
+  # Les semaines pendant lesquelles une récolte reste vendable.
+  storage: int8(0, 52)
+  cycle: enum(ANNUAL, PERENNIAL)
+  # L'organe consommé, que ni family ni les usage* ne donnent. NULL = hors équilibre du panier :
+  # l'espèce reste proposable et ne compte ni au plancher ni au plafond d'aucun organe.
+  organ: ?enum(LEAF, ROOT, FRUIT)
+  usageVegetable: bool = FALSE
+  usageFruit: bool = FALSE
+  usageSmallFruit: bool = FALSE
+  usageFlower: bool = FALSE
+  usageAromatic: bool = FALSE
+  usageMushroom: bool = FALSE
+  usageField: bool = FALSE
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  # Le classement communautaire des critères, du plus répandu au moins répandu
+  # (`PlantCriterionLib::synchronizeReference()`).
+  criteria: json = PHP([])
+  createdAt: date = SPECIAL(now)
+  INDEX: [
+    ["family"]
+  ]
+  UNIQUE: [
+    ["fqn"],
+    ["name"]
+  ]
+
+PlantCriterion:
+  id: serial32
+  name: text8(1, 50) @collate(general)
+  type: enum(PRODUCTION, RESISTANCE, WORK, QUALITY)
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  createdAt: date = SPECIAL(now)
+  UNIQUE: [
+    ["name"]
+  ]
+
+PlantFamily:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  fqn: fqn
+  color: color = PHP('#000000')
+  UNIQUE: [
+    ["fqn"]
+  ]
+
+PlantPathogen:
+  id: serial32
+  plant: reference\Plant
+  code: text8(1, 20)
+  name: text8(1, 60)
+  UNIQUE: [
+    ["plant", "code"]
+  ]
+
+PlantTag:
+  id: serial32
+  fqn: fqn
+  usage: enum(VEGETABLE, FRUIT, SMALL_FRUIT, FLOWER, AROMATIC, MUSHROOM, FIELD)
+  name: text8(1, null)
+
+PlantVariety:
+  id: serial32
+  name: text8(1, 50) @collate(general)
+  fqn: fqn
+  plant: reference\Plant
+  tags: json = PHP([])
+  # Nombre de structures installées qui tiennent une variété rattachée, compté chaque nuit.
+  structures: int32(0, null) = 0
+  createdAt: date = SPECIAL(now)
+  INDEX: [
+    ["fqn"]
+  ]
+  UNIQUE: [
+    ["plant", "name"]
+  ]
+
+PlantVarietyName:
+  id: serial32
+  variety: reference\PlantVariety
+  plant: reference\Plant
+  name: text8(1, 50) @collate(general)
+  searchKey: text8(1, 50)
+  sortKey: text8(1, 50)
+  INDEX: [
+    ["variety"],
+    ["plant", "searchKey"],
+    ["plant", "sortKey"]
+  ]
+
+# Le référentiel du calculateur des besoins en fertilisation : une ligne par espèce partagée dont une
+# source publie les besoins. Il ne se saisit pas dans le produit, il se repose en entier par
+# `toolbox/configure/fertilizationReference`. Le phosphore et le potassium sont en oxydes, l'unité des
+# sources françaises : `phosphate` est le P2O5, `potash` le K2O (`n` ne peut pas servir de clé, YAML le
+# lit comme un booléen) ; une valeur que la source ne publie pas reste NULL, jamais 0.
+ToolboxFertilizationCrop:
+  id: serial32
+  plant: reference\Plant
+  # Ce que la récolte emporte, par tonne de produit frais.
+  exportedNitrogen: ?decimal(5, 2, 0, null)
+  exportedPhosphate: ?decimal(5, 2, 0, null)
+  exportedPotash: ?decimal(5, 2, 0, null)
+  # Le document qui publie chaque exporté : l'azote et les oxydes viennent souvent de deux sources.
+  exportedNitrogenSource: ?reference\ToolboxFertilizationSource
+  exportedPhosphateSource: ?reference\ToolboxFertilizationSource
+  exportedPotashSource: ?reference\ToolboxFertilizationSource
+  UNIQUE: [
+    ["plant"]
+  ]
+
+ToolboxFertilizationMaterial:
+  id: serial32
+  name: text8(1, null)
+  # Teneurs en kg par tonne de produit brut. Une case vide dit que la matière n'apporte pas l'élément :
+  # une matière dont la source tait un élément qu'elle apporte n'entre pas dans le référentiel.
+  nitrogen: ?decimal(6, 2, 0, null)
+  phosphate: ?decimal(6, 2, 0, null)
+  potash: ?decimal(6, 2, 0, null)
+  # Part de l'élément disponible la première année (le Keq des sources). NULL pour le phosphore
+  # compte 100 %, comme le potassium, que les sources retenues donnent tout disponible.
+  availableNitrogen: ?decimal(4, 3, 0, 1)
+  availablePhosphate: ?decimal(3, 2, 0, 1)
+  source: reference\ToolboxFertilizationSource
+  position: int8(0, null)
+
+# Un document publié dont le référentiel tire ses valeurs, que l'écran cite par son libellé court
+# (« Agroscope 2017 ») et ouvre par son adresse.
+ToolboxFertilizationSource:
+  id: serial32
+  name: text8(1, null)
+  url: url
+  UNIQUE: [
+    ["name"]
+  ]
+
+ToolboxFertilizationYield:
+  id: serial32
+  crop: reference\ToolboxFertilizationCrop
+  name: ?text8
+  # En t/ha. NULL quand la source ne dit pas à quel rendement elle a mesuré.
+  yield: ?decimal(5, 1, 0, null)
+  # Ce que la plante entière mobilise à ce rendement, en kg/ha.
+  nitrogen: decimal(5, 1, 0, null)
+  phosphate: ?decimal(5, 1, 0, null)
+  potash: ?decimal(5, 1, 0, null)
+  source: reference\ToolboxFertilizationSource
+  position: int8(0, null)
+  INDEX: [
+    ["crop"]
+  ]
+
+WebsiteDesign:
+  id: serial32
+  fqn: fqn
+  name: text8(1, null)
+  free: bool = FALSE
+  UNIQUE: [
+    ["fqn"]
+  ]
+
+WebsiteDomain:
+  id: serial32
+  structure: structure\Structure
+  internalDomain: text8(1, null)
+  domain: ?text8(1, null)
+  domainStatus: ?enum(PENDING, CONFIGURED_UNSECURED, PINGED_UNSECURED, FAILURE_UNSECURED, CERTIFICATE_CREATED, FAILURE_CERTIFICATE_CREATED, CONFIGURED_SECURED, PINGED_SECURED, FAILURE_SECURED)
+  domainTry: int16(0, null) = 0
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+  INDEX: [
+    ["domainStatus"]
+  ]
+  UNIQUE: [
+    ["structure"],
+    ["internalDomain"],
+    ["domain"]
+  ]
+
+WebsiteTemplate:
+  id: serial32
+  fqn: fqn
+  name: text8(1, null)
+  description: text8(1, null)
+  defaultUrl: ?text8(0, null)
+  defaultLabel: ?text8(1, null)
+  defaultTitle: text8(1, null)
+  defaultDescription: ?text8(1, 200)
+  defaultContent: ?editor24
+  autocreate: bool = FALSE
+  structureType: ?enum(PRODUCER, SHOP, AMAP, COMMUNITY)
+  position: ?int8(1, null)
+  INDEX: [
+    ["structureType"]
+  ]
+  UNIQUE: [
+    ["fqn"]
+  ]
+
+WorkAction:
+  # Les interventions que chaque structure neuve recopie (ActionLib::duplicateForStructure()). Une
+  # ligne de work\Action ne pointe jamais un modèle : elle en est une copie, sans lien avec lui.
+  id: serial32
+  name: text8(1, null) @collate(general)
+  favorite: bool = FALSE
+  fqn: ?text8 @charset(ascii)
+  short: ?text8(1, 1)
+  color: color = PHP('#AAAAAA')
+  pace: ?enum(BY_HARVEST, BY_AREA, BY_PLANT)
+  soil: bool = FALSE
+  categories: json = PHP([])
+  series: bool = TRUE
+  status: enum(ACTIVE, INACTIVE) = ACTIVE
+
+WorkCategory:
+  # Les catégories d'interventions que chaque structure neuve recopie (CategoryLib::duplicateForStructure()).
+  id: serial32
+  name: text8(1, null) @collate(general)
+  fqn: ?text8 @charset(ascii)
+  position: int8(0, null)

@@ -1,0 +1,371 @@
+/* L'étal (StallUi) : un tableau de produits à toucher, et le bon de la vente à côté. Chaque règle se borne à #stall ou
+   à une classe stall-* : la feuille reste chargée après le panneau, en navigation ajax. */
+
+/* La recherche prend toute la largeur de la colonne du tableau (recette du 2026-11-30) */
+#stall-search {
+	--util-omnibox-max-width: none;
+}
+
+/* Dès que le composant range le titre de chaque famille dans une colonne à gauche, la liste de la recherche déborde le
+   champ en largeur : à la largeur du champ, cette colonne ne laisse la place qu'à une pastille par ligne */
+@media (min-width: 576px) {
+	#stall-search {
+		--util-omnibox-list-width: max(100%, min(48rem, 100vw - 4rem));
+	}
+}
+
+/* Au bureau, la liste de la recherche prend la place que l'écran lui laisse : à 20rem, celle d'un catalogue de quinze
+   catégories et huit catalogues n'en montre que trois. Au téléphone, le clavier ouvert prend le bas de l'écran, et le
+   plafond du composant reste. */
+@media (min-width: 768px) {
+	#stall-search {
+		--util-omnibox-list-height: min(34rem, 70vh);
+	}
+}
+
+/* Au bureau, l'espace entre la recherche et les cartes, que le téléphone resserre ci-dessous. Une marge intérieure de
+   ce qui la porte plutôt qu'une marge de l'omnibox : collée au téléphone, cette enveloppe couvre l'espace de son fond,
+   et aucune carte ne se lit entre la recherche et la première qui passe dessous. */
+.stall-tools {
+	padding-bottom: var(--space-xl);
+}
+
+/* Au téléphone, la recherche reste en haut de ce qui défile, sous l'en-tête du panneau, et les cartes passent sous elle
+   sans se lire au travers (retour du 2026-12-07). Elle prend la couche des têtes collantes et le fond de ce qui la
+   porte, comme thead-sticky (reboot.css). */
+@media not all and (min-width: 768px) {
+	.stall-tools {
+		position: sticky;
+		top: var(--mainSticky);
+		z-index: var(--sticky-head-layer);
+		padding-block: var(--space-sm);
+		background-color: var(--background-body);
+	}
+}
+
+/* Une catégorie masquée par un filtre ne décale pas la première qui reste en vue */
+.stall-category:not(.hide) ~ .stall-category {
+	margin-top: var(--space-xl);
+}
+
+/* Une ligne par produit (StallUi::getLine()) : la vignette, le nom et ses marques, le prix, le colisage dans une vente
+   aux professionnels, le stock, puis − la quantité + ; au téléphone, les lignes se lisent en un bloc de rangs filetés
+   (util-table-stack-compact, util-list-cards). Les colonnes ont la même largeur d'une catégorie à l'autre. La ligne
+   porte les classes stall-card-* que lit SellingStall, qui l'appelle une carte. */
+@media (min-width: 768px) {
+
+	.stall-lines {
+		--stall-lines-columns: auto minmax(0, 1fr) 7rem 6rem auto;
+		grid-template-columns: var(--stall-lines-columns);
+	}
+
+	.stall-lines.stall-lines-packaging {
+		--stall-lines-columns: auto minmax(0, 1fr) 7rem 7.5rem 6rem auto;
+	}
+
+	/* Une composition range les cases de retour dans leur colonne, après le prix (`ItemUi::getReturnBoxes()`) */
+	.stall-lines.stall-lines-returns {
+		--stall-lines-columns: auto minmax(0, 1fr) 7rem 7.5rem 6rem auto;
+	}
+
+	.stall-lines.stall-lines-packaging.stall-lines-returns {
+		--stall-lines-columns: auto minmax(0, 1fr) 7rem 7.5rem 7.5rem 6rem auto;
+	}
+
+}
+
+.stall-card {
+	align-items: center;
+	line-height: 1.2;
+	color: var(--text);
+	cursor: pointer;
+}
+
+/* Au bon, une ligne prend le fond et le liseré d'un rang retenu (util-tr-group-selected, `SellingStall.writeCard()`).
+   Pendant qu'on y tape la valeur, la ligne ouverte n'a pas de liseré (recette du 2026-12-02) */
+.stall-card.stall-card-open {
+	box-shadow: none;
+}
+
+/* Sur le fond d'un rang retenu, la pastille de la quantité perdrait le sien : elle passe sur le fond de surface */
+.stall-card.util-tr-group-selected .stall-card-number {
+	background-color: var(--background-surface);
+}
+
+.stall-card-media {
+	justify-self: center;
+	align-self: start;
+	/* La vignette en bloc, sans l'espace d'une ligne de texte sous elle */
+	display: grid;
+}
+
+.stall-card-head,
+.stall-card-body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-xs);
+	max-width: 100%;
+	/* Tout le texte de la ligne au plancher, demandé en recette : le complément, le colisage et l'unité du prix, des
+	   util-annotation, n'y descendent pas d'un cran de plus */
+	font-size: var(--font-size-floor);
+	--annotation-font-size: 100%;
+}
+
+/* Un mot ne se coupe qu'en dernier recours, quand il ne tient pas seul sur sa ligne */
+.stall-card-name {
+	font-weight: bold;
+	overflow-wrap: break-word;
+}
+
+/* Les marques suivent le nom sur sa ligne, demandé en recette (« signe de qualité après le nom »), et passent à la ligne
+   avec lui */
+.stall-card-name > .stall-card-marks {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xxs);
+	vertical-align: -0.125em;
+}
+
+.stall-card-additional {
+	max-width: 100%;
+}
+
+/* Le prix aligné à droite dans sa colonne, l'icône de baisse devant lui, demandé en recette (« prix aligné à droite et
+   icone de baisse de prix à gauche ») */
+.stall-card-body {
+	align-items: flex-end;
+}
+
+/* Le prix lu d'une ligne pliée, sorti de sa colonne : item.css lui donne la largeur de la colonne du tableau. Il garde
+   le corps de la ligne, car son unité est déjà une util-annotation (`ItemUi::getCreateReadPrice()`,
+   `Item.writeCatalogPrice()`) : deux 90 % emboîtés passeraient sous --font-size-floor. */
+.stall-card-price {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-xxs);
+}
+
+.stall-card-price > .items-products-unit-price {
+	width: auto;
+}
+
+.stall-card-price .items-products-unit-price-value {
+	display: flex;
+	justify-content: flex-end;
+	align-items: baseline;
+	column-gap: 0.25em;
+}
+
+.stall-card-price .items-products-unit-price-value > .asset-icon {
+	order: -1;
+}
+
+/* Au bon, la ligne montre le prix de l'article, remisé ou changé au pavé, à la place de celui du produit
+   (`StallUi::getCardPrice()`) */
+.stall-card-in .stall-card-price.items-products-read,
+.stall-card:not(.stall-card-in) .stall-card-price-item {
+	display: none;
+}
+
+.stall-card > .stall-card-stock {
+	justify-self: start;
+	margin-inline: 0.5rem;
+	padding: var(--space-xxs) var(--space-sm);
+}
+
+/* − et + aux deux bouts, et la quantité au bon entre eux. Hors du bon, − n'a rien à retirer : sa place reste, pour que le
+   bord droit ne bouge pas quand « +1 » laisse place à +. Une quantité plus large que sa place l'élargit vers la gauche et
+   pousse −, sans recouvrir aucun des deux boutons. */
+.stall-card-steps {
+	display: grid;
+	--stall-lines-steps: auto minmax(5rem, auto) auto;
+	grid-template-columns: var(--stall-lines-steps);
+	column-gap: var(--space-xs);
+	align-items: center;
+	justify-self: end;
+}
+
+.stall-card-step {
+	grid-row: 1;
+}
+
+.stall-card-step:first-child {
+	grid-column: 1;
+	justify-self: start;
+}
+
+.stall-card-step:last-child {
+	grid-column: 3;
+	justify-self: end;
+}
+
+.stall-card-number {
+	grid-row: 1;
+	grid-column: 2;
+	justify-self: center;
+}
+
+.stall-card:not(.stall-card-in) .stall-card-step:first-child {
+	visibility: hidden;
+}
+
+/* Hors du bon, « +1 » tient la place de + (StallUi::getLine()) ; au bon, + revient en face de − */
+.stall-card-add {
+	grid-row: 1;
+	grid-column: 3;
+	justify-self: end;
+}
+
+.stall-card:not(.stall-card-in) .stall-card-step:last-child,
+.stall-card-in .stall-card-add {
+	display: none;
+}
+
+/* Dans la gamme d'une caisse, le toucher retient la ligne : ni − ni +, et le bouton du pavé tient la place de +. Il n'est
+   en vue que sur une ligne retenue ; hors du bon, sa place reste, pour que le bord droit ne bouge pas quand il apparait */
+.stall[data-range="1"] :is(.stall-card-step, .stall-card-add) {
+	display: none;
+}
+
+.stall-card-keypad {
+	grid-row: 1;
+	grid-column: 3;
+	justify-self: end;
+}
+
+.stall-card:not(.stall-card-in) .stall-card-keypad {
+	visibility: hidden;
+}
+
+/* Sous 992 px, la feuille du bon s'ouvre entre la tête et le pied du panneau, que le script mesure : le pied, où le
+   bouton du bon porte le total, reste en vue. */
+@media not all and (min-width: 992px) {
+
+	#stall-ticket:not([hidden]) {
+		top: var(--stall-top, 0px);
+		bottom: var(--stall-bottom, 0px);
+	}
+
+}
+
+@media (min-width: 992px) {
+
+	/* Quand les lignes défilent, la barre est fine pour laisser au pavé la largeur de ses champs. Sa place est gardée
+	   même quand elles ne défilent pas : les montants ne bougent pas quand la barre apparaît. */
+	.stall-ticket-body {
+		scrollbar-width: thin;
+		scrollbar-gutter: stable;
+	}
+
+}
+
+.stall-row {
+	cursor: pointer;
+}
+
+.stall-row-name {
+	color: var(--text);
+}
+
+/* Le vide du bon, détaché de la tête */
+#stall-rows-empty {
+	margin-top: var(--space-xs);
+}
+
+@media (hover: hover) {
+
+	.stall-row-name:hover {
+		text-decoration: none;
+	}
+
+}
+
+/* Retirer prend la hauteur d'une cible au doigt comme les touches du pavé, par --btn-min-height, et garde le bord de
+   btn-outline-danger (recette du 2026-11-30). Il s'écarte du nom plus que l'écart de la tête, pour ne pas s'y lire
+   accroché. */
+.stall-keypad-trash {
+	--btn-min-height: var(--touch-target);
+	margin-left: var(--space-xs);
+}
+
+/* La pastille du stock, sous les touches */
+.stall-keypad-stock {
+	margin-top: var(--space-xs);
+}
+
+/* Dans la tête de la feuille, sous le nom du produit, à la largeur de son contenu */
+.selling-keypad-title > .stall-keypad-stock {
+	align-self: flex-start;
+	margin-top: 0;
+}
+
+/* Le montant de la ligne du bon, suivi du crayon qui dit qu'elle se modifie, sur une ligne : le pavé parti dans sa
+   feuille, util-basket-row-fold ne le suit plus pour l'y garder */
+.stall-row-end {
+	display: flex;
+	white-space: nowrap;
+	align-items: baseline;
+	justify-content: flex-end;
+	gap: var(--space-xs);
+}
+
+.stall-row-edit {
+	color: var(--muted);
+}
+
+/* Le crayon est une icône au corps du montant : la zone de toucher d'une cible au doigt est portée par le bout de la
+   ligne, qui ouvre le même pavé, au bord de la ligne et sur le montant. Posée sur le crayon, elle serait entourée par
+   son anneau de focus. */
+.stall-row-end {
+	position: relative;
+}
+
+.stall-row-end::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	right: 0;
+	width: var(--touch-target);
+	height: max(100%, var(--touch-target));
+	transform: translateY(-50%);
+}
+
+/* La ligne ouverte n'a plus de crayon, sa place gardée : le montant ne bouge pas */
+.util-basket-row-open .stall-row-edit {
+	visibility: hidden;
+}
+
+.stall-submit {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-xs) var(--space-md);
+}
+
+/* Un bon vide et fermé n'a rien à ouvrir : le bouton d'envoi reste seul dans le pied. Ouvert, le bon garde le bouton qui
+   le referme. */
+.panel:has(#stall-rows:empty):has(#stall-ticket[hidden]) .stall-submit-ticket {
+	display: none;
+}
+
+@media not all and (min-width: 768px) {
+
+	/* Le prix et ce qui le suit partent sous le nom, demandé en recette (« aligne le prix correctement sous le nom du
+	   produit ») : le rang décale ses lignes suivantes de la taille de sa vignette (getLine()), plus grande que celle
+	   du composant */
+	.stall-lines > .stall-card {
+		--util-table-stack-lead: 3.25rem;
+	}
+
+	.stall-card > .stall-card-stock {
+		margin-inline: 0;
+	}
+
+	.stall-card-body {
+		align-items: flex-start;
+	}
+
+}

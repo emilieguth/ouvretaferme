@@ -1,0 +1,103 @@
+############################
+# www.dev-ouvretaferme.org #
+############################
+
+* * * * * php /var/www/otf/framework/lime.php -e prod shop/cron/delivery:open
+* * * * * php /var/www/otf/framework/lime.php -e prod website/cron/certbot:ping
+* * * * * php /var/www/otf/framework/lime.php -e prod website/cron/certbot:rewrite
+*/10 * * * * php /var/www/otf/framework/lime.php -e prod security/cron/access:events
+0 8 * * * php /var/www/otf/framework/lime.php -e prod security/cron/access:summary
+5 * * * * php /var/www/otf/framework/lime.php -e prod security/cron/refusal:watch
+0 9 * * * php /var/www/otf/framework/lime.php -e prod security/cron/software
+*/5 * * * * php /var/www/otf/framework/lime.php -e prod session/cron/sessionClean
+0 * * * * php /var/www/otf/framework/lime.php -e prod amap/cron/sale:create
+0 * * * * php /var/www/otf/framework/lime.php -e prod amap/cron/sale:deliver
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=notification.shop-sale,notification.shop-sale-updated,notification.shop-sale-canceled,notification.shop-date-end,notification.shop-share,notification.pass-subscription,notification.pass-card-failed,notification.payment-sale,notification.payment-invoice,notification.payment-wallet,notification.selling-customer,notification.selling-invoice-due,notification.selling-market-device-set-aside,notification.selling-market-device-card,notification.quotation-prices
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=notification.structure-member-joined,notification.structure-member-left,notification.structure-producer-joined,notification.structure-producer-left,notification.structure-producer-excluded,notification.hr-absence-requested,notification.invoicing-received,notification.preaccounting-suggestion,notification.bank-access-expired,notification.learning-enrollment,notification.learning-completed,notification.learning-review,notification.toolbox-maintenance,notification.toolbox-reading,notification.toolbox-water-reading,notification.help-message,notification.help-status,invoicing.notify
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=invoicing.event-retry,invoicing.synchronize
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=financialYear.document,preaccounting.reconciliate
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=financialYear.fec-import
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=financialYear.fec-attach
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=external.read,proof.read,proof.match,proof.third-parties,bank.read,loan.read
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=proof.bank-statement
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=company.dictionary-item-classify
+0 * * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=api.webhook-delivery
+56 4 * * * php /var/www/otf/framework/lime.php -e prod queue/cron/run action=portability.archive
+0 * * * * php /var/www/otf/framework/lime.php -e prod mail/cron/send
+0 * * * * php /var/www/otf/framework/lime.php -e prod pass/cron/invoice
+0 * * * * php /var/www/otf/framework/lime.php -e prod selling/cron/invoice
+0 * * * * php /var/www/otf/framework/lime.php -e prod selling/cron/campaign
+0 * * * * php /var/www/otf/framework/lime.php -e prod shop/cron/delivery:finish
+0 * * * * php /var/www/otf/framework/lime.php -e prod storage/cron/buffer
+0 0 * * * php /var/www/otf/framework/lime.php -e prod amap/cron/membership:expire
+0 0 * * * php /var/www/otf/framework/lime.php -e prod selling/cron/sale:auto
+0 0 * * * php /var/www/otf/framework/lime.php -e prod user/cron/seniority
+0 0 1 * * php /var/www/otf/framework/lime.php -e prod website/cron/clean:clean
+0 0 1 1 * php /var/www/otf/framework/lime.php -e prod selling/cron/configuration:newYear
+5 0 * * * php /var/www/otf/framework/lime.php -e prod structure/cron/configuration:vat
+0 0 1 10 * php /var/www/otf/framework/lime.php -e prod structure/cron/newSeason
+0 12 * * * php /var/www/otf/framework/lime.php -e prod mail/cron/clean
+0 2 * * * php /var/www/otf/framework/lime.php -e prod media/cron/clean
+0 2 * * * php /var/www/otf/framework/lime.php -e prod notification/cron/clean
+30 2 * * * php /var/www/otf/framework/lime.php -e prod map/cron/relief
+0 3 * * * php /var/www/otf/framework/lime.php -e prod queue/cron/clean
+0 3 1,15 * * php /var/www/otf/framework/lime.php -e prod plant/cron/plantCriteria
+20 3 * * * php /var/www/otf/framework/lime.php -e prod plant/cron/varietyStructures
+0 4 * * * php /var/www/otf/framework/lime.php -e prod plant/cron/community
+0 5 * * * php /var/www/otf/framework/lime.php -e prod financialYear/cron/pdf:clean
+0 5 * * 1 php /var/www/otf/framework/lime.php -e prod planning/cron/due
+0 6 * * * php /var/www/otf/framework/lime.php -e prod cron/sitemap
+0 6 * * * php /var/www/otf/framework/lime.php -e prod user/cron/close
+0 6 * * * php /var/www/otf/framework/lime.php -e prod user/cron/log
+0 6 * * 1 php /var/www/otf/framework/lime.php -e prod toolbox/cron/maintenance
+0 6 5 * * php /var/www/otf/framework/lime.php -e prod toolbox/cron/reading
+0 7 * * * php /var/www/otf/framework/lime.php -e prod selling/cron/invoiceDue
+0 8 * * * php /var/www/otf/framework/lime.php -e prod amap/cron/membership:remind
+0 8 * * * php /var/www/otf/framework/lime.php -e prod amap/cron/waiting:expire
+0 7 * * * php /var/www/otf/framework/lime.php -e prod pass/cron/payment:card
+5 * * * * php /var/www/otf/framework/lime.php -e prod pass/cron/payment:cardResume
+25 4 * * * php /var/www/otf/framework/lime.php -e prod pass/cron/payment:cardCustomers
+0 8 * * * php /var/www/otf/framework/lime.php -e prod pass/cron/payment:due
+0 8 * * * php /var/www/otf/framework/lime.php -e prod pass/cron/wallet:low
+0 9 * * 1 php /var/www/otf/framework/lime.php -e prod learning/cron/article:review
+0 9 * * * php /var/www/otf/framework/lime.php -e prod amap/cron/payment:unpaid
+0 8 1 * * php /var/www/otf/framework/lime.php -e prod security/cron/access:review
+15 5 * * 3 php /var/www/otf/framework/lime.php -e prod work/cron/phyto
+7 */3 * * * php /var/www/otf/framework/lime.php -e prod structure/cron/weather:refresh
+45 3 * * * php /var/www/otf/framework/lime.php -e prod structure/cron/placeCodes
+15 * * * * php /var/www/otf/framework/lime.php -e prod shop/cron/clean:expired
+15 4 * * * php /var/www/otf/framework/lime.php -e prod shop/cron/clean:customers
+15 * * * * php /var/www/otf/framework/lime.php -e prod shop/cron/delivery:email
+16 0 * * * php /var/www/otf/framework/lime.php -e prod structure/cron/invite:clean
+17 2 * * * php /var/www/otf/framework/lime.php -e prod main/cron/backup:database
+0 3 * * * php /var/www/otf/framework/lime.php -e prod company/cron/backup
+15 3 * * * php /var/www/otf/framework/lime.php -e prod main/cron/backup
+15 5 * * * php /var/www/otf/framework/lime.php -e prod portability/cron/purge
+17 4 * * * php /var/www/otf/framework/lime.php -e prod securing/cron/clean
+40 4 * * * php /var/www/otf/framework/lime.php -e prod proof/cron/clean
+17 7 * * * php /var/www/otf/framework/lime.php -e prod dev/cron/minifyClean
+20 1 * * * php /var/www/otf/framework/lime.php -e prod quotation/cron/attach
+20 2 * * * php /var/www/otf/framework/lime.php -e prod quotation/cron/catalog
+20 3 * * * php /var/www/otf/framework/lime.php -e prod quotation/cron/tracking
+20 4 * * * php /var/www/otf/framework/lime.php -e prod quotation/cron/reference
+28 4 * * * php /var/www/otf/framework/lime.php -e prod website/cron/certbot:clean
+37 2 * * * php /var/www/otf/framework/lime.php -e prod website/cron/certbot:certificate
+29 0 * * * php /var/www/otf/framework/lime.php -e prod api/cron/clean
+17 6 * * * php /var/www/otf/framework/lime.php -e prod api/cron/watch
+29 0 * * * php /var/www/otf/framework/lime.php -e prod dev/cron/integrity
+30 6 1 * * php /var/www/otf/framework/lime.php -e prod quotation/cron/alert
+30 7 * * * php /var/www/otf/framework/lime.php -e prod amap/cron/duty:remind
+30 7 * * * php /var/www/otf/framework/lime.php -e prod learning/cron/dateEnrollment:remind
+0 9 * * * php /var/www/otf/framework/lime.php -e prod learning/cron/dateEnrollment:invite
+15 4 * * * php /var/www/otf/framework/lime.php -e prod learning/cron/dateEnrollment:purgePaying
+45 4 * * * php /var/www/otf/framework/lime.php -e prod learning/cron/dateCertificate:purge
+5 * * * * php /var/www/otf/framework/lime.php -e prod learning/cron/course:type
+0 8 * * * php /var/www/otf/framework/lime.php -e prod learning/cron/share:announce
+30 8 * * * php /var/www/otf/framework/lime.php -e prod amap/cron/duty:alert
+15 7 * * * php /var/www/otf/framework/lime.php -e prod amap/cron/remind:distribution
+5 0 * * * php /var/www/otf/framework/lime.php -e prod payment/cron/linkExpire
+47 5 * * * php /var/www/otf/framework/lime.php -e prod dev/cron/error
+35 * * * * php /var/www/otf/framework/lime.php -e prod company/cron/proofRegister
+20 * * * * php /var/www/otf/framework/lime.php -e prod company/cron/dictionaryItem
+50 16 * * 1-5 php /var/www/otf/framework/lime.php -e prod company/cron/exchangeRate
+5 0 * * * php /var/www/otf/framework/lime.php -e prod quotation/cron/collect

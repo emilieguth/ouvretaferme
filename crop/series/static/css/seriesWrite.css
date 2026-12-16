@@ -1,0 +1,888 @@
+/* La frise d'une production dans le formulaire de création d'une série (CultivationUi::getFrise()) : les tuiles
+   de ses étapes, l'assistant et le rail de l'année, puis la recherche d'une production ajoutée
+   (SeriesUi::createFromPlant()). Les champs du formulaire sont agencés par FormUi::layout(), pas ici. */
+/* L'icône de l'espèce et son nom, en tête de la carte de la production : l'écart les détache, que la seule espace
+   du titre laissait collés */
+.series-write-plant-title {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+/* Les marques d'une frise, à la même taille dans le formulaire, sur la fiche d'une série ou d'un itinéraire et au plan de
+   culture (seriesPlan.css, toujours chargé avec cette feuille là où une frise se dessine) */
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read, .series-write-frise) {
+	/* Le diamètre d'un point et l'épaisseur d'une barre de récolte, faits comme à faire, contour compris */
+	--series-plan-mark: 0.875rem;
+	/* Le contour d'une marque à faire (décidé le 2026-12-05) */
+	--series-plan-todo-edge: 3px;
+	/* La poignée d'un bout de récolte, contour compris, qui déborde de la barre */
+	--series-plan-bound: calc(0.75rem + 4px);
+}
+
+/* Le gris de la médiane des fermes, et le trait du 1er janvier, celui de la frise des années du plan de culture
+   (util-brush, --util-brush-rule-mark) : deux fois l'épaisseur d'un trait de mois, et plus sombre */
+.series-write-frise {
+	--series-write-median-ink: color-mix(in srgb, var(--text) 10%, transparent);
+	--series-write-year-ink: color-mix(in srgb, var(--text) 75%, transparent);
+	/* La rubrique qui suit est écartée comme deux rubriques entre elles (form.css, --space-xl) : la frise n'est pas un
+	   form-group, et form.css ne donne à la rubrique qui la suit que sa marge de base */
+	margin-block: var(--space-md) var(--space-xl);
+}
+
+/* L'assistant, dernière tuile de la rangée, après celle des étapes, collée à son bord droit sur le remplissage
+   neutre : ce n'est pas une étape (retours du 2026-12-05). Il en a pourtant la forme, une tuile sœur à la hauteur de
+   la rangée, son nom et l'interrupteur qui l'allume en tête, à la hauteur du nom des étapes (décidé le 2026-12-05).
+   Allumé, dessous, le lien de sa source, qui ouvre la liste, puis ses valeurs, une ligne par étape et une pour les
+   fermes (SeriesWrite.writePreview()). Une ligne vide garde sa hauteur et aucune ne coupe : la semaine survolée les
+   réécrit à chaque pas, et une ligne de plus ou de moins ferait sauter le rail sous la souris. */
+.series-write-source {
+	--figure-background: var(--background);
+	align-self: stretch;
+	margin-left: auto;
+	/* Sa largeur, éteinte comme allumée, à la mesure de ses plus longues valeurs : à celle de son contenu, elle
+	   s'élargirait d'une semaine survolée à l'autre et à chaque bascule de l'interrupteur, et le nom d'un lieu la
+	   renverrait seule sur une autre rangée. Le nom passe à la ligne, ses valeurs prennent la largeur de la tuile sans
+	   l'élargir, et une ligne plus longue se coupe. */
+	width: 13rem;
+}
+
+/* Éteint, ce que l'assistant apporte, sous son nom comme la source qui le remplace allumé */
+.series-write-source-description {
+	margin-top: var(--space-xxs);
+}
+
+/* Les étapes forment leur propre rangée, à l'écart de celle des tuiles, et prennent la hauteur de la plus haute
+   d'entre elles : allumé, l'assistant peut être plus haut qu'elles, et les étapes ne grandissent pas avec lui
+   (retours du 2026-12-05). L'assistant prend la hauteur de la rangée, donc celle des étapes quand il est éteint.
+   Sous 768 px, les étapes passent à la ligne quand leurs semaines les élargissent, et leur rangée renverrait
+   l'assistant seul sur une ligne de plus : elles rejoignent la rangée des tuiles, et l'assistant suit la dernière
+   étape quand il y tient. Chaque étape y garde sa hauteur, éteint comme allumé : étirée à sa ligne, l'étape voisine
+   de l'assistant changerait de hauteur à chaque bascule de l'interrupteur. */
+.series-write-steps {
+	display: flex;
+	flex-wrap: wrap;
+	align-self: flex-start;
+	gap: inherit;
+}
+
+@media not all and (min-width: 768px) {
+
+	.series-write-steps {
+		display: contents;
+	}
+
+	.series-write-steps > .series-write-tile {
+		align-self: flex-start;
+	}
+
+}
+
+.series-write-source-preview {
+	width: 0;
+	min-width: 100%;
+	margin-top: var(--space-xxs);
+	white-space: nowrap;
+}
+
+.series-write-source-preview > div {
+	min-height: 1lh;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Les saisons au-dessus du rail, une colonne par mois de l'axe (--series-write-months, posé par seriesWrite.js) : un
+   trait aux couleurs que la bibliothèque donne au plein champ et à l'abri, pointillé gris hors saison, chacun à 3:1 au
+   moins sur le fond puisqu'au téléphone la bande ne se lit qu'à eux, et le nom au-dessus quand la saison tient deux mois.
+   La bande garde la hauteur de son nom même vide ou faite de mois isolés, pour que le rail ne bouge pas quand la
+   source change. Au téléphone, les noms ne tiennent pas dans un mois : seul le trait reste. Elle ne se montre
+   qu'assistant allumé, et ne prend pas de place éteint (retours du 2026-12-05) : le rail suit alors la rangée des
+   tuiles de près, et descend à l'allumage. */
+.series-write-frise:not([data-assistant]) .series-write-seasons {
+	display: none;
+}
+
+.series-write-seasons {
+	/* Le plancher de texte du dépôt : le nom doit tenir dans deux mois d'un axe de 21, au plus petit que le dépôt permet. */
+	--series-write-season-name-size: 0.9rem;
+	--series-write-season-name-line: 1.3;
+	--series-write-season-bar: 3px;
+	--series-write-season-bar-greenhouse: var(--series-write-season-bar);
+	display: grid;
+	grid-template-columns: repeat(var(--series-write-months), minmax(0, 1fr));
+	column-gap: 2px;
+	align-items: end;
+	min-height: calc(var(--series-write-season-name-size) * var(--series-write-season-name-line) + var(--series-write-season-bar));
+	margin-bottom: var(--space-xs);
+}
+
+.series-write-season {
+	display: flex;
+	flex-direction: column-reverse;
+	min-width: 0;
+}
+
+.series-write-season::before {
+	content: '';
+	height: var(--series-write-season-bar);
+	border-radius: 2px;
+	background-color: var(--open-field);
+}
+
+.series-write-season[data-mode="greenhouse"]::before {
+	height: var(--series-write-season-bar-greenhouse);
+	background-color: var(--greenhouse);
+}
+
+.series-write-season[data-mode="off"]::before {
+	height: 0;
+	border-top: 2px dashed var(--muted);
+	background: none;
+}
+
+.series-write-season-name {
+	font-size: var(--series-write-season-name-size);
+	line-height: var(--series-write-season-name-line);
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+@media not all and (min-width: 576px) {
+
+	/* Sans les noms, l'abri se dit aussi par son épaisseur : deux teintes de même luminance ne se séparent pas
+	   pour un lecteur daltonien. */
+	.series-write-seasons {
+		--series-write-season-bar-greenhouse: calc(var(--series-write-season-bar) * 2);
+		min-height: var(--series-write-season-bar-greenhouse);
+	}
+
+	.series-write-season-name {
+		display: none;
+	}
+
+}
+
+/* Le rail se règle au pointeur, par ses marques qu'on saisit et glisse. Un clic ailleurs pose l'étape qui manque, et
+   le glissé de son fond fait défiler la frise (SeriesWrite.startPan()) : une étape sortie de la fenêtre se coupe à son
+   bord. Au doigt, le glissé horizontal reste au rail et le vertical fait défiler la page. Il est assez haut pour porter le point d'une étape et la cible du doigt. Les traits des années s'y
+   placent sous l'axe. Ses points, ses poignées et son aperçu restent dans son propre empilement : la saisie d'une
+   tuile ouverte par-dessus le rail passe devant eux, pour l'œil comme pour le pointeur (retour 168). */
+.series-write-rail {
+	--util-rail-height: 3rem;
+	--util-rail-inset: var(--space-xs);
+	position: relative;
+	isolation: isolate;
+	overflow-x: clip;
+	touch-action: pan-y;
+	user-select: none;
+}
+
+/* Allumé, l'assistant pose ses bandes au-dessus et au-dessous des marques : le rail gagne un cran d'espacement, que
+   les marques, centrées, partagent entre le haut et le bas (retours du 2026-12-05). Une implantation sans source cache
+   sa tuile et ses bandes sans l'éteindre (SeriesWrite.reload()) : le rail reprend alors sa hauteur */
+.series-write-frise[data-assistant]:has(.series-write-source:not(.hide)) .series-write-rail {
+	--util-rail-height: calc(3rem + var(--space-md));
+}
+
+/* Une marque garde le doigt, et tout le rail quand un toucher y pose une étape (SeriesWrite.select()) */
+[data-series-write-rail] .series-write-range,
+.series-write-rail-posing {
+	touch-action: none;
+}
+
+/* Le rail du formulaire se glisse par ses marques, et par son fond quand il ne pose rien */
+[data-series-write-rail] .series-write-range,
+.series-write-rail-pan {
+	cursor: grab;
+}
+
+.series-write-rail-dragging,
+.series-write-rail-dragging .series-write-range {
+	cursor: grabbing;
+}
+
+/* Pendant le glissé, la série se cale semaine par semaine (SeriesWrite.shift()) : ses marques glissent d'une semaine à
+   l'autre au lieu d'y sauter, par le décalage que SeriesWrite.glide() leur pose puis retire (retour 151). L'aperçu du
+   survol, lui, suit déjà la souris sans palier. */
+.series-write-rail-dragging .series-write-range {
+	transition: transform var(--duration-step) var(--ease-out);
+}
+
+/* Une tuile qui change de place, quand sa semaine la range ailleurs, glisse de l'ancienne à la nouvelle par le même
+   décalage posé puis retiré (SeriesWrite.sortTiles(), retour 169) */
+.series-write-steps > .series-write-tile {
+	transition: transform var(--duration-step) var(--ease-out);
+}
+
+/* Une marque que rien ne glisse (SeriesWrite.grip()), celle d'une étape faite en modification, ne promet pas de glissé */
+[data-series-write-rail] .series-write-range-fixed {
+	cursor: auto;
+}
+
+/* Le trait du 1er janvier : dans le quadrillage, derrière les marques, sur toute la hauteur de l'axe, puis sous l'axe
+   jusqu'aux années, dans une couche posée avant les semaines et les mois qu'elle traverse */
+.series-write-year-rule {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	transform: translateX(-50%);
+	background-color: var(--series-write-year-ink);
+}
+
+.series-write-year-rules {
+	position: absolute;
+	top: var(--util-rail-height);
+	right: 0;
+	bottom: 0;
+	left: 0;
+	pointer-events: none;
+}
+
+/* L'année s'écrit au début de ses mois, contre le trait de son 1er janvier, comme sur la frise des années du plan */
+.series-write-rail > .series-write-years > .series-write-year {
+	justify-content: flex-start;
+	padding-left: var(--space-xs);
+}
+
+.series-write-rail:focus-visible {
+	outline: none;
+}
+
+/* Le quadrillage : un trait par mois, un trait plus clair par semaine, au pointillé de la fiche (series.css,
+   div.series-grid-weeks). L'écran compte les mois de l'axe (--series-write-months), une semaine en vaut 12/52. Les
+   traits ont leur calque : le masque qui les met en pointillé couperait aussi le trait du 1er janvier et le contour du
+   focus, que porte le quadrillage. */
+.series-write-grid {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.series-write-grid::before {
+	--series-write-weeks: calc(var(--series-write-months) * 52 / 12);
+	--series-write-dash: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 6px);
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	-webkit-mask-image: var(--series-write-dash);
+	mask-image: var(--series-write-dash);
+	background-image:
+		linear-gradient(to right, var(--border) 1px, transparent 0),
+		linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 0);
+	background-size: calc(100% / var(--series-write-months)) 100%, calc(100% / var(--series-write-weeks)) 100%;
+	background-repeat: repeat-x;
+}
+
+.series-write-rail:focus-visible .series-write-grid {
+	box-shadow: inset 0 0 0 2px var(--focus-ink);
+}
+
+/* Au téléphone, une semaine tient 3 à 4 px : son trait devient une graduation au pied de l'axe, que le pointillé
+   laisse pleine */
+@media not all and (min-width: 576px) {
+
+	.series-write-rail {
+		--util-rail-height: 2.5rem;
+		--util-rail-inset: var(--space-xxs);
+	}
+
+	.series-write-frise[data-assistant]:has(.series-write-source:not(.hide)) .series-write-rail {
+		--util-rail-height: calc(2.5rem + var(--space-md));
+	}
+
+	.series-write-grid::before {
+		background-size: calc(100% / var(--series-write-months)) 100%, calc(100% / var(--series-write-weeks)) 0.375rem;
+		background-position: 0 0, 0 100%;
+		-webkit-mask: linear-gradient(#000, #000) 0 100% / 100% 0.375rem no-repeat, var(--series-write-dash);
+		mask: linear-gradient(#000, #000) 0 100% / 100% 0.375rem no-repeat, var(--series-write-dash);
+	}
+
+}
+
+/* Une étape court sur toute la hauteur de l'axe. La pépinière et l'implantation sont un point à leur début, suivi
+   d'un pointillé jusqu'à l'étape suivante ; la récolte est une barre. La couleur d'une étape est une donnée de
+   l'action, posée par l'écran. */
+/* --series-write-ink remplit la marque : la couleur de l'étape, ou le fond pour une étape prévue */
+.series-write-range {
+	--series-write-ink: currentColor;
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	color: var(--series-write-color);
+}
+
+/* Une étape qui n'est pas faite se dessine comme sur la fiche et au plan de culture (series-plan-todo, seriesPlan.css) :
+   le fond, cerclé de sa couleur. Les trous d'une récolte gardent leur couleur pâle */
+.series-write-range-expected {
+	--series-write-ink: var(--background-surface);
+}
+
+.series-write-range-expected::after {
+	border: var(--series-plan-todo-edge) solid currentColor;
+}
+
+/* Au téléphone, une récolte d'une semaine est plus étroite que ses deux contours, qui boucheraient le creux qui dit « à
+   faire » : une barre courte ne leur laisse que la moitié de sa largeur */
+.series-write-range-bar.series-write-range-expected {
+	container-type: inline-size;
+}
+
+.series-write-range-bar.series-write-range-expected::after {
+	border-width: clamp(1px, 25cqw, var(--series-plan-todo-edge));
+}
+
+/* Une récolte à trous peut finir sur une semaine seule, de 3 à 4 px au téléphone, que le contour couvrirait en entier */
+@media not all and (min-width: 576px) {
+
+	.series-write-range-bar.series-write-range-expected[style*="--series-write-fill"]::after {
+		border-width: 1px;
+	}
+
+}
+
+/* La médiane des fermes du lieu, derrière la série quand les durées viennent des séries de la structure : une
+   plage du rail, en retrait de ses bords et arrondie, qui se lit comme un objet posé sur l'axe et non comme une
+   zone grisée de l'axe. Elle ne prend pas le pointeur, qui règle la série. */
+.series-write-median {
+	color: var(--series-write-median-ink);
+	pointer-events: none;
+}
+
+/* Les semaines que la source de l'assistant conseille (SeriesWrite.renderAdvised()), éclaircies derrière la série,
+   chaque étape sur sa ligne : la pépinière et l'implantation au-dessus du point, la récolte sous la barre. Elles ne
+   prennent pas le pointeur, qui règle la série.
+   Exception au 3:1 des traits des saisons : une bande éclaircie ne peut pas l'atteindre quand la couleur pleine de
+   l'étape n'en a que 3,5:1, celle de l'implantation. À 70 %, la récolte fait 2,9:1 sur la piste et l'implantation
+   2,4:1 (calculés depuis leurs couleurs) ; plus foncée, la bande se confondrait avec la marque de la série. Ses
+   semaines se lisent aussi en toutes lettres dans la tuile de l'assistant, à la semaine survolée. */
+.series-write-advised {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.series-write-advised-band {
+	position: absolute;
+	height: 3px;
+	border-radius: var(--radius-lg);
+	background-color: color-mix(in srgb, var(--series-write-color) 70%, transparent);
+}
+
+.series-write-advised-band[data-step="seedling"] {
+	top: 2px;
+}
+
+/* Au-dessus de l'anneau de l'étape choisie, qui commence à 15 px dans le rail allumé (mesuré le 2026-12-07) */
+.series-write-advised-band[data-step="growth"] {
+	top: 6px;
+}
+
+.series-write-advised-band[data-step="harvest"] {
+	bottom: 12%;
+}
+
+/* Au téléphone, les bandes, plus fines, se placent au pixel. La pépinière et l'implantation passent l'une sous l'autre
+   au-dessus de l'anneau de l'étape choisie, et la récolte entre le bas de l'anneau et la graduation des semaines, à
+   2 px de l'anneau comme de la graduation dans le rail allumé (mesuré le 2026-12-07) */
+@media not all and (min-width: 576px) {
+
+	.series-write-advised-band {
+		height: 2px;
+	}
+
+	.series-write-advised-band[data-step="seedling"] {
+		top: 0;
+	}
+
+	.series-write-advised-band[data-step="growth"] {
+		top: 3px;
+	}
+
+	.series-write-advised-band[data-step="harvest"] {
+		bottom: calc(0.375rem + 2px);
+	}
+
+}
+
+/* Le pointillé avant la durée, le point après : chacun passe au-dessus de ce qui le précède */
+.series-write-range-dot::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	border-top: 2px dotted color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.series-write-range-dot::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 50%;
+	width: var(--series-plan-mark);
+	height: var(--series-plan-mark);
+	border-radius: 50%;
+	background-color: var(--series-write-ink);
+	transform: translate(-50%, -50%);
+	z-index: var(--series-write-mark-layer);
+}
+
+/* Tout ce que l'axe porte se place dans son cadre (util-rail-track), plus étroit que lui de son filet : la bande des
+   saisons, les mois, les années, le trait du 1er janvier et les semaines sous l'axe prennent la même largeur, pour que
+   chaque repère tombe sur la verticale de sa semaine dans l'axe (retour 171) */
+.series-write-seasons,
+.series-write-rail > :not(.util-rail-track) {
+	margin-inline: var(--border-width, 1px);
+}
+
+/* La marque de l'étape choisie porte l'anneau de la sélection, à l'encre et à l'épaisseur du filet de sa tuile
+   (util-figure-selected) : séparé de la marque par le fond, il lui laisse la couleur de son étape. L'aperçu sous la
+   souris est le point d'une étape avant sa pose : il porte l'anneau quand cette étape est la choisie
+   (SeriesWrite.selectGhost()). */
+.series-write-range-selected::after {
+	box-shadow: 0 0 0 2px var(--background-surface), 0 0 0 4px var(--secondary);
+}
+
+/* Une récolte à trous peint ses semaines à l'encre de la plage et ses trous plus pâles, par un dégradé à paliers que
+   seriesWrite.js pose dans --series-write-fill (render()). Les paliers se comptent sur la barre entière, contour compris :
+   comptés dans le contour, ils quitteraient leurs semaines. */
+.series-write-range-bar {
+	--series-write-gap: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.series-write-range-bar::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: var(--series-plan-mark);
+	border-radius: var(--radius-lg);
+	background: var(--series-write-fill, var(--series-write-ink)) border-box;
+	transform: translateY(-50%);
+}
+
+/* La récolte et la pépinière se saisissent comme au plan de culture (series.css, .series-item-timeline-bound) : la
+   récolte entière à la main ouverte, et par une poignée ronde qui déborde de chacun de ses bouts, visible au survol
+   du rail ; au doigt, la poignée est toujours là, à la taille de la cible du doigt. La marque saisie porte le contour
+   de la sélection (.series-write-range-selected), sur sa seule forme : la plage court sur toute la hauteur du rail,
+   qui la coupe.
+   La zone saisie d'une poignée est toute hors de la barre, et son rond ne prend pas le pointeur : une récolte d'une
+   semaine, plus étroite que ses deux ronds, se saisit encore entière en son milieu. */
+.series-write-range-holding::after {
+	box-shadow: 0 0 0 2px var(--background-surface), 0 0 0 4px var(--secondary);
+}
+
+.series-write-bound {
+	position: absolute;
+	top: 50%;
+	width: 1.25rem;
+	height: 1.5rem;
+	transform: translateY(-50%);
+	cursor: ew-resize;
+	opacity: 0;
+	z-index: var(--series-write-bound-layer);
+}
+
+.series-write-bound-first {
+	right: 100%;
+}
+
+.series-write-bound-last {
+	left: 100%;
+}
+
+.series-write-bound::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	width: var(--series-plan-bound);
+	height: var(--series-plan-bound);
+	border-radius: 50%;
+	background-color: var(--background-surface);
+	border: var(--series-plan-todo-edge) solid currentColor;
+	box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 20%, transparent);
+	pointer-events: none;
+}
+
+/* Le rond se centre sur le bout de la barre, au bord de sa zone */
+.series-write-bound-first::after {
+	right: 0;
+	transform: translate(50%, -50%);
+}
+
+.series-write-bound-last::after {
+	left: 0;
+	transform: translate(-50%, -50%);
+}
+
+.series-write-bound:hover::after,
+.series-write-range-holding .series-write-bound::after {
+	background-color: currentColor;
+}
+
+.series-write-rail:hover .series-write-bound,
+.series-write-range-holding .series-write-bound {
+	opacity: 1;
+}
+
+@media (pointer: coarse) {
+
+	.series-write-bound {
+		width: var(--touch-target);
+		height: var(--touch-target);
+		opacity: 1;
+	}
+
+}
+
+/* L'aperçu sous la souris de l'étape qu'un clic poserait : son point, éclairci, et son nom avec sa semaine, à droite,
+   ou à gauche quand il recouvrirait la suite du rail. Il ne prend pas le pointeur, qui règle la série. Seul le point
+   s'éclaircit : le nom, posé sur le fond de la page comme les semaines sous le rail, se lit aussi quand il passe sur
+   une marque. */
+.series-write-ghost {
+	pointer-events: none;
+}
+
+.series-write-ghost::before,
+.series-write-ghost::after {
+	opacity: 0.5;
+}
+
+.series-write-ghost-label {
+	position: absolute;
+	left: var(--space-sm);
+	top: 50%;
+	padding: 0 var(--space-xxs);
+	background-color: var(--background-surface);
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: var(--font-size-floor);
+	font-style: normal;
+	white-space: nowrap;
+}
+
+/* Près du bord droit, le nom passe à gauche du point */
+.series-write-ghost-end .series-write-ghost-label {
+	left: auto;
+	right: var(--space-sm);
+}
+
+/* Les semaines des étapes (seriesMarks.css), toujours montrées sous le rail : la couche tient au bord bas de la piste,
+   sans hauteur, et garde sous elle la place où elles pendent, comme la marge d'une ligne du plan de culture */
+.series-write-marks {
+	position: relative;
+	inset: auto;
+	height: 0;
+	margin-bottom: var(--space-sm);
+}
+
+.series-write-mark {
+	background-color: var(--series-write-color);
+}
+
+/* Le mois s'écrit abrégé au large, par son initiale au téléphone */
+@media not all and (min-width: 768px) {
+
+	.series-write-month-rest {
+		display: none;
+	}
+
+}
+
+/* La semaine d'une tuile est une date et non un chiffre à lire de loin, d'où une classe à elle et non util-figure-value :
+   une seule taille, de la semaine à l'année, à l'encre du corps, choisie ou non. La taille et le gras sont ceux que
+   demandés pour la tuile, sans jeton du socle à 1,2rem. Le gras est celui de la police du corps, chargée en
+   700 : DM Sans, la police des chiffres du socle, ne l'est qu'en 400 et 500, et un 700 y serait un faux gras. */
+.series-write-week {
+	font-size: 1.2rem;
+	font-weight: bold;
+	line-height: 1.4;
+	color: var(--text);
+}
+
+/* Sous 450 px, la semaine s'écrit « s28 · 2026 » (demandé le 2026-12-02) : en toutes lettres, deux tuiles
+   ne tiennent plus côte à côte. */
+.series-write-week-short {
+	display: none;
+}
+
+@media not all and (min-width: 450px) {
+
+	.series-write-week-long {
+		display: none;
+	}
+
+	.series-write-week-short {
+		display: inline;
+	}
+
+}
+
+/* Le calendrier des semaines de récolte prend la teinte de la récolte (form.css, --field-week-color). */
+.series-write-harvest-weeks {
+	--field-week-color: var(--harvest);
+}
+
+/* Une tuile qui a une saisie se choisit au clic (retour 142) : la main le dit, et au survol le filet de la tuile choisie
+   (util-figure-selected), d'un pixel au lieu de deux. L'éclaircie d'une tuile lien du socle (a.util-figure:hover) se
+   fondrait dans le blanc du panneau. Sa valeur, qui ouvre le calendrier, a le pointillé du socle : au repos au doigt
+   (util-quick-inline-local), à la souris sous le pointeur (reboot.css, .util-quick:hover). */
+.series-write-tile:has(.util-quick-inline) {
+	cursor: pointer;
+}
+
+body[data-touch="no"] .series-write-tile:has(.util-quick-inline):not(.util-figure-selected):hover {
+	box-shadow: inset 0 0 0 1px var(--secondary);
+}
+
+/* Une valeur qui s'ouvre a la hauteur de son lien util-quick, une ligne de valeur et le retrait du lien. Celle qui
+   ne s'ouvre pas, d'une étape faite ou de la frise grisée, prend la même, sans quoi la frise grisée remplacée par
+   la vraie ferait descendre ce qui la suit. */
+.series-write-tile-value {
+	min-height: calc(1.75rem + var(--space-xxs));
+}
+
+/* Le pied d'une tuile porte son matériel et sa poubelle (CultivationUi::getFriseErase()), au bout de la rangée. Le
+   matériel prend ce que la poubelle laisse, et ses noms passent à la ligne dedans (plus bas) : ni l'un ni l'autre
+   n'élargit la tuile, le pied ne prenant que la largeur qu'elle lui donne. Quand elle est trop étroite pour le bouton
+   d'ajout et la poubelle côte à côte (au téléphone), la poubelle passe sous le matériel plutôt que de le recouvrir :
+   le matériel s'y mesure à son contenu, sans quoi il ne pèserait rien (`width: 0` plus bas). La poubelle se montre sur
+   chaque tuile qui porte une semaine, choisie ou non (demandé le 2026-12-05). */
+.series-write-tile-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs);
+	width: 0;
+	min-width: 100%;
+	margin-top: var(--space-xs);
+}
+
+/* L'état d'une étape qui ne se déplace plus (CultivationUi::getFriseActionTile()) se détache de sa date du même écart
+   que le pied : la pastille « Fait » collait sinon à la ligne du dessus */
+.series-write-tile-state {
+	margin-top: var(--space-xs);
+}
+
+/* Le matériel d'une étape, sous sa date, à la taille des annotations. Le matériel choisi se lit sur toutes les tuiles ;
+   le bouton d'ajout ne se montre que sur la tuile choisie (retour 141), et garde sa place sur les autres : choisir une
+   tuile ne fait pas descendre la frise. */
+.series-write-tile-foot > .series-write-tools {
+	flex: 1 1 auto;
+	min-width: min-content;
+}
+
+.series-write-tile-foot .series-write-tools-links {
+	width: auto;
+	min-width: 0;
+}
+
+.series-write-tile-foot > .series-write-erase {
+	margin-left: auto;
+}
+
+/* Les noms du matériel passent à la ligne dans la largeur de la tuile au lieu de l'élargir : sans cette largeur nulle,
+   une tuile qui porte un long nom de plateau s'étire, et décale toute la rangée */
+.series-write-tools-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: var(--space-sm);
+	width: 0;
+	min-width: 100%;
+	font-size: var(--font-size-floor);
+}
+
+.series-write-tile:not(.util-figure-selected) .series-write-tools-add {
+	visibility: hidden;
+}
+
+/* Un long nom passe à la ligne à côté de l'icône, dans la largeur de la tuile, et le compte des autres le suit */
+.series-write-tools-chosen:not(.hide) {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-xxs);
+	overflow-wrap: anywhere;
+}
+
+.series-write-tools-more {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+/* La boîte ouverte reprend la taille du formulaire, que la ligne du matériel réduit. La recherche a la largeur d'un
+   long nom de matériel, et au téléphone celle de la rangée, que la boîte prend comme celle de la semaine
+   (util-quick-inline-float, component.css) */
+.series-write-tools-search {
+	width: 22rem;
+	max-width: 100%;
+	font-size: 1rem;
+}
+
+@media not all and (min-width: 576px) {
+
+	.series-write-tools-search {
+		width: auto;
+	}
+
+}
+
+/* Au téléphone, deux tuiles par rangée : le compte seul, le nom se lit dans la boîte */
+.series-write-tools-count {
+	display: none;
+}
+
+@media not all and (min-width: 768px) {
+
+	.series-write-tools-chosen :is(.series-write-tools-first, .series-write-tools-more) {
+		display: none;
+	}
+
+	.series-write-tools-count {
+		display: inline;
+	}
+
+}
+
+/* Tant qu'aucune implantation n'est choisie (décidé le 2026-11-29), la frise montre sa forme en gris à la place de
+   ses tuiles et de son rail (CultivationUi::getFriseLocked()), et rien n'y répond au pointeur. Les
+   formes prennent la teinte du voile, que pose .util-locked, sur les 21 mois d'octobre à juin. */
+.series-write-frise-unset > :is(.series-write-tiles, .series-write-seasons, .series-write-rail),
+.series-write-frise:not(.series-write-frise-unset) > .series-write-locked {
+	display: none;
+}
+
+/* Une production neuve sans implantation (décidé le 2026-12-05) n'a pas même cette forme : sa frise, son implantation,
+   sa récolte et ses prix de vente attendent le premier choix (SeriesUi::addFromPlant()) */
+.series-write-plant-unset > :is(.series-write-frise, .crop-write-implantation-zone, .series-write-forecast) {
+	display: none;
+}
+
+/* Le voile écarte ses enfants et se donne une marge : la forme, seule au-dessus d'une carte vide, garde celles de
+   la vraie frise, et rien ne bouge quand elle la remplace. Dette tant que le voile n'a pas de variante sans carte,
+   demandée au design system le 2026-11-29. */
+.series-write-locked {
+	--series-write-months: 21;
+	margin: calc(-1 * var(--space-md)) 0 calc(-1 * (var(--space-lg) + var(--space-sm)));
+	pointer-events: none;
+	user-select: none;
+}
+
+.series-write-locked .series-write-range {
+	--series-write-color: var(--util-locked-shade);
+}
+
+.series-write-locked .series-write-range-dot::before {
+	border-top-color: var(--util-locked-shade);
+}
+
+/* Une forme tient la hauteur de la ligne de texte qu'elle remplace */
+.series-write-locked-line {
+	display: flex;
+	align-items: center;
+}
+
+.series-write-locked-seedling {
+	left: 20%;
+	width: 8%;
+}
+
+.series-write-locked-growth {
+	left: 28%;
+	width: 10%;
+}
+
+.series-write-locked-harvest {
+	left: 38%;
+	width: 18%;
+}
+
+.series-write-locked-before {
+	grid-column: span 3;
+}
+
+.series-write-locked-during {
+	grid-column: span 12;
+}
+
+.series-write-locked-after {
+	grid-column: span 6;
+}
+
+/* Le début et la fin de la récolte l'un sous l'autre, le bouton à côté de la fin, ou dessous quand la rangée
+   de tuiles ne lui laisse pas la place */
+.series-write-tile-rows {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+	min-width: 0;
+}
+
+.series-write-tile-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+.series-write-tile-row-label {
+	min-width: 3rem;
+	color: var(--muted);
+}
+
+/* « Ajouter une production » suit la dernière production qu'il prolonge, contre son bord droit (demandé le 2026-12-02).
+   Les cartes du formulaire laissent 2rem sous elles, en mb-2 et !important (FormUi::cards()) : le
+   bouton remonte de ce qui dépasse --space-sm, sans toucher la gouttière entre deux productions. */
+.series-write-add {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	margin-top: calc(var(--space-sm) - var(--space-xl));
+	margin-bottom: var(--space-xxl);
+}
+
+/* La recherche d'une espèce prend la ligne, « Annuler » à sa droite */
+.series-write-add-field {
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+.series-write-add-field > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Tant qu'une production n'a pas sa semaine d'implantation, la phrase qui le dit paraît (SeriesWrite.updateMissing()),
+   et « Ajouter une production », qui la précède, attend avec elle (demandé le 2026-12-05). À la création, elle remplace
+   aussi tout ce qui la suit, quelle que soit la forme du bloc de la série ; à la modification, la série reste
+   modifiable et s'enregistre. Le formulaire de modification enveloppe tout le panneau (SeriesUi::update()), d'où la
+   phrase et le bouton cherchés aussi sous .panel-body */
+#series-create-plant:not(.series-create-missing) > [data-series-create-missing],
+#series-create-plant:not(.series-create-missing) > .panel-body > [data-series-create-missing],
+#series-create-plant.series-create-missing > [data-series-create-missing="replace"] ~ *,
+#series-create-plant.series-create-missing > #series-add-plant,
+#series-create-plant.series-create-missing > .panel-body > #series-add-plant {
+	display: none;
+}
+
+/* La liste des sources de l'assistant défile en elle-même plutôt que de passer le bas de la fenêtre : posée sous son
+   lien, elle ne tient pas non plus au-dessus (passe ui du 2026-12-02), comme la liste des mois de la caisse
+   (cash.css). */
+.series-write-source-list {
+	--dropdown-list-max-height: min(24rem, calc(100vh - 3rem));
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.series-write-rail-dragging .series-write-range,
+	.series-write-steps > .series-write-tile {
+		transition-duration: 0.01ms;
+	}
+
+}

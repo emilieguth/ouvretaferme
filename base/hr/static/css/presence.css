@@ -1,0 +1,10 @@
+/* Sous 768 px, le tableau des périodes de la fiche d'une personne (`PresenceUi::getLines()`) se lit en cartes
+   (util-table-stack, util-list-cards), comme celui de ses absences (`absence.css`) : la période en titre et le crayon
+   sur la première rangée, puis le contrat dessous. Le rang entier ouvre ce qu'ouvre son crayon. */
+@media (max-width: 767px) {
+
+	.hr-presence-table > tbody > tr.hr-presence-row > .hr-presence-contract {
+		color: var(--muted);
+	}
+
+}

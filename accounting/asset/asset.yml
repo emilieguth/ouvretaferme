@@ -1,0 +1,141 @@
+Asset:
+  id: serial32
+  accountNumber: ?text8
+  accountLabel: text8(1, null) @collate(general)
+  assetInProgress: ?asset\Asset
+  splitFrom: ?asset\Asset # fiche d'origine quand celle-ci naît d'une cession partielle
+  value: decimal(10, 2, 0, null) # Valeur brute d'acquisition
+  residualValue: decimal(10, 2, 0, null) = 0
+  description: text8(1, null) @collate(general)
+  economicMode: enum(LINEAR, DEGRESSIVE, WITHOUT)
+  economicDuration: ?int(0, null) # en mois
+  economicAmortization: decimal(10, 2, 0, null) = 0 # le cumul des dotations enregistrées avant entrée dans OTF
+  fiscalMode: enum(LINEAR, DEGRESSIVE, WITHOUT)
+  fiscalDuration: ?int(0, null) # en mois
+  isExcess: bool = false # Si c'est un amortissement dérogatoire
+  excessAmortization: decimal(10, 2, 0, null) = 0 # le cumul des dotations dérogatoires déjà enregistrées
+  excessRecovery: decimal(10, 2, 0, null) = 0 # le cumul des dotations dérogatoires déjà reprises
+  reintegratedAmortization: decimal(10, 2, 0, null) = 0 # l'excédent comptable réintégré hors comptabilité et pas encore déduit à la reprise (BOI-BIC-AMT-10-40-10 § 40)
+  resumeDate: ?date # Date de reprise sur OTF
+  fiscalAmortizationBefore: ?decimal(10, 2, 0, null) # amortissements déduits fiscalement avant le réputé (réel antérieur, forfait avant 2016), NULL sinon
+  reputedFrom: ?date # début du réputé quand fiscalAmortizationBefore est saisi, NULL sinon
+  acquisitionDate: ?date # Date d'achat
+  startDate: ?date # Date de mise en service (= début de l'amortissement si linéaire), null si type grant
+  endDate: ?date # Date de fin d'amortissement (calculé)
+  endedDate: ?date # Date de fin réelle (cession, mise au rebut, fin d'amort.)
+  disposalReason: ?enum(SALE, CONTRIBUTION, WITHDRAWAL, SCRAPPING, LOSS) # Motif de sortie ; status en est dérivé. NULL pour les fiches sorties avant ce champ
+  amountSold: ?decimal(10, 2)
+  indemnityDate: ?date # Sinistre ou vol : accord de l'assureur sur l'indemnité, date où la plus-value se réalise (BOI-BIC-PVMV-20-30-10 § 380)
+  vatRate: ?decimal(5, 2, 0, 100) # Taux de TVA de la vente, NULL = non saisi
+  # Part de la valeur d'acquisition sortie du bilan, renseignée seulement par une cession partielle.
+  # value garde alors la valeur d'origine : le registre d'un exercice antérieur à la cession doit
+  # montrer le bien tel qu'il était, entier. NULL quand tout est sorti, value faisant foi.
+  disposedValue: ?decimal(10, 2)
+  # TVA déduite reversée à la cession d'un immeuble vendu exonéré (article 207 de l'annexe II au CGI),
+  # saisie ou proposée au panneau Céder. Seule source de la case 0600 au livre des recettes, où la
+  # sortie n'écrit pas d'OD faute de bilan. NULL quand aucun reversement n'a été établi par la sortie ;
+  # en comptabilité, l'OD 6352 / 44552 fait foi et la déclaration ne lit pas ce champ.
+  vatReversal: ?decimal(10, 2, 0, null)
+  thirdParty: ?thirdParty\ThirdParty # Acquéreur, pour les motifs à contrepartie tiers (vente, apport)
+  acquisitionVat: ?bool # Si l'immo a donné lieu à déduction de TVA lors de son acquisition
+  status: enum(WAITING, ONGOING, SOLD, SCRAPPED, ENDED) = ONGOING # Waiting = immo en cours (compte 23x)
+  isGrant: bool = false
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+
+Allocation:
+  id: serial32
+  grant: asset\Asset # la fiche de subvention
+  asset: asset\Asset # le bien qu'elle finance
+  amount: decimal(10, 2, 0.01, null) # la part de la subvention affectée à ce bien
+  amountRecovered: decimal(10, 2, 0, null) = 0 # ce qui, sur cette part, est déjà viré au résultat
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  UNIQUE: [
+    ["grant", "asset"]
+  ]
+
+Amortization:
+  id: serial32
+  asset: asset\Asset
+  amount: decimal(10, 2)
+  type: enum(ECONOMIC, EXCESS, TRANSFER, RELEASE) # excess : dérogatoire ; transfer : transfert annuel du 29 au 28 (avis CNC 2006-12) ; release : reprise annuelle de la part non déductible
+  date: date = SPECIAL(now)
+  financialYear: ?financialYear\FinancialYear
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["asset"],
+    ["financialYear"]
+  ]
+
+Ancillary:
+  id: serial32
+  asset: asset\Asset
+  financialYear: financialYear\FinancialYear
+  incomeCategory: enum(COMMERCIAL_SALES, COMMERCIAL_FURNISHED, COMMERCIAL_FURNISHED_CLASSIFIED, COMMERCIAL_SERVICES, NON_COMMERCIAL) # celui de account.incomeCategory ; pas de ligne vaut agricole
+  partPercent: decimal(5, 2, 0.01, 100) # 100 vaut une affectation entière (B5-3)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["asset"]
+  ]
+  UNIQUE: [
+    ["financialYear", "asset"]
+  ]
+
+Depreciation:
+  id: serial32
+  asset: asset\Asset
+  amount: decimal(10, 2)
+  way: enum(DOTATION, RECOVERY) = DOTATION # dotation ou reprise : le montant reste positif dans les deux sens
+  type: enum(NORMAL, EXCEPTIONAL)
+  date: date = SPECIAL(now)
+  financialYear: financialYear\FinancialYear
+  reason: ?text8(1, 255)
+  nonDeductible: decimal(10, 2, 0, null) = 0 # part non déductible (BOI-BIC-PROV-40-10-10 § 50, § 60)
+  recoverDate: ?date
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["asset", "financialYear"]
+  ]
+
+Expense:
+  id: serial32
+  asset: asset\Asset
+  operation: journal\Operation # une ligne de charge de classe 6, hors 68 et 69
+  amount: decimal(10, 2) # le montant imputé, signé comme la ligne : négatif sur un avoir
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["operation"]
+  ]
+  UNIQUE: [
+    ["asset", "operation"]
+  ]
+
+Import:
+  id: serial32
+  financialYear: financialYear\FinancialYear # l'exercice ouvert au moment du dépôt
+  name: text8 # nom d'origine du fichier, pour le rendre tel qu'il a été déposé
+  content: binary32 # le fichier tel qu'il est arrivé, avant tout traitement
+  assets: int(0, null) = 0 # nombre de fiches créées par cet import
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+
+Revision:
+  id: serial32
+  asset: asset\Asset
+  type: enum(DURATION, VALUE, RESIDUAL_VALUE, DEPRECIATION)
+  date: date = SPECIAL(now)
+  financialYear: financialYear\FinancialYear
+  depreciation: ?asset\Depreciation # renseignée pour une révision de type dépréciation
+  amortizableBase: decimal(10, 2) # base du nouveau segment, figée à la décision
+  durationOld: ?int16
+  durationNew: ?int16
+  reason: ?text8(1, 255)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  UNIQUE: [
+    ["asset", "type", "date"]
+  ]

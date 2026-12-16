@@ -1,0 +1,463 @@
+
+body[data-template~="shop-collage"] {
+
+	--radius: 0.125rem;
+	--radius-sheet: var(--radius);
+	--radius-lg: 0.25rem;
+
+	--shop-collage-ink: #2f2b26;
+	--shop-collage-sheet: #fffdf8;
+	--shop-collage-shadow: 0.25rem 0.375rem 0.75rem rgba(60, 50, 35, 0.22);
+	--border: #ddd5c6;
+
+	background:
+		linear-gradient(
+			to bottom,
+			color-mix(in srgb, var(--background) 55%, #efe9dc) 0,
+			color-mix(in srgb, var(--background) 30%, #f7f2e7) 100%
+		);
+	background-attachment: fixed;
+	color: var(--shop-collage-ink);
+
+}
+
+
+html:has(> body[data-template~="shop-collage"]) {
+	overflow-x: clip;
+}
+
+
+body[data-template~="shop-collage"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: var(--shop-collage-sheet);
+	box-shadow: none;
+	border-bottom: 2px dashed var(--border);
+}
+
+body[data-template~="shop-collage"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-collage"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-collage-ink);
+}
+
+
+body[data-template~="shop-collage"] header:not(:empty) {
+	margin-top: 3rem;
+	margin-bottom: 3rem;
+}
+
+body[data-template~="shop-collage"] .shop-header-image .shop-logo-view {
+	background-color: white;
+	background-size: 78%;
+	background-repeat: no-repeat;
+	box-shadow: var(--shop-collage-shadow);
+	transform: rotate(2.5deg);
+}
+
+body[data-template~="shop-collage"] .shop-header-content h1 {
+	font-size: 3rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	line-height: 1;
+	color: var(--shop-collage-ink);
+	margin-bottom: 0.75rem;
+}
+
+
+body[data-template~="shop-collage"] .shop-header-content h1 .shop-header-title-lead {
+	background: linear-gradient(
+		to bottom,
+		transparent 55%,
+		color-mix(in srgb, var(--secondary) 32%, transparent) 55%
+	);
+	padding: 0 0.125rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-collage"] .shop-header-content h1 {
+		font-size: 2.25rem;
+	}
+
+}
+
+body[data-template~="shop-collage"] .shop-header-description {
+	line-height: 1.6;
+	max-width: 60rem;
+}
+
+body[data-template~="shop-collage"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+body[data-template~="shop-collage"] .shop-banner {
+	box-shadow: var(--shop-collage-shadow);
+	padding: 7rem 1.5rem 1.5rem;
+	transform: rotate(-0.6deg);
+}
+
+body[data-template~="shop-collage"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #00000080 50%, #000000cc 100%);
+}
+
+body[data-template~="shop-collage"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-collage"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+
+body[data-template~="shop-collage"] .shop-header-flow h3,
+body[data-template~="shop-collage"] main .util-title h3,
+body[data-template~="shop-collage"] main .util-title h2,
+body[data-template~="shop-collage"] main > .container > h2,
+body[data-template~="shop-collage"] .sale-confirmation-container > h2,
+body[data-template~="shop-collage"] .sale-confirmation-container > h3,
+body[data-template~="shop-collage"] .shop-payment h4 {
+	color: var(--shop-collage-ink);
+	letter-spacing: -0.02em;
+}
+
+/* La bande coupe ce qui déborde (overflow: hidden) : place verticale pour la rotation et l'ombre, rendue par la marge.
+   Rien sur les côtés, Shop.fitDates() lit la largeur disponible dans clientWidth. */
+body[data-template~="shop-collage"] .shop-header-date-days {
+	padding-block: 0.5rem 1.25rem;
+	margin-block: -0.5rem -1.25rem;
+}
+
+body[data-template~="shop-collage"] .shop-header-date-days a {
+	background-color: var(--shop-collage-sheet);
+	color: var(--shop-collage-ink);
+	padding: 0.75rem 1.25rem;
+	box-shadow: var(--shop-collage-shadow);
+	transform: rotate(-1.5deg);
+}
+
+body[data-template~="shop-collage"] .shop-header-date-days a:nth-child(even) {
+	transform: rotate(1.5deg);
+}
+
+body[data-template~="shop-collage"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.4rem;
+	font-weight: 800;
+}
+
+body[data-template~="shop-collage"] .shop-header-date-days a:hover {
+	background-color: var(--shop-collage-sheet);
+	color: var(--shop-collage-ink);
+	transform: rotate(0deg) scale(1.04);
+}
+
+body[data-template~="shop-collage"] .shop-header-date-days a.selected {
+	background-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-collage"] .shop-header-block {
+	border: none;
+	background-color: var(--shop-collage-sheet);
+	box-shadow: var(--shop-collage-shadow);
+}
+
+
+body[data-template~="shop-collage"] #shop-menu-list {
+	background-color: var(--shop-collage-sheet);
+	box-shadow: var(--shop-collage-shadow);
+}
+
+
+body[data-template~="shop-collage"] #shop-menu-list {
+	color: var(--shop-collage-ink);
+}
+
+body[data-template~="shop-collage"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-collage-ink);
+	border-right-color: var(--border);
+	font-weight: 700;
+}
+
+body[data-template~="shop-collage"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-collage"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-accent-solid);
+	color: white;
+}
+
+
+body[data-template~="shop-collage"] .shop-title-group {
+	display: inline-flex;
+	background-color: var(--shop-accent-solid);
+	color: white;
+	font-size: 1.2rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 0.375rem 1rem;
+	margin-bottom: 1.5rem;
+	transform: rotate(-1.2deg);
+	box-shadow: var(--shop-collage-shadow);
+}
+
+body[data-template~="shop-collage"] .shop-title-group-label {
+	text-transform: none;
+	letter-spacing: 0;
+	font-weight: normal;
+	color: #ffffffc7;
+}
+
+
+body[data-template~="shop-collage"] .shop-product {
+	background-color: var(--shop-collage-sheet);
+	box-shadow: var(--shop-collage-shadow);
+	color: var(--shop-collage-ink);
+	transition: transform 0.18s;
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product:nth-child(4n+1) {
+	transform: rotate(-1.4deg);
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product:nth-child(4n+2) {
+	transform: rotate(0.9deg);
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product:nth-child(4n+3) {
+	transform: rotate(-0.5deg);
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product:nth-child(4n) {
+	transform: rotate(1.7deg);
+}
+
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product:hover {
+	z-index: 1;
+}
+
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product-decor {
+	top: -0.5rem;
+	left: 50%;
+	width: 4.5rem;
+	height: 1.25rem;
+	margin-left: -2.25rem;
+	background-color: color-mix(in srgb, var(--secondary) 26%, transparent);
+	transform: rotate(-3deg);
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product:nth-child(even) .shop-product-decor {
+	transform: rotate(4deg);
+}
+
+body[data-template~="shop-collage"] .shop-product-name-link {
+	color: var(--shop-collage-ink);
+	font-size: 1.15rem;
+	font-weight: 800;
+	line-height: 1.15;
+}
+
+body[data-template~="shop-collage"] .shop-product-additional,
+body[data-template~="shop-collage"] .shop-product-origin,
+body[data-template~="shop-collage"] .shop-product-description,
+body[data-template~="shop-collage"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-collage-ink) 75%, transparent);
+}
+
+
+body[data-template~="shop-collage"] .shop-product-buy-price {
+	display: inline-block;
+	background-color: var(--shop-accent-solid);
+	color: white;
+	font-size: 1.05rem;
+	font-weight: 800;
+	line-height: 1.1;
+	padding: 0.3125rem 0.625rem;
+	transform: rotate(-2deg);
+}
+
+body[data-template~="shop-collage"] .shop-display-line .shop-product-buy-price {
+	justify-self: end;
+	white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-collage"] .shop-display-line .shop-product-buy-price {
+		justify-self: start;
+	}
+
+}
+
+body[data-template~="shop-collage"] .shop-product-buy-packaging,
+body[data-template~="shop-collage"] .shop-product-buy-info {
+	background-color: color-mix(in srgb, var(--secondary) 10%, transparent);
+	border: none;
+	color: var(--shop-collage-ink);
+	font-weight: 600;
+}
+
+body[data-template~="shop-collage"] .shop-product-volume {
+	background-color: var(--shop-collage-ink);
+	border: none;
+	color: var(--shop-collage-sheet);
+	font-weight: 700;
+}
+
+body[data-template~="shop-collage"] .shop-header-image-promotion {
+	background-color: var(--shop-accent-solid);
+	font-weight: 800;
+	transform: rotate(-2deg);
+}
+
+
+body[data-template~="shop-collage"] .shop-product-number .btn,
+body[data-template~="shop-collage"] .shop-display-grid .shop-product-number .btn {
+	border: 0.125rem solid var(--shop-collage-ink);
+	border-radius: 50%;
+	height: 2.75rem;
+	padding: 0;
+	background-color: var(--shop-collage-sheet);
+	color: var(--shop-collage-ink);
+	font-weight: 800;
+	transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+body[data-template~="shop-collage"] .shop-product-number .btn:hover {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: white;
+	transform: rotate(-6deg);
+}
+
+body[data-template~="shop-collage"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--secondary);
+	border-color: var(--secondary);
+	color: white;
+}
+
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 2.25rem;
+	column-gap: 1.75rem;
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product {
+	padding-bottom: 0.75rem;
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product-image {
+	margin: 0.625rem 0.625rem 0;
+	padding-top: 0;
+	background-color: color-mix(in srgb, var(--background) 45%, #efe9dc);
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-header-image-quality {
+	top: 1rem;
+	left: 1rem;
+}
+
+/* Le prix est incrusté sur le bas de la photo, comme une étiquette collée ; la
+   mise en avant se pose juste au dessus de lui, dans la même colonne. */
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product-buy-price {
+	position: absolute;
+	/* Le prix n'est pas rendu dans la photo mais sous elle : il est donc calé sur
+	   la carte, à hauteur du bas de la bande photographique, où il chevauche son
+	   bord comme une étiquette collée.
+
+	   Calé par son bord bas et non par son haut : une offre remisée écrit deux
+	   lignes dans cette étiquette, et un ancrage par le haut la faisait descendre
+	   sur le nom du produit. Même forme que le thème Splash. */
+	bottom: calc(100% - var(--shop-card-image));
+	right: 1rem;
+	z-index: 1;
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-header-image-promotion {
+	bottom: 3rem;
+	/* Le prix est calé sur la carte, la mention sur la photo, qui est en retrait
+	   du bord : son décalage est diminué d'autant pour que les deux partent de la
+	   même verticale. */
+	right: 0.375rem;
+	left: initial;
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product-name {
+	margin-top: 0.75rem;
+}
+
+body[data-template~="shop-collage"] .shop-display-grid .shop-product-buy {
+	padding-top: 0.75rem;
+}
+
+
+body[data-template~="shop-collage"] .shop-display-line .shop-product-list {
+	grid-gap: 0.875rem;
+}
+
+body[data-template~="shop-collage"] .shop-display-line .shop-product {
+	padding: 0.75rem;
+}
+
+body[data-template~="shop-collage"] .shop-display-line .shop-product-decor {
+	top: 0.75rem;
+	left: -0.375rem;
+	width: 0.375rem;
+	height: 2.5rem;
+	background-color: var(--secondary);
+}
+
+body[data-template~="shop-collage"] .shop-display-line .shop-product-image {
+	border-radius: 0;
+	box-shadow: var(--shop-collage-shadow);
+}
+
+
+body[data-template~="shop-collage"] .shop-product-ordered {
+	background-color: var(--shop-collage-sheet);
+	color: var(--shop-collage-ink);
+	box-shadow: 0 -0.25rem 1rem rgba(60, 50, 35, 0.18);
+}
+
+body[data-template~="shop-collage"] .shop-product-ordered-icon {
+	background-color: var(--secondary);
+	color: white;
+}
+
+body[data-template~="shop-collage"] .shop-product-ordered .btn {
+	border-radius: 0;
+	padding-left: 1.25rem;
+	padding-right: 1.25rem;
+	font-weight: 800;
+}
+
+
+body[data-template~="shop-collage"] {
+	--shop-surface: var(--shop-collage-sheet);
+	--shop-surface-line: transparent;
+	--shop-flow-background: var(--secondary);
+	--shop-flow-color: #fff;
+}
+
+body[data-template~="shop-collage"] .basket-flow {
+	box-shadow: var(--shop-collage-shadow);
+	transform: rotate(-0.6deg);
+}
+
+body[data-template~="shop-collage"] .shop-block,
+body[data-template~="shop-collage"] .shop-payment {
+	border: none;
+	box-shadow: var(--shop-collage-shadow);
+}
+
+body[data-template~="shop-collage"] a.shop-payment:hover {
+	border: none;
+	outline: 0.125rem solid var(--secondary);
+}
+
+body[data-template~="shop-collage"] .basket-buttons .btn,
+body[data-template~="shop-collage"] .shop-payment-submit .btn {
+	border-radius: 0;
+	font-weight: 800;
+}
+

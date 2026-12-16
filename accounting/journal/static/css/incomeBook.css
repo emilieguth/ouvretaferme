@@ -1,0 +1,54 @@
+/* Les sections du livre-journal sont des tables sœurs, l'une sous l'autre. En table-layout fixed, la
+   largeur d'une colonne ne dépend plus des lignes de sa table : la date, la pièce, le libellé et le
+   montant tombent au même endroit d'une section à l'autre. Le libellé prend ce qui reste, et la
+   section non commerciale le cède à sa colonne de versement, le registre des achats à sa colonne de
+   règlement, où « Virement bancaire » tient sur une ligne dès 992 px.
+   Sous 768 px, seules la date, le libellé et le montant restent : la mise en page automatique laisse
+   le libellé prendre toute la place que les deux autres ne prennent pas. */
+@media (min-width: 768px) {
+
+	.income-book-table {
+		table-layout: fixed;
+		width: 100%;
+	}
+
+	.income-book-table .income-book-date {
+		width: 8rem;
+	}
+
+	.income-book-table .income-book-document {
+		width: 9rem;
+	}
+
+	.income-book-table .income-book-third-party {
+		width: 14rem;
+	}
+
+	.income-book-table .income-book-payment {
+		width: 11rem;
+	}
+
+	.income-book-table .income-book-amount {
+		width: 9rem;
+	}
+
+	.income-book-table td {
+		overflow-wrap: anywhere;
+	}
+
+	/* Jusqu'à 991 px, la colonne de versement ou de règlement ne laisserait au libellé qu'une centaine
+	   de pixels : elle et le client se resserrent. La classe narrow est posée sur toutes les tables
+	   d'une page qui porte cette colonne, afin que les sections restent alignées, et sur aucune
+	   ailleurs, où le client resserré passerait sur deux lignes sans rien rendre au libellé. La pièce
+	   garde sa largeur : un numéro de pièce resserré passe sur quatre lignes et allonge la table de
+	   moitié pour quelques pixels de libellé. */
+	@media (max-width: 991px) {
+
+		.income-book-table-narrow .income-book-third-party,
+		.income-book-table-narrow .income-book-payment {
+			width: 9rem;
+		}
+
+	}
+
+}

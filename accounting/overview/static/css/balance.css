@@ -1,0 +1,106 @@
+
+table.tr-hover thead tr.overview_row-title,
+thead.thead-sticky tr.overview_row-title th,
+table.tr-hover thead tr.overview_row-title:hover,
+thead.thead-sticky tr.overview_row-title:hover th {
+	background-color: var(--primary) !important;
+	color: white;
+}
+
+tr.overview_row_sizing {
+	height: 0;
+}
+tr.overview_row_sizing td {
+	background-color: transparent!important;
+	width: 50%;
+	padding: 0;
+	margin: 0;
+	height: 0;
+}
+
+thead.thead-sticky tr.overview_group-title th,
+.overview_group-title th {
+	vertical-align: middle;
+}
+
+table.balance-table {
+	border-left: 1px solid var(--muted);
+	border-right: 1px solid var(--muted);
+}
+table.balance-table .balance-td-net,
+table.balance-table .balance-td-amortization,
+table.balance-table .balance-td-brut {
+	border-left: 1px solid var(--muted-light);
+	border-right: 1px solid var(--muted-light);
+	padding: 0.25rem 0.25rem;
+}
+table.balance-table .balance-td-net {
+	border-left: 1px solid var(--muted-light);
+	border-right: 1px solid var(--muted);
+}
+table.balance-table .balance-td-brut {
+	border-left: 1px solid var(--muted);
+	border-right: 1px solid var(--muted-light);
+}
+
+tr.overview_group-total {
+	text-transform: uppercase;
+	border-bottom: 1px solid var(--muted);
+}
+tr.overview_group-total > * {
+	background-color: white;
+	vertical-align: baseline;
+}
+
+.overview_cell-links a {
+	color: var(--muted);
+}
+.overview_cell-summary {
+	font-weight: bold;
+}
+
+.overview_class-detail {
+	color: var(--muted);
+}
+
+table.overview-sheet th.text-end,
+table.overview-sheet td.text-end {
+	width: 7.5rem;
+	white-space: nowrap;
+}
+table.overview-sheet th.text-center {
+	white-space: nowrap;
+}
+table.overview-sheet .overview-sheet-label {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: var(--space-xs);
+	align-items: baseline;
+}
+table.overview-sheet tr.overview-sheet-indent .overview-sheet-label,
+table.overview-sheet tr.tr-sub .overview-sheet-label {
+	margin-left: var(--space-md);
+}
+table.overview-sheet tr.tr-sub.overview-sheet-indent .overview-sheet-label {
+	margin-left: var(--space-xl);
+}
+table.overview-sheet .overview-sheet-amount {
+	width: 10rem;
+}
+table.overview-sheet .btn-outline-number {
+	flex: none;
+	min-width: 4.5rem;
+	text-align: left;
+}
+table.overview-sheet tr.overview-sheet-total > * {
+	border-top: 1px solid var(--muted);
+}
+table.overview-sheet tr.overview-sheet-total-general > * {
+	border-top: 3px double var(--muted);
+}
+@media (max-width: 575px) {
+	table.overview-sheet th.text-end,
+	table.overview-sheet td.text-end {
+		width: 6rem;
+	}
+}

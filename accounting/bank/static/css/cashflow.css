@@ -1,0 +1,342 @@
+.cashflow-strikethrough {
+	text-decoration: line-through;
+	color: var(--muted);
+}
+
+.cashflow-attach-panel-validate {
+	display: flex;
+	gap: 1rem;
+	margin-top: 2rem;
+	margin-bottom: 2rem;
+	align-items: center;
+}
+
+#bank-cashflow-allocate #operation-create-list {
+	margin-top: 1rem;
+}
+
+.cashflow-item-description {
+	font-size: .9rem;
+}
+
+@media (max-width: 1599px) {
+
+	.cashflow-item-description {
+		flex-direction: column;
+		align-items: start;
+	}
+
+}
+
+@media (min-width: 1600px) {
+
+	.cashflow-item-description {
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+}
+
+.cashflow-item-details {
+	margin-top: 0.25rem;
+}
+
+.bank-cashflow-list-memo-title {
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.bank-cashflow-list-memo-motif {
+	font-weight: 400;
+}
+
+.bank-cashflow-list-memo-context {
+	overflow-wrap: anywhere;
+}
+
+.bank-cashflow-list .cashflow-letterings {
+	display: flex;
+	gap: var(--space-xxs);
+}
+
+.cashflow-cash-import label {
+	padding: 0.5rem 0;
+}
+
+#cashflow-group-detail table {
+	width: auto;
+	margin-bottom: 0;
+}
+
+#cashflow-group-detail td {
+	padding-top: 0.15rem;
+	padding-bottom: 0.15rem;
+	padding-right: 1.5rem;
+}
+
+#cashflow-group-detail td:first-child,
+#cashflow-group-detail td:last-child {
+	white-space: nowrap;
+}
+
+#cashflow-group-detail tr > *:last-child {
+	padding-right: 0;
+}
+
+/* La liste des opérations bancaires (CashflowUi::list()), et la grille qui en choisit une (CashflowUi::getChoice()).
+   Chaque cellule se place par sa classe sur la ligne nommée de son rôle, à la première rangée de son rang : une
+   colonne qu'un écran n'affiche pas n'a pas de cellule, et sa piste `auto` tombe à zéro, et l'ordre du balisage est
+   celui de la carte du téléphone, pas celui des colonnes. Le montant signé ne sert qu'au téléphone, il partage sa
+   ligne avec le débit. Sous 768 px, la liste est une carte du socle (util-list-cards), et la grille ne vaut plus que
+   pour celle de getChoice(), plus bas. */
+.bank-cashflow-list-grid {
+	grid-template-columns:
+		[check] auto
+		[date] auto
+		[state] auto
+		[memo] minmax(0, 1fr)
+		[suggestion] auto
+		[amounts amount debit] auto
+		[credit] auto
+		[accounting] auto
+		[lettering] auto
+		[gear] auto;
+}
+
+.bank-cashflow-list-grid > * > * { grid-row: 1; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-check { grid-column: check; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-date { grid-column: date; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-state { grid-column: state; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-memo { grid-column: memo; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-suggestion { grid-column: suggestion; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-amount { grid-column: amount; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-debit { grid-column: debit; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-credit { grid-column: credit; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-accounting { grid-column: accounting; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-lettering { grid-column: lettering; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-gear { grid-column: gear; }
+.bank-cashflow-list-grid > * > .bank-cashflow-list-total-label { grid-column: 1 / amounts; }
+
+/* La case d'un mois, devant son nom, coche toutes ses opérations. */
+.bank-cashflow-list-month-check {
+	margin-right: var(--space-sm);
+}
+
+/* La case se centre dans sa colonne. */
+.bank-cashflow-list-grid > * > .bank-cashflow-list-check {
+	text-align: center;
+}
+
+.bank-cashflow-list-grid > .util-table-row > :is(.bank-cashflow-list-debit, .bank-cashflow-list-credit) {
+	font-weight: bold;
+}
+
+.bank-cashflow-list-grid > .bank-cashflow-gap {
+	grid-column: 1 / -1;
+	padding: var(--space-xs) 1rem;
+}
+
+/* Le pendant de `tr.row-highlight` et `tr.tr-bold`, qui ne visent qu'un tableau. Le sélecteur pèse
+   autant que l'alternance de util-table-even, et passe après elle. */
+.bank-cashflow-list-grid.util-table-even > .util-table-row.bank-cashflow-list-total {
+	background-color: var(--background-dark);
+	font-weight: bold;
+}
+
+@media (min-width: 768px) {
+
+	/* Les repères d'une ligne s'empilent : la colonne garde la largeur d'un seul disque, quel que soit leur
+	   nombre. Dans la carte, ils se suivent sur la seconde rangée, comme ceux du socle. */
+	.bank-cashflow-list-grid > * > .bank-cashflow-list-state {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-xxs);
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+}
+
+/* Au téléphone, la grille de getChoice() tient chaque opération sur deux rangées : date, repères, montant et geste
+   en haut, le libellé dessous. `screen` parce qu'une page imprimée fait moins de 767 px : elle garde ses colonnes. */
+@media screen {
+
+	@media not all and (min-width: 768px) {
+
+		.bank-cashflow-list-grid:not(.util-list-cards) {
+			grid-template-columns: [check] auto [date] auto [state] auto [amount] minmax(0, 1fr) [gear] auto;
+		}
+
+		.bank-cashflow-list-grid:not(.util-list-cards) > .util-table-head {
+			display: none;
+		}
+
+		.bank-cashflow-list-grid:not(.util-list-cards) > .util-table-row {
+			grid-template-areas:
+				"check date state amount gear"
+				"check memo memo memo memo";
+			padding: var(--space-xs) 0.5rem;
+		}
+
+		/* La date et le libellé partagent leur bord gauche : le retrait de la première cellule d'une
+		   util-table irait à la date, et pas au libellé. */
+		.bank-cashflow-list-grid:not(.util-list-cards) > .util-table-row > * {
+			padding: 0 0.5rem;
+		}
+
+		.bank-cashflow-list-grid:not(.util-list-cards) > .util-table-row > .bank-cashflow-list-date { grid-area: date; }
+		.bank-cashflow-list-grid:not(.util-list-cards) > .util-table-row > .bank-cashflow-list-state { grid-area: state; display: flex; gap: var(--space-xxs); }
+		.bank-cashflow-list-grid:not(.util-list-cards) > .util-table-row > .bank-cashflow-list-amount { grid-area: amount; font-weight: bold; }
+		.bank-cashflow-list-grid:not(.util-list-cards) > .util-table-row > .bank-cashflow-list-gear { grid-area: gear; }
+		.bank-cashflow-list-grid:not(.util-list-cards) > .util-table-row > .bank-cashflow-list-memo { grid-area: memo; padding-top: var(--space-xxs); }
+
+	}
+
+}
+
+/* La carte de la liste (util-list-cards), au palier où le socle la pose. */
+@media not all and (min-width: 768px) {
+
+	/* Les repères d'une opération partagent une seule cellule : ils se suivent avec les écarts que le socle met entre
+	   les cellules d'une carte (`.util-table-stack-compact > .util-table-row`, component.css). Une cellule vide reste
+	   au `display: none` que le socle donne à `:empty`, que cette règle, plus précise, écraserait. */
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-state:not(:empty) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-xxs) var(--space-sm);
+		margin-left: auto;
+	}
+
+	/* Sans contexte, rien ne grandit sur la seconde rangée, et la place libre se partagerait entre la marge des repères
+	   et celle du chevron (`util-table-stack-action-below`), qui poserait les repères à mi-rangée. La cellule prend
+	   donc la place et range ses repères à son bout, contre le chevron, comme quand le contexte la lui laisse. */
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row:not(:has(.bank-cashflow-list-memo-context)) > .bank-cashflow-list-state:not(:empty) {
+		flex-grow: 1;
+		justify-content: flex-end;
+	}
+
+	/* La flamme d'un rapprochement suggéré suit les repères sur la seconde rangée, contre le chevron. Sans repère
+	   devant elle, elle prend leur place, avec la même marge et, sans contexte, la même prise de la place libre. */
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-suggestion:not(.hide) {
+		display: flex;
+		align-items: center;
+	}
+
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row:not(:has(> .bank-cashflow-list-state:not(:empty))) > .bank-cashflow-list-suggestion:not(.hide) {
+		margin-left: auto;
+	}
+
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row:not(:has(.bank-cashflow-list-memo-context)):not(:has(> .bank-cashflow-list-state:not(:empty))) > .bank-cashflow-list-suggestion:not(.hide) {
+		flex-grow: 1;
+		justify-content: flex-end;
+	}
+
+	/* Au bureau, la nature et les références de l'opération se lisent sous son libellé, dans la cellule du libellé, et
+	   la carte les veut sur sa seconde rangée, devant les repères et le chevron, ce que le CSS ne fait que d'un enfant
+	   du rang. La cellule du libellé et sa description s'effacent donc de la boîte du rang (`display: contents`) : le
+	   titre reste le sujet de la première rangée, le contexte ouvre la seconde, abrégé
+	   quand il ne tient pas à côté des repères, et le reste de la description passe dessous, une rangée chacun. */
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-memo,
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-memo > .cashflow-item-description {
+		display: contents;
+	}
+
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-memo > .cashflow-item-description > :not(.bank-cashflow-list-memo-title, .bank-cashflow-list-memo-context) {
+		order: 6;
+		flex-basis: 100%;
+		min-width: 0;
+	}
+
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-memo > .cashflow-item-description > .bank-annotation-row:empty {
+		display: none;
+	}
+
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-memo > .cashflow-item-description > .bank-cashflow-list-memo-title {
+		order: 1;
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	/* Une cellule de lettrage sans lettre n'est pas vide pour :empty, qui y voit sa liste vide : sans cette règle, elle
+	   prendrait sa part des écarts de la rangée et doublerait celui des repères avec le chevron. */
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-lettering:has(> .cashflow-letterings:empty) {
+		display: none;
+	}
+
+	/* À l'ordre des repères, qu'il précède dans le balisage. Son plancher de 10ch l'envoie à la rangée suivante plutôt
+	   que de n'en laisser lire que les premières lettres. */
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row > .bank-cashflow-list-memo > .cashflow-item-description > .bank-cashflow-list-memo-context {
+		order: 4;
+		flex: 1 1 10ch;
+		min-width: 10ch;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+}
+
+/* Le chevron couvre le rang (util-table-row-open), et le socle ne relève au-dessus de lui que certains contrôles,
+   pour deux raisons qui se cumulent ici : leur liste ne compte pas le champ de texte, et util-comment-hover ouvre un
+   contexte d'empilement à l'étage 0 que ce relèvement ne traverse pas. Le bloc des annotations passe donc entier
+   au-dessus, sans quoi son champ, ses boutons et « Annuler » ouvriraient la page de l'opération. */
+.bank-cashflow-list-grid > .util-table-row-open .bank-annotation-row {
+	position: relative;
+	z-index: var(--table-row-answer-layer);
+}
+
+/* La section des annotations de la page d'une opération (CashflowUi::getReadAnnotations()) n'a pas lieu d'être tant
+   qu'elle n'a ni annotation ni champ ouvert : son titre paraît et part avec elles, sans rechargement. */
+.bank-cashflow-annotations:has(> .bank-annotation-row:empty) {
+	display: none;
+}
+
+/* Au bureau, la roue du rang précède le chevron dans la dernière cellule. */
+.bank-cashflow-list-grid > .util-table-row > .bank-cashflow-list-gear {
+	white-space: nowrap;
+}
+
+.bank-cashflow-list-grid > .util-table-row > .bank-cashflow-list-gear > .bank-cashflow-list-row-gear {
+	margin-right: var(--space-xs);
+}
+
+@media not all and (min-width: 768px) {
+
+	/* Le libellé et sa description s'effacent de la boîte du rang (plus haut) : leurs enfants glissent avec la carte. */
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row.util-list-swiped > .bank-cashflow-list-memo > .cashflow-item-description > * {
+		transform: translateX(var(--util-list-swipe-x, 0px));
+		transition: transform var(--duration-md) var(--ease-out);
+	}
+
+	.bank-cashflow-list-grid.util-list-cards > .util-table-row.util-list-dragging > .bank-cashflow-list-memo > .cashflow-item-description > * {
+		transition: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.bank-cashflow-list-grid.util-list-cards > .util-table-row.util-list-swiped > .bank-cashflow-list-memo > .cashflow-item-description > * {
+			transition-duration: 0.01ms;
+		}
+
+	}
+
+}
+
+/* Au téléphone, l'onglet d'un compte ne dépasse pas la largeur de l'écran : la banque et le nom du compte, mis bout à
+   bout, la dépassent souvent, et la rangée défile alors sur un seul onglet coupé. */
+@media not all and (min-width: 768px) {
+
+	.bank-account-tab-name {
+		display: inline-block;
+		max-width: var(--bank-account-tab-width);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		vertical-align: bottom;
+	}
+
+}

@@ -1,0 +1,555 @@
+Configuration:
+  id: serial32
+  amap: structure\Structure
+  day: ?enum(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY)
+  pointDefault: ?shop\Point # Le point de retrait qu'une distribution neuve reçoit, seul. Vide, ou sur un point supprimé : le premier point actif créé.
+  orderStartDays: ?int8(0, null)
+  orderStartTime: ?time
+  orderEndDays: ?int8(0, null)
+  orderEndTime: ?time
+  membershipRenewAt: enum(ANNIVERSARY, FIXED_DATE) = ANNIVERSARY
+  membershipRenewDate: ?date
+  membershipPer: enum(MEMBER, HOUSEHOLD) = MEMBER
+  membershipPaidOn: enum(ACCEPTED, DISTRIBUTION) = DISTRIBUTION
+  membershipMethods: json = PHP([]) # Les moyens de l'AMAP (`payment\Method`) que la cotisation accepte.
+  membershipCheckOrder: ?text8
+  membershipIban: ?text8(15, 34)
+  membershipTransferLabel: ?text8(1, 60) # Complété du nom de l'adhérent sur l'ordre de virement.
+  membershipProduct: product\Product
+  formFields: json = PHP([])
+  charter: ?editor24 # Le texte que la case « J'ai lu la charte » donne à lire. Nulle : aucune charte
+                     # rédigée, la case n'est proposée nulle part.
+  charterFile: ?textFixed(20, 20) @charset(ascii) # Le hash du PDF joint à la charte (`media`, type `amap-charter`).
+  formPayment: bool = FALSE
+  formValidation: bool = TRUE # Sans lecteur : l'écran de réglages ne l'offre pas, toute demande passe
+                              # par le bureau. Attend qu'un collectif réclame l'adhésion immédiate.
+  formCapacity: ?int16(1, null) # Le nombre de foyers que le collectif peut servir. Compté contre lui :
+                                # les clients actifs et non fusionnés de l'AMAP, recalculés à chaque
+                                # rendu, et non les adhésions valides, dont l'état change au fil des
+                                # renouvellements sans qu'un foyer entre ni sorte. Nulle : aucune
+                                # capacité déclarée, rien ne s'affiche.
+  formConfirmDays: int8(1, 30) = 7 # Le nombre de jours pendant lesquels le lien de confirmation d'une
+                                   # demande vaut. Passé ce délai, la demande non confirmée s'efface.
+  formWelcome: ?editor16(1, 2048) # Le texte que le bureau écrit en tête du formulaire public, sous son titre. Nul : rien au-dessus des champs.
+  dutyMode: enum(FREE, OFFICE) = FREE
+  dutySignupDays: ?int8(0, null)
+  dutyRemindDays: ?int8(0, null)
+  dutyAlertDays: ?int8(0, null)
+  duties: json = PHP([]) # Les postes du collectif, une ligne `name`, `places`, `point` chacun. `point` est l'identifiant
+                          # du point de retrait du poste, nul dans une AMAP d'un seul point (G11-11).
+  dutiesRequired: ?int8(1, null) # Les permanences que la charte demande à chaque adhérent sur la période de son adhésion, ou à défaut sur les douze derniers mois et les dates à venir (`VolunteerLib::getPeriodsByCustomers()`). Vide : aucun engagement, le bilan ne dit que les permanences faites.
+  emailMembership: bool = TRUE
+  emailMembershipDays: int8(1, 30) = 30
+  emailForm: bool = FALSE
+  remindDistributionDays: ?int8(0, null) # L'e-mail de la distribution, ce nombre de jours avant elle. Vide, rien ne part.
+  remindPaymentDays: ?int8(0, null) # Ce qui reste à régler, ce nombre de jours avant la distribution. Vide, rien ne part.
+  features: json = PHP([])
+  featuresDefaultAt: ?datetime # Les fonctionnalités allumées par défaut posées sur cette AMAP, à sa naissance ou par la reprise du 2026-12-07, une seule fois. L'interrupteur n'y touche pas : une AMAP tracée sans clé a été éteinte par son bureau.
+  startPostponed: json = PHP([]) # Les étapes de la mise en route que le bureau a remises à plus tard, parmi `START_POSTPONABLE`. La « Mise en route de l'AMAP » quitte le tableau de bord quand chaque étape est faite ou remise.
+  UNIQUE: [
+    ["amap"]
+  ]
+
+Contract:
+  id: serial32
+  producer: amap\Producer
+  name: text8(1, null) @collate(general)
+  description: ?text8(1, 80) # Ce que le contrat propose, en une phrase que l'adhérent lit sur la carte du contrat à rejoindre, à la place de la liste des produits. Vide : la carte liste les produits.
+  profile: enum(SEASON_BASKET, ORDER_BY_DATE)
+  status: enum(DRAFT, OPEN, ARCHIVED) = DRAFT
+  source: enum(PRODUCER, AMAP) = PRODUCER
+  startAt: ?date # Vide sur un brouillon ouvert avant que le producteur tienne une date : la période
+                 # se choisit alors plus tard, et elle est exigée pour publier.
+  endAt: ?date
+  places: ?int16(1, null)
+  subscriptionEndAt: ?date
+  subscriptionEndClosesOrder: bool = FALSE # Commande par date : passé `subscriptionEndAt`, l'adhérent ne change plus la commande d'une souscription signée, seul le producteur la change. Exige une clôture.
+  subscriptionDelay: ?int8(0, null)
+  subscriptionLate: enum(DENIED, PRORATA) = DENIED
+  distributionsMin: ?int16(1, null) # Commande par date : le nombre de distributions que l'adhérent commande au moins. Une saison de paniers se règle en absences.
+  distributionsMax: ?int16(1, null) # Plus lu, retiré au push suivant.
+  absencesMin: ?int16(1, null) # Saison de paniers. Vide : aucun minimum. Égal au maximum : un nombre exact d'absences.
+  absencesMax: ?int16(0, null) # Saison de paniers. Vide : sans limite. 0 : aucune absence.
+  absence: enum(POSTPONE, DEDUCT) = POSTPONE
+  absenceDelay: int8(0, null) = 0
+  changeDelay: ?int8(1, null) = 3 # L'adhérent demande à changer de formule jusqu'à cette distribution de sa souscription, la première comptant pour 1. Vide : il ne le demande pas.
+  saleDelay: int8(0, null) = 6 # Saison de paniers : les ventes d'une distribution naissent N jours avant elle, au début du jour, jamais avant le lendemain du dernier jour d'absence.
+  orderDelay: ?int8(0, null) # Commande par date : la commande d'une distribution ferme N jours avant elle, à l'heure de fermeture
+                            # de l'AMAP, jamais plus tard que la date limite de l'AMAP. Vide : la date limite de l'AMAP.
+  paymentDates: ?json
+  paymentCounts: ?json # Les nombres de règlements que l'adhérent choisit en souscrivant, sous l'échéancier (`Contract::asksPaymentCounts()`), chacun entre 1 et le nombre de dates. Vide : toutes les dates.
+  paymentMin: ?int16(1, null) # Sous l'échéancier, le montant minimum d'une échéance, en euros (`Contract::getPaymentMin()`). Vide : aucun minimum.
+  paymentMethods: json = PHP([])
+  paymentMethodDefault: ?payment\Method # Sous l'échéancier, le moyen auquel le producteur note une échéance réglée en un clic. Vide, ou sur un moyen que le contrat n'accepte plus : le chèque s'il est accepté, sinon le premier moyen accepté (`ContractLib::getPaymentMethodDefault()`).
+  paymentCheckOrder: ?text8
+  paymentIban: ?text8(15, 34)
+  paymentTransferLabel: ?text8(1, 60) # Complété du nom de l'adhérent sur l'ordre de virement.
+  paymentOnline: bool = FALSE
+  paymentMode: enum(SALE, WALLET, INVOICE, SCHEDULE) = SALE
+  invoicing: enum(MONTHLY, BY_DELIVERY) = MONTHLY
+  conditions: ?editor16(1, 2048)
+  continuationEmailedAt: ?datetime # Les adhérents de l'original prévenus, une seule fois, à la publication de la copie (`ContractLib::notifyContinuation()`).
+  duplicatedFrom: ?amap\Contract # Le contrat dont celui-ci est la copie, posé par la duplication. Vide sur un contrat créé sans modèle, ou dont l'original a été supprimé.
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  publishedAt: ?datetime
+  publishedBy: ?user\User
+  INDEX: [
+    ["producer", "status"],
+    ["duplicatedFrom"]
+  ]
+
+ContractExclusion:
+  id: serial32
+  contract: amap\Contract
+  distribution: amap\Distribution # Une date que le producteur tient dans la période, que ce contrat ne livre pas. Aucune ligne : le contrat livre toutes les dates tenues de sa période, y compris celles tenues après sa création. Au moins une : une date tenue ensuite y entre écartée (`ContractExclusionLib::excludeHeldLater()`), et une date rendue garde sa ligne.
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["distribution"]
+  ]
+  UNIQUE: [
+    ["contract", "distribution"]
+  ]
+
+ContractProduct:
+  id: serial32
+  contract: amap\Contract
+  product: product\Product
+  catalog: ?catalog\Catalog
+  number: ?decimal(8, 2, 0.01, null)
+  orderMin: ?decimal(8, 2, 0.01, null) # Commande par date : la quantité minimale d'une commande du produit, qui reste libre de ne pas le prendre.
+  orderMax: ?decimal(8, 2, 0.01, null) # Commande par date : la quantité maximale d'une commande du produit.
+  customerControl: enum(FREE, ADJUSTABLE, LOCKED) = FREE
+  INDEX: [
+    ["product"]
+  ]
+  UNIQUE: [
+    ["contract", "product"]
+  ]
+
+# Une place attendue sur un contrat complet, par un adhérent du collectif.
+#
+# Rien à voir avec l'état `WAITING` d'une adhésion ou d'une demande d'adhésion, qui attend le bureau :
+# ici, l'adhésion est faite et c'est une place sur un contrat qui manque. Les états de la ligne ne
+# portent donc pas ce mot. Le rang ne s'écrit pas : c'est l'ordre de `listedAt`, puis de `id`, parmi
+# les lignes encore dans la liste (`LISTED`, et `OFFERED` jusqu'à `offeredUntil`), si bien qu'une
+# sortie fait avancer les suivants sans rien réécrire. Une place proposée qui n'a pas eu de réponse
+# se lit sortie de la liste dès le lendemain de `offeredUntil`, puis la tâche du matin la passe
+# `EXPIRED` en prévenant le producteur : la lecture ne dépend pas du passage de la tâche.
+ContractWaiting:
+  id: serial32
+  contract: amap\Contract
+  customer: selling\Customer # Le client de l'AMAP, comme Subscription.customer.
+  membershipRequest: ?amap\MembershipRequest # La demande d'adhésion qui a demandé la liste : la ligne
+                                             # est née à son accord, et le rang avec elle.
+  status: enum(LISTED, OFFERED, TAKEN, DECLINED, LEFT, EXPIRED) = LISTED
+  listedAt: datetime = SPECIAL(now)
+  offeredUntil: ?date # Le dernier jour où la place proposée se prend.
+  createdBy: ?user\User = SPECIAL(user)
+  leftAt: ?datetime # La sortie de la liste : quitter, refuser, souscrire, ou l'offre échue (EXPIRED).
+  INDEX: [
+    ["contract", "status"],
+    ["customer"],
+    ["status", "offeredUntil"]
+  ]
+
+CustomerLink:
+  id: serial32
+  customer: selling\Customer # L'adhérent, client de l'AMAP, ajouté depuis les clients d'une structure productrice.
+  producer: structure\Structure # Vaut customerProducer.structure, gardé ici pour que UNIQUE (customer, producer) vaille par producteur.
+  customerProducer: selling\Customer # La fiche d'origine chez ce producteur, celle que ses souscriptions portent (SubscriptionLib::getCustomerProducer()).
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["customerProducer"]
+  ]
+  UNIQUE: [
+    ["customer", "producer"]
+  ]
+
+Distribution:
+  id: serial32
+  amap: structure\Structure
+  shopDate: shop\Date
+  status: enum(ACTIVE, CANCELED) = ACTIVE
+  canceledAt: ?datetime # Quand le bureau l'a annulée, vidé s'il la rétablit : une souscription signée ensuite n'a rien perdu (G10-12).
+  movedFrom: ?date # Le jour annoncé aux adhérents qu'elle servait quand le bureau l'a déplacée, vidé si elle y revient (G10-12).
+  movedAt: ?datetime # Quand le bureau l'a déplacée pour la dernière fois, vidé avec `movedFrom` (G10-12).
+  slotStart: ?time
+  slotEnd: ?time
+  dutyAlertEmailedAt: ?datetime
+  distributionEmailedAt: ?datetime # L'e-mail de la distribution, réservé atomiquement avant l'envoi pour ne partir qu'une fois.
+  paymentEmailedAt: ?datetime # Ce qui reste à régler, réservé atomiquement avant l'envoi (G9-31).
+  unpaidEmailedAt: ?datetime # La relance de ce qui reste impayé après la date, réservée avant l'envoi pour ne partir qu'une fois.
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["amap", "status"]
+  ]
+  UNIQUE: [
+    ["shopDate"]
+  ]
+
+DistributionContent:
+  id: serial32
+  distribution: amap\Distribution
+  contractProduct: amap\ContractProduct # Une formule du contrat : le contenu se reprend d'une
+                                         # date à l'autre du même contrat, jamais d'un contrat à
+                                         # l'autre, où l'exemple de panier prend le relais
+  content: text16(1, null) # Un contenu vidé retire la ligne : l'adhérent ne lit que ce qui est écrit
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["contractProduct"]
+  ]
+  UNIQUE: [
+    ["distribution", "contractProduct"]
+  ]
+
+DistributionHolder:
+  id: serial32
+  distribution: amap\Distribution
+  producer: amap\Producer
+  status: enum(PROPOSED, ACTIVE, POSTPONED, CANCELED, REFUSED) = ACTIVE # Seule ACTIVE livre ; POSTPONED garde la date dans le contrat, ses paniers servis ailleurs (G9-21).
+  canceledAt: ?datetime # L'instant où la livraison passe CANCELED : la fiche d'une souscription signée après lui ne barre pas un panier qu'elle n'a jamais engagé (G10-12).
+  message: ?text16 # Le mot du producteur aux adhérents quand il annule ou reporte, ou celui qui refuse une date proposée.
+  contentQuantities: bool = TRUE # Faux, les adhérents lisent les compositions de ses formules à cette date sans les quantités ; chaque date repart sur vrai.
+  orderEndEmailedAt: ?datetime # L'annonce au producteur de la fin des commandes de cette date, réservée atomiquement avant l'envoi pour ne partir qu'une fois.
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["producer"]
+  ]
+  UNIQUE: [
+    ["distribution", "producer"]
+  ]
+
+Duty:
+  id: serial32
+  distribution: amap\Distribution
+  point: ?shop\Point # Le point de retrait où le poste se tient, dans une AMAP qui en a plusieurs (G11-11).
+                     # Vide dans une AMAP d'un seul point, et sur les postes posés avant le lot : ceux-là
+                     # se rangent au premier point de leur date.
+  name: text8(1, 50) @collate(general)
+  places: int8(1, null) = 1
+  remindedAt: ?datetime
+  INDEX: [
+    ["distribution"]
+  ]
+
+# Un adhérent que le bureau dispense des permanences de la charte. Une ligne par adhérent dispensé,
+# retirée quand le bureau retire la dispense : l'absence de ligne vaut « non dispensé ». Ni date de
+# fin ni motif (décidé le 2026-12-08) : la dispense vaut jusqu'à son retrait.
+DutyExemption:
+  id: serial32
+  amap: structure\Structure
+  customer: selling\Customer
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["amap"]
+  ]
+  UNIQUE: [
+    ["customer"]
+  ]
+
+Membership:
+  id: serial32
+  amap: structure\Structure
+  customer: selling\Customer
+  amount: ?decimal(8, 2, 0.0, null)
+  priceName: ?text8 # Le nom du tarif, figé comme le montant : un tarif renommé ou retiré ne change
+                    # pas ce que l'adhérent a choisi. Nul pour une adhésion saisie par le bureau.
+  method: ?payment\Method # Le moyen de règlement choisi au formulaire.
+  startAt: date
+  endAt: date
+  status: enum(VALID, EXPIRED, CANCELED) = VALID
+  source: enum(OFFICE, FORM) = OFFICE
+  sale: ?selling\Sale
+  renewEmailedAt: ?datetime
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["amap", "status"],
+    ["status", "endAt"],
+    ["customer"],
+    ["sale"]
+  ]
+
+# Un tarif de la cotisation, que le formulaire public propose. L'ordre des lignes est celui de leur
+# saisie, porté par `id` : le premier tarif est celui que le formulaire coche.
+MembershipPrice:
+  id: serial32
+  amap: structure\Structure
+  name: text8(1, 50) @collate(general)
+  amount: decimal(8, 2, 0.0, null)
+  INDEX: [
+    ["amap"]
+  ]
+
+# Une demande d'adhésion envoyée par le formulaire public, que le bureau accepte ou refuse.
+#
+# Elle n'est rien d'autre qu'une demande tant qu'elle attend : ni client, ni adhésion, ni vente.
+# L'acceptation crée les trois et les rattache ici. `createdAt` porte l'ordre de la file, et lui
+# seul : aucun rang écrit, aucun délai de réponse.
+MembershipRequest:
+  id: serial32
+  amap: structure\Structure
+  firstName: text8(1, 30) @collate(general)
+  lastName: text8(1, 30) @collate(general)
+  email: email
+  phone: text8(1, null)
+  fields: json = PHP([]) # Ce que le foyer a rempli en plus de son identité, réduit aux clés que
+                         # Configuration.formFields ouvre. Aucun chemin d'écriture n'en dépend :
+                         # un json ne se fait pas juger par build().
+  contracts: ?json # Les contrats complets dont le foyer demande la liste d'attente, vide s'il n'en
+                   # demande aucune. Aucune ligne de liste avant l'accord du bureau, qui la crée à
+                   # son rang. Nullable pour que la colonne s'ajoute avant le code qui l'écrit.
+  amount: ?decimal(8, 2, 0.0, null) # La cotisation annoncée au foyer, figée à la réception. Nulle :
+                                    # aucun montant demandé, soit que le collectif n'en déclare pas,
+                                    # soit que la file était pleine. La configuration sépare les deux.
+  priceName: ?text8 # Le nom du tarif choisi, figé avec le montant. Nul quand le montant l'est.
+  method: ?payment\Method # Le moyen de règlement choisi, parmi ceux que l'AMAP accepte.
+  status: enum(WAITING, ACCEPTED, REFUSED) = WAITING
+  customer: ?selling\Customer
+  membership: ?amap\Membership
+  sale: ?selling\Sale # Sans lecteur : la vente du règlement au formulaire arrive avec D4.
+  refusedReason: ?text16
+  refusedAt: ?datetime
+  token: ?textFixed(30, 30) @charset(ascii) # Le jeton du lien qui confirme l'adresse. Nul sur les
+                                            # demandes reçues avant la confirmation d'adresse.
+  sentAt: ?datetime # Le dernier envoi du lien, qui borne le renvoi à un par minute.
+  confirmedAt: ?datetime # Nulle : l'adresse n'est pas confirmée, et le bureau ne voit pas la demande.
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["amap", "status", "createdAt"],
+    ["customer"],
+    ["email"]
+  ]
+  UNIQUE: [
+    ["token"]
+  ]
+  # Le premier index sert les compteurs de l'en-tête et une liste filtrée par état ; la liste non
+  # filtrée triée sur createdAt demande un filesort, sans effet sur les volumes du parc. Le second
+  # sert la fusion de fiches clientes, comme amapMembership porte déjà ["customer"]. Le troisième
+  # sert l'accueil de chaque compte connecté, qui cherche les demandes faites à son adresse.
+
+Producer:
+  id: serial32
+  amap: structure\Structure
+  producer: structure\Structure
+  user: user\User
+  status: enum(ACTIVE, ARCHIVED) = ACTIVE
+  description: ?editor24
+  photo: ?textFixed(30, 30) @charset(ascii)
+  customerGroup: ?selling\CustomerGroup
+  absenceBy: set(CUSTOMER, REFERENT) = CUSTOMER
+  manage: enum(NONE, REQUESTED, GRANTED, REFUSED) = NONE # L'AMAP gère les contrats de ce producteur en son nom : son bureau et les référents qu'il a désignés pour lui les composent (`Contract::canCompose()`). Seule la structure qui livre écrit GRANTED et REFUSED (`Producer::properties()`, étape `answer`), et retire son accord ; le bureau écrit REQUESTED, puis NONE quand il retire l'autorisation ou annule sa demande (`ProducerLib::requestManage()`, `removeManage()`, `cancelManage()`). Remis à NONE par le retrait du rattachement (`ProducerLib::archive()`), que la réactivation ne rétablit pas.
+  manageRequestedAt: ?datetime
+  manageRequestedBy: ?user\User
+  manageAnsweredAt: ?datetime # La dernière réponse de la structure, accord, refus ou retrait, ou le retrait par le bureau : la demande suivante attend `Producer::MANAGE_REQUEST_DELAY` jours après elle. Vide sur un accord repris de l'ancien accord des référents.
+  manageAnsweredBy: ?user\User
+  contentAnnouncedDays: ?int8(0, null)
+  emailSubscription: bool = FALSE
+  datesFrequency: ?enum(W1, W2, W3, W4, M1) # Le rythme retenu par le bureau, compté en semaines depuis `datesStartAt` sur le calendrier et non sur les distributions (M1 : la première du mois). Vide : aucun rythme, les dates se cochent une à une.
+  datesStartAt: ?date # La période du rythme, posée avec lui ou vide avec lui. Les exceptions ne s'écrivent pas ici : ce sont les `DistributionHolder`, une date du rythme sans porteur ou une date en plus avec un.
+  datesEndAt: ?date
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["producer", "status"]
+  ]
+  UNIQUE: [
+    ["amap", "producer"]
+  ]
+
+Referent:
+  id: serial32
+  producer: amap\Producer
+  user: user\User
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["user"]
+  ]
+  UNIQUE: [
+    ["producer", "user"]
+  ]
+
+# Un adhérent qui ne veut plus recevoir l'e-mail de la distribution de son AMAP. Une ligne par adhérent
+# arrêté, retirée quand il le redemande : l'absence de ligne vaut « reçoit ».
+RemindStop:
+  id: serial32
+  amap: structure\Structure
+  customer: selling\Customer
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["amap"]
+  ]
+  UNIQUE: [
+    ["customer"]
+  ]
+
+RemindUnpaid:
+  id: serial32
+  sale: selling\Sale # La vente livrée restée à régler que la relance des impayés a rappelée. La passe écrit la ligne avant l'envoi, et UNIQUE (sale) refuse la seconde : une vente n'est rappelée qu'une fois, relivrée comprise (RemindUnpaidLib::reserve()).
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["sale"]
+  ]
+
+Subscription:
+  id: serial32
+  contract: amap\Contract
+  customer: selling\Customer
+  customerProducer: selling\Customer
+  customerSecond: ?selling\Customer
+  secondPickup: ?enum(ALTERNATE, EITHER) # Qui récupère le panier, posé avec le second adhérent et vide sans lui.
+  secondPayment: ?enum(HOLDER, HALF) # Qui règle, posé avec le second adhérent et vide sans lui. HALF attend le règlement à deux.
+  secondFrom: ?date # Le premier jeudi partagé, d'où se compte l'alternance du retrait. Vide sans second adhérent.
+  secondLeftName: ?text8 # Le nom du second adhérent qui a quitté le partage, tel qu'il se lisait ce jour-là. Vidé quand le titulaire ferme l'annonce ou qu'un autre second arrive.
+  secondLeftAt: ?date
+  product: ?product\Product
+  unitPrice: ?decimal(10, 4)
+  number: decimal(8, 2, 0.01, null) = 1 # La quantité de produit de chaque distribution : les parts, fois la quantité de la formule.
+  parts: ?decimal(8, 2, 0.01, null) # Les parts choisies par l'adhérent, ou la quantité qu'il saisit sur une formule qui la lui laisse.
+  shopPoint: shop\Point
+  startAt: date
+  endAt: date
+  paymentMode: ?enum(SALE, WALLET, INVOICE, SCHEDULE)
+  invoicing: ?enum(MONTHLY, BY_DELIVERY)
+  paymentCount: ?int8(1, null) # Le nombre de règlements choisi parmi ceux du contrat (`Contract.paymentCounts`), lu sous l'échéancier, mode effectif (`SubscriptionPaymentLib::getDueDatesCounted()`). Vide : toutes les dates.
+  absencesSigned: ?int16(0, null) # Saison de paniers : les dates offertes que la souscription n'a pas retenues en signant, que les absences posées ensuite complètent. Vide : brouillon ou commande par date.
+  absencesBefore: ?int16(0, null) # Saison de paniers : les distributions du contrat avant l'entrée, comptées comme absences pour le minimum seul, figées à la signature et gardées au changement de formule.
+  status: enum(DRAFT, SIGNED, CANCELED) = DRAFT
+  signedAt: ?datetime
+  canceledAt: ?datetime
+  canceledReason: ?text16
+  canceledBy: ?enum(PRODUCER, AMAP) # Le côté qui a résilié, lu sur la fiche (« Résiliée le … par <AMAP> »). Vide avant ce lot et sur une souscription qui n'est pas résiliée.
+  acceptConditions: bool = FALSE
+  acceptCharter: bool = FALSE
+  remindPayment: bool = TRUE # Éteint par l'adhérent depuis le pied de l'e-mail des règlements, pour ce contrat seul.
+  renewedFrom: ?amap\Subscription # La souscription du contrat précédent que celle-ci reprend, posée par l'invitation à re-souscrire.
+  invitedAt: ?datetime # Le dernier envoi de l'invitation à re-souscrire, relance comprise.
+  declinedAt: ?datetime # La réponse « Je ne reprends pas » à l'invitation ; le brouillon reste, pour le suivi.
+  checksRemindedAt: ?datetime # La dernière relance du producteur pour les chèques à remettre de cette souscription ; une seconde relance le même jour la saute.
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["contract", "status"],
+    ["customer"],
+    ["customerProducer"],
+    ["customerSecond"],
+    ["product"],
+    ["renewedFrom"]
+  ]
+
+SubscriptionDistribution:
+  id: serial32
+  subscription: amap\Subscription
+  distribution: amap\Distribution
+  status: enum(KEPT, ABSENT, DEDUCTED) = KEPT
+  deductedAt: ?datetime # L'instant où le panier reporté passe DEDUCTED : la fiche d'une souscription signée après lui ne barre pas un panier qu'elle n'a jamais engagé (G10-12).
+  number: ?decimal(8, 2, 0.01, null)
+  postponedTo: ?amap\Distribution
+  saleCreatedAt: ?datetime # L'instant où le panier de cette ligne est entré dans une vente, sur la date qui le sert : la sienne, ou postponedTo pour un report. Posé, la passe des ventes ne le sert plus, même si la vente est supprimée ou annulée ensuite. Un geste qui déplace le panier le recalcule (absent(), keep(), postponeHosted()), et restoreCollection() le vide : la date rouverte se sert une fois de plus.
+  collectedAt: ?datetime # Le panier pris, noté à l'émargement de la feuille de distribution.
+  collectedBy: ?user\User # Celui qui a noté l'émargement : le producteur ou un membre du bureau.
+  INDEX: [
+    ["distribution"],
+    ["postponedTo"]
+  ]
+  UNIQUE: [
+    ["subscription", "distribution"]
+  ]
+
+SubscriptionDistributionProduct:
+  id: serial32
+  subscriptionDistribution: amap\SubscriptionDistribution
+  product: product\Product
+  unitPrice: decimal(10, 4)
+  number: decimal(8, 2, 0.01, null)
+  INDEX: [
+    ["product"]
+  ]
+  UNIQUE: [
+    ["subscriptionDistribution", "product"]
+  ]
+
+# L'invitation qu'un titulaire envoie à son second adhérent, de l'envoi jusqu'à l'entrée dans le
+# partage. Elle porte le partage choisi tant que l'invité n'a pas répondu, puis la souscription le
+# reprend. Une seule en cours par souscription : SENT tant que expiresAt n'est pas passé.
+SubscriptionInvitation:
+  id: serial32
+  subscription: amap\Subscription
+  email: email
+  pickup: enum(ALTERNATE, EITHER)
+  payment: enum(HOLDER, HALF)
+  household: bool = FALSE # Déclaré du même ménage par le titulaire, offert seulement avec la cotisation par ménage.
+  token: ?textFixed(30, 30) @charset(ascii) # Le jeton du lien, vidé à la réponse : un lien ne sert qu'une fois.
+  status: enum(SENT, ASKED, ACCEPTED, DECLINED, CANCELED) = SENT
+  customer: ?selling\Customer # L'invité, posé quand il entre dans le partage.
+  membershipRequest: ?amap\MembershipRequest # La demande d'adhésion de l'invité qui n'était pas adhérent : il entre dans le partage quand le bureau l'accepte.
+  expiresAt: date
+  answeredAt: ?datetime
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  INDEX: [
+    ["subscription", "status"],
+    ["customer"],
+    ["membershipRequest"],
+    ["email"]
+  ]
+  UNIQUE: [
+    ["token"]
+  ]
+
+SubscriptionPayment:
+  id: serial32
+  subscription: amap\Subscription
+  position: int8(1, null)
+  dueAt: date
+  postponedFrom: ?date # La date d'origine d'une échéance que le producteur a reportée sur l'échéance suivante de la souscription, dont `dueAt` porte alors la date. Vide : à sa date.
+  amount: ?decimal(8, 2)
+  amountCalled: ?decimal(8, 2) # Le montant auquel l'échéance a été appelée. Une baisse sous une échéance passée part de lui, et se défait quand le dû remonte.
+  paidAt: ?datetime # L'échéance réglée, notée par le producteur. Vide : à régler, même passée.
+  paidBy: ?user\User
+  wallet: ?payment\Wallet # Le crédit de cagnotte qu'a écrit la note d'une échéance de l'échéancier, ou la recharge qui l'a réglée. Vide : notée sans crédit, ou à régler.
+  checkReceivedAt: ?date # Le jour où le chèque de l'échéance a été remis, avant que le producteur le dépose. Vide : à remettre, sous un contrat réglé par chèque.
+  checkReceivedBy: ?user\User # Le compte qui a noté le chèque reçu : un référent du producteur, ou son équipe.
+  UNIQUE: [
+    ["subscription", "position"]
+  ]
+
+# Une demande de l'adhérent titulaire sur sa souscription signée, que le producteur accepte ou refuse.
+#
+# `CHANGE` demande une autre formule à partir d'une distribution, et l'acceptation ouvre la
+# souscription que l'adhérent signe ensuite (`subscriptionNew`). `CANCEL` sert le retrait demandé
+# (G9-25), qui l'écrira : la table est commune aux deux pour que le producteur les traite au même
+# endroit. Une demande en attente au plus par souscription, ce que l'index sur `subscription` et
+# `status` sert à vérifier.
+SubscriptionRequest:
+  id: serial32
+  subscription: amap\Subscription
+  type: enum(CHANGE, CANCEL, STOP) # CANCEL : le bureau, en retirant l'adhérent. STOP : l'adhérent, qui arrête sa souscription.
+  status: enum(WAITING, ACCEPTED, REFUSED, WITHDRAWN) = WAITING
+  product: ?product\Product # CHANGE : la formule demandée.
+  parts: ?decimal(8, 2, 0.01, null) # CHANGE : les parts, reprises de la souscription comme Subscription.parts.
+  distribution: amap\Distribution # La première distribution servie par la nouvelle formule, ou la première que l'annulation ou l'arrêt retire.
+  subscriptionNew: ?amap\Subscription # CHANGE accepté : la souscription ouverte à cette distribution, que l'adhérent signe.
+  refusedReason: ?text16 # Le mot du producteur qui refuse, que l'adhérent lit dans l'e-mail.
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  answeredAt: ?datetime
+  answeredBy: ?user\User
+  INDEX: [
+    ["subscription", "status"],
+    ["distribution"],
+    ["subscriptionNew"]
+  ]
+
+Volunteer:
+  id: serial32
+  duty: amap\Duty
+  customer: selling\Customer
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["customer"]
+  ]
+  UNIQUE: [
+    ["duty", "customer"]
+  ]

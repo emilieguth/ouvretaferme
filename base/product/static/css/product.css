@@ -1,0 +1,290 @@
+/* Products */
+.item-panel-header {
+	margin-top: .5rem;
+	font-size: 1.1rem;
+}
+
+.product-item-actions {
+	text-align: right;
+}
+
+td.product-item-price {
+	white-space: nowrap;
+}
+
+td.product-item-unit {
+	width: 3rem;
+	font-weight: bold;
+}
+
+
+td.product-item-year-before {
+	font-size: 0.8rem;
+}
+
+.product-item-vat {
+	white-space: nowrap;
+}
+
+.product-item-stock-expired {
+	color: var(--muted);
+	font-size: 0.9rem;
+	margin-right: 0.5rem;
+}
+
+div.product-item-label {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	column-gap: 0.25rem;
+	line-height: 1.4;
+}
+
+.product-item-label-distribution {
+	margin-left: 0.5rem;
+}
+
+.product-item-label-unit {
+	font-weight: bold;
+	text-transform: uppercase;
+	font-size: 0.8rem;
+	margin-left: 0.5rem;
+}
+
+div.product-item-infos {
+	margin-top: 0.25rem;
+	font-size: 0.9rem;
+	line-height: 1.2;
+	color: var(--muted);
+}
+
+div.product-vignette-plant,
+div.product-vignette-profile {
+	pointer-events: none;
+	position: absolute;
+	width: 50%;
+	height: 50%;
+	z-index: 1;
+	border: 2px solid;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 60%;
+	top: -12%;
+	left: -12%;
+	color: white;
+	background-color: white;
+}
+
+/* Les blocs d'un profil ne réapparaissent que par :has() : un navigateur qui ne le comprend pas
+   les garde tous affichés, plutôt que de masquer le type et les signes de qualité sans retour. */
+@supports selector(:has(a)) {
+	.product-write [data-profile] {
+		display: none;
+	}
+}
+
+.product-write:not(:has(input[name="profile"]:not([value="other"]):checked)) .product-write-details {
+	display: none;
+}
+
+.product-write:has(input[name="profile"][value="plant"]:checked) [data-profile~="plant"] {
+	display: block;
+}
+
+.product-write:has(input[name="profile"][value="animal"]:checked) [data-profile~="animal"] {
+	display: block;
+}
+
+.product-write:has(input[name="profile"][value="food"]:checked) [data-profile~="food"] {
+	display: block;
+}
+
+.product-write:has(input[name="profile"][value="product"]:checked) [data-profile~="product"] {
+	display: block;
+}
+
+.product-write:has(input[name="profile"][value="composition"]:checked) [data-profile~="composition"] {
+	display: block;
+}
+
+.product-write:has(input[name="profile"][value="basket"]:checked) [data-profile~="basket"] {
+	display: block;
+}
+
+.product-write:has(input[name="profile"][value="other"]:checked) [data-profile~="other"] {
+	display: block;
+}
+
+.product-write:has(input[name="profile"][value="composition"]:checked) [data-not-profile~="composition"],
+.product-write:has(input[name="profile"][value="basket"]:checked) [data-not-profile~="basket"] {
+	display: none;
+}
+
+.product-profile-icon {
+	vertical-align: middle;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	color: white;
+	/* L'icône reste blanche sur la teinte du profil dans une case au doigt (`ProductUi::createProfile()`),
+	   dont les icônes prennent l'encre de la marque. */
+	--primary-on-light: white;
+}
+
+.product-profile-plant {
+	background-color: var(--success);
+}
+
+.product-profile-animal {
+	background-color: #ada779;
+}
+
+.product-marks-list > *:not(:last-child) {
+	margin-right: 0.2rem;
+}
+.product-display-unit {
+	margin-left: 0.5rem;
+	font-size: 1.1rem;
+	font-weight: normal;
+	color: var(--muted);
+}
+
+.product-variant-card-disabled {
+	opacity: 0.5;
+}
+
+.product-variant-quick > .util-quick {
+	position: relative;
+	min-width: var(--touch-target);
+}
+
+.product-variant-quick > .util-quick::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: var(--touch-target);
+	translate: 0 -50%;
+}
+
+/* Sur une carte, la ligne de la référence prend la hauteur de la cible, que le ::before de .product-variant-quick
+   donne à l'enveloppe : celle-ci garde la hauteur de sa valeur, et son pointillé, visible au repos sous une
+   référence absente, reste sous le texte. */
+dd.product-variant-reference {
+	min-height: var(--touch-target);
+}
+
+/* Une valeur qui change se lit d'avant en après, sans teinte : l'ancienne passe au gris, barrée quand elle est
+   remplacée ou retirée, et la nouvelle reste au corps du tableau. */
+#product-unify-prices :is(.product-unify-was, .product-unify-arrow) {
+	color: var(--muted);
+}
+
+#product-unify-prices .product-unify-change .product-unify-was {
+	text-decoration: line-through;
+}
+
+#product-unify-prices .product-unify-arrow {
+	padding: 0 0.25rem;
+}
+
+#product-unify-prices .product-unify-now {
+	font-weight: bold;
+}
+
+#product-unify-prices .product-unify-target {
+	font-weight: bold;
+	margin-bottom: 0.5rem;
+}
+
+#product-unify-prices .util-block + .util-block {
+	margin-top: 0.5rem;
+}
+
+
+
+a.product-family-toggle {
+	position: relative;
+}
+
+a.product-family-toggle::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -14px;
+	bottom: -2px;
+}
+
+tbody.product-family .product-family-collapse,
+tbody.product-family-open .product-family-expand {
+	display: none;
+}
+
+tbody.product-family-open .product-family-collapse {
+	display: inline-block;
+}
+
+tbody.product-family td.product-item-unit,
+tbody.product-family-variants td.product-item-unit {
+	white-space: nowrap;
+}
+
+.product-variant-add-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.product-price-steps-table {
+	width: 100%;
+	margin-bottom: 0.5rem;
+}
+
+.product-price-steps-table .product-price-steps-head {
+	font-size: 0.8rem;
+	font-weight: normal;
+	color: var(--muted);
+	text-align: left;
+	padding-bottom: 0.25rem;
+}
+
+/* En haut, et non au milieu : un prix saisi toutes taxes comprises porte dessous son hors taxes, qui allonge sa seule cellule */
+.product-price-steps-table .product-price-steps-cell {
+	padding: 0 0.25rem 0.25rem 0;
+	vertical-align: top;
+}
+
+.product-price-steps-table .product-price-steps-cell:last-child,
+.product-price-steps-table .product-price-steps-head:last-child {
+	padding-right: 0;
+	width: 1px;
+}
+
+.product-price-steps-gap {
+	white-space: nowrap;
+	color: var(--success);
+}
+
+.product-price-steps-table .product-price-steps-cell.product-price-steps-gap {
+	text-align: center;
+	/* La hauteur d'un `.form-control` (framework/util/static/css/form.css) : l'écart se lit en face des champs */
+	line-height: calc(1.5em + 0.75rem + 2px);
+}
+
+.product-price-steps-gap-up {
+	color: var(--danger);
+}
+
+a + .product-price-steps-link {
+	margin-left: 0.5rem;
+}
+
+.util-block.product-write-off .form-group:not([data-wrapper="private"]):not([data-wrapper="pro"]),
+.util-block.product-write-off > [data-profile] {
+	display: none;
+}

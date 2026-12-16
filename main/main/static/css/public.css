@@ -1,0 +1,284 @@
+/* Le bandeau et les blocs alternés texte et capture des pages publiques (`\main\PublicUi`), que le site
+   de présentation et les relevés de prix partagent, avec le fondu des captures. Le châssis vient du design
+   system : bandes, bandes au pinceau, liste à coches et points de carrousel de component.css.
+
+   Chaque sélecteur est borné par le gabarit `presentation`, la feuille restant chargée en navigation
+   ajax sur les écrans suivants, qui le perdent. `:where()` garde au sélecteur le poids de ses seules
+   classes, pour que la borne ne fasse gagner aucune règle de la page sur le design system. */
+
+/* =====================================================
+   Header
+   ===================================================== */
+
+:where(body[data-template~="presentation"]) .feature-header {
+	padding: 1.5rem 0;
+	text-align: center;
+	/* Un semis propre à ce bandeau : celui de la page d'accueil est dessiné pour un
+	   cadre deux fois plus haut, et s'y tasse autour du titre. */
+	background-image: url(/static/main/main/image/svg/background-feature-header.svg);
+	/* `contain` plutôt que `cover` : le motif tient en entier dans un cadre moins
+	   haut, au lieu d'être rogné. */
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center center;
+	/* Le cadre suit son titre, pour qu'un titre qui tient sur une ligne y reste : le motif se pose
+	   alors derrière lui, centré. Son plancher garde au motif sa largeur autour d'un titre court. */
+	width: fit-content;
+	min-width: min(34rem, 100%);
+	max-width: 100%;
+	min-height: 10rem;
+	height: auto;
+	margin: 1.5rem auto;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	position: relative;
+}
+
+/* Le retour vers la page parente, en surtitre au-dessus du titre, de la forme de celui de la page des producteurs
+   (`.landing-header-back`, landing.css) mais en couleur de lien, le gris disant l'inactif. Un disque devant le titre s'en éloigne dès que le titre passe à la ligne. */
+:where(body[data-template~="presentation"]) .feature-header:has(> .feature-header-back) {
+	flex-direction: column;
+	gap: var(--space-xs);
+}
+
+:where(body[data-template~="presentation"]) .feature-header:has(> .feature-header-back) > h1 {
+	margin-bottom: 0;
+}
+
+:where(body[data-template~="presentation"]) .feature-header-back {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xxs);
+	font-weight: var(--button-weight, 500);
+	color: var(--primary-on-light, var(--primary));
+	text-decoration: none;
+}
+
+:where(body[data-template~="presentation"]) .feature-header-back:hover {
+	text-decoration: underline;
+}
+
+/* Quand il manque de place, les lignes du titre s'équilibrent, pour ne pas laisser un mot seul. */
+:where(body[data-template~="presentation"]) .feature-header > h1 {
+	text-wrap: balance;
+}
+
+/* À partir de 576 px, l'insecte se pose à hauteur du titre, sans dépasser le bord de l'écran : le cadre lui laisse sa
+   largeur et un écart de chaque côté. C'est la fenêtre qui le borne et non le conteneur, dont le padding couperait un
+   titre avec de la place de chaque côté : le conteneur le centre donc en flex, le centrage d'un bloc plus large que
+   son parent ne jouant que d'un côté. */
+@media (min-width: 576px) {
+	:where(body[data-template~="presentation"]) .container:has(> .feature-header) {
+		display: flex;
+		justify-content: center;
+	}
+
+	:where(body[data-template~="presentation"]) .feature-header {
+		flex-shrink: 0;
+		width: max-content;
+		max-width: calc(100vw - 2 * (4rem + 2 * var(--space-md)));
+	}
+}
+
+:where(body[data-template~="presentation"]) .feature-header-icon {
+	width: 4rem;
+	position: absolute;
+
+	@media (max-width: 575px) {
+		right: 0;
+		bottom: 0;
+	}
+	/* À côté du titre, mais jamais au-delà du bord de l'écran : le cadre du titre est centré, et sur une
+	   fenêtre de moins de deux cadres de large, `-50%` seul poserait l'insecte dehors et ferait défiler
+	   la page de côté. `50vw` compte la barre de défilement, que le pas `--space-md` absorbe. */
+	@media (min-width: 576px) {
+		top: 25%;
+		right: max(-50%, calc(50% - 50vw + var(--space-md)));
+	}
+}
+
+/* =====================================================
+   Fonctionnalités (blocs alternés)
+   ===================================================== */
+
+:where(body[data-template~="presentation"]) .feature-blocks {
+	--util-brushed-color: var(--color-bg-blanc-menthe);
+	padding: 4rem 0;
+}
+
+:where(body[data-template~="presentation"]) .feature-block {
+	display: grid;
+	gap: 2rem;
+	font-size: 1.2rem;
+}
+
+:where(body[data-template~="presentation"]) .feature-block:not(:last-child) {
+	padding-bottom: 5rem;
+}
+
+:where(body[data-template~="presentation"]) .feature-block-screenshot {
+	padding-top: 3rem;
+	border-radius: 0.5rem;
+	position: relative;
+	width: 100%;
+	overflow: hidden;
+	aspect-ratio: 612 / 461; /* largeur / hauteur de l'image */
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-left {
+	padding-left: 3rem;
+	box-shadow: 0 1rem 2.1rem rgba(0, 0, 0, 0.16);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-left-1 {
+	background-image: url(/static/main/main/image/svg/background-feature-left-1.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-left-2 {
+	background-image: url(/static/main/main/image/svg/background-feature-left-2.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-left-3 {
+	background-image: url(/static/main/main/image/svg/background-feature-left-3.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-left-4 {
+	background-image: url(/static/main/main/image/svg/background-feature-left-4.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-left-5 {
+	background-image: url(/static/main/main/image/svg/background-feature-left-5.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-right {
+	padding-right: 3rem;
+	box-shadow: 0 1rem 2.1rem rgba(0, 0, 0, 0.16);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-right-1 {
+	background-image: url(/static/main/main/image/svg/background-feature-right-1.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-right-2 {
+	background-image: url(/static/main/main/image/svg/background-feature-right-2.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-right-3 {
+	background-image: url(/static/main/main/image/svg/background-feature-right-3.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-right-4 {
+	background-image: url(/static/main/main/image/svg/background-feature-right-4.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-right-5 {
+	background-image: url(/static/main/main/image/svg/background-feature-right-5.svg);
+}
+:where(body[data-template~="presentation"]) .feature-block-text h2,
+:where(body[data-template~="presentation"]) .feature-block-text p {
+	text-align: center;
+}
+
+@media (min-width: 768px) {
+
+	:where(body[data-template~="presentation"]) .feature-block {
+		grid-template:
+			"text screenshot" 1fr / 1fr 1fr;
+		column-gap: 4rem;
+		align-items: center;
+	}
+	:where(body[data-template~="presentation"]) .feature-block-text {
+		grid-area: text;
+		text-align: left;
+	}
+	:where(body[data-template~="presentation"]) .feature-block-screenshots {
+		grid-area: screenshot;
+		width: 75%;
+		margin: 0 auto;
+	}
+
+	:where(body[data-template~="presentation"]) .feature-block:nth-child(even) {
+		grid-template:
+			"screenshot text" 1fr / 1fr 1fr;
+	}
+	:where(body[data-template~="presentation"]) .feature-blocks-after-hook .feature-block:nth-child(odd) {
+		grid-template:
+			"screenshot text" 1fr / 1fr 1fr;
+	}
+	:where(body[data-template~="presentation"]) .feature-blocks-after-hook .feature-block:nth-child(even) {
+		grid-template:
+			"text screenshot" 1fr / 1fr 1fr;
+	}
+
+
+	:where(body[data-template~="presentation"]) .feature-block-text h2 {
+		text-align: left;
+		margin: 0;
+	}
+
+	:where(body[data-template~="presentation"]) .feature-block-text p {
+		text-align: left;
+	}
+
+}
+
+:where(body[data-template~="presentation"]) .feature-block-text h2 {
+	font-family: var(--font-title);
+	font-size: 2.25rem !important;
+	font-weight: 500;
+	line-height: 1.2;
+	margin-bottom: 1rem;
+}
+
+:where(body[data-template~="presentation"]) .feature-block-subtitle {
+	font-family: var(--font-text);
+	line-height: 1.5;
+	margin-bottom: 1.5rem;
+}
+
+:where(body[data-template~="presentation"]) .feature-block-details {
+	margin: 0 0 var(--space-lg) var(--space-xl);
+	@media (min-width: 768px) {
+		margin-left: 0;
+	}
+}
+
+@media (max-width: 767px) {
+
+	:where(body[data-template~="presentation"]) .feature-block-buttons {
+		text-align: center;
+		margin-bottom: 1rem;
+	}
+
+}
+
+:where(body[data-template~="presentation"]) .feature-block-img {
+	position: absolute;
+	border: 4px solid var(--border);
+	opacity: 0;
+	transition: opacity 0.4s ease-in-out;
+}
+
+:where(body[data-template~="presentation"]) .feature-block-img.selected {
+	opacity: 1;
+}
+
+:where(body[data-template~="presentation"]) .feature-block-screenshot-nav {
+	margin-top: var(--space-sm);
+}
+
+:where(body[data-template~="presentation"]) .feature-block-screenshot-left .feature-block-img {
+	right: -4px;
+	bottom: -4px;
+	border-top-left-radius: 1.5rem;
+	width: calc(100% - 3rem);
+}
+:where(body[data-template~="presentation"]) .feature-block-screenshot-right .feature-block-img {
+	left: -4px;
+	bottom: -4px;
+	border-top-right-radius: 1.5rem;
+	width: calc(100% - 3rem);
+}
+
+:where(body[data-template~="presentation"]) .feature-block-details a {
+	text-decoration: underline;
+}
+
+:where(body[data-template~="presentation"]) .feature-hook-portrait .feature-block-img {
+	width: auto;
+	height: calc(100% - 3rem);
+	bottom: 0;
+	right: auto;
+	left: 50%;
+	transform: translateX(-50%);
+	border-top-right-radius: 1.5rem;
+}

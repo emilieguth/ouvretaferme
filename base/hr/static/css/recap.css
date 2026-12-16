@@ -1,0 +1,75 @@
+/* Un nom long revient à la ligne à côté de sa vignette entre 768 et 991 px, où un nom sur une ligne pousserait le
+   tableau hors de l'écran. À partir de 992 px, la place permet de garder le nom sur une ligne. */
+#hr-recap .hr-recap-person {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+@media (min-width: 992px) {
+	#hr-recap .hr-recap-person {
+		white-space: nowrap;
+	}
+}
+
+#hr-recap .hr-recap-detail {
+	white-space: nowrap;
+}
+
+/* L'écart qui précède chaque semaine, chiffres du mois compris, les sépare. */
+#panel-hr-recap-user .hr-recap-week {
+	margin-top: var(--space-xl);
+}
+
+/* Sous 768 px, le tableau se lit en cartes (util-table-stack, util-list-cards), comme ceux des onglets Personnes et
+   Absences : la vignette, le nom, les heures et le chevron sur la première rangée, puis les autres colonnes, chacune
+   précédée de son nom (`data-label`). Le rang d'une personne n'y garde que « Jours travaillés », le reste étant dans
+   son panneau, et la ligne de l'équipe, qui n'en a pas, garde toutes ses colonnes. */
+@media (max-width: 767px) {
+
+	/* La place du chevron. */
+	#hr-recap .hr-recap-table {
+		--hr-recap-open: 1rem;
+	}
+
+	/* Le nom s'écarte de sa vignette comme la carte écarte sa seconde rangée de l'image, pour que les deux s'alignent. */
+	#hr-recap .hr-recap-person {
+		gap: var(--space-sm);
+	}
+
+	#hr-recap .hr-recap-table > :is(tbody, tfoot) > tr > .hr-recap-time {
+		order: 2;
+		font-weight: bold;
+	}
+
+	/* La ligne de l'équipe n'ouvre rien : ses heures s'alignent sur celles des rangs, avant la place du chevron. */
+	#hr-recap .hr-recap-table > tfoot > tr > .hr-recap-time {
+		margin-right: calc(var(--hr-recap-open) + var(--space-sm));
+	}
+
+	#hr-recap .hr-recap-table > :is(tbody, tfoot) > tr > td[data-label]:not(.hr-recap-time) {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: var(--space-xxs);
+		margin-right: var(--space-sm);
+	}
+
+	#hr-recap .hr-recap-table > tbody > tr > td[data-label]:not(.hr-recap-days, .hr-recap-time) {
+		display: none;
+	}
+
+	/* Les absences d'une personne restent sur son rang dès qu'elle en a : la ligne de l'équipe les additionne, et
+	   sans elles personne ne dirait qui. Une cellule sans absence ne porte que « 0 j », chaque motif est un div
+	   (`RecapUi::getAbsences()`). */
+	#hr-recap .hr-recap-table > tbody > tr > td[data-label].hr-recap-absences:has(> div) {
+		display: flex;
+	}
+
+	/* Les motifs d'une absence se suivent sur le rang, séparés comme dans le panneau d'une personne. */
+	#hr-recap .hr-recap-table > :is(tbody, tfoot) > tr > .hr-recap-absences > div:not(:last-child)::after {
+		content: "·";
+		margin-left: var(--space-xxs);
+		color: var(--muted);
+	}
+
+}

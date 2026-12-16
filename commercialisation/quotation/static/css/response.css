@@ -1,0 +1,10 @@
+/* La page de saisie d'un réseau. Toutes les règles sont bornées par une classe
+   propre à cet écran : une feuille de package reste chargée longtemps après qu'on a
+   quitté l'écran qui l'a demandée. */
+
+/* Le bandeau porte déjà le nom du réseau : la section qui le suit n'a pas besoin des
+   4 rem que `.quotation-contribute` réserve au-dessus de son fil d'étapes dans le
+   tunnel public (`quotation.css`), où rien ne la précède. */
+.community-header.is-public + .quotation-contribute {
+	padding-top: 2rem;
+}

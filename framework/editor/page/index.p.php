@@ -1,0 +1,26 @@
+<?php
+new Page()
+	->post('configureVideo', fn($data) => throw new ViewAction($data))
+	->post('configureGrid', fn($data) => throw new ViewAction($data))
+	->post('configureMedia', function($data) {
+
+		$data->instanceId = POST('instanceId');
+		$data->url = POST('url');
+		$data->xyz = POST('xyz', '?string');
+
+		// Le hash compose les adresses de l'aperçu de rotation et du téléchargement
+		if(
+			$data->xyz !== NULL and
+			new \editor\XmlLib()->isMediaHash($data->xyz) === FALSE
+		) {
+			throw new NotExpectedAction('Invalid hash');
+		}
+
+		$data->title = POST('title');
+		$data->link = POST('link');
+		$data->figureSize = POST('figureSize', 'int');
+
+		throw new ViewAction($data);
+
+	});
+?>

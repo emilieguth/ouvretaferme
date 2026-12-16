@@ -1,0 +1,15 @@
+.bank-import-list {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.bank-import-list-period {
+    white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+
+    .bank-import-list-period {
+        white-space: normal;
+    }
+
+}

@@ -1,0 +1,614 @@
+
+body[data-template~="shop-bucolique"] {
+
+	--radius: 1.25rem;
+	--radius-sheet: var(--radius);
+	--radius-lg: 1.75rem;
+
+	/* L'encre et le papier descendent des couleurs de la structure : le thème
+	   n'apporte que la lumière d'un pré au petit matin. */
+	--shop-bucolique-ink: color-mix(in srgb, var(--shop-accent-text) 65%, #263021);
+	--shop-bucolique-sheet: color-mix(in srgb, var(--background) 12%, #fffdf6);
+	--shop-bucolique-line: color-mix(in srgb, var(--shop-bucolique-ink) 16%, transparent);
+	--border: var(--shop-bucolique-line);
+
+	/* La couleur de la structure reste celle des accents ; le thème n'apporte que
+	   la lumière d'un pré au petit matin. */
+	--shop-bucolique-mark: var(--shop-accent-solid);
+
+	--shop-bucolique-pre:
+		radial-gradient(60% 40% at 15% 0, color-mix(in srgb, var(--background) 55%, transparent) 0, transparent 100%),
+		linear-gradient(to bottom, color-mix(in srgb, var(--background) 30%, #fdfaee) 0, color-mix(in srgb, var(--background) 12%, #f4f6ea) 100%);
+
+	/* Deux abeilles et l'oiseau blanc traversent l'arrière plan et s'en vont avec
+	   le défilement : eux ne se posent jamais sur un produit. */
+	background:
+		url('/static/main/main/image/friends/abeille.svg') 91% 22% / 2.25rem no-repeat,
+		url('/static/main/main/image/friends/abeille.svg') 84% 86% / 2rem no-repeat,
+		url('/static/main/main/image/friends/oiseau.svg') 6% 34% / 3.5rem no-repeat,
+		var(--shop-bucolique-pre);
+	color: var(--shop-bucolique-ink);
+
+}
+
+
+body[data-template~="shop-bucolique"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: var(--shop-bucolique-sheet);
+	border-bottom: 1px solid var(--shop-bucolique-line);
+	box-shadow: none;
+}
+
+body[data-template~="shop-bucolique"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-bucolique"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-bucolique"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-bucolique-ink);
+}
+
+
+body[data-template~="shop-bucolique"] header:not(:empty) {
+	margin-top: 3rem;
+	margin-bottom: 3rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-header-image .shop-logo-view {
+	background-color: white;
+	background-size: 76%;
+	background-repeat: no-repeat;
+	border: 1px solid var(--shop-bucolique-line);
+	border-radius: 50%;
+}
+
+body[data-template~="shop-bucolique"] .shop-header-content h1 {
+	color: var(--shop-bucolique-ink);
+	font-size: 2.9rem;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	line-height: 1.1;
+	margin-bottom: 1rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-bucolique"] .shop-header-content h1 {
+		font-size: 2rem;
+	}
+
+}
+
+body[data-template~="shop-bucolique"] .shop-header-description {
+	color: color-mix(in srgb, var(--shop-bucolique-ink) 78%, transparent);
+	line-height: 1.65;
+	max-width: 46rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+body[data-template~="shop-bucolique"] .shop-banner {
+	padding: 6rem var(--container-padding) 2.5rem;
+	border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+body[data-template~="shop-bucolique"] .shop-banner .shop-header {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+body[data-template~="shop-bucolique"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #00000047 45%, #000000b8 100%);
+}
+
+body[data-template~="shop-bucolique"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-bucolique"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+
+body[data-template~="shop-bucolique"] .shop-header-flow h3,
+body[data-template~="shop-bucolique"] main .util-title h3,
+body[data-template~="shop-bucolique"] main .util-title h2,
+body[data-template~="shop-bucolique"] main > .container > h2,
+body[data-template~="shop-bucolique"] .sale-confirmation-container > h2,
+body[data-template~="shop-bucolique"] .sale-confirmation-container > h3,
+body[data-template~="shop-bucolique"] .shop-payment h4 {
+	color: var(--shop-bucolique-ink);
+	font-weight: 600;
+}
+
+body[data-template~="shop-bucolique"] .shop-header-date-days a {
+	background-color: var(--shop-bucolique-sheet);
+	border: 1px solid var(--shop-bucolique-line);
+	border-radius: 2rem;
+	color: var(--shop-bucolique-ink);
+	padding: 0.75rem 1.5rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.35rem;
+	font-weight: 600;
+}
+
+body[data-template~="shop-bucolique"] .shop-header-date-days a:hover {
+	background-color: var(--shop-bucolique-sheet);
+	border-color: var(--shop-bucolique-mark);
+	color: var(--shop-bucolique-ink);
+}
+
+body[data-template~="shop-bucolique"] .shop-header-date-days a.selected {
+	background-color: var(--shop-bucolique-mark);
+	border-color: var(--shop-bucolique-mark);
+	color: white;
+}
+
+body[data-template~="shop-bucolique"] .shop-header-block {
+	background-color: var(--shop-bucolique-sheet);
+	border: 1px solid var(--shop-bucolique-line);
+	border-radius: var(--radius);
+}
+
+
+body[data-template~="shop-bucolique"] #shop-menu-list {
+	background-color: var(--shop-bucolique-sheet);
+	border: 1px solid var(--shop-bucolique-line);
+	border-radius: 2rem;
+	padding: 0.375rem;
+	column-gap: 0.25rem;
+	color: var(--shop-bucolique-ink);
+}
+
+body[data-template~="shop-bucolique"] .shop-menu-items a.shop-menu-item {
+	border-radius: 2rem;
+	border-right: none;
+	color: var(--shop-bucolique-ink);
+	font-weight: 500;
+}
+
+body[data-template~="shop-bucolique"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-bucolique"] .shop-menu-items a.shop-menu-item:hover {
+	background-color: color-mix(in srgb, var(--shop-bucolique-ink) 7%, transparent);
+}
+
+body[data-template~="shop-bucolique"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-bucolique-mark);
+	color: white;
+}
+
+body[data-template~="shop-bucolique"] .shop-menu-item-count {
+	background-color: color-mix(in srgb, var(--shop-bucolique-ink) 10%, transparent);
+}
+
+
+body[data-template~="shop-bucolique"] .shop-title-group {
+	border-bottom: 1px solid var(--shop-bucolique-line);
+	color: var(--shop-bucolique-ink);
+	font-size: 1.4rem;
+	font-weight: 600;
+	margin-bottom: 1.75rem;
+	padding-bottom: 0.625rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-title-group-label {
+	color: color-mix(in srgb, var(--shop-bucolique-ink) 55%, transparent);
+	font-size: 1rem;
+	font-weight: normal;
+}
+
+
+body[data-template~="shop-bucolique"] .shop-product {
+	background-color: var(--shop-bucolique-sheet);
+	border: 1px solid var(--shop-bucolique-line);
+	border-radius: var(--radius-lg);
+	box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--shop-bucolique-ink) 8%, transparent);
+	color: var(--shop-bucolique-ink);
+}
+
+body[data-template~="shop-bucolique"] .shop-product-name-link {
+	color: var(--shop-bucolique-ink);
+	font-size: 1.05rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+body[data-template~="shop-bucolique"] .shop-product-additional,
+body[data-template~="shop-bucolique"] .shop-product-description {
+	color: color-mix(in srgb, var(--shop-bucolique-ink) 72%, transparent);
+}
+
+body[data-template~="shop-bucolique"] .shop-product-origin,
+body[data-template~="shop-bucolique"] .shop-product-structure {
+	color: var(--shop-accent-text);
+	font-size: 0.8rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-product-buy-price {
+	color: var(--shop-accent-text);
+	font-size: 1.2rem;
+	font-weight: 600;
+}
+
+body[data-template~="shop-bucolique"] .shop-product-buy-packaging,
+body[data-template~="shop-bucolique"] .shop-product-buy-info {
+	background-color: color-mix(in srgb, var(--shop-bucolique-ink) 7%, transparent);
+	border: none;
+	border-radius: 2rem;
+	color: color-mix(in srgb, var(--shop-bucolique-ink) 78%, transparent);
+	font-size: 0.72rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-product-volume {
+	background-color: var(--shop-bucolique-ink);
+	border: none;
+	border-radius: 2rem;
+	color: var(--shop-bucolique-sheet);
+}
+
+body[data-template~="shop-bucolique"] .shop-header-image-promotion {
+	background-color: var(--shop-bucolique-mark);
+	border-radius: 2rem;
+	font-weight: 600;
+}
+
+
+body[data-template~="shop-bucolique"] .shop-product-number .btn,
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product-number .btn {
+	background-color: var(--shop-bucolique-sheet);
+	border: 1px solid var(--shop-bucolique-line);
+	border-radius: 50%;
+	color: var(--shop-bucolique-ink);
+	font-weight: 600;
+	height: 2.75rem;
+	padding: 0;
+	transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+body[data-template~="shop-bucolique"] .shop-product-number .btn:hover,
+body[data-template~="shop-bucolique"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--shop-bucolique-mark);
+	border-color: var(--shop-bucolique-mark);
+	color: white;
+}
+
+
+/* Une bête se promène sur le bord haut d'un produit : elle se tient debout sur le
+   trait, sans pastille ni cadre. Les deux alternent d'une rangée à l'autre —
+   l'oiseau rose ouvre, l'escargot suit — et jamais plus d'une carte par rangée. */
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product-decor {
+	display: var(--shop-bucolique-show, none);
+	top: auto;
+	right: auto;
+	bottom: 100%;
+	/* La position est bornée à la carte : la variante la plus à droite (84 %) plus
+	   la largeur de la bête dépassent 100 %, et sur la colonne de droite d'un
+	   écran étroit c'est la page entière qui se mettait à défiler. La borne vaut
+	   pour les sept variantes, aucune n'a donc à être retouchée. */
+	left: min(var(--shop-bucolique-x, 60%), calc(100% - var(--shop-bucolique-size, 3rem)));
+	/* Les pattes mordent le trait plutôt que de flotter au-dessus. */
+	margin-bottom: -0.1875rem;
+	width: var(--shop-bucolique-size, 3rem);
+	height: var(--shop-bucolique-size, 3rem);
+	background-image: var(--shop-bucolique-animal);
+	background-position: bottom center;
+	background-repeat: no-repeat;
+	background-size: contain;
+	transform: rotate(var(--shop-bucolique-tilt, 0deg)) scaleX(var(--shop-bucolique-flip, 1));
+	transform-origin: bottom center;
+	transition: transform 0.25s;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:hover .shop-product-decor {
+	transform: rotate(calc(var(--shop-bucolique-tilt, 0deg) + 4deg)) scaleX(var(--shop-bucolique-flip, 1)) scale(1.06);
+}
+
+/* Place sur le trait, sens de marche, taille et inclinaison tournent sur sept,
+   quand le choix de la bête tourne sur deux rangées. Sept est premier avec toutes
+   les largeurs de grille : aucune bête ne retombe sur la variante de la
+   précédente, et le miroir alterne à peu près une fois sur deux. */
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(7n+1) {
+	--shop-bucolique-x: 8%;
+	--shop-bucolique-size: 3rem;
+	--shop-bucolique-tilt: -5deg;
+	--shop-bucolique-flip: 1;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(7n+2) {
+	--shop-bucolique-x: 46%;
+	--shop-bucolique-size: 2.6rem;
+	--shop-bucolique-tilt: 5deg;
+	--shop-bucolique-flip: -1;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(7n+3) {
+	--shop-bucolique-x: 74%;
+	--shop-bucolique-size: 3.25rem;
+	--shop-bucolique-tilt: -3deg;
+	--shop-bucolique-flip: 1;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(7n+4) {
+	--shop-bucolique-x: 24%;
+	--shop-bucolique-size: 2.8rem;
+	--shop-bucolique-tilt: 8deg;
+	--shop-bucolique-flip: -1;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(7n+5) {
+	--shop-bucolique-x: 60%;
+	--shop-bucolique-size: 3.1rem;
+	--shop-bucolique-tilt: -8deg;
+	--shop-bucolique-flip: 1;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(7n+6) {
+	--shop-bucolique-x: 34%;
+	--shop-bucolique-size: 2.75rem;
+	--shop-bucolique-tilt: 3deg;
+	--shop-bucolique-flip: -1;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(7n) {
+	--shop-bucolique-x: 84%;
+	--shop-bucolique-size: 2.9rem;
+	--shop-bucolique-tilt: 6deg;
+	--shop-bucolique-flip: 1;
+}
+
+/* Qui porte la bête dépend du nombre de colonnes, qui change avec la largeur : la
+   période vaut deux rangées, le reste désigne la colonne. Chaque palier remet la
+   sélection à zéro avant de poser la sienne, sinon celle du palier précédent
+   resterait. */
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(10n+2) {
+	--shop-bucolique-show: block;
+	--shop-bucolique-animal: url('/static/main/main/image/friends/poule.svg');
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(10n+9) {
+	--shop-bucolique-show: block;
+	--shop-bucolique-animal: url('/static/main/main/image/friends/escargot.svg');
+}
+
+@media (max-width: 1199px) {
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(n) {
+		--shop-bucolique-show: none;
+	}
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(8n+2) {
+		--shop-bucolique-show: block;
+		--shop-bucolique-animal: url('/static/main/main/image/friends/poule.svg');
+	}
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(8n+7) {
+		--shop-bucolique-show: block;
+		--shop-bucolique-animal: url('/static/main/main/image/friends/escargot.svg');
+	}
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(n) {
+		--shop-bucolique-show: none;
+	}
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(6n+2) {
+		--shop-bucolique-show: block;
+		--shop-bucolique-animal: url('/static/main/main/image/friends/poule.svg');
+	}
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(6n+5) {
+		--shop-bucolique-show: block;
+		--shop-bucolique-animal: url('/static/main/main/image/friends/escargot.svg');
+	}
+}
+
+@media (max-width: 649px) {
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(n) {
+		--shop-bucolique-show: none;
+	}
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(4n+1) {
+		--shop-bucolique-show: block;
+		--shop-bucolique-animal: url('/static/main/main/image/friends/poule.svg');
+	}
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(4n) {
+		--shop-bucolique-show: block;
+		--shop-bucolique-animal: url('/static/main/main/image/friends/escargot.svg');
+	}
+}
+
+@media (max-width: 359px) {
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(n) {
+		--shop-bucolique-show: none;
+	}
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(2n+1) {
+		--shop-bucolique-show: block;
+		--shop-bucolique-animal: url('/static/main/main/image/friends/poule.svg');
+	}
+
+	body[data-template~="shop-bucolique"] .shop-display-grid .shop-product:nth-child(2n) {
+		--shop-bucolique-show: block;
+		--shop-bucolique-animal: url('/static/main/main/image/friends/escargot.svg');
+	}
+}
+
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 1.75rem;
+	column-gap: 1.5rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product {
+	padding-bottom: 1rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product-image {
+	margin: 0.625rem 0.625rem 0;
+	padding-top: 0;
+	border-radius: var(--radius);
+	background-color: color-mix(in srgb, var(--shop-bucolique-ink) 5%, white);
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-product-name {
+	margin-top: 0.875rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-header-image-quality {
+	top: 0.5rem;
+	left: 0.5rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-grid .shop-header-image-promotion {
+	bottom: 0.5rem;
+	left: 0.5rem;
+	right: auto;
+}
+
+
+body[data-template~="shop-bucolique"] .shop-display-line .shop-product-list {
+	grid-gap: 0.5rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-line .shop-product {
+	padding: 0.75rem;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-line .shop-product-decor {
+	display: none;
+}
+
+body[data-template~="shop-bucolique"] .shop-display-line .shop-product-image {
+	background-color: color-mix(in srgb, var(--shop-bucolique-ink) 5%, white);
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-bucolique"] .shop-display-line .shop-product-buy-price {
+	justify-self: end;
+	white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-bucolique"] .shop-display-line .shop-product-buy-price {
+		justify-self: start;
+	}
+
+}
+
+
+body[data-template~="shop-bucolique"] .shop-product-ordered {
+	background-color: var(--shop-bucolique-sheet);
+	border-top: 1px solid var(--shop-bucolique-line);
+	box-shadow: none;
+}
+
+body[data-template~="shop-bucolique"] .shop-product-ordered-icon {
+	background-color: var(--shop-bucolique-mark);
+}
+
+body[data-template~="shop-bucolique"] .shop-product-ordered .btn {
+	border-radius: 2rem;
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+}
+
+
+body[data-template~="shop-bucolique"] {
+	--shop-surface: var(--shop-bucolique-sheet);
+	--shop-surface-line: var(--shop-bucolique-line);
+	--shop-flow-background: color-mix(in srgb, var(--shop-bucolique-ink) 6%, var(--shop-bucolique-sheet));
+	--shop-flow-color: var(--shop-bucolique-ink);
+}
+
+body[data-template~="shop-bucolique"] .shop-block,
+body[data-template~="shop-bucolique"] .shop-payment {
+	border: 1px solid var(--shop-bucolique-line);
+	border-radius: var(--radius);
+	box-shadow: none;
+}
+
+body[data-template~="shop-bucolique"] .basket-flow {
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-bucolique"] .basket-buttons .btn,
+body[data-template~="shop-bucolique"] .shop-payment-submit .btn {
+	border-radius: 2rem;
+}
+
+
+/* Le tunnel de commande a droit à deux bêtes, pas une de plus : une seule abeille
+   reste en vol dans l'arrière plan, et une deuxième se pose sur le bord d'un bloc
+   de la page. */
+
+body[data-template~="shop-bucolique"]:has(#shop-basket-summary),
+body[data-template~="shop-bucolique"]:has(.shop-payment),
+body[data-template~="shop-bucolique"]:has(.sale-confirmation-container) {
+	background:
+		url('/static/main/main/image/friends/abeille.svg') 93% calc(14% - 1.5rem) / 2.25rem no-repeat,
+		var(--shop-bucolique-pre);
+}
+
+body[data-template~="shop-bucolique"] #shop-basket-summary-list,
+body[data-template~="shop-bucolique"]:has(.shop-payments) .shop-block.mb-2,
+body[data-template~="shop-bucolique"] .sale-confirmation-container .shop-summary {
+	position: relative;
+}
+
+body[data-template~="shop-bucolique"] #shop-basket-summary-list::after,
+body[data-template~="shop-bucolique"]:has(.shop-payments) .shop-block.mb-2::after,
+body[data-template~="shop-bucolique"] .sale-confirmation-container .shop-summary::after {
+	content: '';
+	position: absolute;
+	bottom: 100%;
+	/* Les pattes mordent le trait, comme sur les cartes du catalogue. */
+	margin-bottom: -0.1875rem;
+	width: 3rem;
+	height: 3rem;
+	background-position: bottom center;
+	background-repeat: no-repeat;
+	background-size: contain;
+	transform-origin: bottom center;
+}
+
+/* Sur le tableau lui-même, pas sur le bloc qui le titre : celui-ci commence au
+   titre, l'escargot y flottait dans le vide. Assez à gauche pour ne pas monter sur
+   le bouton « Modifier ma sélection », qui occupe le coin droit. */
+
+body[data-template~="shop-bucolique"] #shop-basket-summary-list::after {
+	right: 34%;
+	background-image: url('/static/main/main/image/friends/escargot.svg');
+	transform: rotate(-4deg);
+}
+
+/* Sur l'encadré qui annonce que la commande n'est pas confirmée, à droite. Le
+   bloc n'existe sous cette forme que sur le paiement, d'où le garde sur
+   .shop-payments : le panier porte le même encadré, mais sa bête est ailleurs. */
+
+body[data-template~="shop-bucolique"]:has(.shop-payments) .shop-block.mb-2::after {
+	right: 6%;
+	background-image: url('/static/main/main/image/friends/poule.svg');
+	transform: rotate(5deg) scaleX(-1);
+}
+
+/* Sur le bloc du résumé lui-même, pas sur le conteneur : celui-ci commence au
+   titre, l'oiseau y flottait dans le vide. */
+
+body[data-template~="shop-bucolique"] .sale-confirmation-container .shop-summary::after {
+	right: 10%;
+	width: 2.75rem;
+	height: 2.75rem;
+	background-image: url('/static/main/main/image/friends/poule.svg');
+	transform: rotate(-6deg);
+}

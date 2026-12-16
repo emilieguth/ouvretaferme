@@ -1,0 +1,900 @@
+/* Séries et Récoltes sur les trente-six mois de l'axe, dont la barre des années montre une fenêtre (seriesPlan.js).
+   Chaque frise, celle des lignes comme l'en-tête et le quadrillage, garde la largeur de l'axe entier, rapportée à la
+   fenêtre par --series-plan-span et décalée de --series-plan-start, deux fractions de l'axe en jours posées sur
+   #series-wrapper. Le plan que seriesPlan.js fait glisser ne les lit pas : une feuille à lui, plus précise, les
+   remplace (SeriesPlan.paintWindow()). La cellule coupe ce qui sort de la fenêtre. */
+
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) {
+	--series-plan-start: 0;
+	--series-plan-span: 1;
+}
+
+/* La barre des années passe devant l'en-tête collé du plan, qui défile jusqu'au bas de la fenêtre. */
+#series-plan-bar {
+	z-index: var(--series-plan-bar-layer);
+}
+
+#series-wrapper.series-plan :is(div.series-item-planning-timeline, div.series-item-harvesting-weeks) {
+	min-width: 0;
+	overflow: clip visible;
+}
+
+#series-wrapper.series-plan div.series-timeline-season {
+	flex: none;
+	width: calc(100% / var(--series-plan-span));
+	max-width: none;
+	margin-left: calc(var(--series-plan-start) / var(--series-plan-span) * -100%);
+}
+
+#series-wrapper.series-plan div.series-plan-track {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: calc(100% / var(--series-plan-span));
+	left: calc(var(--series-plan-start) / var(--series-plan-span) * -100%);
+}
+
+/* Le quadrillage garde la place que lui donne series.css, et ses deux pistes, semaines et mois, prennent l'axe entier */
+#series-wrapper.series-plan div.series-plan-grid {
+	overflow: clip;
+}
+
+#series-wrapper.series-plan div.series-plan-grid > div.series-grid {
+	left: calc(var(--series-plan-start) / var(--series-plan-span) * -100%);
+	right: auto;
+	width: calc(100% / var(--series-plan-span));
+}
+
+#series-wrapper.series-plan [data-series-plan-out] {
+	display: none;
+}
+
+/* Quand un mois n'a plus la place de son nom, il passe à l'initiale (seriesPlan.js, data-series-plan-short) */
+#series-wrapper.series-plan[data-series-plan-short] .series-season-month-long {
+	display: none;
+}
+
+#series-wrapper.series-plan[data-series-plan-short] .series-season-month-short {
+	display: inline;
+}
+
+/* Le mois et l'année se lisent depuis le trait qui les ouvre, comme sur la frise de la création d'une série
+   (seriesWrite.css, retour 171). Le mois réduit à son initiale reste centré : sa cellule descend sous
+   16 px et le décalage la couperait (series.css, overflow: hidden). */
+@media (min-width: 1200px) {
+
+	#series-wrapper.series-plan:not([data-series-plan-short]) .series-season-month {
+		text-align: start;
+		padding-left: var(--space-xs);
+	}
+
+}
+
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) .series-season-year {
+	justify-content: flex-start;
+	padding-left: var(--space-xs);
+}
+
+/* La frise d'une série reprend celle de la création d'une série (seriesWrite.css) : un point par intervention, un
+   pointillé jusqu'à l'étape suivante et la récolte en barre. Le point est dessiné par le ::before de la boîte que
+   series.js fait glisser, pour qu'il suive le pointeur ; le ::after reste à la pastille, qui y agrandit la prise au
+   doigt et y cache le chevron d'un menu. Le pointillé ne prend pas le pointeur, qui va au ruban dessous. La fiche d'une
+   série montre la même frise, sans geste (.cultivation-frise, cultivation.css), comme un itinéraire publié dans la
+   communauté (.series-plan-read, exploration\ItineraryUi). */
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) div.series-plan-frame {
+	height: 1.5rem;
+}
+
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) div.series-plan-step {
+	--series-plan-step-size: 1.5rem;
+	width: var(--series-plan-step-size);
+	height: var(--series-plan-step-size);
+	margin-left: calc(var(--series-plan-step-size) / -2);
+	border-radius: 50%;
+	color: var(--series-write-color);
+}
+
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) div.series-plan-step::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: var(--series-plan-mark);
+	height: var(--series-plan-mark);
+	border-radius: 50%;
+	background-color: currentColor;
+	transform: translate(-50%, -50%);
+}
+
+/* L'anneau du survol et de la prise serre le point plutôt que sa boîte, deux fois plus large */
+#series-wrapper.series-plan div.series-plan-step.series-item-timeline-event-movable:hover,
+#series-wrapper.series-plan div.series-plan-step.series-item-timeline-holding,
+#series-wrapper.series-plan div.series-plan-step.series-item-timeline-follower {
+	outline-offset: -0.25rem;
+}
+
+/* Le survol d'une ligne de série, frise comprise, prend la teinte du survol des listes (component.css, le voile
+   --row-hover-veil sur --secondary-hover) au lieu du voile gris de series.css (décidé le 2026-12-05). La ligne d'une
+   espèce garde le sien. Un fond plein masquerait le quadrillage des semaines et le trait d'aujourd'hui, qui passent
+   sous la ligne : le calque prend la part de --secondary-hover que laisse le voile blanc, 65 % pour un voile à 0.35,
+   et rend sur le fond blanc du plan la même teinte que la liste. Ce calque, positionné, se peindrait par-dessus le
+   nom et les chiffres, qui ne le sont pas : il passe sous eux, dans la ligne que son z-index de survol (series.css)
+   isole. */
+#series-wrapper.series-plan div.series-item-planning:not(.series-item-header, .series-plan-section):hover::before {
+	z-index: var(--series-plan-hover-layer);
+	background-color: color-mix(in srgb, var(--secondary-hover) 65%, transparent);
+}
+
+/* Récoltes et Temps de travail prennent le même voile : leur nom de série n'a plus la couleur du lien, et le voile est
+   le seul signe que la ligne s'ouvre. Le calque se pose dans la ligne, isolée pour qu'il passe sous son contenu. */
+#series-wrapper.series-plan :is(div.series-item-harvesting, div.series-item-working-time):not(.series-item-header, .series-item-title) {
+	position: relative;
+	isolation: isolate;
+}
+
+#series-wrapper.series-plan :is(div.series-item-harvesting, div.series-item-working-time):not(.series-item-header, .series-item-title):hover::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: var(--series-plan-hover-layer);
+	background-color: color-mix(in srgb, var(--secondary-hover) 65%, transparent);
+	pointer-events: none;
+}
+
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) i.series-plan-link {
+	pointer-events: none;
+}
+
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) i.series-plan-link::after {
+	content: none;
+}
+
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) div.series-plan-bar {
+	--series-write-color: var(--harvest);
+	color: var(--series-write-color);
+	bottom: auto;
+	height: 1.5rem;
+}
+
+/* Au survol, la récolte à faire passe devant la barre de la récolte faite, qui la suit dans la frise et la recouvre. Les
+   étapes qui la suivent dans la frise montent avec elle pour rester devant ; celles qu'une borne de la frise enferme
+   (`series-item-timeline-event-min`, `-max`) n'en débordent que du bord de leur rond. À la souris seulement : un survol
+   reste collé au doigt jusqu'au toucher suivant. */
+@media (hover: hover) {
+
+	:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) div.series-plan-bar.series-plan-todo:hover,
+	:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) div.series-plan-bar.series-plan-todo:hover ~ div.series-plan-step {
+		z-index: var(--series-plan-todo-hover-layer);
+	}
+
+}
+
+/* Au doigt, la prise de la barre déborde comme celle de la frise d'avant : son ::after la dessine, le ::before
+   l'agrandit */
+@media (pointer: coarse) {
+
+	#series-wrapper.series-plan div.series-plan-bar.series-item-timeline-event-period::before {
+		content: '';
+		position: absolute;
+		inset: -0.625rem;
+	}
+
+}
+
+/* La bulle d'une étape ou d'une barre de récolte (`CultivationUi::getPlanTip()`) vit dans un enfant qui couvre sa boîte,
+   d'où la marque garde son placement sur l'axe. Au survol, le ::after qui dessine la barre laisse passer le pointeur
+   jusqu'à lui, sans quoi seule la barre est atteinte ; les poignées des bornes restent au-dessus (`series.css`). Au doigt,
+   où aucune bulle ne s'ouvre, ce ::after garde la prise agrandie du glissé. Elle se tait pendant un glissé, où la marque
+   quitte sa semaine. */
+span.series-plan-tip {
+	position: absolute;
+	inset: 0;
+}
+
+@media (hover: hover) {
+
+	div.series-plan-bar::after {
+		pointer-events: none;
+	}
+
+}
+
+.series-item-timeline-holding > span.series-plan-tip::after {
+	content: none;
+}
+
+/* La marque « à faire » des étapes et des barres de la frise : le contour à la couleur de l'étape, sans remplissage
+   (--series-plan-todo-edge, seriesWrite.css), pris dans la taille de la marque pleine pour que faite et à faire
+   s'alignent. L'attendu d'une semaine de récolte garde la teinte claire d'util-bars-before, faite ou non (décidé le
+   2026-12-03). Les poignées des bornes d'une récolte prennent le même contour, à la même taille extérieure. */
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) div.series-plan-step.series-plan-todo::before,
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) div.series-plan-bar.series-plan-todo::after {
+	background-color: var(--background-body);
+	border: var(--series-plan-todo-edge) solid currentColor;
+	box-sizing: border-box;
+}
+
+:is(#series-wrapper.series-plan, .cultivation-frise, .series-plan-read) .series-item-timeline-bound::after {
+	width: var(--series-plan-bound);
+	height: var(--series-plan-bound);
+	border-width: var(--series-plan-todo-edge);
+	box-sizing: border-box;
+}
+
+/* Les autres interventions des séries, en petits points sur la frise, sur la ligne des étapes
+   (`CultivationUi::getPlanTasks()`), que l'Affichage allume. Chaque semaine a sa boîte, de la largeur d'une semaine, où
+   ses points se posent côte à côte, pleins si l'intervention est faite, cerclés si elle est à faire. La boîte, en
+   couche 3, passe au-dessus des évènements de la frise (couche 1, series.css), barre d'une récolte comprise, même
+   survolée (couche 2). Elle ne prend pas le pointeur, que gardent le ruban, les étapes et la barre ; seuls ses points le
+   prennent, pour leur bulle.
+   Le contour prend `--badge-edge` (`ColorUi::getBadgeStyle()`), la teinte assombrie jusqu'à 3:1 sur le blanc : le jaune
+   du paillage ou le gris des actions sans couleur se perdraient sur le fond. */
+#series-wrapper.series-plan:not([data-series-plan-settings~="otherTasks"]) div.series-plan-dots {
+	display: none;
+}
+
+#series-wrapper.series-plan div.series-plan-dots {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-xxs);
+	container: series-plan-dots / inline-size;
+	z-index: var(--series-plan-dots-layer);
+	pointer-events: none;
+}
+
+/* La semaine d'une étape ou d'un bout de récolte (`series-plan-dots-aside`) pose ses points au bord bas du ruban, de la
+   moitié de sa hauteur (1.5rem) plus bas : ils passent sous le rond de l'étape et ne couvrent que le pied de la poignée
+   d'une récolte, dont le milieu reste à saisir */
+#series-wrapper.series-plan div.series-plan-dots.series-plan-dots-aside {
+	transform: translateY(0.75rem);
+}
+
+#series-wrapper.series-plan span.series-plan-dot {
+	flex: none;
+	width: var(--series-plan-mark-small);
+	height: var(--series-plan-mark-small);
+	border-radius: 50%;
+	background-color: var(--badge-tint);
+	border: 1px solid var(--badge-edge);
+	box-sizing: border-box;
+	pointer-events: auto;
+}
+
+#series-wrapper.series-plan span.series-plan-dot.series-plan-todo {
+	background-color: var(--background-body);
+}
+
+/* Le point neutre d'une semaine trop étroite pour tous ses points, qui les remplace et dont la bulle les nomme tous */
+#series-wrapper.series-plan span.series-plan-dot-many {
+	display: none;
+	background-color: var(--muted);
+	border-color: var(--muted);
+}
+
+/* La place de n points côte à côte, n fois 0,5 rem (--series-plan-mark-small) et n - 1 fois l'écart de 0,25 rem
+   (--space-xxs) : une requête de conteneur ne lit pas de propriété personnalisée, la largeur s'écrit en clair. Une semaine porte six points
+   au plus, trois actions (`Member::SERIES_ACTIONS_MAX`) faites et à faire. */
+@container series-plan-dots (width < 1.25rem) {
+	#series-wrapper.series-plan div.series-plan-dots:not([data-series-plan-dots="1"]) > span.series-plan-dot { display: none; }
+	#series-wrapper.series-plan div.series-plan-dots:not([data-series-plan-dots="1"]) > span.series-plan-dot-many { display: block; }
+}
+
+@container series-plan-dots (width < 2rem) {
+	#series-wrapper.series-plan div.series-plan-dots:not([data-series-plan-dots="1"], [data-series-plan-dots="2"]) > span.series-plan-dot { display: none; }
+	#series-wrapper.series-plan div.series-plan-dots:not([data-series-plan-dots="1"], [data-series-plan-dots="2"]) > span.series-plan-dot-many { display: block; }
+}
+
+@container series-plan-dots (width < 2.75rem) {
+	#series-wrapper.series-plan div.series-plan-dots:is([data-series-plan-dots="4"], [data-series-plan-dots="5"], [data-series-plan-dots="6"]) > span.series-plan-dot { display: none; }
+	#series-wrapper.series-plan div.series-plan-dots:is([data-series-plan-dots="4"], [data-series-plan-dots="5"], [data-series-plan-dots="6"]) > span.series-plan-dot-many { display: block; }
+}
+
+@container series-plan-dots (width < 3.5rem) {
+	#series-wrapper.series-plan div.series-plan-dots:is([data-series-plan-dots="5"], [data-series-plan-dots="6"]) > span.series-plan-dot { display: none; }
+	#series-wrapper.series-plan div.series-plan-dots:is([data-series-plan-dots="5"], [data-series-plan-dots="6"]) > span.series-plan-dot-many { display: block; }
+}
+
+@container series-plan-dots (width < 4.25rem) {
+	#series-wrapper.series-plan div.series-plan-dots[data-series-plan-dots="6"] > span.series-plan-dot { display: none; }
+	#series-wrapper.series-plan div.series-plan-dots[data-series-plan-dots="6"] > span.series-plan-dot-many { display: block; }
+}
+
+/* La ligne d'une espèce ouvre la section de ses séries, la même sur les trois onglets du plan de culture
+   (`CultivationUi::getPlanPlant()`) : elle prend la voix de l'intertitre (`util-table-title`, reboot.css), un fond clair,
+   le seul filet du bas, un nom sans gras et une taille réduite (décidé le 2026-12-01, étendu à Récoltes et Temps de
+   travail le 2026-12-06). Elle passe au-dessus du quadrillage et suit sans marge la dernière série de la section d'avant.
+   Elle reste locale parce que la frise la traverse et que ses totaux tombent dans les colonnes de la liste. Une tête
+   de groupe ordinaire d'une liste prend `DesignUi::getStackGroup()` (main/main/ui/Design.u.php). */
+#series-wrapper.series-plan .series-plan-section {
+	--series-plan-section-space: var(--space-xs);
+	position: relative;
+	z-index: var(--series-plan-section-layer);
+	margin-top: 0;
+	padding-top: var(--series-plan-section-space);
+	padding-bottom: var(--series-plan-section-space);
+	background-color: var(--background-even);
+	border-bottom: 1px solid var(--border);
+}
+
+/* Récoltes : les totaux de la ligne d'une espèce passent du plancher et du gris de leurs séries au corps du texte, en
+   --text-intermediate et en gras, pour se lire comme le total de la section (décidé le 2026-12-04 et le 2026-12-05).
+   Séries fait de même plus bas, et les deux grossissent ensemble au-dessus du téléphone. */
+#series-wrapper.series-plan .series-item-harvesting.series-plan-section > .series-item-harvesting-yield {
+	color: var(--text-intermediate);
+	font-size: 1rem;
+	font-weight: bold;
+}
+
+#series-wrapper.series-plan .series-plan-section .series-item-title-plant-name {
+	font-family: var(--font-title);
+	font-size: 1.125rem;
+	font-weight: normal;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* Séries : les chiffres de la ligne d'une espèce prennent le corps du texte en gras, comme sur Récoltes, et se centrent
+   sur la hauteur du nom. `.series-plan-col` coupe un mot trop long pour sa colonne, ce qui couperait un total au milieu
+   de ses chiffres : il déborde plutôt sur l'écart entre les colonnes. */
+#series-wrapper.series-plan .series-item-planning.series-plan-section > .series-plan-cols {
+	align-content: center;
+	font-size: 1rem;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+/* Au-dessus du téléphone, les totaux de l'espèce ressortent d'un cran de plus, dans toutes les vues (décidé le
+   2026-12-05). Au téléphone, un total à cinq chiffres ainsi grossi déborderait sur la colonne voisine. */
+@media (min-width: 576px) {
+
+	#series-wrapper.series-plan .series-item-harvesting.series-plan-section > .series-item-harvesting-yield,
+	#series-wrapper.series-plan .series-item-planning.series-plan-section > .series-plan-cols {
+		font-size: 1.1rem;
+	}
+
+}
+
+/* Les totaux de récolte de l'espèce s'atténuent comme sur Récoltes, en --text-intermediate */
+#series-wrapper.series-plan .series-item-planning.series-plan-section > .series-plan-cols > :is([data-series-plan-setting="harvested"], [data-series-plan-setting="total"]) {
+	color: var(--text-intermediate);
+}
+
+/* Récoltes : une barre par semaine sur chaque série, de sa première à sa dernière semaine de récolte, et le cumul de la
+   saison sur la ligne de l'espèce, tous deux placés sur l'axe entier comme les frises de Séries */
+#series-wrapper.series-plan .series-item-harvesting:not(.series-item-title) > div.series-item-harvesting-weeks {
+	min-height: 3rem;
+}
+
+#series-wrapper.series-plan div.series-plan-weeks {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	color: var(--harvest);
+}
+
+#series-wrapper.series-plan div.series-plan-weeks > .util-bars {
+	--bars-height: 2.25rem;
+}
+
+/* Chaque barre porte ses valeurs, et seriesPlan.js l'échelle commune des séries de l'espèce que l'écran montre ; avant
+   lui, une barre ne dépasse pas sa ligne */
+#series-wrapper.series-plan div.series-plan-weeks .util-bars-before > * {
+	--before: min(1, var(--series-plan-expected, 0) / var(--series-plan-top, 1));
+	--bar: min(1, var(--series-plan-done, 0) / var(--series-plan-top, 1));
+}
+
+/* La récolte faite et l'objectif d'une semaine ont la même largeur, chaque colonne sur sa semaine du quadrillage
+   (util-bars-before-full, décidé le 2026-12-05). Le trait de div.series-grid-weeks tient le dernier pixel de la
+   semaine qu'il ferme : la barre en laisse un demi de chaque côté, et sur une semaine de quelques pixels garde la même
+   proportion de part et d'autre */
+#series-wrapper.series-plan div.series-plan-weeks > .util-bars-before-full {
+	--bars-inset-start: min(0.5px, 6.25%);
+	--bars-inset-end: min(1.5px, 18.75%);
+}
+
+#series-wrapper.series-plan .series-item-harvesting > div.series-plan-curve-cell {
+	grid-column: -2;
+	min-height: 2.5rem;
+}
+
+/* La part récoltée se lit à droite du bout du récolté, à sa hauteur, au plancher de taille : elle partage la ligne de
+   l'espèce avec ses colonnes de chiffres et ne doit pas la faire grandir (décidé le 2026-12-03) */
+#series-wrapper.series-plan .series-plan-curve-share {
+	--series-plan-share-height: 1.2em;
+	position: absolute;
+	left: var(--series-plan-share-x);
+	top: clamp(0%, var(--series-plan-share-y) - var(--series-plan-share-height) / 2, 100% - var(--series-plan-share-height));
+	padding: 0 var(--space-xxs);
+	font-size: var(--font-size-floor);
+	line-height: var(--series-plan-share-height);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	color: var(--harvest);
+	font-weight: 600;
+}
+
+#series-wrapper.series-plan .series-plan-curve-svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+#series-wrapper.series-plan .series-plan-curve-svg path {
+	vector-effect: non-scaling-stroke;
+	stroke-linejoin: round;
+}
+
+#series-wrapper.series-plan path.series-plan-curve-expected {
+	fill: none;
+	stroke: var(--harvest);
+	stroke-width: 1.5;
+	stroke-dasharray: 3 3;
+}
+
+/* L'aire des récoltes faites ne tient qu'à 1,51:1 sur blanc : elle ne porte pas seule l'information, le trait plein de
+   la courbe (`series-plan-curve-done-line`) la borde. */
+#series-wrapper.series-plan path.series-plan-curve-done {
+	fill: color-mix(in srgb, var(--harvest) 30%, transparent);
+	stroke: none;
+}
+
+#series-wrapper.series-plan path.series-plan-curve-done-line {
+	fill: none;
+	stroke: var(--harvest);
+	stroke-width: 2;
+}
+
+/* Au survol, seul le voile de la ligne marque la série : le nom n'y ajoute ni fond ni souligné (décidé le 2026-12-02) */
+@media (hover: hover) {
+
+	#series-wrapper.series-plan .series-item-planning-details-link:hover,
+	#series-wrapper.series-plan .series-item-planning-details-link:hover .series-item-planning-details-title,
+	#series-wrapper.series-plan div.series-item-planning-details:hover .series-item-planning-details-name {
+		text-decoration: none;
+	}
+
+}
+
+/* Les colonnes de chiffres allumées dans l'Affichage, une piste chacune, à la place de la colonne de la surface de
+   series.css : la colonne prend la largeur des cellules montrées, la même sur chaque ligne. Une propriété posée sur
+   #series-wrapper, qui en dirait le nombre, ferait recalculer le style de chaque nœud du plan à chaque réglage : seule
+   la bande du quadrillage, qui se place sans être dans une ligne, le porte. */
+#series-wrapper.series-plan.series-item-planning-wrapper {
+	--series-plan-col: 6rem;
+	/* La piste de l'axe garde de quoi lire ses mois, en initiales, quelles que soient les colonnes allumées */
+	--series-plan-axis-min: 24rem;
+}
+
+#series-wrapper.series-plan.series-item-planning-wrapper .series-item-planning {
+	grid-template-columns:
+		var(--series-check)
+		calc(var(--series-details) + var(--series-plan-edit-actions, 0px))
+		auto
+		minmax(var(--series-plan-axis-min), 1fr);
+}
+
+/* Au-delà, le tableau défile de côté dans son conteneur, jamais la page. seriesPlan.js ne le pose que lorsque les
+   colonnes dépassent : un conteneur qui défile retient l'en-tête collé, qui ne suit plus la page. */
+#series-wrapper.series-plan.series-item-planning-wrapper[data-series-plan-overflow] {
+	overflow-x: auto;
+}
+
+/* Chaque ligne s'étend alors jusqu'au bout de sa piste d'axe : `content-visibility: auto` rogne ce qui dépasse la
+   ligne, et la frise en dépasserait. Le quadrillage, placé sur la largeur visible, va jusqu'au bout de ce qui défile,
+   que seriesPlan.js mesure. */
+#series-wrapper.series-plan.series-item-planning-wrapper[data-series-plan-overflow] .series-item-planning {
+	min-width: min-content;
+}
+
+#series-wrapper.series-plan.series-item-planning-wrapper[data-series-plan-overflow] div.series-plan-grid {
+	right: calc(100% - var(--series-plan-scrolled));
+}
+
+/* Une ligne hors de l'écran n'a ni style recalculé, ni mise en page, ni peinture : un réglage de la console ne paie que
+   les lignes visibles. Sur une saison de 394 rangs, un réglage prend 0,3 à 0,4 s au lieu de 0,9 à 2,4 s, mesuré.
+   `Lime.Dropdown` pose ses menus dans `body`. La hauteur réservée est celle d'une ligne sans variétés ni assolement ;
+   `auto` retient ensuite la hauteur réelle d'une ligne déjà vue. */
+#series-wrapper.series-plan.series-item-planning-wrapper .series-item-body > .series-item {
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto 2.5rem;
+}
+
+/* `content-visibility: auto` rogne aussi la peinture au bord de la ligne. Ce que la frise pose sous elle et au-dessus
+   (series.css), les semaines et les durées au survol, les deux cibles et la bulle d'un décalage, sortent de la ligne :
+   elle ne les rogne plus tant qu'elle les montre. La ligne est alors à l'écran, le réglage n'y perd rien. */
+#series-wrapper.series-plan.series-item-planning-wrapper .series-item-body > .series-item:is(:hover, :has(.series-item-timeline-targets, #series-choice)) {
+	content-visibility: visible;
+}
+
+/* Le menu de la seule série cochée, plus haut que sa ligne (batch.js le pose dans sa case dès 768 px, et en bas de
+   l'écran en dessous), la déborde comme la case ouverte : sa ligne ne le rogne plus et passe devant ses voisines, sous
+   l'en-tête collé. Une seule ligne à la fois, rendue même hors de l'écran tant que la série reste cochée. */
+#series-wrapper.series-plan.series-item-planning-wrapper .series-item-body > .series-item:has(.batch-one-wrapper:not(.hide)) {
+	content-visibility: visible;
+	z-index: var(--series-plan-quick-layer);
+}
+
+/* La piste `auto` compte aussi le padding-right de 0.5rem et le filet de 1px que series.css pose sur chaque cellule de la ligne */
+#series-wrapper.series-plan.series-item-planning-wrapper div.series-plan-grid {
+	--series-area: calc(max(0px, var(--series-plan-columns, 1) * (var(--series-plan-col) + var(--series-gap)) - var(--series-gap)) + 0.5rem + 1px);
+}
+
+#series-wrapper.series-plan .series-item-planning > .series-plan-cols {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: var(--series-plan-col);
+	justify-content: end;
+	align-items: baseline;
+	column-gap: var(--series-gap);
+	text-align: right;
+}
+
+#series-wrapper.series-plan .series-item-header > .series-plan-cols {
+	align-self: end;
+	align-items: end;
+	font-size: var(--font-size-floor);
+}
+
+#series-wrapper.series-plan .series-plan-col {
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+/* Une colonne de chiffres ou une ligne sous le nom d'une série ne se montre que si la console d'affichage l'allume :
+   data-series-plan-settings, sur #series-wrapper, les nomme. Éteindre un réglage ne recharge pas les séries, la colonne
+   ou la ligne reste rendue, masquée. */
+#series-wrapper.series-plan:not([data-series-plan-settings~="variety"]) [data-series-plan-setting="variety"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="soil"]) [data-series-plan-setting="soil"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="length"]) [data-series-plan-setting="length"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="area"]) [data-series-plan-setting="area"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="yieldExpected"]) [data-series-plan-setting="yieldExpected"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="yield"]) [data-series-plan-setting="yield"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="harvested"]) [data-series-plan-setting="harvested"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="total"]) [data-series-plan-setting="total"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="sales"]) [data-series-plan-setting="sales"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="worked"]) [data-series-plan-setting="worked"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="harvested"], [data-series-plan-settings~="total"]) [data-series-plan-group="harvest"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="yield"], [data-series-plan-settings~="yieldExpected"]) [data-series-plan-group="yield"] {
+	display: none;
+}
+
+/* L'intitulé d'un groupe de l'en-tête, « Récolte » ou « Rendement par m² » comme sur Récoltes, couvre les colonnes
+   allumées du groupe : deux pistes, ou une seule quand la console n'en allume qu'une */
+#series-wrapper.series-plan .series-plan-group {
+	grid-column: span 2;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xxs);
+}
+
+/* La page ne rend que les colonnes allumées au chargement : un groupe réduit à l'une d'elles garde une seule piste
+   quand on allume l'autre, jusqu'au rechargement qui la rend */
+#series-wrapper.series-plan:not([data-series-plan-settings~="harvested"][data-series-plan-settings~="total"]) [data-series-plan-group="harvest"],
+#series-wrapper.series-plan:not([data-series-plan-settings~="yield"][data-series-plan-settings~="yieldExpected"]) [data-series-plan-group="yield"],
+#series-wrapper.series-plan .series-plan-group:not(:has(.series-plan-col + .series-plan-col)) {
+	grid-column: span 1;
+}
+
+/* Seul au-dessus de sa colonne, l'intitulé s'aligne sur ses chiffres, comme sur Récoltes */
+#series-wrapper.series-plan:not([data-series-plan-settings~="harvested"][data-series-plan-settings~="total"]) [data-series-plan-group="harvest"] > .series-item-header-highlight,
+#series-wrapper.series-plan:not([data-series-plan-settings~="yield"][data-series-plan-settings~="yieldExpected"]) [data-series-plan-group="yield"] > .series-item-header-highlight,
+#series-wrapper.series-plan .series-plan-group:not(:has(.series-plan-col + .series-plan-col)) > .series-item-header-highlight {
+	text-align: right;
+}
+
+#series-wrapper.series-plan .series-plan-group-cols {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: var(--series-plan-col);
+	justify-content: end;
+	column-gap: var(--series-gap);
+}
+
+/* Le titre de la colonne des séries, un des quatre libellés selon les lignes allumées */
+#series-wrapper.series-plan [data-series-plan-title]:not([data-series-plan-title="series"]),
+#series-wrapper.series-plan:is([data-series-plan-settings~="variety"], [data-series-plan-settings~="soil"]) [data-series-plan-title="series"] {
+	display: none;
+}
+
+#series-wrapper.series-plan[data-series-plan-settings~="variety"]:not([data-series-plan-settings~="soil"]) [data-series-plan-title="variety"],
+#series-wrapper.series-plan[data-series-plan-settings~="soil"]:not([data-series-plan-settings~="variety"]) [data-series-plan-title="soil"],
+#series-wrapper.series-plan[data-series-plan-settings~="variety"][data-series-plan-settings~="soil"] [data-series-plan-title="variety-soil"] {
+	display: inline;
+}
+
+/* Sur les trois onglets, le nom de la série, ou la ligne qui le remplace, se lit en `--font-text` sans la couleur du
+   lien, en graisse 500 pour les seules séries de la saison : celles des saisons voisines restent en retrait (décidé le
+   2026-12-04 et le 2026-12-05, étendu à Récoltes et Temps de travail le 2026-12-06) */
+#series-wrapper.series-plan .series-item-planning-details-name {
+	color: var(--text);
+	font-family: var(--font-text);
+}
+
+#series-wrapper.series-plan .series-item:not(.series-plan-other) .series-item-planning-details-name {
+	font-weight: 500;
+}
+
+/* L'année d'une série d'une saison voisine, à côté de son nom, quitte aussi la couleur du lien */
+#series-wrapper.series-plan .series-plan-other .series-item-planning-details-title > :not(.series-item-planning-details-name) {
+	color: var(--text);
+}
+
+/* Le nom caché (`Member::NO_NAME`), la première ligne allumée prend sa place et sa taille, et quitte les lignes du
+   dessous. Sans ligne allumée, le nom reste : la série ne perd jamais son intitulé. Une série d'une saison voisine suit le
+   même réglage sur sa seule ligne, qui garde son année (décidé le 2026-12-05). Hors du tri par espèce, une production
+   sans variété dont le nom répète l'espèce garde son nom, et sa ligne des variétés reste dessous
+   (`data-series-plan-name-kept`, décidé le 2026-12-06). */
+#series-wrapper.series-plan [data-series-plan-name],
+#series-wrapper.series-plan[data-series-plan-settings~="noName"]:is([data-series-plan-settings~="variety"], [data-series-plan-settings~="soil"]) .series-item-planning-details-title[data-series-plan-names] > .series-item-planning-details-name:not([data-series-plan-name]),
+#series-wrapper.series-plan[data-series-plan-settings~="noName"][data-series-plan-settings~="variety"] .series-item-planning-details-info[data-series-plan-setting="variety"]:not([data-series-plan-name-kept]),
+#series-wrapper.series-plan[data-series-plan-settings~="noName"][data-series-plan-settings~="soil"]:not([data-series-plan-settings~="variety"]) .series-item-planning-details-info[data-series-plan-setting="soil"] {
+	display: none;
+}
+
+#series-wrapper.series-plan[data-series-plan-settings~="noName"][data-series-plan-settings~="variety"] [data-series-plan-name="variety"],
+#series-wrapper.series-plan[data-series-plan-settings~="noName"][data-series-plan-settings~="soil"]:not([data-series-plan-settings~="variety"]) [data-series-plan-name="soil"] {
+	display: block;
+}
+
+/* Le maximum se lit dans la partie visible, au-dessus de la plus haute barre, sur une série de Récoltes */
+#series-wrapper.series-plan div.series-plan-graph {
+	position: relative;
+	align-self: stretch;
+	height: calc(2.25rem + 0.625rem * 1.2);
+}
+
+/* Séries : la récolte par semaine d'une espèce est le fond de sa ligne, sur l'axe et la fenêtre des frises, du haut de
+   la ligne à son filet. Hors du flux, elle ne hausse pas la ligne, que son nom et ses totaux mesurent */
+#series-wrapper.series-plan .series-plan-section > .series-item-planning-timeline > div.series-plan-graph {
+	position: absolute;
+	inset: calc(-1 * var(--series-plan-section-space)) 0;
+	height: auto;
+}
+
+#series-wrapper.series-plan .series-plan-fill {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+/* Une aire dans la teinte de la récolte, à 15 % au sommet pour que la ligne de l'espèce ne pèse pas plus que ses séries,
+   qui s'efface vers le filet bas. Après la semaine en cours, la récolte est à venir et plus pâle */
+#series-wrapper.series-plan .series-plan-fill-top {
+	stop-color: var(--harvest);
+	stop-opacity: 0.15;
+}
+
+#series-wrapper.series-plan .series-plan-fill-bottom {
+	stop-color: var(--harvest);
+	stop-opacity: 0.04;
+}
+
+#series-wrapper.series-plan path.series-plan-fill-next {
+	opacity: 0.6;
+}
+
+#series-wrapper.series-plan div.series-plan-graph:has(> .series-plan-track:empty) {
+	display: none;
+}
+
+/* La série dont la fiche est ouverte se marque par le fond, comme un état du dépôt : le contour de place.css passerait
+   sous la ligne qui la suit */
+#series-wrapper.series-plan .series-item.place-sheet-selected {
+	outline: none;
+	background-color: var(--secondary-selected);
+}
+
+/* La ligne d'une série, son cadenas et le bouton de sa fiche, sur une seule rangée : series.css empile la cellule dès
+   qu'elle porte une variété, et la loupe passerait sous le nom */
+#series-wrapper.series-plan .series-item-planning-details {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: var(--space-xxs);
+}
+
+#series-wrapper.series-plan .series-item-planning-details-link {
+	flex: 1;
+	min-width: 0;
+}
+
+#series-wrapper.series-plan .series-plan-open {
+	flex-shrink: 0;
+}
+
+/* À la souris, la loupe ne prend plus de place : elle se pose au bout de la cellule, par-dessus la fin du nom ou le
+   cadenas d'une série clôturée, qui garde la sienne, et paraît au survol de la ligne ou quand le clavier y entre, comme
+   le « + » de l'espèce. Elle couvre ce qu'elle recouvre : son fond opaque reprend celui de la ligne, blanc
+   (series.css, div.series-item-body), sous la teinte de survol du bouton (component.css), et le voile de survol de la
+   ligne (series.css) se pose par-dessus. Au doigt, sans survol, elle reste visible dans la cellule, après le cadenas. */
+@media (hover: hover) {
+
+	#series-wrapper.series-plan .series-item-planning-details {
+		position: relative;
+	}
+
+	#series-wrapper.series-plan .series-plan-open {
+		position: absolute;
+		/* La marge droite de la cellule (series.css), où s'arrête le cadenas */
+		right: var(--space-xs);
+		--button-outline-background: var(--background-surface);
+	}
+
+	#series-wrapper.series-plan .series-item.place-sheet-selected .series-plan-open {
+		--button-outline-background: var(--secondary-selected);
+	}
+
+	#series-wrapper.series-plan .series-item:hover .series-plan-open {
+		background-image: linear-gradient(#7771, #7771);
+	}
+
+	/* `:focus-visible` plutôt que `:focus-within` : le clic garde le focus sur la loupe, qui resterait sinon affichée
+	   quand la souris quitte la ligne */
+	#series-wrapper.series-plan .series-item:not(:hover, :has(:focus-visible)) .series-plan-open {
+		opacity: 0;
+	}
+
+}
+
+/* La pastille réduite des étapes secondaires, que partagent le plan de culture et la duplication (series.css) */
+:is(#series-wrapper.series-plan, #series-duplicate) {
+	--series-plan-mark-small: 0.5rem;
+}
+
+/* Les séries des saisons voisines, autour de celles d'une espèce : plus basses, en retrait, une frise plus fine. Le
+   nom prend le plancher de 0,9 rem pour céder le premier plan aux séries de la saison, à 0,95 rem (series.css). Le
+   retrait garde au nom un contraste de 4,5:1 sur le fond. */
+#series-wrapper.series-plan .series-item-planning.series-plan-other {
+	--series-plan-mark: var(--series-plan-mark-small);
+	/* Sur la pastille réduite, un contour de 3 px boucherait le creux qui dit « à faire » */
+	--series-plan-todo-edge: 2px;
+	padding-top: 0;
+	padding-bottom: 0;
+	opacity: 0.78;
+}
+
+#series-wrapper.series-plan .series-plan-other > .series-item-planning-details {
+	font-size: var(--font-size-floor);
+}
+
+#series-wrapper.series-plan .series-plan-other div.series-item-timeline {
+	height: 1.25rem;
+}
+
+#series-wrapper.series-plan .series-plan-other :is(div.series-plan-frame, div.series-plan-step, div.series-plan-bar) {
+	--series-plan-step-size: 1rem;
+	height: 1rem;
+}
+
+/* Le bouton qui montre le linéaire et le chiffre d'affaires au téléphone, dans l'en-tête de la colonne Série */
+#series-wrapper.series-plan .series-plan-numbers-toggle {
+	display: none;
+}
+
+@media not all and (min-width: 768px) {
+
+	#series-wrapper.series-plan.series-item-planning-wrapper {
+		--series-plan-col: 4.5rem;
+	}
+
+	/* Au téléphone, le linéaire et le chiffre d'affaires laissent leur place à la frise, sauf quand le plan les montre
+	   (`SeriesPlan.toggleNumbers()`), et le linéaire quand le mode « Modifier » le saisit (décidé le 2026-12-05) */
+	#series-wrapper.series-plan:not([data-series-plan-numbers="on"]) [data-series-plan-setting="sales"],
+	#series-wrapper.series-plan:not([data-series-plan-numbers="on"], [data-series-plan-edit="on"]) [data-series-plan-setting="length"] {
+		display: none;
+	}
+
+	#series-wrapper.series-plan:is([data-series-plan-settings~="length"], [data-series-plan-settings~="sales"]):not([data-series-plan-edit="on"]) .series-plan-numbers-toggle {
+		display: inline-flex;
+	}
+
+	/* Au téléphone, la colonne du nom ne s'élargit pas dans le mode : elle pousserait l'objectif de rendement hors de
+	   l'écran, et sa case avec lui. Le sélecteur passe devant celui du mode, écrit plus bas */
+	#series-wrapper.series-plan.series-item-planning-wrapper[data-series-plan-edit="on"] {
+		--series-plan-edit-actions: 0px;
+	}
+
+}
+
+/* Le mode « Modifier » (`SeriesPlanEdit`, seriesPlan.js). Hors du mode, les cases à cocher laissent leur colonne au
+   plan, la valeur d'un objectif se lit sans s'ouvrir, et une valeur vide reste vide. La colonne garde sa piste à zéro
+   plutôt que de disparaître : une cellule retirée décalerait les suivantes dans la grille de chaque ligne. */
+#series-wrapper.series-plan[data-series-plan-edit="off"] {
+	--series-check: 0px;
+}
+
+/* Dans le mode, les trois gestes prennent la place de la loupe : la colonne du nom s'élargit des deux gestes de plus
+   (2rem chacun, btn-sm) et de leurs deux écarts, pour que le nom de la série garde sa largeur. Le quadrillage suit
+   (series.css, div.series-grid). */
+#series-wrapper.series-plan[data-series-plan-edit="on"] {
+	--series-plan-edit-actions: calc(2 * 2rem + 2 * var(--space-xxs));
+}
+
+#series-wrapper.series-plan[data-series-plan-edit="off"] .series-item-planning > :first-child {
+	visibility: hidden;
+	overflow: hidden;
+}
+
+#series-wrapper.series-plan:not([data-series-plan-edit="on"]) .series-plan-quick-add,
+#series-wrapper.series-plan[data-series-plan-edit="on"] .series-plan-quick-empty,
+#series-wrapper.series-plan:not([data-series-plan-edit="on"]) .series-plan-actions,
+#series-wrapper.series-plan[data-series-plan-edit="on"] .series-plan-open {
+	display: none;
+}
+
+#series-wrapper.series-plan .series-plan-actions {
+	display: flex;
+	flex-shrink: 0;
+	gap: var(--space-xxs);
+}
+
+/* La case s'ouvre par-dessus sa valeur et s'ancre au bord droit de la cellule, alignée à droite comme les autres. Elle
+   passe devant les frises et les pastilles des lignes voisines, qui montent jusqu'à 5, et reste sous l'en-tête collé
+   (series.css). */
+#series-wrapper.series-plan .series-plan-quick {
+	display: inline-block;
+}
+
+/* La ligne de la case ouverte ne rogne plus ce qui la déborde, la case et son refus, et passe devant ses voisines */
+#series-wrapper.series-plan.series-item-planning-wrapper .series-item-body > .series-item.series-plan-quick-row {
+	content-visibility: visible;
+	position: relative;
+	z-index: var(--series-plan-quick-layer);
+}
+
+/* La console d'affichage, dans le panneau de la fiche d'une série (#place-sheet, place.css) : sa tête, une liste
+   d'interrupteurs par section, puis le retour à l'affichage par défaut. */
+#place-sheet.series-plan-console {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-md);
+}
+
+.series-plan-console-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+}
+
+#place-sheet.series-plan-console > .series-plan-console-reset {
+	align-self: flex-end;
+}
+
+/* Au-dessus du téléphone, la console s'élargit de ce qu'il faut à son plus long réglage, « Chiffre d'affaires
+   prévisionnel », pour tenir sur une ligne à côté de son interrupteur : 26rem pour les 22.5rem de la fiche, mesuré */
+@media (min-width: 576px) {
+
+	#place-sheet.series-plan-console {
+		width: 26rem;
+	}
+
+}
+
+/* Le « + » d'une espèce, au bout de la cellule de son nom, au-dessus des loupes. Une souris le fait paraître au survol
+   de la ligne, le clavier quand il le focalise ; au doigt, sans survol, il reste visible. L'opacité le garde dans
+   l'ordre de tabulation, que `visibility: hidden` lui ferait quitter. */
+#series-wrapper.series-plan .series-item-title-plant > .series-plan-create {
+	margin-left: auto;
+	/* Plus haut que la vignette, il ne grandit pas la ligne de l'espèce */
+	margin-block: calc(-1 * var(--space-xs));
+}
+
+@media (hover: hover) {
+
+	#series-wrapper.series-plan .series-plan-section:not(:hover, :focus-within) .series-plan-create {
+		opacity: 0;
+	}
+
+}

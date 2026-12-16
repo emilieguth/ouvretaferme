@@ -1,0 +1,232 @@
+# @doc Demande d'aide à l'initialisation de la comptabilité, adressée à l'équipe
+AccountingHelp:
+  id: serial32
+  structure: structure\Structure
+  user: user\User = SPECIAL(user)
+  status: enum(WAITING, PROCESSING, INCOMPLETE, DONE) = WAITING
+  software: ?enum(ISTEA, ISAGRI, QUADRA, CEGID, OTHER) # Logiciel du cabinet, il dit comment exporter les FEC
+  softwareOther: ?text8(1, null) # Quand le logiciel n'est pas dans la liste
+  structureReadAt: ?datetime # Dernière lecture du fil par la structure
+  teamReadAt: ?datetime # Dernière lecture du fil par l'équipe
+  structureSentAt: ?datetime # Dernier message envoyé par la structure, pour le non-lu de l'équipe
+  teamSentAt: ?datetime # Dernier message envoyé par l'équipe, pour le non-lu de la structure
+  createdAt: datetime = SPECIAL(now)
+  processingAt: ?datetime # Quand l'équipe a pris la demande en charge
+  doneAt: ?datetime # Quand elle l'a terminée
+  statusBy: ?user\User # Auteur du dernier changement d'état, vide quand le produit l'a fait seul
+  statusAt: ?datetime # Dernier changement d'état
+  updatedAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["structure", "status"]
+  ]
+
+# @doc Recommandations fiscales pour les durées d'amortissement, sinon : amortissement dérogatoire
+AmortizationDuration:
+  class: text8(1, null)
+  durationMin: int(0, null) # en années
+  durationMax: int(0, null) # en années
+
+# @doc Un article du parc, connu par son vendeur et le libellé de sa ligne, avec la nature que chaque modèle
+# lui donne. En base commune : le même article chez le même vendeur se retrouve d'une structure à l'autre,
+# et il n'est classé qu'une fois. Seuls le nom du vendeur et le libellé partent aux modèles.
+DictionaryItem:
+  id: serial32
+  siren: text8(9, 9) @charset(ascii) # SIREN du vendeur, seule identité d'un vendeur partagée entre structures
+  direction: enum(IN, OUT) # Valeurs de invoicing.direction : le même article est un achat chez l'acheteur et une vente chez le vendeur
+  itemKey: text8(1, 255) @charset(ascii) # Clé normalisée du libellé (DictionaryItemLib::getItemKey())
+  itemName: text16 # Libellé tel que reçu, le premier vu
+  sellerName: text16 # Nom du vendeur tel que reçu, celui qui part aux modèles
+  status: enum(PENDING, CLASSIFIED, DISAGREED) = PENDING # DISAGREED quand les réponses ne s'accordent pas, et l'équipe tranche
+  ranking: ?json # [{supplier, nature, confidence}], une entrée par réponse acceptée, nature de NatureLib et confiance HIGH, MEDIUM ou LOW ; NULL avant la première
+  natureShared: ?text8(1, 40) @charset(ascii) # Nature retenue par au moins cinq structures
+  natureDecided: ?text8(1, 40) @charset(ascii) # Nature tranchée par l'équipe entre les réponses, avant celle du parc
+  natureRemoved: ?text8(1, 40) @charset(ascii) # Nature retirée de l'article par l'équipe, jamais reproposée
+  natureRemovedAt: ?datetime # Quand l'équipe l'a retirée, NULL avec natureRemoved
+  createdAt: datetime = SPECIAL(now)
+  classifiedAt: ?datetime
+  UNIQUE: [
+    ["siren", "itemKey", "direction"]
+  ]
+  INDEX: [
+    ["status"]
+  ]
+
+# @doc Un geste d'une structure sur un article du dictionnaire, pour la veille de l'équipe et pour recompter
+# la nature partagée par le parc.
+DictionaryItemHistory:
+  id: serial32
+  item: company\DictionaryItem
+  structure: ?structure\Structure # Vide sur une décision de l'équipe
+  plan: ?enum(AGRICULTURAL, GENERAL, ASSOCIATION) # Valeurs de financialYear.plan, vide sur une décision de l'équipe
+  action: enum(ACCEPT, NATURE, ACCOUNT, DECIDE)
+  natureOrigin: enum(MODELS, SHARED, DECIDED, LOCAL, USER) # D'où venait la nature affichée au moment du geste
+  natureBefore: ?text8(1, 40) @charset(ascii)
+  natureAfter: ?text8(1, 40) @charset(ascii)
+  accountNumberProposed: ?text8(1, 8) @charset(ascii)
+  accountNumber: ?text8(1, 8) @charset(ascii)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["item"],
+    ["structure"]
+  ]
+
+# @doc La nature qu'une structure a retenue pour un article du dictionnaire. Elle passe avant celle du parc
+# et celle des modèles à la ligne suivante du même article chez cette structure.
+DictionaryItemStructure:
+  id: serial32
+  item: company\DictionaryItem
+  structure: structure\Structure
+  nature: text8(1, 40) @charset(ascii) # Code de NatureLib
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["item", "structure"]
+  ]
+  INDEX: [
+    ["structure"]
+  ]
+
+ExchangeRate:
+  id: serial32
+  currency: textFixed(3, 3) @charset(ascii) # Code ISO 4217, tel que publié par la BCE
+  date: date(1999-01-04, PHP(\Clock::date())) # Jour de publication, jamais un week-end ni un jour férié TARGET
+  rate: decimal(13, 6, 0.000001, null) # Unités de la devise pour 1 €. 6 décimales pour les taux de conversion irrévocables (CYP 0,585274 ; LVL 0,702804), 7 chiffres entiers pour TRL (1 912 400)
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["currency", "date"]
+  ]
+
+GenericAccount:
+  id: serial32
+  class: text8(1, null)
+  description: text8(1, null) @collate(general)
+  visible: bool = TRUE
+  vatClass: ?text8(1, null)
+  vatRate: ?decimal(5, 2)
+  journalCode: ?company\JournalCode
+  deletedAt: ?date
+  status: enum(ACTIVE, INACTIVE, DELETED) = ACTIVE
+  type: enum(AGRICULTURAL, ASSOCIATION, GENERAL)
+  plan: company\Plan
+  UNIQUE: [
+    ["plan", "class"]
+  ]
+  INDEX: [
+    ["id"],
+    ["class"]
+  ]
+  SEARCH: [
+    ["description"]
+  ]
+
+JournalCode:
+  id: serial32
+  name: text8(1, null) @collate(general)
+  code: text8(2,4)
+  isCustom: bool = TRUE
+  isDisplayed: bool = TRUE
+  isBilan: bool = FALSE
+  color: ?color
+  isReversable: bool = FALSE
+  UNIQUE: [
+    ["code"]
+  ]
+
+# @doc Le compte qu'une structure a choisi pour une nature, à la place de celui de la table de NatureLib,
+# pour toutes ses lignes suivantes de cette nature. Ce choix ne remonte jamais au parc.
+NatureAccount:
+  id: serial32
+  structure: structure\Structure
+  nature: text8(1, 40) @charset(ascii) # Code de NatureLib
+  accountNumber: text8(1, 8) @charset(ascii)
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["structure", "nature"]
+  ]
+
+Plan:
+  id: serial32
+  year: int16 # Année de mise en circulation du plan concerné
+  isActive: bool = TRUE
+  type: enum(AGRICULTURAL, ASSOCIATION, GENERAL)
+
+# @doc L'adresse de dépôt par e-mail d'une structure (E-1), <name>-<code>@<domaine>. Seul le code désigne
+# la structure, et il vit dans la base commune pour qu'un e-mail reçu la trouve avant d'ouvrir sa base.
+# Une ligne par adresse, jamais effacée : une adresse expirée reste attribuée (E-1d), et la suivante
+# naît 48 h avant l'expiration (E-1c).
+ProofAddress:
+  id: serial32
+  structure: structure\Structure
+  name: ?text8(1, 30) @charset(ascii) # Partie lisible (E-1b), figée à la création pour que l'adresse donnée ne change pas si la structure est renommée ; NULL si le nom n'a aucune lettre ASCII
+  code: textFixed(8, 8) @charset(ascii) # Tiré au hasard dans [a-z0-9], sans 0, o, 1 ni l
+  expiresAt: datetime
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["code"]
+  ]
+  INDEX: [
+    ["structure"]
+  ]
+
+# @doc Les e-mails reçus sur les adresses de dépôt, acceptés ou écartés, gardés trois mois. Ne garde jamais le
+# texte d'une adresse connue, qui porte son code secret, ni celle d'un destinataire hors du domaine.
+ProofEmailHistory:
+  id: serial32
+  structure: ?structure\Structure # Vide quand aucune adresse de dépôt n'est connue
+  proofAddress: ?company\ProofAddress # Adresse de dépôt connue
+  recipient: ?text8 @collate(general) # Adresse du domaine dont le code ne mène à aucune structure
+  fromEmail: ?text8 @collate(general) # Expéditeur de l'e-mail, vide sans expéditeur
+  spamScore: ?decimal(5, 2) # Note de spam de Brevo
+  reason: ?enum(UNKNOWN_ADDRESS, NO_RECIPIENT, CLOSED, NO_SENDER, SPAM) # Vide quand l'e-mail est accepté
+  messageKey: textFixed(40, 40) @charset(ascii) # sha1 de l'identifiant de l'e-mail chez Brevo, comme proof\Email
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["messageKey"],
+    ["structure"],
+    ["createdAt"]
+  ]
+
+# @doc Le registre des justificatifs du parc, une ligne par justificatif (R-139), lu par l'administration de
+# Ouvretaferme sans ouvrir une base par structure. Il porte un résumé, jamais le fichier ni le texte lu
+# (R-143). Les valeurs lues s'y recopient à la lecture, seul moment où elles existent ; le reste se tient
+# par une passe horaire (R-144).
+ProofRegister:
+  id: serial32
+  structure: structure\Structure
+  proof: int32 # Id du justificatif dans la base de sa structure : unique avec la structure seulement (CL-63)
+  type: enum(PDF, JPEG, PNG)
+  files: int8(1, 15)
+  size: int32(1, null)
+  depositedAt: datetime
+  depositedBy: ?user\User
+  reading: ?enum(READING, READ, UNREADABLE)
+  readAt: ?datetime
+  readDirection: ?enum(IN, OUT)
+  readDate: ?date
+  readAmount: ?decimal(10, 2)
+  readCurrency: ?textFixed(3, 3) @charset(ascii)
+  readNumber: ?text8 @collate(general)
+  readSiren: ?textFixed(9, 9) @charset(ascii)
+  direction: ?enum(IN, OUT) # NULL sur un mouvement d'espèces, qui n'est ni un achat ni une vente
+  nature: ?enum(INVOICE, CREDIT_NOTE, RECEIPT, OTHER, CASH_WITHDRAWAL, CASH_DEPOSIT, PAYMENT_NOTICE, SOCIAL_CONTRIBUTION, PAYMENT_SCHEDULE, TAX_PAYMENT, CHEQUE_DEPOSIT, REMINDER, PAYOUT_STATEMENT, PAYSLIP, BANK_STATEMENT) # Celle du justificatif aujourd'hui ; NULL tant qu'aucune lecture ne l'a dite
+  date: ?date
+  amount: ?decimal(10, 2)
+  currency: ?textFixed(3, 3) @charset(ascii)
+  number: ?text8 @collate(general)
+  siren: ?textFixed(9, 9) @charset(ascii)
+  thirdPartyName: ?text8 @collate(general) # Seulement si un SIREN ou un numéro de TVA a été lu (R-142)
+  corrected: set(DIRECTION, DATE, AMOUNT, CURRENCY, NUMBER, SIREN) = 0 # Valeur lue différente de la valeur actuelle et corrigée à la main, d'après le edited du justificatif
+  outcome: enum(TO_ATTACH, SUGGESTED, SUGGESTION_REJECTED, CASHFLOW, CASH, OPERATION, INVOICING, DUPLICATE, DISCARDED, DELETED) = TO_ATTACH # La plus avancée (R-141)
+  suggestionAccepted: bool = FALSE # Rattaché en acceptant une proposition
+  attachedAt: ?datetime # Premier rattachement
+  outcomeAt: ?datetime # Dernier changement de outcome
+  status: enum(ACTIVE, DISCARDED, DELETED) = ACTIVE
+  erasedAt: ?datetime
+  deletedAt: ?datetime
+  excluded: bool = FALSE # Décor des tests, démo, formation, captures : hors des chiffres (R-146)
+  updatedAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["structure", "proof"]
+  ]

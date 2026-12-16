@@ -1,0 +1,422 @@
+:root {
+	--nav-base-height: 3.75rem;
+	--nav-title-indent: .5rem;
+	/* Une couche au-dessus de `.base-menu`, que la rangée chevauche. */
+	--base-nav-secondary-layer: 451;
+}
+
+body[data-template~="base"] {
+	--secondary: var(--primary-on-light, var(--primary));
+}
+
+/* Connecté, cette encre est --primary, un gris neutre : une valeur retenue teintée y prendrait le gris
+   d'un bouton inactif, elle garde donc le blanc, son cerne et son ombre (`component.css`). L'espace d'un
+   point de vente local pose sa marque verte dans --primary-on-light (`local.css`) et garde la teinte. Une
+   portée qui redonne une couleur à --secondary doit remettre aussi --chosen-share à --chosen-tint, comme
+   le font les univers de /design (`design.css`). */
+body[data-template~="base"][data-nav]:not([data-template~="local"]) {
+	--chosen-share: 0%;
+}
+
+/* `--nav-main` est la hauteur de la barre de l'application. La barre de ce gabarit garde la même
+   hauteur à toute largeur, et la lui donner ici évite à ce qui mesure la barre de savoir sous quel
+   gabarit il est servi. Ce qui se colle sous elle lit `--mainSticky`, que reboot.css cale sur
+   `--nav-main` dans `> main`, ou `--nav-main` lui-même quand la valeur se lit sur le body, comme le
+   menu d'une boutique servie sous un autre hôte (shop.css). */
+body[data-template~="base-layout"] {
+	--nav-main: var(--nav-base-height);
+}
+
+/* La barre garde le texte de base sous un gabarit dont le contenu en prend un autre (Base.php, getTemplate()), et son
+   menu aussi, qui la quitte pour le body à l'ouverture (Lime.Dropdown). */
+body[data-template~="base"],
+body[data-template~="base-layout"] #root-nav,
+body[data-template~="base-layout"] .root-nav-dropdown {
+	font-family: var(--font-text);
+	line-height: 1.4;
+}
+
+body[data-template~="base"] {
+	--background-body: var(--background-light);
+	background-color: var(--background-light);
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+body[data-template~="base"] > main {
+	flex: 1;
+}
+
+/* Sous un gabarit qui prend la mise en page de base sans le reste (Base.php, getTemplate()), la barre et le contenu
+   gardent la même colonne. */
+body[data-template~="base-layout"] .container {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--container-padding);
+	padding-right: var(--container-padding);
+	position: relative;
+}
+
+/* La taille du titre de page se déclare une fois : `util-action-fold-aside` la lit pour caler ses
+   gestes sur la première ligne du h1, et une seconde valeur écrite ailleurs les désalignerait. */
+body[data-template~="base"] {
+	--h1-size: 3rem;
+}
+
+body[data-template~="base"] h1 {
+	font-weight: 700;
+	letter-spacing: 2%;
+	font-size: var(--h1-size);
+}
+
+@media not all and (min-width: 768px) {
+
+	body[data-template~="base"] {
+		--h1-size: 2rem;
+	}
+
+	/* Un titre long revient à la ligne : le disque de retour reste à côté de la première et le texte ne passe pas dessous. */
+	body[data-template~="base"] :is(h1, h2):has(> a.h-back) {
+		display: flex;
+		align-items: flex-start;
+	}
+
+	/* Le disque est plus haut que la ligne du titre : la marge négative le recentre sur elle. */
+	body[data-template~="base"] :is(h1, h2) > a.h-back {
+		flex: none;
+		margin-top: -.25rem;
+	}
+
+}
+
+.root-nav-actions a.nav-user {
+	color: var(--text);
+	text-decoration: none;
+}
+
+.base-nav-deleted {
+	background-color: var(--danger);
+	line-height: 1.2;
+	z-index: 1;
+	margin-right: 1rem;
+	border-radius: var(--radius);
+	font-weight: normal;
+	font-size: 0.8rem;
+}
+
+.root-nav-actions:has(.nav-account) {
+	justify-content: end;
+}
+
+
+.root-nav-wrapper .nav-item:has(.base-nav-link-margin-sign-up) {
+	margin-left: auto;
+}
+
+/* La marge sépare « S'inscrire » du bouton qui le suit : seul en bout de barre, il finit sur le bord */
+.root-nav-wrapper .nav-item:has(.base-nav-link-margin-sign-up):not(:last-child) {
+	margin-right: var(--space-xs);
+}
+
+
+.base-nav-link {
+
+	display: block;
+	cursor: pointer;
+	padding: 0.5rem .75rem;
+	transition: color 0.25s;
+	border-radius: var(--radius);
+
+	@media not all and (min-width: 576px) {
+		padding: 0.5rem;
+	}
+
+}
+
+/* Un lien de la barre qui est un bouton, « Se connecter », garde les couleurs de son bouton (btn-primary),
+   au repos comme au survol : ces règles viennent après component.css et l'emporteraient à égalité. */
+.base-nav-link:not(.btn) {
+	color: var(--primary-on-light, var(--primary));
+}
+
+.base-nav-link.active:not(.btn),
+.base-nav-link:hover:not(.btn) {
+	color: var(--primary-on-light, var(--primary));
+	background-color: var(--color-bg-blanc-gris);
+	text-decoration: none;
+}
+
+.base-nav-link-legend {
+
+	font-size: 0.8rem;
+
+	@media not all and (min-width: 576px) {
+		font-size: 0.7rem;
+	}
+
+}
+
+.root-nav-wrapper .nav-item span:not(.hide-md-up) svg {
+	margin-left: 0.5rem;
+	transition: transform 0.2s ease;
+}
+
+/* SubMenu */
+
+.base-menu-submenu-link-title br {
+	display: none;
+}
+
+.base-menu {
+
+	display:none;
+	border-bottom: 1px solid #BCBCBC;
+	padding: 2rem 0;
+	position: absolute;
+	width: 100%;
+	z-index: 450;
+	/* Posé sous la barre collante : sans cette borne, le bas d'un menu plus haut que l'écran ne s'atteint jamais, la molette et le doigt faisant défiler la page derrière. */
+	max-height: calc(100dvh - var(--nav-main));
+	overflow-y: auto;
+	overscroll-behavior: contain;
+
+	@media not all and (min-width: 576px) {
+		padding: 1rem;
+	}
+
+}
+.base-menu .container {
+	width: 100%;
+}
+
+.base-menu a {
+	color: var(--primary-on-light, var(--primary));
+}
+
+.base-menu-submenu {
+
+	display:grid;
+
+	gap: 2rem;
+	grid-template-columns: 1fr 1fr 1fr;
+
+	@media not all and (min-width: 768px) {
+		gap: 1rem;
+		grid-template-columns: 1fr;
+	}
+
+}
+
+.base-menu-submenu-link {
+	display: grid;
+	grid-template-columns: 3rem 1fr;
+	border-radius: var(--radius);
+	gap: 0.5rem;
+	padding: 0.75rem;
+}
+
+.base-menu-submenu-link:hover {
+	background-color: var(--color-bg-vert-menthe);
+}
+
+.base-menu-submenu-link-title {
+	font-size: 1.2rem;
+	font-weight: 500;
+}
+
+.base-menu-submenu-link p {
+	font-size: 0.9rem;
+	margin-bottom: 0;
+}
+
+.base-menu-submenu-link svg {
+	width: 2.25rem;
+}
+
+
+@media not all and (min-width: 768px) {
+
+
+	body[data-template~="base"] a.base-menu-submenu-link > div {
+		display: flex;
+		flex-direction: column;
+	}
+}
+
+
+/* Nav : ouverture du dropdown au hover sur desktop */
+body[data-template~="base"] #menu-toggler-checkbox {
+	display:none;
+}
+
+
+label.base-nav-link {
+	position: relative;
+}
+
+label.base-nav-link::after {
+	/* Pour la transition entre le menu et le lien */
+	content: '';
+	position: absolute;
+	bottom: -1.5rem;
+	left: 0;
+	right: 0;
+	height: 1.5rem;
+}
+
+body[data-touch="yes"][data-template~="base"] #menu-toggler-checkbox:checked ~ .base-menu,
+body[data-touch="no"][data-template~="base"] #root-nav:has(label[for="menu-toggler-checkbox"]:hover) .base-menu,
+body[data-touch="no"][data-template~="base"] #root-nav:has(.base-menu:hover) .base-menu {
+	display: block;
+	background-color: var(--background-light);
+	border-top: 1px solid #BCBCBC;
+}
+
+/* « Offres » et « Formations » n'ont plus leur place dans la barre sous 576 px : ils se posent en tête du menu ouvert, sur la
+   marge que le menu leur laisse. La rangée vient avant la case dans le DOM, hors de portée de `~`, d'où les `:has()`, et
+   elle sépare le lien du menu, donc la survoler doit le garder ouvert. */
+.base-nav-secondary {
+	display: contents;
+}
+
+@media not all and (min-width: 576px) {
+
+	.base-nav-secondary {
+		display: none;
+		position: absolute;
+		top: var(--nav-base-height);
+		left: 0;
+		right: 0;
+		z-index: var(--base-nav-secondary-layer);
+		gap: var(--space-sm);
+		padding: 0 var(--container-padding);
+		background-color: var(--background-light);
+		border-top: 1px solid #BCBCBC;
+		border-bottom: 1px solid #BCBCBC;
+	}
+
+	body[data-touch="yes"][data-template~="base"] #root-nav:has(#menu-toggler-checkbox:checked),
+	body[data-touch="no"][data-template~="base"] #root-nav:has(label[for="menu-toggler-checkbox"]:hover),
+	body[data-touch="no"][data-template~="base"] #root-nav:has(.base-menu:hover),
+	body[data-touch="no"][data-template~="base"] #root-nav:has(.base-nav-secondary:hover) {
+
+		.base-nav-secondary {
+			display: flex;
+		}
+
+		.base-menu {
+			display: block;
+			background-color: var(--background-light);
+			border-top: 1px solid #BCBCBC;
+			padding-top: var(--space-xxl);
+		}
+
+	}
+
+}
+
+
+body[data-template~="base"] > main {
+	--main-margin-bottom: 5rem;
+	margin-bottom: var(--main-margin-bottom);
+	flex: 1;
+}
+
+body[data-template~="base"] header:not(:empty) {
+	margin-top: 1rem;
+	margin-bottom: 1rem;
+	min-height: 6rem;
+	display: grid;
+	grid-template-columns: 1fr;
+	align-items: center;
+}
+
+/* Le plancher de la règle précédente centre un titre. Une navigation d'administration n'y gagne rien : centrée, elle
+   changerait de hauteur selon que la page ajoute ou non une recherche à l'en-tête. */
+body[data-template~="base"] header:not(:empty):has(.admin-navigation) {
+	min-height: 0;
+	align-items: start;
+}
+
+
+body[data-template~="base-layout"] #root-nav {
+	position: sticky;
+	top: var(--sandbox-band);
+	z-index: 10;
+	background-color: var(--background-light);
+}
+
+body[data-template~="base-layout"] #root-nav a:not(.btn):hover {
+	text-decoration: none;
+}
+
+.root-nav-wrapper .nav-item {
+	padding:0;
+	display: block;
+}
+
+.root-nav-title {
+
+	@media not all and (min-width: 768px) {
+		margin-left: var(--nav-title-indent);
+	}
+
+	@media (min-width: 576px) {
+		margin-right: 1rem;
+	}
+
+	@media (min-width: 768px) {
+		margin-right: 2rem;
+	}
+
+}
+
+
+.base-menu-promos {
+
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--space-lg);
+	margin-top: var(--space-lg);
+
+	@media not all and (min-width: 768px) {
+		grid-template-columns: 1fr;
+		gap: var(--space-sm);
+		margin-top: var(--space-sm);
+	}
+
+}
+
+.base-menu-quotation {
+
+	display: grid;
+	grid-template-columns: 10rem 1fr;
+	gap: 1.5rem;
+	align-items: center;
+	padding: 0.75rem;
+	border-radius: var(--radius);
+
+	@media not all and (min-width: 768px) {
+		grid-template-columns: 6rem 1fr;
+		gap: 1rem;
+	}
+
+}
+
+.base-menu-quotation:hover {
+	background-color: var(--color-bg-vert-menthe);
+	text-decoration: none;
+}
+
+.base-menu-quotation-image img {
+	width: 100%;
+	height: auto;
+	border-radius: 0.5rem;
+}
+
+.base-menu-quotation p {
+	font-size: 0.9rem;
+	margin-bottom: 0;
+}

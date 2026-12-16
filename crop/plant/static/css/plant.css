@@ -1,0 +1,24 @@
+div.plant-circle {
+	display: inline-block;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	margin-right: 0.5rem;
+	vertical-align: middle;
+}
+
+#plant-manage .plant-manage-locked {
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+
+.plant-vignette {
+	display: inline-block;
+	vertical-align: middle;
+}
+
+.plant-vignette img {
+	width: 100%;
+	height: 100%;
+}
+

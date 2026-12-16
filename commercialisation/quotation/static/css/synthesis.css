@@ -1,0 +1,152 @@
+.synthesis-metric-above {
+	color: var(--quotation-above);
+}
+
+.synthesis-metric-below {
+	color: var(--quotation-below);
+}
+
+.synthesis-gap {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+	padding: 0;
+	overflow: hidden;
+}
+
+.synthesis-gap-said {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 1rem;
+}
+
+.synthesis-gap-verdict {
+	margin-bottom: 1rem;
+	font-size: 1.4rem;
+	font-weight: bold;
+	line-height: 1.35;
+}
+
+.synthesis-gap-chart {
+	padding: 1rem;
+	border-left: 1px solid var(--border);
+	background-color: var(--background-light);
+}
+
+.synthesis-dist {
+	display: flex;
+	align-items: stretch;
+	gap: 0.55rem;
+}
+
+.synthesis-dist-axis {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	width: 1.15rem;
+}
+
+.synthesis-dist-axis span {
+	writing-mode: vertical-rl;
+	transform: rotate(180deg);
+	font-size: 0.7rem;
+	/* En écriture verticale, la hauteur de ligne fait la largeur : à 1, les jambages de
+	   « plus cher » sortent de la boite. */
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.synthesis-dist-axis .synthesis-dist-line {
+	flex: 1;
+	width: 2px;
+	min-height: 0.6rem;
+	margin: 0.25rem 0;
+	border-radius: 2px;
+	background: linear-gradient(to bottom, var(--quotation-above), var(--border), var(--quotation-below));
+	writing-mode: horizontal-tb;
+	transform: none;
+}
+
+.synthesis-dist-rows {
+	flex: 1;
+	min-width: 0;
+}
+
+.synthesis-dist-row {
+	display: grid;
+	grid-template-columns: 5.4rem 1fr 1.4rem;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.synthesis-dist-row.is-me .synthesis-dist-label {
+	color: var(--quotation-own);
+	font-weight: bold;
+}
+
+.synthesis-perch {
+	display: flex;
+	justify-content: flex-end;
+	padding-right: 3rem;
+	margin-bottom: -0.95rem;
+	position: relative;
+	z-index: 1;
+}
+
+.synthesis-friend {
+	width: 3.5rem;
+}
+
+.synthesis-podiums {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.synthesis-podium-rank {
+	width: 1.8rem;
+	color: var(--muted);
+	text-align: center;
+}
+
+.synthesis-podium-own {
+	color: var(--quotation-own);
+	font-variant-numeric: tabular-nums;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+.synthesis-podium-reference {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+@media (max-width: 1199px) {
+
+	.synthesis-gap {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 19rem);
+	}
+
+}
+
+@media (max-width: 991px) {
+
+	.synthesis-gap {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.synthesis-gap-chart {
+		border-left: 0;
+		border-top: 1px solid var(--border);
+	}
+
+	.synthesis-podiums {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+}

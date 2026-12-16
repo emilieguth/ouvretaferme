@@ -1,0 +1,43 @@
+ThirdParty:
+  id: serial32
+  legalName: ?text8(1, null) @collate(general)
+  name: text8(1, null) @collate(general)
+  type: ?enum(NATURAL, LEGAL) # Personne physique ou morale, que la DAS-2 sépare ; rempli par l'annuaire depuis le SIREN (ThirdPartyLib::fillFromDirectory())
+  lastName: ?text8(1, 100) @collate(general) # Nom de famille d'une personne physique, vide pour une personne morale
+  firstNames: ?text8(1, 200) @collate(general) # Prénoms d'une personne physique, vides pour une personne morale
+  siret: ?text8(1, null)
+  siren: ?text8(1, null)
+  vatNumber: ?text8
+  supplierAccountNumber: ?text8(8, 10)
+  customerAccountNumber: ?text8(8, 10)
+  electronicAddresses: ?json = PHP([])
+  memos: ?json = PHP([])
+  fingerprints: ?json = PHP([])
+  roles: ?json = PHP([])
+  normalizedName: ?json = PHP([])
+  legalStreet1: ?text8
+  legalStreet2: ?text8
+  legalPostcode: ?text8
+  legalCity: ?text8
+  legalCityCode: ?text8(5, 5) # Code INSEE de la commune, gardé tel que l'annuaire ou geo.api.gouv.fr le donne (DAS-2, zone AG)
+  profession: ?text8(1, 30) @collate(general) # Profession ou qualité du bénéficiaire, que la DAS-2 porte en zone AH, texte libre
+  country: ?user\Country
+  contactName: ?text8       # BT-41 / BT-56 : personne à contacter
+  contactEmail: ?text8      # BT-43 / BT-58 ; text8 et non email, une adresse reçue d'un tiers ne doit pas faire échouer l'import
+  contactPhone: ?text8      # BT-42 / BT-57
+  user: ?user\User # Membre de la structure relié à ce tiers (Q1 B), pour l'associé qui avance une dépense ; NULL pour un fournisseur ou un client
+  hasSupplierVatOnPayment: bool = FALSE # Fournisseur à la TVA sur les encaissements : ses factures de biens sont déduites à leur règlement (vat\DeclarationPurchaseLib::getRightByRule())
+  SEARCH: [
+    ["name"]
+  ]
+  UNIQUE: [
+    ["name"],
+    ["legalName"],
+    ["siret"],
+    ["supplierAccountNumber"],
+    ["customerAccountNumber"],
+    ["user"],
+  ]
+  INDEX: [
+    ["siren"]
+  ]

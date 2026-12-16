@@ -1,0 +1,10 @@
+Request:
+  id: serial32
+  structure: structure\Structure # La structure lue. Une ligne par structure : une demande neuve remet la ligne à neuf
+  user: user\User # Le propriétaire qui l'a demandée, seul destinataire de l'e-mail
+  size: ?int32(0, null) # Octets du fichier. NULL tant que l'archive n'est pas prête
+  createdAt: datetime = SPECIAL(now) # L'heure de la demande
+  readyAt: ?datetime # L'heure où la tâche a fini d'écrire le fichier. Le téléchargement ferme 7 jours après, et la purge efface fichier et ligne
+  UNIQUE: [
+    ["structure"]
+  ]

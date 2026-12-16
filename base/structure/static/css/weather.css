@@ -1,0 +1,518 @@
+/* La météo du groupe Bureau du menu (contribution `structure-weather`, L52 ; dans la tête de l'accueil
+   depuis L15).
+
+   Tout sélecteur est borné par `.structure-weather`, la classe que seule cette pièce pose : une feuille de
+   package reste chargée après qu'on a quitté l'écran qui l'a demandée, la navigation ajax ne retirant
+   pas la `<link>`. */
+
+/* Le moment de la page à la taille d'un chiffre de tuile (`util-tile-figure`). */
+.structure-weather .structure-weather-now {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xxs) var(--space-sm);
+}
+
+.structure-weather .structure-weather-now > .asset-icon {
+	width: var(--space-xxl);
+	height: var(--space-xxl);
+	flex: none;
+}
+
+.structure-weather .structure-weather-temperature {
+	font-family: var(--font-text);
+	font-size: 2.25rem;
+	font-weight: 500;
+	line-height: 1;
+}
+
+/* La paire ne se coupe jamais : la colonne du menu n'a que 200 px. */
+.structure-weather .structure-weather-range {
+	display: inline-flex;
+	white-space: nowrap;
+	gap: var(--space-xs);
+	font-variant-numeric: tabular-nums;
+}
+
+/* La barre sépare les deux chiffres sans prendre leur poids. */
+.structure-weather .structure-weather-separator {
+	font-size: 0.8em;
+	color: var(--muted);
+}
+
+.structure-weather .structure-weather-place {
+	margin-top: var(--space-xxs);
+}
+
+/* Le moment du menu sur une ligne (planche L187) : la commune à gauche, le ciel et la température en face.
+   Il se pose sans cadre sur le fond du menu, au-dessus des deux jours : sa marge de côté est celle de leur
+   contenu, et son écart avec Aujourd'hui, plus large que celui des deux cartes, le rattache au bloc sans le
+   confondre avec elles. */
+.structure-weather .structure-weather-current {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+	padding: 0 var(--space-sm);
+	margin-bottom: var(--space-sm);
+}
+
+/* Une commune longue se coupe plutôt que de passer à la ligne : à 1199 px, la colonne ne laisse qu'une
+   centaine de pixels à côté du ciel et de « -13° ». */
+.structure-weather .structure-weather-current-name {
+	min-width: 0;
+	margin-right: auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.structure-weather .structure-weather-current > .asset-icon {
+	flex: none;
+	font-size: 2rem; /* le ciel de l'heure, plus grand que celui des jours : il se lit avec le chiffre en grand */
+}
+
+/* Aujourd'hui et demain, sous le moment et sur toute sa largeur (planche L187, disposition B) : le nom,
+   le ciel et les températures, puis, toujours sur une seconde ligne, la pluie à gauche et la rafale à
+   droite, pour que les deux cartes gardent la même hauteur à toutes les largeurs. La seconde ligne a la
+   hauteur d'une marque, vide comme sans marque. */
+.structure-weather .structure-weather-day {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xxs) var(--space-xs);
+	margin-top: var(--space-xs);
+	padding: var(--space-xs) var(--space-sm);
+	color: inherit;
+}
+
+.structure-weather .structure-weather-day > .asset-icon {
+	font-size: 1.5rem; /* le ciel se lit avant le chiffre */
+}
+
+.structure-weather .structure-weather-day-more {
+	display: flex;
+	align-items: center;
+	flex-basis: 100%;
+	min-height: calc(1.45rem + 2px); /* une marque au corps de la pluie : 0,95 × 0,9 rem sur 1,1 ligne, ses marges et son liseré */
+	gap: var(--space-xs);
+	white-space: nowrap;
+}
+
+/* Seule sur sa ligne, la rafale reste à droite, à la place qu'elle a sous un jour de pluie. */
+.structure-weather .structure-weather-day-more > .structure-weather-gust {
+	margin-left: auto;
+}
+
+/* Les millimètres en marque bleu-vert, la teinte de l'eau, distincte de la lavande du minimum ; le risque
+   gris derrière elle (planche L187, piste C). */
+.structure-weather .structure-weather-mm {
+	--tint: var(--color-reference);
+}
+
+.structure-weather .structure-weather-rain:has(> .structure-weather-mm) {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+.structure-weather :is(.structure-weather-mm, .structure-weather-gust-badge) {
+	font-variant-numeric: tabular-nums;
+}
+
+.structure-weather :is(.structure-weather-mm, .structure-weather-gust-badge) > .asset-icon {
+	margin-right: var(--space-xxs);
+}
+
+/* Les jours ont le même cadre, pour se lire comme une même famille (L171). Le fond est un gris
+   neutre plutôt que la teinte des chiffres clés, trop vive pour un menu (« une teinte moins flashy ») : le
+   plus clair qui se détache encore de la feuille blanche du bas comme du gris du menu au bureau. */
+.structure-weather :is(.structure-weather-day, .structure-weather-period-day) {
+	border-radius: var(--radius);
+	background-color: var(--background-even);
+}
+
+.structure-weather .structure-weather-heading {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: var(--space-xxs);
+}
+
+.structure-weather .structure-weather-period-day {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-xxs);
+	padding: var(--space-xs) 0;
+	color: inherit;
+	text-align: center;
+}
+
+/* Le jour dont le détail est ouvert dessous (planche L96, piste C3) se marque par le fond, aux
+   proportions d'un util-choice coché et survolé, mêlées au fond de la tuile et non au transparent. Une
+   tuile choisie ne réagit plus au survol. */
+.structure-weather :is(.structure-weather-day, .structure-weather-period-day).selected {
+	background-color: color-mix(in srgb, var(--primary) 12%, var(--background-even));
+}
+
+.structure-weather :is(.structure-weather-day, .structure-weather-period-day):hover {
+	text-decoration: none;
+}
+
+/* Au doigt, le survol reste posé sur la tuile qu'on vient de refermer, et la ferait lire choisie. */
+@media (hover: hover) {
+
+	.structure-weather :is(.structure-weather-day, .structure-weather-period-day):not(.selected):hover {
+		background-color: color-mix(in srgb, var(--primary) 8%, var(--background-even));
+	}
+
+}
+
+/* Au toucher, les chevrons prennent la taille de btn-sm, et leur cible s'étend jusqu'à `--touch-target`
+   sans que le cercle grossisse, comme le retour d'un util-page-header : sur la racine de 13 px du
+   téléphone, btn-sm n'y fait que 24 px. Le débord tient de côté dans l'écart avec le nom du moment, et en
+   haut, à un pixel près, dans l'écart avec la carte du jour. */
+[data-touch="yes"] .structure-weather .util-carousel-nav .btn {
+	--btn-height: 2rem;
+	position: relative;
+	font-size: 0.9rem;
+}
+
+[data-touch="yes"] .structure-weather .util-carousel-nav .btn::before {
+	content: '';
+	position: absolute;
+	inset: calc((var(--touch-target) - var(--btn-height)) / -2);
+}
+
+.structure-weather .structure-weather-day-name {
+	font-weight: bold;
+}
+
+/* Le minimum au poids du maximum, pour demain comme pour aujourd'hui : le gel décide du travail du
+   lendemain autant que la chaleur (L83 et L85). Faute de jeton du froid, le bleu part de la
+   lavande, foncée jusqu'à tenir 4,5:1 sur le fond le plus sombre où il paraît, le gris du menu au
+   bureau ; la lavande foncée des jetons s'y arrête à 4,35:1. */
+.structure-weather :is(.structure-weather-max, .structure-weather-min) {
+	font-size: 1.35rem; /* une prévision se lit d'un coup d'œil, au-dessus du texte courant du menu */
+	font-weight: 500;
+	line-height: 1.1;
+}
+
+.structure-weather .structure-weather-min {
+	color: color-mix(in srgb, var(--color-lavande) 60%, black);
+}
+
+/* Un cran sous les températures, que la pluie et la rafale suivent à la lecture. */
+.structure-weather :is(.structure-weather-rain, .structure-weather-gust) {
+	font-size: 0.9em;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.structure-weather :is(.structure-weather-rain, .structure-weather-gust) > .asset-icon {
+	margin-right: var(--space-xxs);
+	vertical-align: -0.1em;
+}
+
+/* La source, sous les jours, pour le visiteur qui n'a pas de menu où la lire. */
+.structure-weather .structure-weather-source {
+	display: inline-block;
+	margin-top: var(--space-xs);
+	font-size: 0.9rem; /* le plancher de lecture (skill ui) : la source se lit après la météo qu'elle cite */
+	color: var(--muted);
+}
+
+/* Le détail d'un jour, un moment par diapositive : six heures en colonnes, l'heure, le ciel, la
+   température et la rafale, que l'icône du vent nomme dans la première colonne. */
+.structure-weather .structure-weather-hours {
+	margin-top: var(--space-sm);
+}
+
+/* Le détail d'aujourd'hui s'ouvre entre aujourd'hui et demain (L174) : demain s'en écarte autant que
+   lui d'aujourd'hui. */
+.structure-weather .structure-weather-hours + .structure-weather-day {
+	margin-top: var(--space-sm);
+}
+
+.structure-weather .structure-weather-moment {
+	display: grid;
+	grid-auto-flow: column;
+	grid-template-rows: repeat(4, auto);
+	grid-template-columns: 1rem repeat(var(--moment-hours, 6), minmax(0, 1fr)); /* l'icône du vent, puis les six heures du moment */
+	align-items: center;
+	justify-items: center;
+	row-gap: var(--space-xxs);
+	padding-inline-start: var(--space-xxs);
+	font-size: 0.9rem; /* le plancher de lecture (skill ui) : six colonnes tiennent dans 200 px */
+	font-variant-numeric: tabular-nums;
+}
+
+.structure-weather .structure-weather-moment-sky {
+	font-size: 1.35rem; /* le ciel de l'heure se lit avant ses chiffres, comme celui des jours */
+}
+
+.structure-weather .structure-weather-moment-temperature {
+	font-weight: bold;
+}
+
+.structure-weather :is(.structure-weather-moment-wind, .structure-weather-moment-gust) {
+	color: var(--muted);
+}
+
+/* Une rafale au-dessus de `WeatherLib::GUST_DANGER`, où qu'elle paraisse, le reste de la ligne restant
+   atténué. Écrite après le gris des moments, qui la vaut en spécificité, et en classe du package plutôt
+   que `color-danger-on-light`, dont le `!important` interdirait le rouge éclairci du menu sombre. */
+.structure-weather .structure-weather-gust-danger {
+	color: var(--danger-on-light);
+}
+
+/* L'icône du vent nomme la ligne des rafales : la première colonne n'a qu'elle, et les heures repartent
+   de la première rangée de la colonne suivante. */
+.structure-weather .structure-weather-moment-wind {
+	grid-row: 4;
+}
+
+/* Dans le menu sombre, les jours prennent le voile clair des autres surfaces du menu
+   (`template-structure.css`), et non le fond pair du thème, sur lequel le texte blanc du menu
+   disparaît. Le menu ne s'assombrit qu'à partir de la tablette, mêmes conditions que le gabarit, et
+   la météo ne s'y trouve qu'en colonne : sous ce palier, ou sous la date, elle reste sur fond clair. */
+@media (min-width: 768px) and (min-height: 600px) {
+
+	body[data-nav="dark"] > header .structure-weather .structure-weather-day {
+		background-color: #ffffff20;
+	}
+
+	body[data-nav="dark"] > header .structure-weather .structure-weather-day.selected {
+		background-color: #ffffff40;
+	}
+
+	@media (hover: hover) {
+
+		body[data-nav="dark"] > header .structure-weather .structure-weather-day:not(.selected):hover {
+			background-color: #ffffff30;
+		}
+
+	}
+
+	/* Sur le fond plein de l'univers, le rouge se perd comme les autres teintes et le groupe Bureau rend
+	   `--danger` à l'encre blanche (`template-structure.css`) : la rafale qui dépasse le seuil s'y lit en
+	   blanc plein, au-dessus du blanc éclairci de `--muted`. */
+	body[data-nav="dark"] > header .structure-weather .structure-weather-gust-danger {
+		color: var(--danger);
+	}
+
+	/* La marque, elle, garde son rouge : elle porte son propre fond clair, où le rouge se lit, alors que
+	   `--danger` y vaut l'encre du menu et la rendrait grise. */
+	body[data-nav="dark"] > header .structure-weather .structure-weather-gust-badge {
+		--badge-tint: var(--danger-on-light);
+	}
+
+	/* La lavande pure : la foncée, réglée pour le fond clair, s'éteint sur le fond sombre. */
+	body[data-nav="dark"] > header .structure-weather .structure-weather-min {
+		color: var(--color-lavande);
+	}
+
+	body[data-nav="dark"] > header .structure-weather .util-carousel-nav .btn {
+		border-color: #ffffff60;
+		color: inherit;
+	}
+
+}
+
+/* La page de la météo (L163, planche C), bornée par son identifiant. */
+/* Les heures du jour ouvert gardent la largeur d'une lecture, comme le moment et sa commune (`util-reading`,
+   `DashboardUi::getNow()`), tant que la journée ne tient pas en une rangée : la règle @container plus bas lève
+   alors la borne, ce qu'une classe du socle posée sur l'élément ne saurait pas dire. */
+#structure-weather-page .structure-weather-open > .structure-weather-hours {
+	max-width: var(--reading-width);
+}
+
+/* La période défile de côté plutôt que de serrer les jours (accepté avec la piste C). Chaque colonne
+   garde la largeur de la rafale en pastille, la plus large de ses lignes : « 100 km/h » mesure 5,2rem,
+   et 5,25rem laisse encore tenir les treize jours à 1199 sans défiler. Le tracé, les modèles et les
+   jours s'étirent ensemble pour rester alignés. */
+#structure-weather-page .structure-weather-period {
+	margin-top: var(--space-lg);
+}
+
+#structure-weather-page .structure-weather-period > * {
+	min-width: calc(var(--days) * 5.25rem);
+}
+
+/* Les modèles au-dessus de leurs jours, puis les jours, sur une colonne par jour comme le tracé. */
+#structure-weather-page :is(.structure-weather-period-models, .structure-weather-period-days) {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+}
+
+#structure-weather-page .structure-weather-period-models > div {
+	text-align: center;
+}
+
+#structure-weather-page .structure-weather-period-chart {
+	position: relative;
+	height: 15rem;
+}
+
+/* Les couleurs du tracé, que `StructureWeather.getColor()` lit sur ces classes : le maximum au texte,
+   le minimum à `.structure-weather-min`, la pluie en lavande pâle et le relais d'ECMWF au filet. */
+#structure-weather-page .structure-weather-period-chart .structure-weather-max {
+	color: var(--text);
+}
+
+#structure-weather-page .structure-weather-period-rain {
+	color: color-mix(in srgb, var(--color-lavande) 45%, transparent);
+}
+
+#structure-weather-page .structure-weather-period-relay {
+	color: var(--border);
+}
+
+/* Chaque jour garde sa hauteur au repos, pour que seul le jour choisi descende jusqu'à son détail
+   (L164, D1). */
+#structure-weather-page .structure-weather-period-days {
+	align-items: start;
+}
+
+/* Un jour de la période a le cadre du moment, sans fond au repos : le tracé au-dessus le porte déjà. */
+#structure-weather-page .structure-weather-period-day:not(.selected, :hover) {
+	background-color: transparent;
+}
+
+#structure-weather-page .structure-weather-period-day {
+	font-variant-numeric: tabular-nums;
+}
+
+#structure-weather-page .structure-weather-period-day > .asset-icon {
+	font-size: 2rem;
+}
+
+#structure-weather-page :is(.structure-weather-period-gust, .structure-weather-period-mm) {
+	margin-top: var(--space-xxs);
+}
+
+/* Le jour choisi est l'onglet de son détail (L164, D1) : sa colonne descend jusqu'au bas de la période,
+   sans arrondi en bas, et le détail prend son fond juste dessous. La colonne reste dans la période, donc
+   elle suit son jour quand la période défile de côté au téléphone. */
+#structure-weather-page .structure-weather-period-day.selected {
+	align-self: stretch;
+	padding-bottom: calc(var(--space-xs) + var(--space-md));
+	border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* L'onglet et son détail prennent le fond des cartes, qui se détache du gris de la page (L166). */
+#structure-weather-page :is(.structure-weather-period-day.selected, .structure-weather-open) {
+	background-color: var(--background-surface);
+}
+
+#structure-weather-page .structure-weather-open {
+	margin-top: 0;
+	padding: var(--space-md);
+	border-radius: var(--radius);
+	container-type: inline-size;
+}
+
+/* Sous le premier ou le dernier jour, l'arrondi du détail ferait une encoche sous l'onglet. */
+#structure-weather-page .structure-weather-period:has(.structure-weather-period-day:first-child.selected) + .structure-weather-open {
+	border-top-left-radius: 0;
+}
+
+#structure-weather-page .structure-weather-period:has(.structure-weather-period-day:last-child.selected) + .structure-weather-open {
+	border-top-right-radius: 0;
+}
+
+/* Le jour, ses températures, sa pluie et sa rafale, sur une ligne qui passe à la ligne au téléphone. */
+#structure-weather-page .structure-weather-open-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-xs) var(--space-md);
+}
+
+#structure-weather-page .structure-weather-open-title > h3 {
+	margin: 0;
+}
+
+/* Au téléphone, la ligne se coupe entre ses morceaux, jamais dans l'un d'eux. */
+#structure-weather-page .structure-weather-open-title > * {
+	white-space: nowrap;
+}
+
+/* Le nom du moment dans sa diapositive ne sert qu'à la journée entière : le carrousel le porte dans sa
+   barre. */
+#structure-weather-page .structure-weather-moment-name {
+	display: none;
+}
+
+/* Quand le détail a la place de vingt-quatre heures, la journée s'aligne en une rangée, chaque moment
+   sous son nom (`util-carousel-spread`, L166). Le seuil est celui du carrousel, que la largeur de lecture
+   ne doit plus brider. Chaque moment garde la colonne du vent, vide hors du premier : elle sépare les
+   moments, et leurs heures prennent toutes la même largeur. */
+@container (min-width: 60rem) {
+
+	#structure-weather-page .structure-weather-open > .structure-weather-hours {
+		max-width: none;
+	}
+
+	/* Chaque moment couvre autant de colonnes de la piste qu'il a d'heures (`--hours`, posé par
+	   `DashboardUi::getDay()`), et ne découpe que celles-là : un moment d'aujourd'hui peut n'en avoir
+	   qu'une partie. */
+	#structure-weather-page .structure-weather-moment {
+		--moment-hours: var(--hours);
+		grid-column: span var(--hours);
+		grid-template-rows: repeat(5, auto);
+	}
+
+	#structure-weather-page .structure-weather-moment-wind {
+		grid-row: 5;
+	}
+
+	#structure-weather-page .structure-weather-moment:not(:first-child) > .structure-weather-moment-wind {
+		visibility: hidden;
+	}
+
+	/* Le passage de minuit, entre aujourd'hui et le lendemain que nomment les moments qui suivent. */
+	#structure-weather-page .structure-weather-moment-next {
+		border-left: 2px solid var(--border);
+	}
+
+	/* Le nom au-dessus des six heures de son moment, souligné jusqu'à leur bord. */
+	#structure-weather-page .structure-weather-moment-name {
+		display: block;
+		grid-row: 1;
+		grid-column: 2 / -1;
+		justify-self: stretch;
+		padding-bottom: var(--space-xxs);
+		border-bottom: 1px solid var(--border);
+		font-weight: bold;
+		text-align: center;
+	}
+
+}
+
+/* Le lien vers la page de la météo, sous les jours du menu, au poids de la source qu'il côtoie chez le
+   visiteur, et au bout de sa ligne le modèle qui prévoit ces jours (L171). */
+.structure-weather .structure-weather-more {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-xs);
+	margin-top: var(--space-xs);
+	font-size: 0.9rem; /* le plancher de lecture (skill ui), comme la source */
+}
+
+/* Dans le menu sombre, la couleur des liens ne se lit pas : le lien prend celle du texte du menu. */
+@media (min-width: 768px) and (min-height: 600px) {
+
+	body[data-nav="dark"] > header .structure-weather .structure-weather-more-link {
+		color: inherit;
+		text-decoration: underline;
+	}
+
+}
+
+/* La page redit la météo du menu, et le choix du modèle fait depuis le menu ne la redessinerait pas :
+   le menu se tait tant qu'elle est ouverte. */
+body[data-template~="structure-weather"] #structure-pilotage-home {
+	display: none;
+}

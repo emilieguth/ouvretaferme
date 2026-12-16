@@ -1,0 +1,29 @@
+Preference:
+  id: serial32
+  user: user\User
+  structure: structure\Structure
+  name: text8(1, 50) @charset(ascii)
+  position: ?int8(0, null)
+  column: ?enum(TODO, FOLLOW, REVIEW)
+  hidden: bool = FALSE
+  view: ?text8(1, 50) @charset(ascii)
+  updatedAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["structure"]
+  ]
+  UNIQUE: [
+    ["user", "structure", "name"]
+  ]
+PreferenceColumn:
+  id: serial32
+  user: user\User
+  structure: structure\Structure
+  column: enum(TODO, FOLLOW, REVIEW)
+  title: text8(1, 40)
+  updatedAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["structure"]
+  ]
+  UNIQUE: [
+    ["user", "structure", "column"]
+  ]

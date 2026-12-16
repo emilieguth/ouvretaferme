@@ -1,0 +1,458 @@
+/* La saisie d'une durée (`DurationUi`) : le panneau qui s'ouvre derrière sa tuile, la durée lue, les heures et les minutes,
+   et la journée en horaires. La feuille se charge avec `DurationUi`, sur chaque écran qui l'emploie. */
+
+/* Derrière sa tuile, le panneau s'ouvre par-dessus ce qui suit, sans rien pousser. */
+.planning-duration {
+	--planning-time-panel-gap: var(--space-xs);
+}
+
+.planning-duration-tiled {
+	position: relative;
+	display: inline-flex;
+}
+
+.planning-duration-tiled > .planning-time-panel {
+	position: absolute;
+	z-index: var(--planning-time-panel-layer);
+	padding: var(--space-sm);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background-color: var(--background-surface);
+	box-shadow: var(--shadow-v2-selected);
+	/* Le décalage de côté qui garde la saisie entière dans l'écran, posé à l'ouverture (`PlanningDuration.getShift()`). */
+	translate: var(--planning-duration-shift, none);
+	display: none;
+	top: calc(100% + var(--planning-time-panel-gap));
+	left: 0;
+	width: 24rem;
+	max-width: calc(100vw - 2 * var(--space-md));
+	text-align: left;
+	white-space: normal;
+}
+
+.planning-duration-tiled > .planning-time-panel.is-open {
+	display: block;
+}
+
+.planning-time-panel-head {
+	display: none;
+}
+
+.planning-time-panel.is-sheet > .planning-time-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-xs);
+	margin-bottom: var(--space-xs);
+	font-weight: bold;
+}
+
+.planning-duration .planning-time-panel-grid {
+	display: grid;
+	gap: var(--space-md);
+	margin-inline: auto;
+}
+
+/* La fenêtre « Journée » se resserre sur ses ronds, sept heures par rangée, sans bande vide à leur droite
+   (R-Retours-1210, GL) : la durée lue, conteneur de requête, ne compte pas dans sa largeur. La grille garde
+   cette largeur quand « Journée » passe en feuille au bas d'un écran bas, centrée. Au téléphone, la fenêtre
+   reprend la largeur de celle des pas (plus bas). */
+.planning-duration.planning-time-working > .planning-time-panel {
+	width: max-content;
+}
+
+.planning-duration.planning-time-working .planning-time-panel-grid {
+	width: max-content;
+}
+
+/* La hauteur du champ en deux cases, le corps de la valeur et celui de l'unité de la saisie derrière une tuile
+   (retour 188). Le champ par pas, lui, prend la taille de ses pas (EA, retour 371, « Le champ par pas »). */
+.planning-duration {
+	--planning-time-field: max(3.25rem, var(--touch-target));
+	--planning-time-value: 2rem;
+	--planning-time-unit: 1.125rem;
+}
+
+/* La valeur s'écarte de ce qui la précède, tête de la bulle ou du panneau (I11). La ligne a la hauteur du
+   champ tapé, plus haut que la croix et le bouton : la fenêtre garde sa taille quand la durée passe à zéro et
+   que le bouton disparaît, comme quand un clic ouvre la frappe (retour 190). Elle est le conteneur que lit le
+   libellé du bouton, plus bas. */
+.planning-duration .planning-time-panel-readout {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs);
+	min-height: var(--planning-time-field);
+	margin-top: var(--space-xs);
+	container-type: inline-size;
+	/* Le refus du cadriciel sous la durée lue (`util-refusal-row`), un `<p>` sans classe du package, hérite de ce centrage. */
+	text-align: center;
+}
+
+/* Le centrage ne passe pas au titre, à la saisie tapée ni à la croix : ils gardent l'alignement à gauche du panneau (le bouton « Remettre à zéro » centre déjà son libellé). */
+.planning-duration .planning-time-panel-readout > .planning-time-panel-title,
+.planning-duration .planning-time-panel-readout > .planning-time-panel-type,
+.planning-duration .planning-time-panel-readout > .planning-time-panel-close {
+	text-align: left;
+}
+
+.planning-duration .planning-time-panel-reset {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-xs);
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+.planning-duration .planning-time-panel-reset[data-empty] {
+	display: none;
+}
+
+/* « Journée » resserrée sur ses ronds, en fenêtre comme en feuille d'un écran bas, laisserait au libellé trop
+   peu de place à côté d'une durée de deux chiffres d'heures tapée : le bouton n'y garde que son icône. */
+@container (max-width: 22rem) {
+
+	.planning-duration .planning-time-panel-reset-label {
+		display: none;
+	}
+
+}
+
+.planning-duration .planning-time-panel-close {
+	flex-shrink: 0;
+	margin-left: 0;
+}
+
+/* La fenêtre « Journée » se pose dans une valeur en gras (`util-figure-value`) : la graisse repart du texte,
+   pour que chaque rôle ait celle de la fenêtre des pas. */
+.planning-duration .planning-time-panel {
+	font-weight: normal;
+}
+
+/* La durée lue en grand, les heures en gras et les minutes du même corps. Elle se tape au clic, dans le champ
+   d'une durée du planning actuel, qui prend sa place le temps de la frappe. */
+.planning-duration .planning-time-panel-title {
+	display: inline-flex;
+	align-items: baseline;
+	gap: var(--space-xxs);
+	min-width: 0;
+	margin-right: auto;
+	overflow: hidden;
+	color: var(--text);
+	font-variant-numeric: tabular-nums;
+	text-decoration: none;
+}
+
+.planning-duration .planning-time-panel-title-edit {
+	cursor: pointer;
+}
+
+.planning-duration .planning-time-panel-title > .planning-time-panel-title-hour,
+.planning-duration .planning-time-panel-title > .planning-time-panel-title-minute {
+	font-size: var(--planning-time-value);
+	line-height: 1;
+}
+
+.planning-duration .planning-time-panel-title > span:first-of-type {
+	font-size: var(--planning-time-unit);
+	color: var(--color-neutral);
+}
+
+.planning-duration .planning-time-panel-readout-empty .planning-time-panel-title,
+.planning-duration .planning-time-panel-readout-empty .planning-time-panel-title > span:first-of-type {
+	color: var(--muted);
+}
+
+.planning-duration .planning-time-panel-type {
+	display: none;
+	flex: 0 1 14rem;
+	min-width: 0;
+	margin: 0 auto 0 0;
+	padding: 0;
+	border: 0;
+}
+
+/* Dans « Journée », le champ tapé, « Remettre à zéro » et la croix tiennent sur une ligne (retour 198) : la
+   base de 14rem les faisait passer à la ligne, la croix la première. Le champ part de zéro et prend la place
+   que les deux boutons lui laissent. Le retour à la ligne reste permis, pour le message d'un refus. */
+.planning-duration.planning-time-working .planning-time-panel-type {
+	flex: 1 1 0;
+}
+
+.planning-duration.is-typing .planning-time-panel-title {
+	display: none;
+}
+
+.planning-duration.is-typing .planning-time-panel-type {
+	display: block;
+}
+
+/* Le champ vient de la fiche de temps (`timesheet.css`), dont le « h » chevauche la case des heures : la case
+   lui réserve sa place à droite. Il a la hauteur de la ligne qui le porte. */
+.planning-duration .planning-time-panel-type .timesheet-time-field-group {
+	grid-template-columns: var(--planning-time-field-columns);
+}
+
+.planning-duration .planning-time-panel-type :is(input[name="timeAddHour"], input[name="timeAddMinute"]) {
+	width: 100%;
+	height: var(--planning-time-field);
+	padding-block: 0;
+	font-size: var(--planning-time-value);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.planning-duration .planning-time-panel-type .timesheet-time-field-input-hour {
+	padding-right: var(--space-lg);
+	font-weight: bold;
+}
+
+.planning-duration .planning-time-panel-type .timesheet-time-field-hour {
+	width: var(--space-lg);
+	padding-top: 0;
+	justify-content: center;
+	font-size: var(--planning-time-unit);
+	color: var(--color-neutral);
+	transform: translateX(calc(-1 * var(--space-lg)));
+}
+
+/* Seule la durée lue glisse d'un cran, par l'ombre du texte (retour 133) : rien ne bouge autour, et le titre
+   coupe ce qui déborde de sa boîte. */
+@keyframes planning-duration-roll-up {
+	from { color: transparent; text-shadow: 0 0.6em 0 var(--text); }
+	to { color: transparent; text-shadow: 0 0 0 var(--text); }
+}
+
+@keyframes planning-duration-roll-down {
+	from { color: transparent; text-shadow: 0 -0.6em 0 var(--text); }
+	to { color: transparent; text-shadow: 0 0 0 var(--text); }
+}
+
+.planning-duration .planning-time-panel-title.planning-duration-roll-up > * {
+	animation: planning-duration-roll-up var(--duration-xs) var(--ease-out);
+}
+
+.planning-duration .planning-time-panel-title.planning-duration-roll-down > * {
+	animation: planning-duration-roll-down var(--duration-xs) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.planning-duration .planning-time-panel-title:is(.planning-duration-roll-up, .planning-duration-roll-down) > * {
+		animation-duration: 0.01ms;
+	}
+
+}
+
+.planning-duration .planning-time-panel-row {
+	display: grid;
+	gap: var(--space-xxs);
+}
+
+.planning-duration .planning-time-panel-label {
+	font-size: 1rem;
+	line-height: 1.5;
+	color: var(--muted);
+}
+
+/* Les heures et les minutes sont des pastilles d'une même taille, sur une même grille de sept colonnes : les
+   minutes tombent sous les quatre premières heures (DT). Elles ont la hauteur d'un `btn-sm`, puis celle de la
+   cible tactile sous 767 (plus bas), au corps de `btn-sm`, 0.9rem, dans les deux cas. La valeur retenue ne se
+   marque que par `btn-chosen` : aucune pastille n'a de graisse à elle. */
+.planning-duration {
+	--planning-time-option: 2rem;
+}
+
+.planning-duration :is(.planning-time-panel-hours, .planning-time-panel-minutes) {
+	display: grid;
+	grid-template-columns: repeat(7, var(--planning-time-option));
+	justify-content: space-between;
+	gap: var(--space-xs);
+}
+
+.planning-duration :is(.planning-time-panel-hours, .planning-time-panel-minutes) > .planning-time-panel-option {
+	--btn-height: var(--planning-time-option);
+	width: var(--btn-height);
+	padding: 0;
+	border-radius: 50%;
+	font-variant-numeric: tabular-nums;
+}
+
+/* La journée en horaires (`DurationUi::getTiledRange()`) : l'arrivée, le départ et la pause côte à côte, chacun
+   sous son nom. Chaque champ (`data-wrapper`, où le cadriciel écrit son refus) se fond dans la grille du panneau :
+   les trois noms partagent un rang, les trois champs le suivant, à la même hauteur, et un refus s'écrit dessous
+   sur toute la largeur au lieu d'étirer la seule colonne de son champ. La pause garde sa largeur
+   (`timesheet.css`, 3.75rem d'heures et 2.75rem de minutes), l'arrivée et le départ se partagent le reste. */
+.planning-duration-range .planning-time-range {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+	column-gap: var(--space-sm);
+	row-gap: var(--space-xxs);
+}
+
+.planning-duration-range .planning-time-range-field {
+	display: contents;
+}
+
+.planning-duration-range .planning-time-range-field > .planning-time-panel-label {
+	grid-row: 1;
+}
+
+.planning-duration-range .planning-time-range-field > .planning-time-range-input,
+.planning-duration-range .planning-time-range-field > .timesheet-time-field {
+	grid-row: 2;
+}
+
+.planning-duration-range .planning-time-range-field:nth-child(1) > .planning-time-panel-label,
+.planning-duration-range .planning-time-range-field:nth-child(1) > .planning-time-range-input {
+	grid-column: 1;
+}
+
+.planning-duration-range .planning-time-range-field:nth-child(2) > .planning-time-panel-label,
+.planning-duration-range .planning-time-range-field:nth-child(2) > .planning-time-range-input {
+	grid-column: 2;
+}
+
+.planning-duration-range .planning-time-range-field:nth-child(3) > .planning-time-panel-label,
+.planning-duration-range .planning-time-range-field:nth-child(3) > .timesheet-time-field {
+	grid-column: 3;
+}
+
+.planning-duration-range .planning-time-range-field .planning-time-range-input {
+	width: 100%;
+	font-variant-numeric: tabular-nums;
+}
+
+/* La pause prend la hauteur de son rang, celle d'un champ d'heure, que le navigateur dessine plus haut. En
+   `inline-flex` (`timesheet.css`), sa valeur se poserait sur la ligne de texte, quelques pixels plus bas. */
+.planning-duration-range .planning-time-range-field .timesheet-time-field-value {
+	display: flex;
+}
+
+.planning-duration-range .planning-time-range-field :is(.timesheet-time-field-value, .timesheet-time-field-group, .timesheet-time-field-group > input) {
+	height: 100%;
+}
+
+/* « Enregistrer » prend la largeur que lui laisse « Vider », comme le seul « Enregistrer » de la durée. */
+.planning-duration-range .planning-time-range-actions {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-auto-columns: auto;
+	grid-auto-flow: column;
+	gap: var(--space-xs);
+}
+
+/* Un jour qui est la tuile de sa journée, dans la semaine du suivi RH seul (`TimeDayUi::getDay()`) comme dans le
+   récapitulatif des heures (`hr\RecapUi::getDay()`) : celui dont la saisie est ouverte prend la pastille pleine du
+   jour choisi (`util-calendar-selected`), par les propriétés que la pastille lit, aucune classe ne le choisissant :
+   son bord et son bandeau prennent la teinte du plein, et le bandeau d'aujourd'hui passe en blanc à l'encre du plein,
+   comme sur un aujourd'hui choisi. */
+:is(#planning-board #planning-time, #panel-hr-recap-user) .planning-duration:has(> .planning-time-panel.is-open) > .util-day > .util-calendar {
+	--accent: var(--day-accent);
+	--calendar-background: var(--calendar);
+	--calendar-color: white;
+	--calendar-band: var(--calendar);
+	--calendar-band-color: white;
+	--calendar-edge: var(--calendar);
+}
+
+:is(#planning-board #planning-time, #panel-hr-recap-user) .planning-duration:has(> .planning-time-panel.is-open) > .util-day.is-today > .util-calendar {
+	--calendar-band: white;
+	--calendar-band-color: var(--calendar);
+}
+
+/* Au téléphone, ou sans place ni dessus ni dessous, le panneau devient une feuille en bas de l'écran
+   (`PlanningDuration.place()`, qui lit `--planning-time-panel-gap`). La portée pèse deux identifiants : elle
+   passe devant les `top` que posent la jauge de la fiche et le bloc 767 de ses lignes. Le récapitulatif des
+   heures ouvre la même saisie sur les jours d'une personne, dans son panneau (`#panel-hr-recap-user`,
+   `hr\RecapUi::getUser()`), et la même portée la prend. */
+:is(#planning-board #planning-time, #panel-hr-recap-user) .planning-duration-tiled > .planning-time-panel.is-up {
+	top: auto;
+	bottom: calc(100% + var(--planning-time-panel-gap));
+}
+
+/* Une feuille plus haute que l'écran, « Journée » et son « Enregistrer » sur un téléphone tenu de côté,
+   défile en elle-même entre les barres de la page : son haut, la durée lue et la croix, restait sinon
+   au-dessus de l'écran.
+   Elle passe devant le titre de la page, que le gabarit colle à la souris à `z-index: 100`
+   (`template-structure.css`) : ce titre n'est pas une barre fixe, il défile avec la page, et les bornes de
+   la feuille ne peuvent pas le compter ; page en haut, il recouvrait la durée lue et la croix. Les barres
+   fixes du gabarit, à 100 elles aussi, ne la croisent pas : ses bornes l'arrêtent entre elles. */
+:is(#planning-board #planning-time, #panel-hr-recap-user) .planning-duration-tiled > .planning-time-panel.is-sheet {
+	--planning-time-sheet-top: 0px;
+	--planning-time-sheet-bottom: 0px;
+	position: fixed;
+	top: auto;
+	left: 0;
+	right: 0;
+	bottom: var(--planning-time-sheet-bottom);
+	z-index: var(--planning-time-sheet-layer);
+	max-height: calc(100vh - var(--planning-time-sheet-top) - var(--planning-time-sheet-bottom));
+	overflow-y: auto;
+	width: auto;
+	max-width: none;
+	border-width: 1px 0 0;
+	border-radius: 0;
+}
+
+/* Sur l'écran, la feuille part du bord du menu de gauche, comme la barre du lot (`batch.css`) : à partir
+   de 768, elle passait dessous. */
+:is(#planning-board #planning-time, #panel-hr-recap-user) .planning-duration-tiled > .planning-time-panel.is-sheet {
+	left: var(--nav-width, 0px);
+}
+
+/* Seule la barre du pouce occupe le bas de l'écran : sans ce gabarit, `--nav-structure` mesure la barre du
+   haut (template-structure.css). Le gabarit ne la pose en bas que sous 768 de large ou 600 de haut, et
+   `--nav-structure` garde sa valeur au-delà, où rien n'est en bas : la feuille laissait 42 px d'écran dessous.
+   Avec elle seulement, une barre fixe occupe aussi le haut, sur `--mainSticky` (`PlanningDuration.getScreen()`). */
+@media not all and (min-width: 768px) and (min-height: 600px) {
+
+	body[data-template~="structure"] :is(#planning-board #planning-time, #panel-hr-recap-user) .planning-duration-tiled > .planning-time-panel.is-sheet {
+		--planning-time-sheet-top: var(--mainSticky);
+		--planning-time-sheet-bottom: var(--nav-structure);
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	.planning-duration {
+		--planning-time-option: var(--touch-target);
+	}
+
+	/* Sept pastilles tactiles et leurs six écarts tiennent dans la fenêtre comme dans la feuille de 360 (EA) : les
+	   écarts se resserrent, et la grille ne descend jamais sous la largeur des sept, que la feuille donne encore. */
+	.planning-duration :is(.planning-time-panel-hours, .planning-time-panel-minutes) {
+		gap: var(--space-xxs);
+	}
+
+	/* La fenêtre « Journée » a la largeur de la fenêtre des pas. La grille garde la largeur intérieure de la
+	   fenêtre (sa largeur, moins son rembourrage et son filet) quand « Journée » passe en feuille. */
+	.planning-duration.planning-time-working > .planning-time-panel {
+		width: 28rem;
+	}
+
+	.planning-duration.planning-time-working .planning-time-panel-grid {
+		width: auto;
+		/* Le calcul lit `--planning-time-option`, posée sur `.planning-duration`, le conteneur du panneau : un jeton de `reboot.css` ne la voit pas. */
+		--planning-time-grid-max-width: max(calc(min(28rem, 100vw - 2 * var(--space-md)) - 2 * var(--space-sm) - 2px), calc(7 * var(--planning-time-option) + 6 * var(--space-xxs)));
+		max-width: var(--planning-time-grid-max-width);
+	}
+
+	/* « Enregistrer », seul plein de « Journée », prend la hauteur tactile. Un bouton plus haut que sa ligne
+	   garde son libellé en haut : le centrage vient avec la hauteur. */
+	.planning-duration.planning-time-working [data-planning-duration-save] {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--touch-target);
+	}
+
+	.planning-duration .planning-time-panel-reset {
+		justify-content: center;
+		min-width: var(--touch-target);
+		min-height: var(--touch-target);
+	}
+
+}

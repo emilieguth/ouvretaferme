@@ -1,0 +1,2057 @@
+
+div.input-group {
+	/*position: relative; inutile ?*/
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	width: 100%;
+}
+
+div.input-group-sm .form-control,
+div.input-group-sm .input-group-addon {
+	line-height: 1.2 !important;
+}
+
+div.input-group-lg .form-control,
+div.input-group-lg .input-group-addon {
+	line-height: 2 !important;
+}
+
+div.form-control-field div.input-group {
+	width: 100%;
+}
+
+div.form-control-field h3 {
+	margin-bottom: .5rem;
+}
+
+div.input-group > * {
+	border-radius: 0;
+}
+
+div.input-group > *:first-child,
+div.input-group > .first-child {
+	border-top-left-radius: var(--radius) !important;
+	border-bottom-left-radius: var(--radius) !important;
+}
+
+div.input-group > *:last-child {
+	border-top-right-radius: var(--radius) !important;
+	border-bottom-right-radius: var(--radius) !important;
+}
+
+div.input-group > *:not(:first-child) {
+	margin-left: -1px;
+}
+
+div.input-group > .form-control {
+	flex: 1;
+	min-width: 0;
+}
+
+div.input-group > .btn:hover {
+	z-index: 1;
+}
+
+div.input-group > .form-control:focus {
+	z-index: 2;
+}
+
+div.input-group > input:placeholder-shown + .input-group-clear,
+div.input-group > select:has(> option[value=""]:checked) + .input-group-clear {
+	display: none;
+}
+
+div.input-group > input:placeholder-shown:has(+ .input-group-clear:last-child),
+div.input-group > select:has(> option[value=""]:checked):has(+ .input-group-clear:last-child) {
+	border-top-right-radius: var(--radius);
+	border-bottom-right-radius: var(--radius);
+}
+
+div.input-group > .input-group-element,
+div.input-group > .input-group-addon,
+div.input-group > .field-checkbox {
+	padding: var(--form-control-padding-block) 0.5rem;
+	/* Au plancher : la case qualifie la valeur saisie, qui garde 1rem et se lit en premier. */
+	font-size: var(--font-size-floor);
+	font-weight: normal;
+	line-height: 1.5;
+}
+
+div.input-group > .input-group-element,
+div.input-group > .field-checkbox {
+	display: flex;
+	align-items: center;
+}
+
+div.input-group > .field-checkbox {
+	gap: 0;
+}
+
+div.input-group > .input-group-addon,
+div.input-group > .field-checkbox {
+	color: var(--text);
+	text-align: center;
+	white-space: nowrap;
+	background-color: var(--input-group-addon-background);
+	border: 1px solid #0002;
+}
+
+div.input-group > .input-group-addon.input-group-addon-for-input {
+	background-color: white;
+	border-left: 0;
+}
+
+/* L'unité se lit dans le cadre du champ : deux boîtes flex qui ne dessinent qu'un cadre. L'unité reste sur une ligne,
+   même en plusieurs mots, comme la case d'un append qui la suit, et la valeur rétrécit jusqu'à garder ses retraits et
+   la place de quatre chiffres. Le cinquième ch est celui des flèches qu'un champ nombre montre au focus : sans lui,
+   « 1250 » se coupe. Dans une colonne plus étroite que ce plancher et l'unité réunis, l'unité déborde de la colonne,
+   sans jamais passer sous la valeur. Le retrait droit de l'unité est celui du champ. */
+div.input-group:has(> .input-group-unit) {
+	flex-wrap: nowrap;
+}
+
+/* Sous 576 px, un groupe input-group-wrap met son premier champ seul sur sa ligne, et le champ suivant avec son unité
+   sur la ligne d'après. Les deux lignes se lisent comme un seul bloc, arrondi à ses quatre coins extérieurs, dont la
+   couture reste droite et de la teinte du cadre. Le socle pose en !important les coins du premier et du dernier
+   enfant, et seul un !important les remet droits à la couture. Un groupe qui ne commence pas par deux champs ne passe
+   jamais à la ligne, et son unité reste contre la valeur. */
+@media not all and (min-width: 576px) {
+
+	div.input-group.input-group-wrap:has(> .input-group-unit):has(> .form-control:first-child + .form-control) {
+		flex-wrap: wrap;
+	}
+
+	/* Le fond de chaque champ couvre son bord, comme celui de l'unité : là où les lignes se recouvrent d'un pixel, seul
+	   le bord de la seconde ligne se peint. */
+	div.input-group.input-group-wrap:has(> .form-control:first-child + .form-control) > .form-control {
+		background-clip: border-box;
+	}
+
+	div.input-group.input-group-wrap > .form-control:first-child:has(+ .form-control) {
+		flex: 0 0 100%;
+		border-top-right-radius: var(--radius);
+		border-bottom-left-radius: 0 !important;
+		margin-bottom: -1px;
+	}
+
+	div.input-group.input-group-wrap > .form-control:first-child + .form-control {
+		flex: 1 1 0;
+		margin-left: 0;
+		border-bottom-left-radius: var(--radius);
+	}
+
+	div.input-group.input-group-wrap:has(> .form-control:first-child + .form-control) > :last-child {
+		border-top-right-radius: 0 !important;
+	}
+
+}
+
+div.input-group > .form-control:has(+ .input-group-unit) {
+	min-width: calc(5ch + 2 * var(--space-sm));
+	border-right: 0;
+}
+
+/* L'unité est un bloc de texte et non une boîte flex, où chaque balise ferait sa boîte et perdrait les espaces qui la
+   bordent (« € / <span>kg</span> »). */
+div.input-group > .input-group-unit {
+	display: block;
+	align-content: center;
+	margin-left: 0;
+	padding: 0 var(--space-sm) 0 0;
+	font-size: var(--font-size-floor);
+	color: var(--muted);
+	white-space: nowrap;
+	background-color: var(--input-group-unit-background, white);
+	border: 1px solid var(--field-border-color, #0002);
+	border-left: 0;
+	cursor: text;
+	transition: border-color var(--duration-md), box-shadow var(--duration-md);
+}
+
+/* Un champ calculé finit par son résultat, caché hors calcul, puis par un champ caché : l'arrondi droit va à la
+   dernière boîte visible, le résultat quand il s'affiche, sinon l'unité ou la valeur. */
+div.input-group > .form-calculation:has(+ input[type="hidden"]:last-child),
+div.input-group > :is(.form-control, .input-group-unit):has(+ .form-calculation.hide + input[type="hidden"]:last-child) {
+	border-top-right-radius: var(--radius);
+	border-bottom-right-radius: var(--radius);
+}
+
+/* La marge intérieure haute et basse d'un .form-control, que reprend toute boîte qui se lit sur la ligne du champ. */
+:root {
+	--form-control-padding-block: 0.375rem;
+}
+
+.form-calculation {
+	padding: var(--form-control-padding-block) 0.75rem;
+	font-size: 1rem;
+	font-weight: normal;
+	line-height: 1.5;
+	color: var(--text);
+	background-color: var(--background);
+	background-clip: padding-box;
+	border: 1px solid #0002;
+	appearance: none;
+	vertical-align: middle;
+	transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.form-control,
+.form-control-block {
+	display: block;
+	width: 100%;
+	padding: var(--form-control-padding-block) 0.75rem;
+	font-size: 1rem;
+	font-weight: normal;
+	line-height: 1.5;
+	color: var(--text);
+	background-color: #fff;
+	background-clip: padding-box;
+	/* Un état du champ que porte son package (prix valide, périmé) se pose par --field-border-color sur ce qui
+	   l'enveloppe : le champ et son unité le prennent ensemble, au repos comme au focus. */
+	border: 1px solid var(--field-border-color, #0002);
+	appearance: none;
+	vertical-align: middle;
+	border-radius: var(--radius);
+	transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.form-control-xl {
+	line-height: 2.5;
+}
+
+.form-control-lg {
+	line-height: 2;
+}
+
+.form-control-block {
+	padding: 1rem;
+}
+
+.form-control:focus {
+	color: var(--text);
+	background-color: #fff;
+	outline: 0;
+}
+
+/* L'unité dans le champ prend le cadre du champ focalisé ; chaque halo est coupé du côté de la couture,
+   où il recouvrirait la boîte voisine */
+.form-control:focus,
+div.input-group > .form-control:focus + .input-group-unit {
+	border-color: var(--field-border-color, #0005);
+	box-shadow: var(--field-focus-shadow, 0 0 0.5rem rgba(0, 0, 0, 0.1));
+}
+
+div.input-group > .form-control:focus:has(+ .input-group-unit) {
+	clip-path: inset(-1rem 0 -1rem -1rem);
+}
+
+div.input-group > .form-control:focus + .input-group-unit {
+	clip-path: inset(-1rem -1rem -1rem 0);
+}
+
+.form-control.disabled,
+.form-control[disabled],
+.form-control:disabled {
+	pointer-events: none;
+}
+
+/* Une option désactivée de radios() ou de checkboxes() prend le rendu du champ désactivé, sur toute
+   sa case : posée ici, elle ne recopie pas ses valeurs. Elle ne prend pas pointer-events, qui couperait
+   le lien que sa raison peut porter. */
+.form-control.disabled,
+.form-control[disabled],
+.form-control:disabled,
+.field-radio-group-item:has(> input:disabled),
+div.input-group > :is(.form-control.disabled, .form-control[disabled], .form-control:disabled) + .input-group-unit {
+	background-color: #CCC2;
+}
+
+.form-control.disabled:not(select),
+.form-control[disabled]:not(select),
+.form-control:disabled:not(select),
+.field-radio-group-item:has(> input:disabled) {
+	color: #000B;
+}
+
+/* La réserve de droite couvre le retrait du chevron, sa largeur et un pas d'air : une liste à sa largeur
+   propre finit le texte de sa plus longue option à ce pas du chevron, et non dessus. Le chevron garde
+   16px quelle que soit la racine : une réserve comptée toute en rem ne les couvre plus dès que la racine
+   descend sous 16px. */
+select.form-control {
+	padding-right: calc(var(--space-sm) + 16px + var(--space-xs));
+	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+	background-repeat: no-repeat;
+	background-position: right var(--space-sm) center;
+	background-size: 16px 12px;
+}
+
+/* Un textarea sans rows prend 10em ; l'attribut rows, quand l'écran le pose, dit seul la hauteur. */
+textarea.form-control:not([rows]) {
+	height: 10em;
+}
+
+.form-control[type="color"] {
+	padding: 0.25rem;
+}
+
+
+fieldset {
+	border-radius: var(--radius);
+	border-width: 0;
+	padding-block: 0.25em 0.5em;
+	padding-inline: 0rem;
+}
+
+fieldset legend {
+	padding: 0.125rem 0.5rem;
+	border-radius: calc(var(--radius) / 2);
+	font-weight: bold;
+	font-size: 0.9rem;
+	text-transform: uppercase;
+}
+
+/* Un groupe de champs encadré : plusieurs champs qui forment une notion dans un formulaire plus
+   large. La légende est sortie du flux par le navigateur, qui la pose à cheval sur la bordure :
+   `float` la remet dans le flux, au-dessus des champs, et le `clear` rend sa ligne au premier
+   d'entre eux. */
+fieldset.form-fieldset {
+	border: 1px solid var(--border);
+	padding: 0.75rem 1rem 0.25rem;
+	margin-block: 0.5rem 1rem;
+}
+
+fieldset.form-fieldset > legend {
+	float: left;
+	width: 100%;
+	padding: 0;
+	margin-bottom: 0.25rem;
+}
+
+/* Le texte de la légende d'un cadre, que reprend le titre intermédiaire de FormUi::rubric(). */
+fieldset.form-fieldset > legend,
+fieldset.form-rubric > legend {
+	font-size: 0.8125rem;
+	letter-spacing: 0.03em;
+	color: var(--color-neutral);
+}
+
+fieldset.form-fieldset > legend + * {
+	clear: both;
+}
+
+/* Le cadre d'un bloc qui chapeaute la suite du formulaire : la légende reste à cheval sur la
+   bordure, où le navigateur la pose. Le `>` épargne les légendes des fieldsets intérieurs. */
+fieldset.form-fieldset-notched > legend {
+	float: none;
+	width: auto;
+	padding-inline: 0.5rem;
+	margin-inline-start: -0.5rem;
+}
+
+/* Une légende qui porte un nom propre garde la casse où on l'a écrit, que les capitales de toute
+   légende déformeraient. Elle reprend aussi l'approche normale, celle du cadre étant réglée pour des
+   capitales. */
+fieldset.form-fieldset-name > legend {
+	text-transform: none;
+	letter-spacing: normal;
+}
+
+/* Le titre intermédiaire de FormUi::rubric(), sans cadre : le texte de la légende d'un form-fieldset, suivi d'un filet
+   jusqu'au bord, ou jusqu'au geste posé à droite. La légende est remise dans le flux comme celle de form-fieldset. Le
+   filet suit le titre dans son propre bloc et n'a jamais moins que sa largeur minimale : un titre long passe à la ligne
+   plutôt que d'effacer le filet. */
+fieldset.form-rubric {
+	--form-rubric-title-gap: var(--space-sm);
+	margin: var(--space-sm) 0 0;
+	padding: 0;
+}
+
+/* Sans cadre, seul l'écart dit où une rubrique commence et où elle finit : une rubrique qui suit un champ ou une autre
+   rubrique en est écartée, et ce qui la suit, l'envoi par exemple, l'est moins : aucun filet ne ferme une rubrique, et
+   un écart aussi grand sous elle se lirait comme un trou entre deux champs. La première rubrique d'une carte ou d'un
+   panneau garde la marge de base. Un champ caché posé entre un groupe et sa rubrique ne compte pas, et une rubrique
+   cachée n'écarte pas ce qui la suit. */
+fieldset.form-rubric:not(.hide) + * {
+	margin-top: var(--space-md);
+}
+
+/* Une rubrique cachée ne sépare rien : ce qui la suit derrière une rubrique visible en est écarté comme s'il la suivait.
+   Une rubrique qui suit garde l'écart de deux rubriques, que cette règle plus spécifique écraserait. */
+fieldset.form-rubric:not(.hide) + fieldset.form-rubric.hide + :not(fieldset.form-rubric) {
+	margin-top: var(--space-md);
+}
+
+/* Une rubrique qui finit le bloc d'un formulaire, un bloc que son script réécrit par exemple, écarte ce qui suit le
+   bloc, même quand un élément masqué les sépare. Seul un groupe du formulaire est écarté, un champ ou l'envoi : la
+   carte de layout() l'est par le gap de util-cards, et un pied d'étape ou un titre garde sa marge. */
+form div:not(.util-card):has(> fieldset.form-rubric:not(.hide):last-child) + .form-group,
+form div:not(.util-card):has(> fieldset.form-rubric:not(.hide):last-child) + .hide + .form-group {
+	margin-top: var(--space-md);
+}
+
+/* Entre deux rubriques, l'écart du haut l'emporte : la première forme est posée après la première règle de la
+   section, à spécificité égale, la seconde l'emporte par la sienne. */
+:is(.form-group, fieldset) + fieldset.form-rubric,
+.form-group + input[type="hidden"] + fieldset.form-rubric {
+	margin-top: var(--space-xl);
+}
+
+/* L'écart sous le titre détache le premier champ du filet. La légende flotte, donc sa marge ne fusionne pas avec celle
+   du bloc qui la suit. */
+fieldset.form-rubric > legend {
+	float: left;
+	display: flex;
+	width: 100%;
+	padding: 0;
+	margin-bottom: var(--form-rubric-title-gap);
+}
+
+/* Fermée, une rubrique qui se replie n'a sous sa tête que son résumé, collé à elle, ou rien : l'écart y laisserait un
+   vide. */
+fieldset.form-rubric.util-fold:not(.util-fold-open) > legend {
+	margin-bottom: 0;
+}
+
+fieldset.form-rubric > legend > .form-rubric-title {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+fieldset.form-rubric > legend > .form-rubric-title::after {
+	content: '';
+	flex: 1;
+	min-width: var(--space-lg);
+	border-top: 1px solid var(--border);
+}
+
+fieldset.form-rubric > legend + * {
+	clear: both;
+}
+
+/* Le geste, frère de la légende, au bout du filet. Un geste qui ne tient plus à côté du titre passe sur la ligne
+   suivante, calé à droite. Le retour à la ligne est celui d'une rangée flexible, dont l'écart entre les lignes vaudrait
+   aussi au-dessus des champs : la légende n'y porte pas l'écart sous le titre, et le bloc des champs le complète par sa
+   marge. Les champs restent dans un bloc ordinaire, où leurs marges se fondent comme sans geste, ce qu'un élément de
+   rangée flexible empêcherait. La légende garde son float, sans quoi le navigateur la sortirait de la rangée pour la
+   poser sur la bordure. */
+fieldset.form-rubric:has(> .form-rubric-action) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs) var(--space-sm);
+}
+
+fieldset.form-rubric:has(> .form-rubric-action) > legend {
+	flex: 1 1 auto;
+	width: auto;
+	margin-bottom: 0;
+}
+
+fieldset.form-rubric > .form-rubric-action {
+	margin-inline-start: auto;
+	text-align: end;
+}
+
+fieldset.form-rubric > .form-rubric-content {
+	flex: 0 0 100%;
+	min-width: 0;
+	margin-top: calc(var(--form-rubric-title-gap) - var(--space-xs));
+}
+
+/* Un champ nombre ne porte pas les flèches du navigateur (décidé le 2026-12-02) : elles prennent la place de la valeur
+   et de son unité, et les flèches du clavier changent déjà la valeur */
+input[type="number"] {
+	width: 5rem;
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+input[type="range"] {
+	-webkit-appearance: none;
+	width: 100%;
+	height: 0.75rem;
+	margin-top: 0.375rem;
+	margin-bottom: 0.375rem;
+	padding: 0;
+	border: 1px solid var(--primary);
+	border-radius: 5px;
+	background: white;
+	outline: none;
+	opacity: 0.8;
+	transition: opacity .5s;
+}
+
+input[type="range"]:hover {
+	opacity: 1;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	background: var(--primary);
+	cursor: pointer;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+}
+
+input[type="range"]::-moz-range-thumb {
+	background: var(--primary);
+	cursor: pointer;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+}
+
+input[type="checkbox"] {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+
+
+.form-error [type="submit"] {
+	box-shadow: 0 0 15px var(--danger);
+}
+
+[data-wrapper].form-error-wrapper > label.form-control-label {
+	color: var(--danger) !important;
+	font-weight: bold;
+}
+
+[data-wrapper].form-error-wrapper select,
+[data-wrapper].form-error-wrapper input,
+[data-wrapper].form-error-wrapper .input-group-unit {
+	color: var(--danger);
+	border-color: var(--danger);
+}
+
+/* Le bloc de choix refusé se dit par son cadre, une fois : les libellés des choix gardent l'encre du texte */
+[data-wrapper].form-error-wrapper .field-radio-group {
+	border-color: var(--danger);
+}
+
+/* Le cadre rouge court sur toute la rangée du champ refusé : la case accolée (icône, préfixe, croix qui vide le
+   champ) le prend aussi, et son encre passe au rouge avec celle de form-error-field, plus bas */
+[data-wrapper].form-error-wrapper div.input-group > .input-group-addon {
+	border-color: var(--danger);
+}
+
+/* À vide, le bouton qui vide une autocomplétion dessine le bout du cadre, sous une règle plus lourde (autocomplete-empty,
+   plus bas) : la même condition, sous le champ refusé, le passe en rouge */
+[data-wrapper].form-error-wrapper input[data-autocomplete-items]:placeholder-shown + a.autocomplete-empty:not(:focus),
+[data-wrapper].form-error-wrapper input[data-autocomplete-items]:placeholder-shown + .autocomplete-dropdown + a.autocomplete-empty:not(:focus) {
+	border-color: var(--danger);
+}
+
+/* Focalisé, le champ refusé garde son cadre rouge : l'unité aussi, contre la règle de focus plus lourde */
+[data-wrapper].form-error-wrapper div.input-group > .form-control:focus + .input-group-unit {
+	border-color: var(--danger);
+}
+
+/* Un champ imbriqué non refusé reprend son encre, sa case accolée aussi ; refusé, les deux repassent au rouge */
+[data-wrapper].form-error-wrapper [data-wrapper]  input,
+[data-wrapper].form-error-wrapper [data-wrapper] div.input-group > .input-group-addon {
+	color: inherit;
+}
+
+[data-wrapper].form-error-wrapper [data-wrapper].form-error-wrapper input,
+[data-wrapper].form-error-wrapper [data-wrapper].form-error-wrapper div.input-group > .input-group-addon {
+	color: var(--danger);
+}
+
+/* Le refus du bloc d'adresse entier se lit à son titre et à son message : seul le champ refusé pour lui-même
+   s'encadre de rouge, et le complément, facultatif, jamais par le refus du bloc. Le bloc se reconnaît à la
+   rangée code postal et ville que pose FormUi::address(). */
+.form-control-block:has(> .form-postcode-city) [data-wrapper]:not(.form-error-wrapper) :is(input, select) {
+	color: inherit;
+	border-color: #0002;
+}
+
+.form-control-block:has(> .form-postcode-city) [data-wrapper]:not(.form-error-wrapper) :is(input, select):focus {
+	border-color: #0005;
+}
+
+.form-columns [data-wrapper].form-error-wrapper > label.form-control-label {
+	padding-right: 0.25rem;
+	border-right: 2px solid var(--danger);
+}
+
+/* Dans la grille d'un groupe, le libellé se cale sur la ligne de base du champ et ne s'étire plus : son bord ne court que
+   sur sa hauteur. Le liseré passe à un trait posé dans la première colonne, sur la hauteur de la première rangée, qui
+   couvre libellé, message et champ quand ils sont côte à côte, et le seul libellé quand il passe au-dessus du champ.
+   Le bord du libellé reste, transparent, pour garder sa largeur. */
+.form-columns div.form-group:not(.form-group-nested).form-error-wrapper:has(> label.form-control-label) {
+	position: relative;
+}
+
+.form-columns div.form-group:not(.form-group-nested).form-error-wrapper > label.form-control-label {
+	border-right-color: transparent;
+}
+
+.form-columns div.form-group:not(.form-group-nested).form-error-wrapper:has(> label.form-control-label)::before {
+	content: '';
+	position: absolute;
+	grid-column: 1 / 2;
+	grid-row: 1 / 2;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 2px;
+	background-color: var(--danger);
+}
+
+.form-error-message {
+	/* Au plancher : le message explique le libellé qu'il suit, qui garde 1rem et se lit en premier */
+	font-size: var(--font-size-floor);
+	color: var(--danger) !important;
+	font-weight: normal !important;
+	border-radius: var(--radius);
+	margin: 0.25rem 0.25rem 0 0;
+	line-height: 1.3;
+}
+
+.form-error-field div.input-group label.btn,
+.form-error-field div.btn,
+.form-error-field .input-group label,
+.form-error-field input,
+.form-error-field textarea,
+.form-error-field .form-error-field-component,
+.form-error-field .input-group-unit,
+div.input-group.form-error-field > .input-group-addon,
+.form-error-field div.input-group > .input-group-addon,
+.form-error-field .field-radio-group,
+.form-error-field,
+.form-error-field select {
+	border-color: var(--danger) !important;
+}
+/* Le champ refusé prend l'encre rouge, comme sous form-error-wrapper */
+.form-error-field :is(input, select),
+.form-error-field .input-group-unit {
+	color: var(--danger);
+}
+.form-error-field input[type="text"],
+.form-error-field input[type="time"],
+.form-error-field input[type="date"],
+.form-error-field input[type="email"],
+.form-error-field input[type="url"] {
+	background: linear-gradient(to right, color-mix(in srgb, var(--danger) 20%, transparent) 0, transparent 3rem);
+	background-color: white;
+}
+/* div.input-group > .input-group-addon pose l'encre du texte en (0,2,1) : l'addon d'un champ en erreur doit la battre */
+/* Les deux systèmes d'erreur, form-error-field et form-error-wrapper, encadrent et encrent la case accolée de la même façon */
+div.input-group.form-error-field > :is(.input-group-addon, .input-group-unit),
+.form-error-field div.input-group > :is(.input-group-addon, .input-group-unit),
+[data-wrapper].form-error-wrapper div.input-group > .input-group-addon {
+	color: var(--danger);
+}
+
+.form-character-count-wrapper {
+	display: flex;
+}
+
+.form-character-count-wrapper.for-textarea {
+	flex-direction: column;
+}
+
+.form-character-count {
+	color: var(--muted);
+	display: none;
+	align-items: center;
+	font-size: 0.9rem;
+}
+
+.form-character-count-wrapper.for-input input {
+	padding-right: 3rem;
+}
+
+.for-input .form-character-count {
+	margin-left: -2.5rem;
+	width: 2.5rem;
+	justify-content: center;
+	border-left: 1px solid;
+}
+
+.for-textarea .form-character-count {
+	justify-content: flex-end;
+	padding-top: 0.25rem;
+}
+
+.form-character-count.error,
+.form-character-count.error.focus {
+	border-color: var(--danger);
+}
+
+.form-character-count.error {
+	color: var(--danger);
+}
+
+.form-info {
+	font-size: .9rem;
+	font-weight: normal;
+	color: var(--muted);
+	margin-top: .25rem;
+}
+
+.field-action {
+	font-size: .9rem;
+	padding: 0.25rem 0;
+}
+
+.util-quick-form .field-action a,
+.util-quick-form .form-info {
+	color: white;
+}
+
+.field-action.columns-2 {
+	display: flex;
+	justify-content: space-between;
+}
+
+.form-control + .form-info,
+.form-info-ancestor + .form-info,
+.editor + .form-info,
+.editor + script + .form-info,
+.input-group + .form-info {
+	margin-top: 0;
+	padding: 0.25rem 0.5rem;
+	border-left: 2px solid var(--border);
+	margin-left: 1rem;
+}
+
+.form-info a {
+	text-decoration: underline;
+	color: var(--muted);
+}
+
+.form-info > :last-child {
+	margin-bottom: 0;
+}
+
+input.form-color {
+	max-width: 6rem;
+}
+
+div.form-range {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-column-gap: .5rem;
+	align-items: center;
+	width: 100%;
+}
+
+div.form-postcode-city {
+	display: grid;
+	grid-template-columns: 10rem 1fr;
+	column-gap: 1rem;
+}
+
+.form-dropdown-toggle:hover {
+	text-decoration: none;
+}
+
+.form-dropdown-title {
+	display: flex;
+	column-gap: 0.5rem;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.form-dropdown-list {
+	background: white !important;
+	border: 1px solid #0002;
+	border-radius: var(--radius);
+}
+
+.form-dropdown-list input {
+	display: none;
+}
+
+.form-dropdown-list .dropdown-item {
+	color: var(--text);
+}
+
+.form-dropdown-list .dropdown-item.selected {
+	background-color: var(--background) !important;
+}
+
+.form-dropdown-list .dropdown-item:hover {
+	background-color: var(--secondary) !important;
+	color: white;
+	cursor: pointer;
+}
+
+.form-dropdown-list .dropdown-item.disabled {
+	pointer-events: none;
+	opacity: 0.5;
+}
+
+.form-dropdown-placeholder {
+	color: var(--border);
+}
+
+div.form-asterisk {
+	display: inline-block;
+	font-size: 0.8em;
+	transform: translate(0, -0.5em);
+	margin-left: 0.25rem;
+}
+
+div.form-asterisk svg {
+	color: var(--secondary-on-light, var(--secondary));
+}
+
+div.form-asterisk-info {
+	margin-bottom: 1rem;
+	font-size: 0.9rem;
+	color: var(--muted);
+	width: max-content;
+	background-color: #0000000a;
+	border-radius: var(--radius);
+	padding: 0.25rem 0.75rem;
+}
+
+/* Form fieldset */
+@media (min-width: 576px) {
+
+	div.form-fieldsets {
+		display: flex;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	div.form-fieldsets {
+		display: grid;
+		gap: 0.5rem;
+		grid-template-columns: 1fr;
+	}
+
+}
+
+/* Form group */
+/* Deux champs d'un formulaire en une colonne sont écartés d'environ une fois et demie l'écart d'un libellé à son champ :
+   plus loin, un libellé se lit aussi bien avec le champ du dessus qu'avec le sien. Un formulaire en form-columns pose
+   le libellé à côté de son champ, et l'écart ne sépare que deux lignes : il vaut --space-xs. Replié sous son palier,
+   il a la forme d'un formulaire en une colonne et en reprend l'écart. :where() laisse à ces règles le poids de la
+   première, et elles précèdent div.form-group-highlight : un groupe de util-fields ou mis en avant garde son padding. */
+div.form-group {
+	padding: var(--space-xxs) 0;
+}
+
+/* Un groupe sans libellé, un bouton, une note ou l'envoi, n'est pas un champ : à l'écart d'un libellé à son champ, il se
+   lirait comme la suite du champ du dessus. La règle lui donne donc au-dessus l'écart des composants, environ 1 rem d'encre à
+   encre. Seul FormUi::group() pose form-group-plain, en une colonne, sans libellé et hors d'une rangée ; un groupe qui
+   continue le champ du dessus passe nested: TRUE. Une rubrique cachée ne sépare rien : entre deux groupes, elle laisse
+   l'écart au groupe qui la suit, et derrière une rubrique visible, c'est la rubrique qui écarte (plus haut). :where() garde
+   à la règle le poids de la précédente. */
+:where(div.form-group, div.form-group + fieldset.form-rubric.hide) + div.form-group-plain {
+	padding-top: var(--space-sm);
+}
+
+:where(.form-columns) div.form-group {
+	padding: var(--space-xs) 0;
+}
+
+/* Le premier groupe d'une rubrique en form-columns est déjà écarté de son titre par son padding : l'écart sous le titre
+   s'y ajouterait. Replié sous son palier, le formulaire reprend le padding d'une colonne, et la rubrique son écart.
+   L'unité de 0px est due : la variable entre dans un calc() où un 0 sans unité ne se retranche pas d'une longueur. */
+:where(.form-columns) fieldset.form-rubric {
+	--form-rubric-title-gap: 0px;
+}
+
+/* Replié, le formulaire reprend aussi l'écart d'un groupe sans libellé. Ce groupe se reconnait à son libellé vide,
+   form-group-plain ne se posant qu'en une colonne. */
+@media not all and (min-width: 992px) {
+
+	:where(.form-columns-md) div.form-group {
+		padding: var(--space-xxs) 0;
+	}
+
+	:where(.form-columns-md) :where(div.form-group, div.form-group + fieldset.form-rubric.hide) + div.form-group:where(:not(.form-group-nested, .form-group-row):has(> .form-control-label:empty)) {
+		padding-top: var(--space-sm);
+	}
+
+	:where(.form-columns-md) fieldset.form-rubric {
+		--form-rubric-title-gap: var(--space-sm);
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	:where(.form-columns-sm) div.form-group {
+		padding: var(--space-xxs) 0;
+	}
+
+	:where(.form-columns-sm) :where(div.form-group, div.form-group + fieldset.form-rubric.hide) + div.form-group:where(:not(.form-group-nested, .form-group-row):has(> .form-control-label:empty)) {
+		padding-top: var(--space-sm);
+	}
+
+	:where(.form-columns-sm) fieldset.form-rubric {
+		--form-rubric-title-gap: var(--space-sm);
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	:where(.form-columns-xs) div.form-group {
+		padding: var(--space-xxs) 0;
+	}
+
+	:where(.form-columns-xs) :where(div.form-group, div.form-group + fieldset.form-rubric.hide) + div.form-group:where(:not(.form-group-nested, .form-group-row):has(> .form-control-label:empty)) {
+		padding-top: var(--space-sm);
+	}
+
+	:where(.form-columns-xs) fieldset.form-rubric {
+		--form-rubric-title-gap: var(--space-sm);
+	}
+
+}
+
+/* ⚠️ Le libellé au-dessus du champ n'était séparé de lui par rien : `label` vaut
+   `margin-bottom: 0` (`reboot.css:296`) et `FormUi::group()` n'écrit qu'une espace entre les deux
+   quand le formulaire est sur une colonne. La valeur reprend la gouttière que la forme à deux
+   colonnes pose déjà entre eux, à l'horizontale.
+
+   Annulée juste après pour cette forme-là : le libellé y est **à côté** du champ, dans une grille
+   qui tient l'écart, et une marge basse l'y décalerait de sa ligne. */
+div.form-group > label.form-control-label {
+	margin-bottom: 0.25rem;
+}
+
+.form-columns div.form-group > .form-control-label {
+	margin-bottom: 0;
+}
+
+/* Un libellé prend la police des textes en graisse 500, qu'il soit au-dessus de son champ ou à côté. La règle pèse le
+   moins possible, sous :where() : form-group-highlight et l'erreur passent le libellé en gras. */
+:where(div.form-group) > label.form-control-label {
+	font-family: var(--font-text);
+	font-weight: 500;
+}
+
+/* Un groupe sans libellé du formulaire en deux colonnes pose un div.form-control-label vide, où lime.js insère le message
+   d'erreur. Le message y prend la même police que dans un groupe qui a son libellé. */
+:where(.form-columns div.form-group:not(.form-group-nested)) > div.form-control-label:not(:empty) {
+	font-family: var(--font-text);
+}
+
+/* Un libellé posé à côté de son champ se lit sur la ligne de texte du champ : la grille aligne la première ligne de base
+   du libellé sur celle du champ, comme util-table-add-entry (component.css). Calé en haut, il resterait au-dessus du
+   texte d'un champ d'une ligne, de la marge intérieure et de la bordure du champ ; centré, il descendrait au milieu d'un
+   champ haut (texte long, liste de choix, aide sous le champ). Un libellé plus haut que son champ allonge sa ligne
+   d'autant. form-group-highlight, plus bas, centre les siens. */
+.form-columns div.form-group:not(.form-group-nested) {
+	display: grid;
+	grid-column-gap: 1rem;
+	align-items: first baseline;
+}
+
+/* Une image à téléverser et une couleur, à saisir ou à choisir parmi des pastilles, n'ont pas de ligne de texte : la
+   grille prendrait leur bord bas pour ligne de base, et le libellé y descendrait. Leur groupe garde l'alignement
+   d'origine. :where() laisse à la règle le poids de la précédente, celui de form-group-highlight, qui la suit et
+   l'emporte donc. */
+.form-columns div.form-group:not(.form-group-nested):where(:has(> .form-control-field > :is(.media-image-upload, .field-color, .util-choices-color))) {
+	align-items: normal;
+}
+
+/* Le champ d'une couleur à saisir a la hauteur d'un champ texte (.field-color, plus bas). Son libellé, que la règle
+   précédente cale en haut, descend de ce qui sépare le bord haut d'un .form-control de sa ligne de texte : sa marge
+   intérieure haute, --form-control-padding-block, et sa bordure de 1px. Il se lit alors à la hauteur du libellé d'un
+   champ texte, que la ligne de base aligne sans marge, et suit le champ si sa marge intérieure change. Seul un champ
+   couleur posé en premier déplace le libellé : posé sous une rangée de pastilles, il laisse le libellé en face d'elles.
+   Les paliers -md, -sm et -xs, qui posent le libellé au-dessus du champ, ramènent cette marge à 0. */
+.form-columns div.form-group:not(.form-group-nested):where(:has(> .form-control-field > .field-color:first-child)) > .form-control-label {
+	margin-top: calc(var(--form-control-padding-block) + 1px);
+}
+
+div.form-group-highlight {
+	background-color: var(--background);
+	padding: 1rem;
+	border-radius: var(--radius);
+}
+
+div.form-group-highlight.bg-primary,
+div.form-group-highlight.bg-secondary {
+	color: white;
+}
+
+div.form-group-highlight .form-control-label {
+	font-weight: bold;
+}
+
+.form-columns div.form-group.form-group-highlight {
+	align-items: center;
+}
+
+.form-columns-25 div.form-group {
+	grid-template-columns: 1fr 3fr;
+}
+
+.form-columns-33 div.form-group {
+	grid-template-columns: 1fr 2fr;
+}
+
+.form-columns-40 div.form-group {
+	grid-template-columns: 2fr 3fr;
+}
+
+.form-columns-50 div.form-group {
+	grid-template-columns: 1fr 1fr;
+}
+
+div.form-group.form-group-nested > .form-control-label {
+	margin-bottom: 0.125rem;
+	font-size: 0.9rem;
+}
+
+/* form-group-row : la rangée de champs courts de FormUi::row(), un groupe du formulaire dont le champ est une grille
+   util-fields-fill. Ses libellés passent à la ligne, là où util-fields, fait pour une bulle, les garde sur une seule :
+   un libellé long y pousserait la rangée hors de l'écran au téléphone. Les champs se calent en haut, chacun sous son
+   libellé, quelle que soit la hauteur de celui d'à côté. Un sélecteur de semaine aligne sa semaine, son aperçu et son
+   année, 335 px à son aise : dans une colonne plus étroite, ses deux nombres se tassent jusqu'à ne plus se lire. Sa
+   rangée prend donc des colonnes de 26rem, et passe un sélecteur par ligne quand deux n'y tiennent pas. */
+.form-group-row .util-fields {
+	--fields-align: start;
+}
+
+.form-group-row .util-fields .form-control-label {
+	white-space: normal;
+}
+
+.form-group-row .util-fields-fill:has([data-with-year]) {
+	--fields-fill-width: 26rem;
+}
+
+/* Dans une rangée sans libellé, les libellés des champs prennent la taille et l'écart d'un libellé ordinaire, pas
+   ceux d'un sous-champ. Le formulaire en deux colonnes pose un div.form-control-label vide, que le sélecteur ne
+   compte pas. */
+.form-group-row:not(:has(> label.form-control-label)) div.form-group-nested > .form-control-label {
+	margin-bottom: var(--space-xxs);
+	font-size: inherit;
+}
+
+/* Un élément de grille garde min-width: auto, donc la largeur de son contenu : sans min-width: 0, un cadre défilant qu'il contient ne défile jamais */
+@media not all and (min-width: 992px) {
+
+	.form-columns-md div.form-group:not(.form-group-nested) {
+		grid-template-columns: 1fr !important;
+	}
+
+	.form-columns-md div.form-group:not(.form-group-nested) > * {
+		min-width: 0;
+	}
+
+	.form-columns-md div.form-group:not(.form-group-nested) > .form-control-label:not(:empty) {
+		margin: 0 0 var(--space-xxs);
+	}
+
+	.form-columns-md div.form-group:not(.form-group-nested) > .form-control-label:empty {
+		display: none;
+	}
+
+	/* Le libellé passé au-dessus du champ garde sa marge basse : le liseré d'un champ en erreur s'arrête au libellé. */
+	.form-columns-md div.form-group:not(.form-group-nested).form-error-wrapper:has(> label.form-control-label)::before {
+		bottom: var(--space-xxs);
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	.form-columns-sm div.form-group:not(.form-group-nested) {
+		grid-template-columns: 1fr !important;
+	}
+
+	.form-columns-sm div.form-group:not(.form-group-nested) > * {
+		min-width: 0;
+	}
+
+	.form-columns-sm div.form-group:not(.form-group-nested) > .form-control-label:not(:empty) {
+		margin: 0 0 var(--space-xxs);
+	}
+
+	.form-columns-sm div.form-group:not(.form-group-nested) > .form-control-label:empty {
+		display: none;
+	}
+
+	/* Le libellé passé au-dessus du champ garde sa marge basse : le liseré d'un champ en erreur s'arrête au libellé. */
+	.form-columns-sm div.form-group:not(.form-group-nested).form-error-wrapper:has(> label.form-control-label)::before {
+		bottom: var(--space-xxs);
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	.form-columns-xs div.form-group:not(.form-group-nested) {
+		grid-template-columns: 1fr !important;
+	}
+
+	.form-columns-xs div.form-group:not(.form-group-nested) > * {
+		min-width: 0;
+	}
+
+	.form-columns-xs div.form-group:not(.form-group-nested) > .form-control-label:not(:empty) {
+		margin: 0 0 var(--space-xxs);
+	}
+
+	.form-columns-xs div.form-group:not(.form-group-nested) > .form-control-label:empty {
+		display: none;
+	}
+
+	/* Le libellé passé au-dessus du champ garde sa marge basse : le liseré d'un champ en erreur s'arrête au libellé. */
+	.form-columns-xs div.form-group:not(.form-group-nested).form-error-wrapper:has(> label.form-control-label)::before {
+		bottom: var(--space-xxs);
+	}
+
+}
+
+.form-buttons {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-column-gap: .5rem;
+	align-items: center;
+}
+
+/* La case et son libellé sont deux blocs côte à côte, et non un flux inline. En inline, la seconde
+   ligne d'un libellé long revenait sous la case au lieu de rester en retrait : mesuré sur les
+   paramètres d'un groupe, 42 px de haut pour un libellé de deux lignes dont la seconde décalée à
+   gauche sous la case.
+
+   ⚠️ Dans un `input-group` la case est seule et déjà posée en flex centré, avec une spécificité
+   supérieure : ces règles-là continuent de gagner et rien n'y bouge.
+
+   ⚠️ Si la règle manquait depuis si longtemps, c'est que ce champ est presque inemployé : balayage
+   de quatorze écrans du produit le 2026-09-07, aucun `label.field-checkbox` en dehors du
+   paramétrage d'un groupe. Les cases multiples passent par `checkboxes()`, qui rend une autre
+   classe (`field-radio-group-item`), et aucun appelant n'invoque `checkbox()` en direct. */
+.field-checkbox {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.375rem;
+}
+
+.field-checkbox > input {
+	flex: 0 0 auto;
+	margin-top: 0.1875rem;
+}
+
+.field-checkbox-label {
+	padding: 0 0.75rem;
+	margin: 0;
+	min-height: 3rem;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+}
+
+/* Radio group */
+.field-radio-group {
+	display: grid;
+	border: 1px solid #0002;
+	border-radius: var(--radius);
+	background-color: white;
+	line-height: 1.4;
+	padding: 0.5rem;
+}
+
+.field-radio-group-2 {
+	grid-template-columns: repeat(2, 1fr);
+}
+
+.field-radio-group-3 {
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.field-radio-group-4 {
+	grid-template-columns: repeat(4, 1fr);
+}
+
+@media not all and (min-width: 576px) {
+
+	.field-radio-group-3,
+	.field-radio-group-4 {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+}
+
+.field-radio-group-item {
+	padding: 0.5rem;
+	cursor: pointer;
+	transition: background-color 0.5s;
+}
+
+.field-radio-group.field-radio-group-1 > .field-radio-group-item:not(:last-child) {
+	border-bottom: 1px dashed var(--border);
+}
+
+/* Le survol se distingue du gris, qui dit désactivé (règle du champ désactivé, plus haut). */
+.field-radio-group-item:hover {
+	background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+/* Le gris atténué de la raison ne tient pas 4,5:1 sur ce survol : elle prend l'encre intermédiaire le temps du survol. */
+.field-radio-group-item:hover .field-radio-group-reason {
+	color: var(--text-intermediate);
+}
+
+.field-radio-group-item {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	grid-column-gap: 0.5rem;
+	align-items: baseline;
+}
+
+.field-radio-group-item h4 {
+	font-size: 1.2rem;
+}
+
+.field-radio-group-item > input[type="radio"] {
+	transform: translate(0, 1px);
+}
+
+/* Une case est plus haute que le texte, et sa ligne de base est son bord bas : alignée sur la
+   ligne de base, elle monte de 3 px au-dessus du libellé. Elle se centre sur la première ligne,
+   par un décalage qui lit sa propre hauteur et non une taille recopiée. */
+.field-radio-group-item > input[type="checkbox"] {
+	align-self: start;
+	margin-top: 0;
+	transform: translateY(calc(0.5lh - 50%));
+}
+
+/* Une option désactivée garde les clics : la raison sous son libellé peut porter un lien. Son
+   bouton désactivé, lui, ne se coche pas. */
+.field-radio-group-item:has(> input:disabled) {
+	cursor: default;
+}
+
+.field-radio-group-item:has( > input[type="radio"]:checked:not(:disabled)):not(:has(h4)) {
+	font-weight: bold;
+}
+
+.field-radio-group-item:has( > input[type="radio"]:checked:not(:disabled)):has(h4) h4 {
+	font-weight: bold;
+}
+
+.field-radio-group-reason {
+	margin-top: 0.25rem;
+	font-size: 90%;
+	font-weight: normal;
+	color: var(--muted);
+}
+
+.field-radio-group-action {
+	grid-column: 1 / -1;
+	padding: 0.25rem 0.5rem;
+	font-size: 0.9rem;
+	text-align: right;
+}
+
+.field-radio-select {
+	color: var(--primary);
+}
+
+.field-radio-separator {
+	color: var(--muted);
+}
+
+/* Switch */
+.field-switch {
+	border-radius: calc(var(--radius) * 2);
+	transition: all 0.5s;
+	/* La grille fait un bloc du libellé, quel que soit son élément, comme le demande la translation de
+	   `field-switch-off`, sans poser son `display`, qu'une feuille reste libre de masquer. */
+	display: inline-grid;
+	vertical-align: middle;
+	font-size: 0.9rem;
+}
+
+.field-switch.field-switch-sm {
+	font-size: 0.8rem;
+}
+
+.field-switch {
+	/* La hauteur d'un .btn (1rem de texte, 0.5rem de marge de chaque côté, 1px de bordure), pour s'aligner sur les boutons voisins */
+	height: calc(2rem + 2px);
+	width: 4rem;
+	min-width: max-content;
+	border: 1px solid white;
+	position: relative;
+	cursor: pointer;
+	overflow: hidden;
+}
+
+.field-switch.field-switch-sm {
+	height: 1.5rem;
+	width: 2.4rem;
+}
+
+/* `TextUi::switch()` rend un bouton quand il ne mène à aucune adresse : il quitte ce que le navigateur
+   donne à un bouton (marge intérieure, couleur, centrage, apparence) pour se dessiner comme le lien. */
+button.field-switch {
+	padding: 0;
+	color: inherit;
+	font-weight: inherit;
+	letter-spacing: inherit;
+	text-align: inherit;
+	appearance: none;
+}
+
+/* L'anneau des `.btn`, de l'encre `--focus-ink` que component.css pose aussi sur l'interrupteur. La transition
+   du switch, qui vaut pour toutes ses propriétés, n'atteint pas l'anneau : il paraît d'un coup, comme celui
+   d'un bouton. */
+.field-switch:focus-visible {
+	outline: 3px solid var(--focus-ink);
+	outline-offset: 3px;
+	transition-property: background-color, box-shadow;
+}
+
+.field-switch.disabled {
+	/* Un switch désactivé garde la forme d'un interrupteur et ne se distingue que par son retrait :
+	   réduit à une pastille, il ne se lisait plus comme un état on/off. Le verrou tient à
+	   `TextUi::switch()`, qui retire les attributs d'action : ni le curseur ni `pointer-events`
+	   n'arrêtent le clavier. */
+	cursor: default;
+	opacity: 0.5;
+}
+
+.field-switch.disabled:hover {
+	box-shadow: none;
+}
+
+.field-switch:hover {
+	box-shadow: 0 0 0.5rem var(--border);
+	text-decoration: none !important;
+}
+
+.field-switch input {
+	display: none;
+}
+
+.field-switch-on {
+	background-color: var(--success);
+}
+
+.field-switch-off {
+	background-color: var(--muted);
+}
+
+.field-switch .field-switch-text {
+	padding: 0 0.5rem;
+}
+
+.field-switch-on .field-switch-text {
+	margin-right: 1.3rem;
+}
+
+.field-switch-on.field-switch-sm .field-switch-text {
+	margin-right: 0.9rem;
+}
+
+.field-switch-off .field-switch-text {
+	margin-left: 1.3rem;
+}
+
+.field-switch-off.field-switch-sm .field-switch-text {
+	margin-left: 0.9rem;
+}
+
+.field-switch-off .field-switch-text {
+	transform: translate(0, -2rem);
+}
+
+.field-switch-off.field-switch-sm .field-switch-text {
+	transform: translate(0, calc(-1.5rem + 2px));
+}
+
+.field-switch .field-switch-text > * {
+	height: 2rem;
+	display: flex;
+	align-items: center;
+	line-height: 1;
+	color: white;
+}
+
+.field-switch.field-switch-sm .field-switch-text > * {
+	height: calc(1.5rem - 2px);
+}
+
+.field-switch-text > :last-child {
+	padding-right: 0.3rem;
+}
+
+.field-switch-circle {
+	height: calc(1.2rem - 2px);
+	width: calc(1.2rem - 2px);
+	border-radius: 50%;
+	background-color: white;
+	position: absolute;
+	transition: left 0.25s;
+	margin: calc(0.4rem + 1px) 0;
+}
+
+.field-switch-sm .field-switch-circle {
+	height: calc(0.9rem - 2px);
+	width: calc(0.9rem - 2px);
+	margin: 0.4rem 0;
+}
+
+.field-switch-on .field-switch-circle {
+	left: calc(100% - 1.3rem + 2px - 0.3rem);
+}
+
+.field-switch-on.field-switch-sm .field-switch-circle {
+	left: calc(100% - 0.8rem + 2px - 0.3rem);
+}
+
+.field-switch-off .field-switch-circle {
+	left: 0.4rem;
+}
+
+/* Weeks */
+div.input-group > .input-group-addon.field-week-preview {
+	border-left: 0;
+	background-color: white;
+	text-align: right;
+	min-width: 75px;
+	font-size: 0.9rem;
+	user-select: none;
+}
+
+div.input-group > .input-group-addon.field-week-preview:empty {
+	display: none;
+}
+
+div.input-group > input:disabled + .input-group-addon.field-week-preview {
+	color: var(--muted);
+	background-color: var(--background-light);
+}
+
+/* La ligne de valeur de FormUi::week(), qui ouvre le calendrier */
+a.form-control.field-week-line {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+	color: var(--text);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+a.form-control.field-week-line > .asset-icon {
+	flex: none;
+	color: var(--muted);
+}
+
+a.form-control.field-week-line > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.field-week-line-dates,
+.field-week-line-empty .field-week-line-title {
+	color: var(--muted);
+}
+
+.field-week-line-empty .field-week-line-title {
+	font-weight: normal;
+}
+
+/* Les règles du champ ne nomment pas `.field-week-wrapper`, dont des feuilles de package règlent la place dans leur
+   mise en page : nommée ici, la classe deviendrait un composant du socle qu'elles restyleraient. */
+a.form-control.field-week-line:has(~ input:disabled) {
+	color: var(--muted);
+	background-color: var(--background-light);
+	cursor: default;
+}
+
+/* Le calendrier prend la teinte que son conteneur pose dans --field-week-color, la couleur primaire sinon. Ouvert, il
+   vit dans `body` (`Lime.Dropdown.open()`), où DateField.openWeekSelector() lui recopie la teinte du champ.
+   --field-week-band est sa teinte claire, celle d'une plage après sa première semaine et du survol d'une semaine
+   libre. */
+.field-week-selector {
+	--field-week-band: color-mix(in srgb, var(--field-week-color, var(--primary)) 25%, white);
+	width: calc(100vw - 2rem);
+	max-width: 300px;
+	background: linear-gradient(to bottom, var(--background) 0%, #fff 50%, #fff 100%);
+	border-radius: var(--radius);
+	padding: 1rem;
+	user-select: none;
+}
+
+[data-display="calendar"] > .field-week-selector {
+	width: 100%;
+	max-width: none;
+	padding: 0;
+	background: none;
+}
+
+[data-display="calendar"] .field-week-selector-title {
+	display: none;
+}
+
+[data-display="calendar"] .field-week-selector-year {
+	justify-content: space-between;
+	margin-bottom: var(--space-sm);
+}
+
+.field-week-selector-title h4 {
+	text-align: center;
+	margin-bottom: 0;
+}
+
+/* La croix du calendrier ouvert au-dessus de la page (weekSelector(), `close`) se pose à droite du titre, qui reste
+   centré sur le calendrier : la croix prend le coin, sa cible déborde sur la marge intérieure. */
+.field-week-selector-title:has(> .util-sheet-close) {
+	position: relative;
+}
+
+.field-week-selector-title > .util-sheet-close {
+	position: absolute;
+	top: 50%;
+	right: calc(-1 * var(--space-sm));
+	transform: translateY(-50%);
+}
+
+/* La cible de la croix descend sur la ligne de l'année. Positionnées comme elle, les flèches viennent après elle dans
+   le document et se peignent donc devant : celle de l'année suivante, qu'elle croise, garde son clic. */
+.field-week-selector-title:has(> .util-sheet-close) + .field-week-selector-year a.field-week-selector-navigation {
+	position: relative;
+}
+
+.field-week-selector-year {
+	display: flex;
+	justify-content: space-around;
+	align-items: center;
+	text-align: center;
+	margin-bottom: 1rem;
+}
+
+.field-week-selector-year a.field-week-selector-navigation {
+	font-size: 1.2rem;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	line-height: 1;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	color: var(--field-week-color, var(--primary));
+	text-decoration: none;
+	transition: font-size 0.25s;
+}
+
+.field-week-selector-year a.field-week-selector-navigation:hover {
+	font-size: 1.7rem;
+}
+
+.field-week-selector-year h4 {
+	text-align: center;
+	font-weight: bold;
+	margin: 0;
+}
+
+.field-week-selector-weeks {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	grid-column-gap: 0.25rem;
+	grid-row-gap: 0.25rem;
+	align-items: center;
+	overflow: hidden;
+}
+
+.field-week-selector-ticks {
+	display: grid;
+	grid-template-columns: repeat(38, 1fr);
+	position: relative;
+	text-align: center;
+}
+
+.field-week-selector-ticks > .field-week-selector-label {
+	line-height: 1;
+	padding-bottom: 1rem;
+	font-size: 0.9rem;
+}
+
+.field-week-selector-ticks > .field-week-selector-tick {
+	justify-content: center;
+	border-right: 1px solid #0002;
+	position: absolute;
+	top: 1.5rem;
+	height: 1000px;
+}
+
+.field-week-selector-month {
+	font-weight: bold;
+	line-height: 1.2;
+	text-transform: capitalize;
+	text-align: center;
+	border-radius: var(--radius);
+}
+
+a.field-week-selector-month {
+	background-color: rgba(0, 0, 0, 0.05);
+	color: var(--text);
+	text-decoration: none;
+	padding: 0.5rem 0.75rem;
+}
+
+a.field-week-selector-month:hover {
+	background-color: var(--primary);
+	color: white;
+}
+
+.field-week-selector-bubbles {
+	display: grid;
+	grid-template-columns: repeat(38, 1fr);
+	position: relative;
+}
+
+/* Les repères de jour (`.field-week-selector-tick`) sont positionnés et se peindraient par-dessus une semaine
+   statique : la semaine, positionnée après eux, les couvre de son fond au repos comme au survol. Une semaine hors
+   des bornes, sans fond, les laisse voir. */
+.field-week-selector-bubble {
+	position: relative;
+	text-align: center;
+	margin: 0 1px;
+}
+
+/* Une semaine est une case à plat, qui occupe sa place : ses sept colonnes sur trente-huit sont plus étroites que
+   le carré minimal d'un bouton, et la grille déborderait sous `overflow: hidden`, coupant la dernière semaine des
+   mois qui finissent à droite. Son numéro tient le plancher de 0,9 rem des textes. Une semaine hors des bornes
+   (`minWeek`, `maxWeek`) a la même case, sans fond ni lien. */
+a.field-week-selector-bubble,
+span.field-week-selector-bubble {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 1.75rem;
+	border-radius: calc(var(--radius) / 2);
+	background-color: var(--background);
+	color: var(--text);
+	font-size: 0.9rem;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+span.field-week-selector-bubble {
+	background-color: transparent;
+	color: var(--muted);
+	cursor: default;
+}
+
+/* La semaine choisie garde son fond plein au survol, son numéro blanc ne se lirait plus sur la teinte claire, et une
+   semaine retenue de FormUi::weeks() garde le fond de sa plage, ou de la plage pressentie */
+[data-touch="no"] a.field-week-selector-bubble:not(.field-week-selector-bubble-chosen, .field-week-selector-bubble-start, .field-week-selector-bubble-between, .field-week-selector-bubble-end, .field-week-selector-bubble-pending, .field-week-selector-bubble-preview, .field-week-selector-bubble-removal):hover {
+	background-color: var(--field-week-band);
+	text-decoration: none;
+}
+
+/* La semaine en cours est cernée de la teinte, son numéro en gras dans la teinte assombrie, qui garde un contraste
+   suffisant sur le fond des cases pour une teinte claire comme celle des récoltes */
+a.field-week-selector-bubble.field-week-selector-bubble-current {
+	color: color-mix(in srgb, var(--field-week-color, var(--primary)) 80%, black);
+	font-weight: bold;
+	box-shadow: inset 0 0 0 1px var(--field-week-color, var(--primary));
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-chosen,
+a.field-week-selector-bubble.field-week-selector-bubble-start {
+	background-color: var(--field-week-color, var(--primary));
+	color: white;
+	font-weight: bold;
+}
+
+/* Les plages de FormUi::weeks(). Une plage se lit d'un seul tenant, une bande claire où seule sa première semaine est
+   pleine, et l'emporte sur la semaine en cours, qu'un contour couperait. Une semaine seule reste pleine. */
+a.field-week-selector-bubble.field-week-selector-bubble-start,
+a.field-week-selector-bubble.field-week-selector-bubble-between,
+a.field-week-selector-bubble.field-week-selector-bubble-end {
+	margin: 0;
+	box-shadow: none;
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-start {
+	border-radius: calc(var(--radius) / 2) 0 0 calc(var(--radius) / 2);
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-end {
+	border-radius: 0 calc(var(--radius) / 2) calc(var(--radius) / 2) 0;
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-between {
+	border-radius: 0;
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-between,
+a.field-week-selector-bubble.field-week-selector-bubble-end {
+	background-color: var(--field-week-band);
+}
+
+/* La surimpression suit le pointeur depuis la semaine du premier clic, qui n'est encore ni libre ni retenue */
+a.field-week-selector-bubble.field-week-selector-bubble-preview {
+	background-color: color-mix(in srgb, var(--field-week-color, var(--primary)) 40%, white);
+	color: var(--text);
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-pending {
+	background-color: white;
+	color: color-mix(in srgb, var(--field-week-color, var(--primary)) 80%, black);
+	font-weight: bold;
+	box-shadow: inset 0 0 0 2px var(--field-week-color, var(--primary));
+}
+
+/* Sans semaine en attente, le survol d'une semaine retenue montre la plage que le clic retirerait : elle repasse au
+   fond neutre des cases, cernée d'un trait --danger autour de la bande entière. */
+a.field-week-selector-bubble.field-week-selector-bubble-removal {
+	--field-week-removal: 1px;
+	background-color: var(--background);
+	color: var(--text);
+	font-weight: normal;
+	box-shadow: inset 0 var(--field-week-removal) var(--danger), inset 0 calc(-1 * var(--field-week-removal)) var(--danger);
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-removal.field-week-selector-bubble-start {
+	box-shadow: inset 0 var(--field-week-removal) var(--danger), inset 0 calc(-1 * var(--field-week-removal)) var(--danger), inset var(--field-week-removal) 0 var(--danger);
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-removal.field-week-selector-bubble-end {
+	box-shadow: inset 0 var(--field-week-removal) var(--danger), inset 0 calc(-1 * var(--field-week-removal)) var(--danger), inset calc(-1 * var(--field-week-removal)) 0 var(--danger);
+}
+
+a.field-week-selector-bubble.field-week-selector-bubble-removal.field-week-selector-bubble-chosen {
+	box-shadow: inset 0 0 0 var(--field-week-removal) var(--danger);
+}
+
+a.field-week-selector-month.field-week-selector-month-chosen {
+	background-color: var(--field-week-color, var(--primary));
+	color: white;
+}
+
+/* Month */
+.field-month-native {
+	display: block;
+}
+
+.field-month-fallback {
+	display: flex;
+}
+
+/* Color field : le champ prend la hauteur d'un champ texte de .form-control (deux fois --form-control-padding-block,
+   une ligne de 1.5 et deux bordures de 1px), pour se lire avec ses voisins de formulaire. Les colonnes naissent des
+   enfants : la case « Aucune » d'une couleur facultative vient à droite du champ, et une couleur obligatoire n'a pas
+   de piste vide à sa suite. */
+.field-color {
+	display: inline-grid;
+	grid-auto-flow: column;
+	grid-column-gap: 1rem;
+	align-items: center;
+}
+.field-color input[type="color"] {
+	width: 3rem;
+	height: calc(1.5em + 2 * var(--form-control-padding-block) + 2px);
+}
+.field-color label {
+	color: var(--muted);
+	transition: color 0.5s;
+}
+.field-color label:hover {
+	color: inherit;
+}
+
+/* Autocomplete features */
+body.autocomplete-fullscreen-open {
+	overflow: hidden;
+	width: 100vw;
+}
+
+body.autocomplete-fullscreen-open[data-touch="no"] {
+	padding-right: 15px;
+}
+
+
+.autocomplete-placeholder {
+	display: none;
+}
+
+/* Le champ au centre, la croix dans la marge de droite et à sa hauteur, la liste dessous : les deux marges sont égales
+   pour que le champ reste centré, et celle de droite porte la croix, jamais plus étroite que sa cible. */
+body[data-touch="yes"] .autocomplete-wrapper {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: white;
+	display: grid;
+	grid-template-columns: max(10vw, var(--touch-target)) 1fr max(10vw, var(--touch-target));
+	align-content: start;
+	padding-top: 2rem;
+}
+
+body[data-touch="yes"] .autocomplete-wrapper > input {
+	grid-column: 2;
+}
+
+body[data-touch="yes"] .autocomplete-wrapper > .autocomplete-dropdown {
+	grid-column: 1 / -1;
+}
+
+.autocomplete-close {
+	grid-column: 3;
+	grid-row: 1;
+}
+
+body[data-touch="no"] .autocomplete-dropdown {
+	position: absolute;
+}
+
+body[data-touch="no"] .autocomplete-dropdown.autocomplete-dropdown-textual:has(.autocomplete-list-empty) {
+	display: none;
+}
+
+body[data-touch="no"] .autocomplete-dropdown:empty {
+	display: none;
+}
+
+/* L'apparence de la liste est commune avec l'omnibox, dans main/main/static/css/component.css. */
+ul.autocomplete-list {
+	position: absolute;
+	list-style: none;
+	margin: 0;
+}
+
+/* En plein écran, la liste est posée sur le fond de l'enveloppe : l'ombre n'y sépare plus rien. */
+body[data-touch="yes"] ul.autocomplete-list {
+	max-height: 80vh;
+	box-shadow: none;
+}
+
+ul.autocomplete-list li {
+	font-weight: normal;
+	text-decoration: none;
+}
+
+body[data-touch="yes"] ul.autocomplete-list li:last-child {
+	padding-bottom: 60vh;
+}
+
+ul.autocomplete-list li a {
+	color: var(--text);
+	display: flex;
+	align-items: center;
+	width: 100%;
+	text-decoration: none;
+	padding: 0.5rem 0.75rem;
+	margin: -0.5rem -0.75rem;
+}
+
+ul.autocomplete-list li.autocomplete-not-selectable {
+	cursor: auto;
+}
+/* Un titre de la liste (`type: 'title'`, form.js) prend la typographie d'une famille de l'omnibox (component.css). La
+ligne porte déjà la marge d'une entrée : --space-sm suffit à aligner le titre sur le texte des entrées. */
+ul.autocomplete-list li.autocomplete-not-selectable:not(.disabled, .autocomplete-list-empty, .autocomplete-head) {
+	min-height: 0;
+	padding: var(--space-sm) var(--space-sm) var(--space-xxs);
+}
+ul.autocomplete-list li.autocomplete-not-selectable.disabled {
+	color: var(--muted);
+	cursor: default;
+}
+/* !important pour battre ul.autocomplete-list .color-muted, qui en porte un */
+ul.autocomplete-list li.autocomplete-not-selectable.disabled .color-muted {
+	color: inherit !important;
+}
+/* La rangée de tête reste en haut quand la liste défile, comme .util-omnibox-group, sur le fond de la liste, opaque pour
+cacher les lignes qui passent dessous. Pleine largeur, elle ne prend pas l'arrondi d'une ligne. La liste qui la porte perd son remplissage haut : collée sous un remplissage, la rangée
+laisse voir un filet des lignes au-dessus d'elle quand la liste tombe sur une demi-position de pixel. Son retrait de
+côté est celui du texte d'une ligne (sa marge plus son remplissage, component.css), pour que son libellé s'aligne sur
+les titres. La liste prend la largeur du champ, qui peut être plus étroit que la rangée : ses boutons passent alors à
+la ligne. */
+ul.autocomplete-list:has(> li.autocomplete-head:not(.autocomplete-head-placed)) {
+	padding-top: 0;
+}
+ul.autocomplete-list li.autocomplete-head {
+	flex-wrap: wrap;
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	margin: 0 0 var(--space-xxs);
+	padding: var(--space-sm) calc(var(--space-xs) + var(--space-sm)) var(--space-xs);
+	border-radius: 0;
+	background-color: inherit;
+}
+/* Posée par la réponse sous l'intitulé d'une section (form.js, `source()`), la rangée ne règle que cette section : elle
+défile avec elle, et ne vient pas couvrir les sections suivantes. */
+ul.autocomplete-list li.autocomplete-head-placed {
+	position: static;
+}
+ul.autocomplete-list li.autocomplete-head > span {
+	margin-right: var(--space-xxs);
+	color: var(--muted);
+}
+/* Les valeurs de la rangée sont des puces de l'omnibox (component.css) : un bouton n'en a ni le fond ni l'encre. */
+ul.autocomplete-list li.autocomplete-head > .autocomplete-head-chip {
+	background-color: transparent;
+	color: var(--text);
+	line-height: 1.2;
+}
+/* Le lien de création se sépare des résultats par le filet de deux familles. */
+ul.autocomplete-list li.autocomplete-link {
+	position: relative;
+	margin-top: var(--space-xs);
+	cursor: pointer;
+}
+
+ul.autocomplete-list li.autocomplete-link::before {
+	content: '';
+	position: absolute;
+	top: calc(var(--space-xs) / -2);
+	left: var(--space-sm);
+	right: var(--space-sm);
+	border-top: 1px solid var(--border);
+}
+
+ul.autocomplete-list li.autocomplete-link svg {
+	font-size: 1.5rem;
+	margin: 0.5rem;
+}
+
+ul.autocomplete-list li.autocomplete-list-empty {
+	padding-top: 1rem;
+	padding-bottom: 1rem;
+	font-style: italic;
+	color: var(--muted) !important;
+}
+
+ul.autocomplete-list .color-muted {
+	color: var(--muted) !important;
+}
+
+/* Form field */
+body[data-touch="yes"] input.autocomplete-open {
+	font-size: 1.2rem;
+	padding-top: 0.5rem;
+	padding-bottom: 0.5rem;
+}
+
+a.autocomplete-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	background-color: rgba(0, 0, 0, 0.5);
+	color: white;
+}
+
+input[data-autocomplete-items] {
+	border-right: 0;
+}
+
+input[data-autocomplete-items]:placeholder-shown + a.autocomplete-empty:not(:focus),
+input[data-autocomplete-items]:placeholder-shown + .autocomplete-dropdown + a.autocomplete-empty:not(:focus) {
+	background-color: white;
+	border-top: 1px solid #0002;
+	border-right: 1px solid #0002;
+	border-bottom: 1px solid #0002;
+	pointer-events: none;
+}
+
+input[data-autocomplete-items]:disabled {
+	border-right: 1px solid #0002;
+	border-top-right-radius: var(--radius);
+	border-bottom-right-radius: var(--radius);
+}
+
+input[data-autocomplete-items]:disabled + a.autocomplete-empty,
+input[data-autocomplete-items]:disabled + .autocomplete-dropdown + a.autocomplete-empty {
+	display: none;
+}
+
+/* Results */
+.autocomplete-items:empty {
+	display: none;
+}
+
+.autocomplete-items-multiple:not(:empty) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	margin: 0.5rem 0;
+}
+
+.autocomplete-items-multiple .autocomplete-item {
+	display: flex;
+	column-gap: 0.5rem;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.5rem 0.75rem;
+	border-radius: calc(var(--radius) / 2);
+	background-color: #00000008;
+	font-weight: bold;
+	line-height: 1.4;
+}
+
+.autocomplete-items-multiple .autocomplete-item-actions {
+	display: flex;
+	column-gap: 0.5rem;
+}
+
+.autocomplete-items.autocomplete-items-multiple.autocomplete-items-reorder .autocomplete-item {
+	width: 100%;
+}
+
+.autocomplete-items:not(.autocomplete-items-reorder) .autocomplete-reorder-up,
+.autocomplete-items:not(.autocomplete-items-reorder) .autocomplete-reorder-down {
+	display: none;
+}
+
+.autocomplete-items-multiple .autocomplete-item:first-child .autocomplete-reorder-up {
+	visibility: hidden;
+}
+
+.autocomplete-items-multiple .autocomplete-item:last-child .autocomplete-reorder-down {
+	visibility: hidden;
+}
+
+@media not all and (min-width: 576px) {
+
+	.autocomplete-items-multiple .autocomplete-item {
+		width: 100%;
+		line-height: 1.3;
+		justify-content: space-between;
+	}
+
+}
+
+.form-password-toggle[data-visible="0"] .form-password-visible {
+	display: none;
+}
+
+.form-password-toggle[data-visible="1"] .form-password-hidden {
+	display: none;
+}
+
+.autocomplete-hint {
+	font-style: italic;
+	font-weight: normal;
+	opacity: 0.75;
+	white-space: normal;
+}

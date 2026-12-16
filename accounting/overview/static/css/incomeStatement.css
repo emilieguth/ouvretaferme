@@ -1,0 +1,53 @@
+
+table.income-statement-table.tr-hover thead tr.overview_row-title,
+table.income-statement-table thead.thead-sticky tr.overview_row-title th,
+table.income-statement-table.tr-hover thead tr.overview_row-title:hover,
+table.income-statement-table thead.thead-sticky tr.overview_row-title:hover th {
+	background-color: var(--primary) !important;
+	color: white;
+}
+
+table.income-statement-table tr.overview_row_sizing {
+	height: 0;
+}
+table.income-statement-table tr.overview_row_sizing td {
+	background-color: transparent!important;
+	width: 50%;
+	padding: 0;
+	margin: 0;
+	height: 0;
+}
+
+table.income-statement-table thead.thead-sticky tr.overview_group-title th,
+table.income-statement-table .overview_group-title th {
+	vertical-align: middle;
+}
+
+table.income-statement-table {
+	border-left: 1px solid var(--muted);
+	border-right: 1px solid var(--muted);
+}
+
+table.income-statement-table tbody .income-statement-td-amount,
+table.income-statement-table tbody .income-statement-td-split {
+	border-left: 1px solid var(--muted);
+}
+
+table.income-statement-table tr.overview_group-total {
+	border-bottom: 1px solid var(--muted);
+}
+table.income-statement-table tr.overview_group-total > * {
+	background-color: white;
+	vertical-align: baseline;
+}
+
+/* Les charges et les produits empilés sont deux tableaux : leurs montants ne tombent l'un sous
+   l'autre que si les colonnes ont la même largeur des deux côtés, quels que soient les mots de
+   chacun. Les libellés se coupent aux syllabes pour laisser cette largeur aux montants. */
+table.income-statement-table-stacked .overview_group-title th + th {
+	width: 27%;
+}
+
+table.income-statement-table-stacked tbody td {
+	hyphens: auto;
+}

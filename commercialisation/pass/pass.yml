@@ -1,0 +1,131 @@
+# Une livraison d'un abonnement, au rang `position`, avec sa vente de profil `PASS` une fois créée.
+Delivery:
+  id: serial32
+  pass: pass\Pass
+  structure: structure\Structure
+  position: int16(1, 200)
+  date: ?date # Vide : livraison d'une offre COUNT pas encore faite.
+  dateInitial: ?date # La date prévue à la souscription, que « Décaler » garde pour la fiche et le calendrier.
+  dateClosed: ?date # La date fermée que la livraison a quittée, où « Rouvrir » la ramène. Vide : rien ne l'a reportée, ou « Décaler » l'a déplacée depuis.
+  status: enum(PLANNED, DONE, CANCELED) = PLANNED
+  doneAt: ?datetime
+  doneBy: ?user\User
+  sale: ?selling\Sale
+  creditNote: ?selling\Sale # L'avoir qui rend au client le prix de la livraison annulée, seule ou avec les autres d'une résiliation.
+  INDEX: [
+    ["structure", "date"],
+    ["pass", "position"]
+  ]
+  UNIQUE: [
+    ["sale"]
+  ]
+
+# L'offre d'abonnement : un contenu fixe livré un nombre de fois, à un prix. Le produit `PASS` qu'elle porte
+# est celui que la vente de souscription facture, créé avec elle au statut `SPECIAL`.
+Offer:
+  id: serial32
+  structure: structure\Structure
+  name: text8(1, 100)
+  type: enum(DATES, COUNT) # DATES : les livraisons suivent un rythme ou une liste de dates. COUNT : un nombre de livraisons sans date, datées quand elles sont faites.
+  deliveries: int16(1, 200)
+  frequency: ?enum(W1, W2, W3, W4, M1) # Le rythme d'une offre DATES, compté depuis la première livraison de l'abonné (M1 : chaque mois, le même jour de la semaine). Vide : la liste `dates`, ou une offre COUNT.
+  weekday: ?int8(1, 7) # Le jour du rythme, 1 pour lundi, posé avec `frequency` et vide sans lui.
+  startsStartAt: ?date # Rythme : le premier jour où peut tomber la première livraison d'un abonné. Les livraisons suivantes ne sont pas bornées. Vide : sans borne, et toujours vide hors d'un rythme.
+  startsEndAt: ?date # Rythme : le dernier jour où peut tomber la première livraison d'un abonné. Vide : sans borne.
+  startsDelay: ?int8(0, null) # Rythme : les jours au moins entre l'ajout de l'abonné et sa première livraison. Vide : la première livraison peut être le jour même.
+  dates: ?json # Les dates `Y-m-d` d'une offre DATES sans rythme, en ordre croissant.
+  closedDates: ?json # Les dates `Y-m-d` fermées d'une offre DATES, en ordre croissant : aucune livraison n'y tombe.
+  price: decimal(8, 2, 0.01, null)
+  paymentMode: enum(SUBSCRIPTION, WALLET) = SUBSCRIPTION # SUBSCRIPTION : le client règle à la souscription, en une ou plusieurs échéances. WALLET : chaque livraison faite débite sa part de la cagnotte du client.
+  shops: json = PHP([]) # Les identifiants `shop\Shop` des boutiques où l'offre est en vente en ligne, qu'aucune clé étrangère ne protège : ShopLib::delete() les retire.
+  product: product\Product
+  status: enum(ACTIVE, ARCHIVED) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["structure", "status"],
+    ["product"]
+  ]
+
+# Le contenu d'une livraison de l'offre, une ligne par produit.
+OfferProduct:
+  id: serial32
+  offer: pass\Offer
+  structure: structure\Structure
+  product: product\Product
+  number: decimal(8, 2, 0.01, null)
+  INDEX: [
+    ["product"]
+  ]
+  UNIQUE: [
+    ["offer", "product"]
+  ]
+
+# Ce qu'un client a souscrit : une offre, au prix de la vente `sale` qui le facture, pour `deliveries` livraisons.
+Pass:
+  id: serial32
+  structure: structure\Structure
+  offer: pass\Offer
+  customer: selling\Customer
+  sale: selling\Sale # La vente de souscription, livrée et facturée le jour de la souscription.
+  price: decimal(8, 2, 0.0, null)
+  deliveries: int16(1, 200)
+  payments: int8(1, 12) = 1 # Le nombre d'échéances choisi à la souscription, que la résiliation ne réduit pas.
+  startAt: ?date # La première livraison. Vide sur une offre COUNT.
+  status: enum(ACTIVE, CLOSED, CANCELED) = ACTIVE
+  canceledAt: ?datetime # La résiliation. Vide : l'abonnement n'est pas résilié.
+  canceledReason: ?text16 # Le motif facultatif de la résiliation.
+  canceledBy: ?user\User
+  walletEmailedAt: ?datetime # L'e-mail de cagnotte basse d'une offre WALLET, réservé avant l'envoi. Un crédit de la cagnotte postérieur le réarme.
+  cardExternalId: ?text8 # La carte que le client a enregistrée pour le débit de ses échéances, identifiée par son autorisation chez le prestataire (SetupIntent `seti_` de Stripe). Vide : aucune carte, ou carte retirée chez le prestataire.
+  cardConsentAt: ?datetime # L'accord du client au débit de ses échéances, donné en enregistrant la carte.
+  cardStoppedAt: ?datetime # Le retrait de la carte, demandé ou automatique ; tant que cardExternalId reste, le retrait chez le prestataire est à reprendre.
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  INDEX: [
+    ["structure", "status"],
+    ["offer", "status"],
+    ["customer"]
+  ]
+  UNIQUE: [
+    ["sale"]
+  ]
+
+# Le contenu figé à la souscription, une ligne par produit, d'où se tirent les lignes de chaque vente de livraison.
+PassProduct:
+  id: serial32
+  pass: pass\Pass
+  structure: structure\Structure
+  product: product\Product
+  name: text8(1, null)
+  number: decimal(8, 2, 0.01, null)
+  unitPrice: decimal(10, 4) # TTC, au prix du produit à la souscription.
+  vatRate: decimal(4, 2, 0.0, 100)
+  INDEX: [
+    ["pass"],
+    ["product"]
+  ]
+
+# Une échéance d'un abonnement réglé en plusieurs fois, au rang `position`. Elle est réglée quand les règlements de la
+# souscription, factures d'acompte comprises, couvrent les échéances jusqu'à elle : aucun lien vers `payment\Payment`.
+# Un abonnement réglé en une fois n'en a aucune.
+Payment:
+  id: serial32
+  pass: pass\Pass
+  structure: structure\Structure
+  position: int8(1, 12)
+  dueAt: date
+  amount: decimal(8, 2, 0.01, null)
+  emailedAt: ?datetime # L'e-mail du jour de l'échéance, réservé avant l'envoi pour ne partir qu'une fois.
+  remindedAt: ?date
+  secondRemindedAt: ?date
+  card: ?enum(PROCESSING, PAID, FAILED, UNKNOWN) # Le débit de l'échéance par la carte de l'abonnement. Vide : aucun débit tenté.
+  cardAt: ?datetime # Le début du débit, qui borne sa reprise.
+  cardPayment: ?payment\Payment # Le règlement que le débit a écrit sur la vente.
+  cardFailure: ?enum(DECLINED, EXPIRED, INSUFFICIENT, AUTHENTICATION, UNREACHABLE, OTHER) # La raison d'un débit FAILED.
+  INDEX: [
+    ["structure", "dueAt"]
+  ]
+  UNIQUE: [
+    ["pass", "position"]
+  ]

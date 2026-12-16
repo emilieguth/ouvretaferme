@@ -1,0 +1,1195 @@
+.shop-product-wrapper {
+	margin-top: 1rem;
+}
+
+body:not([data-template~="shop-embedded"]) {
+
+	.shop-product-wrapper {
+		margin-bottom: 10rem;
+	}
+
+}
+
+.shop-title-group {
+	font-weight: normal;
+	margin-bottom: 2rem;
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.shop-title-group-label {
+	font-size: 90%;
+	color: var(--muted);
+}
+
+/* Borné au panneau d'une livraison : la même feuille habille la boutique publique, dont les quatre
+   thèmes posent leur propre respiration entre deux groupes. */
+.util-deck-fold .shop-menu-element:not(:first-child) {
+	margin-top: 3rem;
+}
+
+.shop-product-list {
+	display: grid;
+	margin-bottom: 2rem;
+}
+
+.shop-product-wrapper:not(.shop-display-grid) .shop-display-grid-only {
+	display: none;
+}
+
+.shop-product-wrapper:not(.shop-display-line) .shop-display-line-only {
+	display: none;
+}
+
+.shop-display-line .shop-product-list {
+	grid-template-columns: 1fr;
+	grid-gap: 0.5rem;
+}
+
+/* L'écart entre deux lignes de cartes est porté par la carte, pas par la liste.
+ *
+ * Les cartes sont des sous-grilles de cette liste : la gouttière verticale
+ * qu'on lui donnerait s'insérerait entre chacune de leurs bandes, donc à
+ * l'intérieur des cartes, entre la photo et le nom ou entre le prix et la
+ * saisie. La liste ne garde que sa gouttière horizontale ; la respiration
+ * verticale devient une marge basse de carte, réglée par --shop-product-gap.
+ */
+
+.shop-display-grid .shop-product-list {
+	--shop-product-gap: 1.25rem;
+	--shop-list-columns: 5;
+	grid-template-columns: repeat(var(--shop-list-columns), minmax(0, 1fr));
+	column-gap: 1.25rem;
+	row-gap: 0;
+}
+
+.shop-display-grid .shop-product {
+	margin-bottom: var(--shop-product-gap);
+}
+
+@media (max-width: 1199px) {
+
+	.shop-display-grid .shop-product-list {
+		--shop-list-columns: 4;
+	}
+
+}
+
+@media (max-width: 991px) {
+
+	.shop-display-grid .shop-product-list {
+		--shop-list-columns: 3;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	.shop-display-grid .shop-product-list {
+		--shop-product-gap: .75rem;
+		column-gap: .75rem;
+	}
+
+}
+
+@media (max-width: 649px) {
+
+	.shop-display-grid .shop-product-list {
+		--shop-list-columns: 2;
+	}
+
+}
+
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop"] .shop-product-wrapper.shop-display-grid .shop-product-list {
+		--shop-product-gap: 0.75rem;
+		column-gap: 0.5rem;
+	}
+
+}
+
+@media (max-width: 399px) {
+
+	body[data-template~="shop"] .shop-product-wrapper.shop-display-grid .shop-product-list {
+		--shop-product-gap: 0.5rem;
+		column-gap: 0.375rem;
+	}
+
+}
+
+@media (max-width: 359px) {
+
+	.shop-display-grid .shop-product-list {
+		--shop-list-columns: 1;
+	}
+
+}
+
+/* Sur les écrans les plus étroits, deux cartes par ligne ne laissent plus la
+   place que réclame le sélecteur de quantité : ses boutons débordent de la
+   carte. Ils se resserrent donc, quel que soit le thème. */
+
+@media (min-width: 360px) and (max-width: 449px) {
+
+	.shop-display-grid .shop-product-list {
+		--shop-list-columns: 2;
+	}
+
+	.shop-input-plus-minus .shop-product-number .btn,
+	.shop-input-text .shop-product-number .btn {
+		width: 2.75rem;
+	}
+
+	.shop-display-grid .shop-product-number {
+		column-gap: 0.125rem;
+	}
+
+}
+
+/* Le châssis décrit la structure de la carte, pas sa parure : le fond et l'ombre
+   appartiennent au thème historique et vivent dans sa feuille.
+
+   L'arrondi reste ici : il ne vaut pas une valeur mais un jeton, `--radius`, que
+   chaque thème règle à sa mesure. Le sortir du châssis reviendrait à demander
+   aux douze thèmes de le redéclarer pour retrouver le leur. */
+
+.shop-product {
+	position: relative;
+	display: grid;
+	padding-bottom: .5rem;
+	border-radius: var(--radius);
+	/* Contraindre la piste ne suffit pas : un élément de grille garde une
+	   largeur minimale égale à son contenu et déborde de sa colonne dès qu'un
+	   nom de produit est trop long pour elle. */
+	min-width: 0;
+}
+
+/* Ornement à la main des thèmes : ruban, punaise, fanion… Sorti du flux pour
+   ne pas occuper une cellule du gabarit de la carte, et vide tant qu'aucun
+   thème ne lui donne de contenu. */
+
+.shop-product-decor {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+
+/* Les bandes d'une carte sont celles de la liste.
+ *
+ * Chaque carte a son propre nom, sa propre description, et pas toujours de
+ * sélecteur — une rupture de stock n'en affiche pas. Livrée à elle-même, chacune
+ * répartissait donc sa hauteur à sa façon : sur une même ligne, prix et
+ * sélecteurs se retrouvaient en escalier. En déclarant les lignes de la carte
+ * comme une `subgrid` de la liste, toutes les cartes d'une ligne partagent la
+ * hauteur de la photo, celle du contenu, celle de la composition et celle de la
+ * saisie — elles s'alignent donc bande à bande.
+ *
+ * Le nombre de bandes est le même pour toutes, composition ou non : c'est ce qui
+ * permet à une carte assemblée et à une carte simple de rester alignées côte à
+ * côte. La bande de composition se replie d'elle-même sur les lignes qui n'en
+ * comptent aucune.
+ *
+ * UN THÈME NE REDÉCLARE JAMAIS CE GABARIT : il en règle les variables.
+ *
+ * C'est ce qui garde `subgrid` et le nombre de bandes cohérents entre eux. Un
+ * thème qui réécrivait `grid-template` en entier pouvait en perdre un morceau en
+ * route — c'est arrivé : une carte annonçait deux bandes tout en en réclamant
+ * trois, et l'élément resté sans aire se retrouvait poussé dans une colonne
+ * parasite, réduisant la photo à un liseré.
+ *
+ *   --shop-card-bands   nombre de bandes que la carte occupe dans la liste
+ *   --shop-card-areas   leur nom, dans l'ordre, au format de grid-template-areas
+ *   --shop-card-columns pistes verticales de la carte
+ *   --shop-card-image   hauteur de la photo
+ *
+ * Les deux premières vont ensemble : autant de bandes que de noms d'aires.
+ */
+
+.shop-display-grid .shop-product {
+	--shop-card-bands: 4;
+	--shop-card-areas: "image" "content" "ingredients" "buy";
+	--shop-card-columns: minmax(0, 1fr);
+	--shop-card-image: 14rem;
+	grid-row: span var(--shop-card-bands);
+	grid-template-rows: subgrid;
+	grid-template-areas: var(--shop-card-areas);
+	grid-template-columns: var(--shop-card-columns);
+	/* Une sous-grille hérite des gouttières de sa grille parente : sans ce retour
+	   à zéro, l'écart entre deux lignes de cartes se glisserait entre chacune des
+	   bandes, à l'intérieur des cartes. Seul l'écart entre deux lignes, qu'aucune
+	   carte n'enjambe, conserve celui de la liste. */
+	row-gap: 0;
+}
+
+.shop-display-line .shop-product {
+	grid-template:
+		 "image content buy" auto / 4rem 1fr 22rem;
+	grid-gap: 0.75rem;
+	padding: 0.75rem 0.5rem;
+}
+
+.shop-display-line .shop-product.shop-product-composition {
+	grid-template:
+		 "image content buy" auto
+		 "image ingredients buy" auto / 4rem 1fr 22rem;
+}
+
+@media (max-width: 767px) {
+
+	.shop-display-line .shop-product {
+		grid-template:
+			 "image content" auto
+			 "image buy" auto / 4rem 1fr;
+	}
+
+	.shop-display-line .shop-product.shop-product-composition {
+		grid-template:
+			 "image content" auto
+			 "image ingredients" auto
+			 "image buy" auto / 4rem 1fr;
+	}
+
+
+}
+
+.shop-product > * {
+	padding: 0 0.5rem;
+	/* Même raison que sur la carte elle-même : sans cette contrainte, une zone
+	   du gabarit s'élargit à la mesure de son contenu et sort de la carte. */
+	min-width: 0;
+}
+
+.shop-product-image {
+	grid-area: image;
+	height: 100%;
+	background-position: center center;
+	background-size: cover;
+	position: relative;
+	text-align: center;
+}
+
+.shop-display-grid .shop-product-image {
+	/* Les bandes de la carte sont dimensionnées par leur contenu depuis qu'elles
+	   viennent de la liste : la photo porte donc sa hauteur elle-même, là où
+	   c'était la piste du gabarit qui la lui imposait. */
+	height: var(--shop-card-image);
+	border-top-left-radius: var(--radius);
+	border-top-right-radius: var(--radius);
+	padding-top: 1rem;
+}
+
+.shop-display-line .shop-product-image {
+	width: 4rem;
+	height: 4rem;
+	border-radius: 50%;
+	padding: 0;
+}
+
+.shop-product-wrapper {
+	--shop-marks-size: 2rem;
+}
+
+.shop-type-pro {
+	--shop-marks-size: 1.5rem;
+}
+
+.shop-header-image-quality {
+	font-size: calc(var(--shop-marks-size) * var(--shop-marks-scale, 1));
+}
+
+.shop-header-image-quality .product-marks-list {
+	display: flex;
+	align-items: center;
+}
+
+.shop-header-image-quality .structure-organic-conversion {
+	font-size: 0.32em;
+}
+
+.shop-display-grid .shop-header-image-quality {
+	color: white;
+	position: absolute;
+	top: 0.5rem;
+	left: 0.5rem;
+}
+
+/* En ligne, la mention se pose en pastille sur le coin de la photo : elle reste
+   lisible sans disputer sa place au nom du produit. */
+.shop-display-line .shop-header-image-quality {
+	--shop-marks-size: 1rem;
+	position: absolute;
+	right: -0.125rem;
+	bottom: -0.125rem;
+	line-height: 0;
+}
+
+.shop-header-image-promotion {
+	padding: 0.25rem 0.5rem;
+	border-radius: var(--radius);
+	line-height: 1;
+}
+
+/* La pastille et la mention de qualité se partagent les coins de la photo. Les
+   libellés longs — « Offre de la semaine » — traversaient la carte et venaient
+   couvrir la mention : la pastille est bornée pour laisser sa place au logo,
+   quel que soit le coin que le thème lui donne. */
+
+/* La photo devient un contexte de mesure : le nombre de colonnes de la grille
+   varie avec la largeur de l'écran, si bien qu'une carte peut être étroite sur
+   un grand écran comme sur un petit. Une requête de conteneur regarde la carte
+   elle-même, là où une media query ne verrait que la fenêtre.
+ *
+ * Le contexte est posé sur la photo et non sur la carte : `container-type`
+ * emporte un confinement qui exclut l'élément de la sous-grille, et la carte
+ * cesserait alors de partager ses bandes avec ses voisines — les prix d'une même
+ * ligne ne s'aligneraient plus. La photo, elle, ne participe pas à la
+ * sous-grille et a la même largeur que la carte. */
+
+.shop-display-grid .shop-product-image {
+	container-type: inline-size;
+	container-name: shop-product;
+}
+
+/* Sous 200px de carte, « Offre de la semaine » est plus large que la photo : le
+   libellé se resserre plutôt que de déborder. */
+
+@container shop-product (max-width: 200px) {
+
+	.shop-header-image-promotion {
+		font-size: 0.75rem;
+		padding: 0.1875rem 0.375rem;
+	}
+
+}
+
+/* Le châssis ne pose que la mécanique : mise hors du flux et hauteur sur le
+   contenu — un thème qui poserait `top` sans annuler `bottom` étirerait sinon la
+   pastille sur toute la photo. Le bord auquel elle s'accroche appartient à
+   chaque thème, qui compose avec ses propres coins déjà pris par la mention de
+   qualité, le prix ou le sélecteur.
+
+   Le libellé revient à la ligne plutôt que de déborder : hors du flux et sans
+   largeur, la pastille se dimensionne au contenu sans dépasser le bord opposé de
+   la photo, quel que soit le retrait que le thème lui donne. D'un seul tenant,
+   « Produit de la semaine » traversait la carte sur les thèmes qui accrochent la
+   pastille en haut à gauche. La borne ne fait que lui garder une marge de ce
+   côté-là, pour qu'elle ne vienne pas toucher le bord. */
+
+.shop-display-grid .shop-header-image-promotion {
+	position: absolute;
+	bottom: 0.5rem;
+	height: max-content;
+	max-width: calc(100% - 1rem);
+	white-space: normal;
+	line-height: 1.2;
+}
+
+.shop-display-line .shop-header-image-promotion {
+	align-self: start;
+	font-size: 1rem;
+	margin-bottom: 0.5rem;
+}
+
+/* Sans photo, la vignette dessinée occupe la bande à sa taille propre : elle se
+   centre, là où la photo la remplissait de bord à bord. */
+.shop-product-image-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+}
+
+.shop-display-grid .shop-product-image-empty {
+	padding: 0;
+}
+
+.shop-display-grid .shop-product-image-placeholder {
+	font-size: 6rem;
+	opacity: .2;
+}
+
+.shop-display-line .shop-product-image-placeholder {
+	display: none;
+}
+
+/* Le dessin de plante qui tient lieu de photo porte sa taille en style en ligne :
+   sur les thèmes qui resserrent la bande d'image, il en sortait par le bas et par
+   la droite. Il reste borné par sa bande, quelle que soit la taille demandée. */
+
+.shop-product-image .plant-vignette {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+.shop-header-image-quality .media-rectangle-view {
+	background-position: center bottom;
+}
+
+.shop-product-content {
+	grid-area: content;
+	display: flex;
+	flex-direction: column;
+}
+
+.shop-display-line .shop-product-content {
+	justify-content: center;
+}
+
+/* Uniquement dans la boutique */
+#shop-basket-summary-list  .shop-product-number,
+.shop-display-line .shop-product-number {
+	max-width: 22rem;
+}
+
+.shop-product-private .shop-product-number {
+	max-width: 14rem !important;
+}
+
+.shop-product-number .btn {
+	border: 1px solid var(--primary);
+}
+
+.shop-display-grid .shop-product-number .btn {
+	border-width: 2px;
+}
+
+input.shop-product-number-display {
+	text-align: center;
+}
+
+/* Le prix se cale au bas de sa bande, et non à la suite de la description : les
+   cartes d'une même ligne partagent leurs bandes par la sous-grille, donc tous
+   les prix d'une ligne s'alignent, quelle que soit la longueur des textes qui
+   les précèdent. */
+
+.shop-display-grid .shop-product-title {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.25rem;
+	margin-top: auto;
+	margin-bottom: 0.5rem;
+}
+
+.shop-display-line .shop-product-title {
+	display: grid;
+	grid-gap: 0.25rem 1rem;
+	align-items: center;
+}
+
+@media (min-width: 992px) {
+
+
+	.shop-display-line .shop-product-title {
+		grid-template:
+			"price" auto
+			"volumes" auto / minmax(10rem, max-content);
+		justify-items: end;
+	}
+
+	.shop-display-line .shop-product-volumes {
+		flex-direction: column;
+		align-items: flex-end;
+	}
+
+
+}
+
+@media (min-width: 576px) and (max-width: 991px) {
+
+	.shop-display-line .shop-product-title {
+		grid-template:
+			"price" auto
+			"volumes" auto / 1fr;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	.shop-display-line .shop-product-title {
+		grid-template:
+			"price" auto
+			"volumes" auto / 1fr;
+	}
+
+}
+
+.shop-display-line .shop-product-title:not(:last-child) {
+	margin-bottom: 0.5rem;
+}
+
+/* En grille, l'en-tête ne forme pas de boîte.
+ *
+ * Partager les bandes entre cartes voisines ne suffit pas à aligner les prix :
+ * dans la bande du contenu, la ligne de prix suit le nom, dont la hauteur varie
+ * d'un produit à l'autre. Il faut donc pouvoir la plaquer en bas de la bande, ce
+ * qu'un conteneur intermédiaire interdit. `display: contents` efface la boîte de
+ * l'en-tête sans toucher au balisage, partagé avec la disposition en ligne et
+ * avec le back-office : le nom et la ligne de prix deviennent des enfants
+ * directs de la colonne du contenu, aux côtés de la description.
+ *
+ * La marge que portait l'en-tête revient donc au nom, qui ouvre la colonne.
+ */
+
+.shop-display-grid .shop-product-header {
+	display: contents;
+}
+
+.shop-display-grid .shop-product-name {
+	margin-top: 0.5rem;
+}
+
+/* La ligne de prix ferme la colonne et s'y plaque en bas : elle passe donc après
+   la description, qui la suit dans le balisage et s'intercalait sinon entre le
+   prix et le sélecteur. */
+
+.shop-display-grid .shop-product-title {
+	order: 1;
+	margin-top: auto;
+}
+
+.shop-display-line .shop-product-header {
+	display: flex;
+}
+
+@media (min-width: 992px) {
+
+	.shop-display-line .shop-product-header {
+		align-items: center;
+		justify-content: space-between;
+	}
+
+}
+
+@media (max-width: 991px) {
+
+	.shop-display-line .shop-product-header {
+		flex-direction: column;
+	}
+
+}
+
+@media (max-width: 991px) {
+
+	.shop-display-line .shop-product-title {
+		margin: 0.25rem 0 0.5rem;
+	}
+
+}
+
+.shop-product-name-link {
+	font-size: 1.3rem;
+	/* Un nom de produit sans espace (« Plant de 2 betteraves / De Détroit 2 »,
+	   une référence, une unité inhabituelle) impose sa largeur à la piste de
+	   grille et fait déborder la page sur les écrans étroits. */
+	overflow-wrap: anywhere;
+}
+
+.shop-product-name-link:has(.shop-product-name-info) {
+	cursor: pointer;
+}
+
+.shop-display-grid .shop-product-name-link {
+	margin-bottom: 0.25rem;
+}
+
+.shop-display-line .shop-product-name-link {
+	margin-bottom: 0;
+}
+
+.shop-display-line .shop-product-name .shop-product-buy-infos {
+	margin-top: 0.5rem;
+}
+
+.shop-display-line .shop-product-description {
+	margin-top: 0.5rem;
+}
+
+.shop-product-name-info {
+	margin-left: 0.5rem;
+}
+
+.shop-product-name-dropdown {
+	border-radius: var(--radius);
+	background-color: var(--secondary);
+	padding: 0.5rem;
+	color: white;
+}
+
+body[data-touch="no"] .shop-product-name-dropdown {
+	max-width: 25rem;
+}
+
+.shop-product-name-dropdown-content:not(:last-child) {
+	margin-bottom: 1rem;
+}
+
+/* Le complément de nom est rendu dans le titre du produit : sans cela il en
+   hérite la graisse, alors qu'il n'est qu'une précision. */
+
+.shop-product-additional {
+	text-decoration: underline;
+	font-weight: normal;
+}
+
+.shop-product-additional,
+.shop-product-origin,
+.shop-product-description {
+	line-height: 1.3;
+	color: var(--muted);
+}
+
+.shop-display-grid .shop-product-additional,
+.shop-display-grid .shop-product-origin,
+.shop-display-grid .shop-product-description,
+.shop-display-grid .shop-product-structure {
+	font-size: 0.8rem;
+}
+
+.shop-display-line .shop-product-additional,
+.shop-display-line .shop-product-origin,
+.shop-display-line .shop-product-description,
+.shop-display-line .shop-product-structure {
+	font-size: 0.9rem;
+}
+
+.shop-product-origin {
+	margin-bottom: 0.25rem;
+}
+
+.shop-display-grid .shop-product-description {
+	margin-bottom: 0.5rem;
+}
+
+/* La description est réduite à un extrait sur une carte, un texte long
+   déformant la grille — la boutique n'offrant la version entière nulle part
+   ailleurs, « Lire la suite » la donne sur place. La coupe est faite au
+   caractère plutôt qu'à la ligne : c'est ce qui permet au seuil qui masque et à
+   celui qui affiche le lien d'être le même nombre. */
+
+.shop-product-description-full {
+	display: none;
+}
+
+.shop-product-description-expanded .shop-product-description-excerpt {
+	display: none;
+}
+
+.shop-product-description-expanded .shop-product-description-full {
+	display: block;
+}
+
+.shop-product-structure {
+	margin-bottom: 0.5rem;
+	color: var(--muted);
+}
+
+.shop-product-buy {
+	grid-area: buy;
+	display: grid;
+}
+
+.shop-display-grid .shop-product-buy {
+	padding-top: 0.5rem;
+	align-content: end;
+}
+
+.shop-display-line .shop-product-buy {
+	align-items: center;
+}
+
+@media (max-width: 767px) {
+
+	.shop-display-line .shop-product-buy {
+		margin-top: 0.5rem;
+	}
+
+}
+
+.shop-product-buy:empty {
+	display: none;
+}
+
+@media (max-width: 449px) {
+
+	.shop-product-buy {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+
+.shop-product-buy small {
+	line-height: 1;
+}
+
+.shop-product-buy-infos {
+	grid-area: infos;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.5rem;
+}
+
+.shop-product-buy-price {
+	grid-area: price;
+}
+
+.shop-product-volumes {
+	grid-area: volumes;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.35rem;
+	align-items: baseline;
+}
+
+.shop-product-volume {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.3rem;
+	padding: 0.15rem 0.5rem;
+	background-color: var(--shop-accent-solid);
+	color: white;
+	border-radius: var(--radius);
+	font-size: 0.9rem;
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.shop-product-volume-from {
+	opacity: 0.85;
+}
+
+.shop-product-volume-price {
+	font-weight: 700;
+}
+
+@media (min-width: 992px) {
+
+	.shop-display-line .shop-product-buy-price {
+		text-align: right;
+	}
+
+}
+
+.shop-product-buy-packaging,
+.shop-product-buy-info {
+	font-size: 0.9rem;
+	padding: 0.25rem 0.5rem;
+	line-height: 1;
+	border-radius: var(--radius);
+	white-space: nowrap;
+}
+
+@media (max-width: 399px) {
+
+	.shop-product-buy-packaging,
+	.shop-product-buy-info {
+		font-size: .8rem;
+	}
+
+	/* Sur une carte de 160px, une pastille qui refuse de couper sa ligne sort de
+	   l'écran — d'autant plus vite que le thème la met en capitales espacées.
+	   Elle reprend donc le droit de passer à la ligne. */
+
+	.shop-product-buy-info,
+	.shop-product-volume {
+		white-space: normal;
+	}
+
+}
+
+
+.shop-product-off .shop-product-image {
+	filter: grayscale(1);
+}
+
+.shop-product-off .shop-product-image,
+.shop-product-off .shop-product-buy-price {
+	opacity: 0.5;
+}
+
+.shop-product-off-info {
+	flex: 1 1 100%;
+	font-size: 0.9rem;
+	line-height: 1.25;
+}
+
+.shop-product-buy-info-wrap {
+	white-space: normal;
+	line-height: 1.25;
+}
+
+.shop-product-ingredients {
+	grid-area: ingredients;
+	text-align: left;
+	padding-top: 0.75rem;
+}
+
+.shop-product-ingredients-list {
+	display: grid;
+	grid-template-columns: min-content 1fr;
+	align-items: center;
+	grid-gap: 0.5rem;
+	line-height: 1.4;
+	font-size: .9rem;
+}
+
+@media (max-width: 575px) {
+
+	.shop-product-ingredients-list {
+		font-size: .9rem;
+	}
+
+}
+
+.shop-product-ingredients-list.shop-product-ingredients-list-6 {
+	grid-gap: 0.375rem 0.5rem;
+}
+
+.shop-product-ingredients-list.shop-product-ingredients-list-10 {
+	grid-gap: 0.25rem 0.5rem;
+}
+
+.shop-product-number {
+	display: grid;
+	align-items: center;
+	grid-column-gap: .75rem;
+	grid-template-columns: max-content 1fr max-content;
+}
+
+/* Le champ de quantité et son unité tiennent sur une ligne : la colonne du milieu rétrécit au lieu de pousser le « + » hors de la carte. */
+.shop-input-text .shop-product-number {
+	grid-template-columns: max-content minmax(0, 1fr) max-content;
+}
+
+/* Un sélecteur arrivé au disponible efface son « + » (`OfferUi::numberOrder()`) sans lui retirer sa place. */
+.shop-product-number-increase.disabled {
+	visibility: hidden;
+}
+
+.shop-product-number .btn {
+	font-size: 1.2rem;
+	font-weight: bold;
+	line-height: 0.83333;
+	align-items: center;
+	display: flex;
+	justify-content: center;
+	width: 3rem;
+}
+
+@media (max-width: 449px) {
+
+	.shop-product-number {
+		justify-content: initial;
+		column-gap: 0.25rem;
+	}
+
+	.shop-input-plus-minus .shop-product-number .btn {
+		width: 3.5rem;
+	}
+
+	.shop-input-text .shop-product-number .btn {
+		width: 2.5rem;
+	}
+
+}
+
+@media (max-width: 359px) {
+
+	.shop-display-grid .shop-product-number .btn {
+		width: 5rem;
+	}
+
+}
+
+@media (max-width: 399px) {
+
+	.shop-product-number .btn {
+		max-width: 2.25rem;
+		max-height: 2.25rem;
+	}
+
+}
+
+.shop-product-number .input-group * {
+	border-color: var(--primary) !important;
+}
+
+.shop-product-number-value {
+	padding: 0.125rem 0.25rem;
+	text-align: center;
+	line-height: 1;
+	letter-spacing: 0;
+}
+
+.shop-product[data-has="1"] .shop-product-number-value {
+	font-size: 1.2rem;
+	font-weight: bold;
+}
+
+@media (max-width: 399px) {
+
+	.shop-product[data-has="1"] .shop-product-number-value {
+		font-size: 1rem;
+	}
+
+}
+
+.shop-product[data-has="0"] .shop-product-number-decrease,
+.shop-product-number[data-inconsistency="1"] .shop-product-number-decrease,
+.shop-product-number[data-inconsistency="1"] .shop-product-number-increase {
+	opacity: 0.25;
+	border-width: 1px;
+	pointer-events: none;
+}
+
+
+.shop-display-grid .shop-product-number[data-inconsistency="1"] .shop-product-number-value {
+	opacity: 0.5;
+}
+
+.shop-input-plus-minus.shop-display-grid .shop-product[data-has="0"] .shop-product-number-value {
+	opacity: 0.5;
+}
+
+.shop-product-ordered {
+	padding: 1rem;
+	font-size: 1.2rem;
+	background-color: white;
+	box-shadow: 0 0 2rem rgba(0, 0, 0, 0.2);
+	display: grid;
+	grid-column-gap: 1rem;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+}
+
+body[data-template~="shop-embedded"] {
+
+	.shop-product-ordered {
+		border-radius: var(--radius);
+		padding: 1.5rem 1rem;
+	}
+
+	@media (max-width: 399px) {
+
+		.shop-product-ordered {
+			grid-template-columns: auto 1fr;
+			row-gap: 1rem;
+		}
+
+		.shop-product-ordered-item:last-child {
+			grid-column: 1 / -1;
+			justify-self: end;
+		}
+
+	}
+
+}
+
+body:not([data-template~="shop-embedded"]) {
+
+	.shop-product-ordered {
+		z-index: 1101;
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		right: 0;
+	}
+
+}
+
+/* Les thèmes repeignent la barre, parfois en sombre : le bouton secondaire y
+   deviendrait illisible avec sa couleur propre, il suit donc celle de la barre. */
+.shop-product-ordered .shop-basket-empty,
+.shop-product-ordered .shop-basket-empty:not(.btn-readonly):hover {
+	border-color: currentColor;
+	color: inherit;
+}
+
+.shop-product-ordered .shop-basket-empty:not(.btn-readonly):hover {
+	background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.shop-product-ordered-item {
+	display: flex;
+	align-items: center;
+}
+
+.shop-product-ordered-approximate {
+	line-height: 1.4;
+}
+
+@media (min-width: 576px) {
+
+	.shop-product-around {
+		display: inline-block;
+		margin-right: 0.375rem;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	.shop-product-around {
+		font-size: 0.9rem;
+	}
+
+}
+
+.shop-product-ordered-icon {
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	background-color: var(--secondary);
+	color: white;
+	border-radius: 50%;
+	margin-right: 0.5rem;
+
+}
+
+@media (max-width: 449px) {
+
+	.shop-product-ordered-icon {
+		width: 2rem;
+		height: 2rem;
+		font-size: .9rem;
+	}
+
+}
+
+.shop-product-manage-details {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-column-gap: 1rem;
+	padding-top: 0;
+}
+
+.shop-product-manage-catalog {
+	font-size: 1.7rem;
+	line-height: 1;
+	margin: 0 .75rem 0 .5rem;
+	vertical-align: baseline;
+}
+
+.shop-product-group-readonly {
+	background-color: var(--background-body);
+	width: 1rem;
+}
+
+.shop-product-available {
+	white-space: nowrap;
+}
+
+.shop-product-stock-default a {
+	color: var(--muted);
+	font-size: .9rem;
+}
+
+.shop-product-limits {
+	margin-top: 0.25rem;
+	font-size: 0.9rem;
+	color: var(--muted);
+	line-height: 1.2;
+	display: grid;
+	grid-template-columns: 1fr;
+	justify-items: start;
+	gap: 0.25rem 0.75rem;
+}
+
+.shop-product-sold {
+	font-size: 1.2rem;
+	font-weight: bold;
+}
+
+.shop-product-not-exist,
+.shop-product-not-exist a {
+	color: var(--muted);
+	text-decoration: line-through;
+}
+
+/* Le menu se colle sous la barre de navigation quand elle reste à l'écran (`--nav-main-sticked`, shop.css) : un
+   décalage écrit sans le jeton le ferait passer par-dessus. Sur un écran étroit, il prend le décalage du jeton seul
+   (menu.css). */
+@media (min-width: 1100px) and (min-height: 600px) {
+
+	.shop-product-wrapper #shop-menu-list {
+		padding: 0;
+		top: calc(var(--nav-main-sticked) + 1rem);
+	}
+
+}
+
+@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+	.shop-product-wrapper #shop-menu-list {
+		padding: 0;
+	}
+
+}
+
+
+.offer-update:has(select[name="promotion"] option[value="custom"]:not(:checked)) [data-wrapper="promotionCustom"] {
+	display: none;
+}
+
+.offer-packaging-stock {
+	margin-left: 0.5rem;
+	font-weight: bold;
+	font-size: .9rem;
+}
+
+.offer-price-info {
+	letter-spacing: -0.2px;
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+
+.offer-update [data-wrapper="variantsList"] label:has(input:disabled) {
+	color: var(--muted);
+}
+
+.offer-update-stacks {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	margin-top: 2rem;
+	margin-bottom: 1rem;
+}
+
+.offer-update-stacks .util-deck-open {
+	margin-bottom: 0;
+}
+
+/* La colonne des réglages : jusqu'à trois marques, empilées plutôt qu'en ligne pour que la colonne
+   ne prenne pas la largeur de leur somme. Mesuré sur les 255 943 offres du dépôt, aucune n'en porte
+   quatre. */
+
+/* La colonne se règle sur son contenu et non sur la place libre : sans ce 1 %, la mise en page
+   automatique du tableau lui donne tout ce que les autres colonnes ne prennent pas, et elle s'étale
+   à 379 px pour une marque qui en fait 80. Même moyen que `td-min-content`, et le `display: flex`
+   reste sur un div à l'intérieur : posé sur la cellule, il la sort du calcul des colonnes. */
+
+.offer-settings-cell {
+	width: 1%;
+}
+
+.offer-settings {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	align-content: center;
+}
+
+.offer-settings .badge {
+	white-space: nowrap;
+}

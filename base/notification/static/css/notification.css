@@ -1,0 +1,459 @@
+/* La cloche et son menu (M2), puis le centre. Tout sélecteur est borné par une classe notification-* :
+   la feuille reste chargée après qu'on a quitté la structure, en navigation ajax. */
+
+/* z-index : en barre latérale, le gabarit pose les actions en absolu sous l'identité de la structure,
+   qui porte z-index 1 et recouvre la cloche comme elle recouvrirait le compte ; nav-user s'en sort par
+   le même z-index (template-structure.css). Sans lui, le clic sur la cloche tombe sur le logo. */
+.notification-bell {
+	display: flex;
+	align-items: center;
+	z-index: 1;
+}
+
+/* La barre d'une structure a le fond de sa section, qui est aussi la couleur des liens : la cloche
+   reprend le blanc de la barre au lieu de s'y fondre. La réserve de droite garde le compteur dans la
+   cloche. Le centrage de l'icône vient de `body > nav .nav-item` dans la barre d'une ferme, que la
+   bannière d'un groupe n'hérite pas : sans lui, l'icône s'y collait en haut de sa cible tactile. */
+.notification-bell > a.nav-item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding-left: 1.25rem;
+	padding-right: 1.75rem;
+	min-width: var(--touch-target);
+	min-height: var(--touch-target);
+	font-size: 1.25rem;
+	color: inherit;
+}
+
+/* Le compteur se pose hors du flux, dans la place que la cloche lui réserve à droite de l'icône : à la
+   suite, il élargissait la cloche en apparaissant et la rétrécissait en s'éteignant, ce qui déplaçait
+   tout ce qui la suit dans la barre. L'écart que `.nav-item > .util-counter` lui donne en marge tombe :
+   la position le compte déjà, ici comme dans `template-structure.css`. */
+.notification-bell > a.nav-item > .util-counter {
+	--util-counter-gap: 0;
+	position: absolute;
+	top: calc(50% - 1.125rem);
+	left: calc(1.25rem + 1.3125rem + 0.125rem);
+	pointer-events: none;
+}
+
+/* Le fond de survol que `template-structure.css` pose sur les liens de la barre (0,3,1) ne va pas à
+   une icône seule : la quatrième classe le bat quel que soit l'ordre d'arrivée des feuilles. */
+.structure-nav-actions .notification-bell > a.nav-item:hover {
+	background-color: transparent;
+}
+
+/* Dans la bannière d'un collectif (`.community-main-actions`, template-community.css), la cible
+   tactile de la cloche est plus haute que le bouton de membre qu'elle côtoie : comptée dans la hauteur
+   de la ligne qui la porte, elle la grandirait et décalerait ses voisins. Les marges négatives gardent la
+   cible entière sans qu'elle compte dans cette hauteur. */
+.community-main-actions > .notification-bell {
+	margin-block: calc((var(--touch-target) - 1.5rem) / -2);
+}
+
+/* ------------------------------------------------------------ le menu */
+
+/* La hauteur passe par le réglage que lit `.dropdown-list.dropdown-list-open` (lime.css), qui pose aussi
+   le défilement. La règle se borne au menu ouvert, comme celle dont elle règle la hauteur. */
+.dropdown-list.dropdown-list-open.notification-menu {
+	--dropdown-list-max-height: min(48rem, calc(100vh - 6rem));
+	width: min(28rem, calc(100vw - 1rem));
+	/* La place de la barre est réservée : un groupe déroulé qui fait dépasser le menu ne rétrécit pas
+	   ses lignes en la faisant apparaitre. */
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+}
+
+.notification-menu-head {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+a.notification-menu-head-title {
+	flex: 1;
+	color: inherit;
+}
+
+/* La roue reste une cible de 44 px, le titre du menu n'en faisant que 20 : la marge négative ramène
+   l'icône sur le padding du titre, pour qu'elle ne paraisse pas rentrée. */
+a.notification-menu-settings {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--touch-target);
+	min-height: var(--touch-target);
+	margin-right: -0.75rem;
+	color: inherit;
+	font-size: 1rem;
+}
+
+.notification-menu-item {
+	display: grid;
+	grid-template-columns: 2rem minmax(0, 1fr) auto;
+	column-gap: 0.625rem;
+	align-items: start;
+	white-space: normal;
+}
+
+.notification-menu-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	min-width: 0;
+}
+
+.notification-menu-title {
+	line-height: 1.3;
+}
+
+/* Le gras de dropdown-item-unread s'arrête au titre, au nom et à l'heure d'une entrée non lue :
+   la méta, le résumé et les montants restent en maigre. */
+.notification-menu-summary,
+.notification-menu-meta,
+.notification-menu-when {
+	font-size: 0.9rem;
+	font-weight: normal;
+}
+
+.notification-menu-child-amount {
+	font-weight: normal;
+}
+
+.notification-menu-item.dropdown-item-unread > .notification-menu-when,
+.notification-menu-item.dropdown-item-unread .notification-menu-aside > .notification-menu-when {
+	font-weight: bold;
+}
+
+.notification-menu-meta,
+.notification-menu-when {
+	color: var(--text-intermediate);
+}
+
+.dropdown-item-unread:not(.notification-menu-common) .notification-menu-meta,
+.dropdown-item-unread .notification-menu-when {
+	color: var(--text);
+}
+
+.notification-menu-when {
+	padding-top: 0.125rem;
+	white-space: nowrap;
+}
+
+/* Une note n'est pas un lien (`getCommonContent()`) : le survol du socle, qui pèse (0,3,0) dans
+   `component.css`, n'a rien à y annoncer. Une note non vue garde le sien, pour ne pas recopier son
+   fond hors du socle. */
+div.notification-menu-common {
+	cursor: default;
+}
+
+.dropdown-list div.notification-menu-common:not(.dropdown-item-unread):hover {
+	background-color: transparent;
+}
+
+/* L'interligne de `.dropdown-item` (1,2) est celui d'une entrée d'une ligne : le texte d'une note
+   reprend celui du corps, comme dans le centre. Les marges retranchent l'écart de la colonne
+   (`.notification-menu-text`) pour retrouver celles du centre. */
+.notification-menu-item .notification-common-body {
+	margin: 0.125rem 0 0.375rem;
+	line-height: 1.6;
+}
+
+.notification-menu-item .notification-common-button {
+	align-self: flex-start;
+	margin: 0 0 0.375rem;
+}
+
+.notification-menu-aside {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.25rem;
+}
+
+.notification-menu-toggle {
+	display: flex;
+	align-items: center;
+}
+
+/* Le bloc déplié s'aligne sur le texte des entrées : marge de l'entrée, son retrait, l'icône et l'écart. */
+.notification-menu .dropdown-item-group-items {
+	margin: 0 0.5rem 0.25rem calc(0.5rem + 0.75rem + 2rem + 0.625rem);
+}
+
+/* Les colonnes naissent des cellules présentes : une ligne sans montant ne lui garde ni colonne ni
+   gouttière, et son nom prend la place. La ligne tient la cible tactile, son rang centré dedans. */
+a.notification-menu-child {
+	display: grid;
+	grid-auto-flow: column;
+	grid-template-columns: minmax(0, 1fr);
+	grid-auto-columns: auto;
+	column-gap: 0.75rem;
+	align-items: baseline;
+	align-content: center;
+	min-height: var(--touch-target);
+	margin: 0;
+	padding: 0.25rem 0.75rem;
+}
+
+.notification-menu-child-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.notification-menu-child-amount,
+.notification-menu-child > .notification-menu-when {
+	padding-top: 0;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.notification-menu-child > .notification-menu-when {
+	width: 3.75rem;
+}
+
+.notification-menu-empty {
+	color: var(--text-intermediate);
+}
+
+/* Un bouton nu, qui garde l'allure du texte du menu : ni fond, ni bordure, ni marge intérieure du navigateur. */
+.notification-menu-read-all {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-height: var(--touch-target);
+	padding: 0;
+	border: 0;
+	background: none;
+	white-space: nowrap;
+	color: inherit;
+	cursor: pointer;
+}
+
+/* Le soulignement au survol du lien qu'il était (`a:hover`, reboot.css). */
+.notification-menu-read-all:hover {
+	text-decoration: underline;
+}
+
+/* Sans non lue, « Tout marquer comme lu » disparaît et util-action (space-between) laisserait « Voir toutes » seul à gauche. */
+a.notification-menu-all {
+	margin-left: auto;
+}
+
+/* ------------------------------------------------------------ le centre */
+
+.notification-text,
+.notification-meta {
+	display: block;
+}
+
+.notification-time {
+	flex: none;
+	white-space: nowrap;
+}
+
+/* Une ligne seule, la tête d'un groupe et les lignes qu'il déplie ont une même composition : la
+   vignette, le texte, l'heure, puis la flèche ou le chevron, alignés en haut et séparés du même
+   écart. L'heure et la flèche restent ainsi sur la première ligne du titre quand le texte en prend
+   plusieurs, et les trois formes se suivent dans les mêmes colonnes du centre. Une ligne qui s'ouvre
+   est un lien, ou un div que son titre couvre (`util-link-cover`) : seule la ligne commune, qui ne
+   s'ouvre pas et a ses règles plus bas, reste à part. */
+.notification-group > .util-deck-head {
+	--util-deck-head-gap: var(--space-sm);
+}
+
+.util-deck-row.notification-row:not(.notification-row-common) > .util-icon,
+.notification-group > .util-deck-head > .util-icon {
+	margin-top: 0.125rem;
+}
+
+/* L'heure, d'un corps plus petit, se pose sur la ligne de base du titre : dans un conteneur aligné
+   en haut, seuls les blocs qui demandent `baseline` s'alignent entre eux, le texte en est donc. */
+.util-deck-row.notification-row:not(.notification-row-common) > .util-deck-row-name,
+.util-deck-row.notification-row:not(.notification-row-common) > .notification-time,
+.notification-group > .util-deck-head > .util-deck-body,
+.notification-group > .util-deck-head > .notification-time {
+	align-self: baseline;
+}
+
+/* La flèche et le chevron se centrent dans la hauteur d'une ligne du titre, dont ils ont le corps.
+   Le chevron prend pour cela la taille de la flèche d'une ligne (`.util-deck-row .util-deck-arrow`) :
+   de même largeur, il laisse aussi à l'heure de la tête le bord droit de celle des lignes. */
+.util-deck-row.notification-row:not(.notification-row-common) > .util-deck-arrow,
+.notification-group > .util-deck-head > .util-deck-chevron {
+	display: flex;
+	align-items: center;
+	height: 1lh;
+}
+
+.notification-group > .util-deck-head > .util-deck-chevron {
+	font-size: 1rem;
+}
+
+/* Une ligne sans méta tient en une ligne de texte, moins haute que la cible tactile : son padding
+   la porte à 44 px en gardant le texte au milieu, ce qu'un min-height ne ferait pas sur une ligne
+   alignée en haut. */
+.util-deck-row.notification-row:not(.notification-row-common, :has(.notification-meta)) {
+	padding-block: max(0.6rem, calc((var(--touch-target) - 1lh) / 2));
+}
+
+/* Une ligne commune n'est pas un lien (`getCommonContent()`) : elle reprend l'alignement des
+   autres, et son heure garde la colonne que leur flèche lui laisse. */
+div.util-deck-row.notification-row-common > .util-icon {
+	margin-top: 0.125rem;
+}
+
+div.util-deck-row.notification-row-common > .notification-time {
+	margin-right: calc(1em + 0.75rem);
+}
+
+/* Le texte d'une note se lit en entier dans sa ligne (D8-C) : le gras d'une ligne non lue ne tient
+   qu'au titre. */
+.notification-common-body {
+	margin: 0.25rem 0 0.5rem;
+	font-weight: normal;
+	color: var(--text);
+}
+
+.notification-common-button {
+	margin-bottom: 0.5rem;
+}
+
+.notification-common-preview {
+	max-width: 36rem;
+}
+
+/* Le résumé d'un groupe garde la teinte atténuée de `.util-deck-head p` ; seule sa marge change. */
+.notification-group > .util-deck-head p.notification-group-summary {
+	margin: 0.125rem 0 0;
+}
+
+/* Les lignes d'un groupe s'alignent sur le texte de sa tête : la vignette garde sa place sans se montrer. */
+.notification-group > .util-deck-fold > a.util-deck-row > .util-icon {
+	visibility: hidden;
+}
+
+.notification-end {
+	margin-top: 1rem;
+}
+
+/* Sous 576 px, le centre resserre ses lignes pour laisser au texte la largeur d'un téléphone. La
+   tête du jour suit, pour garder son nom et son compteur sur les bords de ses lignes. */
+@media not all and (min-width: 576px) {
+
+	.util-deck-row.notification-row:not(.notification-row-common),
+	.notification-group > .util-deck-head {
+		--util-deck-row-gap: var(--space-xs);
+		--util-deck-head-gap: var(--space-xs);
+		padding-inline: var(--space-sm);
+	}
+
+	.notification-day > .util-deck-head {
+		padding-inline: 0.75rem;
+	}
+
+}
+
+/* ------------------------------------------------------------ les réglages */
+
+.notification-settings {
+	grid-template-columns: minmax(0, 1fr) 11rem;
+}
+
+/* Deux canaux, la cloche et l'e-mail, sur une même largeur de colonne : l'en-tête « Par e-mail » y tient sur une
+   ligne au-dessus de l'interrupteur (4 rem, `.field-switch` de form.css). */
+.notification-settings.notification-settings-2 {
+	--notification-settings-channel-width: 6.5rem;
+	grid-template-columns: minmax(0, 1fr) var(--notification-settings-channel-width) var(--notification-settings-channel-width);
+}
+
+.notification-settings.notification-settings-2 > .util-table-head > * {
+	white-space: nowrap;
+}
+
+/* L'en-tête de la colonne nomme un canal de réception, pas une étiquette de colonne : les petites
+   capitales que reboot.css pose sur toute cellule d'en-tête se défont ici par une classe (0,2,0
+   contre 0,1,0), comme le fait déjà `.community-rights` (share.css). */
+.notification-settings > .util-table-head > :not(:first-child) {
+	text-transform: none;
+	font-weight: normal;
+	color: var(--text);
+}
+
+.notification-settings > .util-table-head > :not(:first-child),
+.notification-settings > .util-table-row > .notification-settings-switch {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+/* « Toujours » tient la hauteur de l'interrupteur qu'il remplace (`.field-switch`, form.css) : sans
+   elle, les lignes d'un type obligatoire sont plus basses que leurs voisines et le rythme se casse.
+   Un étai plutôt qu'un min-height, que le border-box ferait absorber par le padding de la cellule. */
+.notification-settings > .util-table-row > .notification-settings-switch::before {
+	content: '';
+	height: calc(2rem + 2px);
+}
+
+/* Sous 768 px, la colonne de l'interrupteur se resserre : il mesure 4 rem et le nom du type a
+   besoin de toute la largeur qui reste. */
+@media not all and (min-width: 768px) {
+
+	.notification-settings {
+		grid-template-columns: minmax(0, 1fr) 7rem;
+	}
+
+	.notification-settings.notification-settings-2 {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+}
+
+/*
+ * L'écran fermé du centre et des réglages, sans l'offre Pilotage (NotificationUi::getLocked()) : derrière l'affiche, ce
+ * que l'écran montre avec l'offre, en barres neutres du socle (lock.css). Tout est borné par .notification-locked, que
+ * seul cet écran pose.
+ */
+
+/* Une liste d'une seule colonne, où le socle en range deux (même lecture que subscription.css). */
+.notification-locked .util-locked-poster {
+	--util-locked-poster-columns: 1;
+}
+
+.notification-locked-day {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+	padding: var(--space-md);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.notification-locked-item {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+}
+
+.notification-locked-settings {
+	display: flex;
+	flex-direction: column;
+}
+
+.notification-locked-setting {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-md);
+	padding: var(--space-sm) var(--space-md);
+	border-bottom: 1px solid var(--border);
+}
+
+.notification-locked-setting > div {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+	flex: 1;
+}

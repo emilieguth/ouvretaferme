@@ -1,0 +1,38 @@
+# Allowed with reasonable crawl delay
+User-agent: Googlebot
+Crawl-delay: 5
+
+User-agent: Googlebot-Image
+Crawl-delay: 5
+
+User-agent: bingbot
+Crawl-delay: 5
+
+User-agent: DuckDuckBot
+Crawl-delay: 5
+
+# Heavy crawlers - slow down significantly
+User-agent: DataForSeoBot
+Crawl-delay: 30
+
+User-agent: ClaudeBot
+Crawl-delay: 30
+
+User-agent: QwantBot
+Crawl-delay: 30
+
+# Slow down all other bots
+User-agent: *
+Crawl-delay: 30
+
+# Disallowed
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: YandexBot
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+Sitemap: https://aides-territoires.beta.gouv.fr/sitemap.xml

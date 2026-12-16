@@ -1,0 +1,38 @@
+/* Les semaines des étapes d'une frise (seriesMarks.js) : une couche posée sur la piste de l'axe, dont les numéros et les
+   écarts pendent sous le bord bas. La frise qui la porte dit quand elle se montre : au survol de sa ligne sur le plan
+   de culture, toujours dans le formulaire d'une série. Leur taille reste dans series.css, avec la dette de texte
+   sous 0,9 rem qu'elle y porte déjà, tant que le socle n'a pas de jeton pour elle. */
+.series-marks {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.series-marks-mark,
+.series-marks-delay span {
+	position: absolute;
+	top: calc(100% - 0.15rem);
+	transform: translateX(-50%);
+	padding: 0 var(--space-xxs);
+	background-color: var(--background-surface);
+	font-family: var(--series-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	color: var(--muted);
+	white-space: nowrap;
+}
+
+.series-marks-mark {
+	color: var(--primary);
+}
+
+.series-marks-delay {
+	position: absolute;
+	top: calc(100% + 0.15rem);
+	height: 0;
+	border-top: 1px dotted var(--muted);
+}
+
+.series-marks-delay span {
+	left: 50%;
+	top: -0.3rem;
+}

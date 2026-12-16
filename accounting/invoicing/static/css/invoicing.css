@@ -1,0 +1,123 @@
+.invoicing-presentation {
+	background: linear-gradient(135deg, var(--commercialisation) 0, var(--production) 50%, var(--accounting) 100%) !important;
+	color: white;
+	text-align: center;
+	min-height: 20rem;
+}
+
+
+.invoice-summary {
+	margin-bottom: 2rem;
+	max-width: 40rem;
+}
+
+.invoice-summary-label {
+	font-weight: bold;
+}
+
+.invoice-summary-detail {
+	padding-left: 2rem;
+}
+
+.invoice-summary-value {
+	text-align: right;
+}
+
+.invoice-summary-value-highlight {
+	font-weight: bold;
+	font-size: 1.2rem;
+}
+
+.invoicing-status {
+	display: block;
+	font-size: 0.9rem;
+	line-height: 1;
+	white-space: normal;
+}
+.invoicing-status-annotation {
+	letter-spacing: -0.2px;
+  font-size: 0.85rem;
+	margin-top: 0.25rem;
+	display: block;
+}
+
+.invoicing-deposit {
+	display: block;
+	margin-top: 0.25rem;
+	font-weight: bold;
+}
+
+.invoicing-button {
+	min-width: 12rem;
+	max-width: 18rem;
+}
+
+a.invoicing-status {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	text-align: left;
+}
+
+.sale-button {
+	line-height: 1.5;
+	text-align: left;
+}
+
+td.invoicing-line-account > .util-quick {
+	position: relative;
+	min-width: var(--touch-target);
+	display: inline-block;
+}
+
+td.invoicing-line-account > .util-quick::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: var(--touch-target);
+	translate: 0 -50%;
+}
+
+/* Les comptes que l'historique propose sous une ligne sans compte, un bouton par compte */
+.invoicing-line-account-choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	margin-top: 0.25rem;
+}
+
+/* Dans la liste, le badge porte un libellé court, sur une ligne et à sa largeur : le plancher et le plafond de
+   .invoicing-button tiennent l'état d'une phrase des autres écrans, où il partage une colonne. */
+.invoicing-list-state .invoicing-button {
+	min-width: 0;
+	max-width: none;
+}
+
+.invoicing-list-state .invoicing-status {
+	white-space: nowrap;
+}
+
+/* Le bouton qui ouvre le geste d'une facture reçue prend la largeur de son libellé, comme le badge d'un état sans geste :
+   en bloc, il s'étirait sur toute la colonne, que les moyens de règlement inscrits dessous élargissent. */
+.invoicing-list-state .invoicing-status[href] {
+	display: inline-flex;
+}
+
+/* Le suivi de la plateforme agréée, déplié dans la fiche d'une facture de vente : chaque étape porte sa pastille,
+   puis l'acteur à sa suite, qui passe dessous quand la ligne ne le tient pas. Deux lignes que les 0,25 rem d'un rang
+   de util-comment colleraient à l'étape suivante : l'étape s'en écarte de --space-xs de plus, la dernière exceptée,
+   qui ajouterait ce vide au bas du bloc. C'est une variante de util-comment, à porter au socle quand un second écran
+   en aura besoin. */
+.invoicing-steps-step {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: var(--space-sm);
+}
+
+.invoicing-steps-step:not(:last-child) {
+	padding-bottom: var(--space-xs);
+}

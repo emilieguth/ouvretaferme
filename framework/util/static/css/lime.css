@@ -1,0 +1,784 @@
+:root {
+	--screen-width: max(320px, calc(100vw - 15px));
+	/* Le voile sous une liste plein écran et sous un panneau. */
+	--backdrop: rgba(0, 0, 0, 0.35);
+}
+
+/* Panel */
+@media screen {
+
+	body.panel-open {
+		overflow: hidden;
+		width: var(--screen-width);
+	}
+
+	.panel {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+}
+
+@media print {
+
+	body.panel-open {
+		width: 100vw;
+	}
+
+	body.panel-open nav,
+	body.panel-open header,
+	body.panel-open main,
+	body.panel-open footer {
+		display: none;
+	}
+
+	.panel {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+	}
+
+}
+
+/* Ce fond ne vaut qu'à l'impression : à l'écran, le panneau est transparent et porte son voile et sa feuille ou sa
+   fenêtre (@media screen, plus bas). */
+.panel {
+	display: none;
+	background-color: var(--panel-background, white);
+}
+
+/* Le panneau porte son voile : il sort en fondu, au doigt aussi, un glissé à gauche emporterait le voile avec lui. */
+.panel.closing {
+	opacity: 0;
+}
+
+.panel.open {
+	display: block;
+}
+
+@media screen {
+
+	.panel.open {
+		overflow-y: scroll;
+	}
+
+}
+
+.panel.open.closing-last {
+	overflow-y: hidden;
+}
+
+.panel-dialog {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: var(--panel-large-width);
+	min-height: 100vh;
+	outline: 0;
+	pointer-events: none;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--container-padding);
+	padding-right: var(--container-padding);
+}
+
+.panel-dialog > * {
+	pointer-events: auto;
+}
+
+/* La largeur que le panneau déclare à sa construction (new \Panel(width: …), framework/core/Instruction.php) borne sa
+   fenêtre au bureau : court pour un formulaire de quelques champs ou une confirmation, fiche pour la fiche d'un objet
+   ou un formulaire en deux colonnes. Large garde la borne de .panel-dialog. Au téléphone, la feuille prend toute la
+   largeur quelle que soit la déclaration. Le sélecteur ne nomme pas .panel, pour que la page du design system montre
+   la règle sur un cadre qui ne peut pas prendre cette classe. */
+@media screen and (min-width: 768px) {
+
+	[data-panel-width="short"] > .panel-dialog {
+		max-width: var(--panel-short-width);
+	}
+
+	[data-panel-width="record"] > .panel-dialog {
+		max-width: var(--panel-record-width);
+	}
+
+}
+
+.panel-back-wrapper {
+	display: grid;
+	grid-template-columns: min-content 1fr;
+	grid-column-gap: 1rem;
+	align-items: center;
+}
+
+a.panel-back {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 2.3rem;
+	background-color: var(--secondary);
+	color: white;
+	border-radius: 50%;
+	width: 3rem;
+	height: 3rem;
+	line-height: 1;
+	transition: background-color 0.5s;
+}
+
+a.panel-back:hover {
+	color: white;
+	background-color: var(--primary);
+}
+
+/* Le panneau part du téléphone et ne monte que par min-width : une fenêtre de 575,5 px, sous un zoom,
+   tombe entre un max-width: 575px et un min-width: 576px, et n'aurait la marge d'aucun des deux. */
+.panel-title {
+	margin: 0;
+	font-size: 1.5rem;
+}
+
+@media (min-width: 576px) {
+
+	.panel-title {
+		padding-right: 1rem;
+		font-size: 1.75rem;
+	}
+}
+
+
+.panel-body {
+	position: relative;
+	z-index: 1;
+	flex: 1;
+	padding: var(--container-xs-padding) 0;
+}
+
+/* Le z-index du corps enferme la liste d'autocomplétion, que le pied collant recouvrirait */
+.panel-body:has(.autocomplete-open) {
+	z-index: 2;
+}
+
+@media (min-width: 576px) {
+
+	.panel-body {
+		padding: 1rem 0;
+	}
+
+}
+
+.panel-footer:not(:empty) {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	margin-left: calc(-1 * var(--container-xs-padding));
+	margin-right: calc(-1 * var(--container-xs-padding));
+	padding: var(--container-xs-padding);
+	background-color: var(--panel-background, white);
+	border-top: 1px solid var(--border);
+}
+
+.panel-footer:empty {
+	display: none;
+}
+
+/* Sans pied, le dernier champ d'un panneau qui défile garde de l'air au-dessus du bas de l'écran */
+.panel-body:has(+ .panel-footer:empty) {
+	padding-bottom: var(--space-xl);
+}
+
+@media (min-width: 576px) {
+
+	.panel-footer,
+	.panel-footer:not(:empty) {
+		margin-left: 0;
+		margin-right: 0;
+		padding: 1rem 0;
+	}
+
+}
+
+.panel-header {
+	position: sticky;
+	top: 0;
+	width: 100%;
+	display: grid;
+	/* La croix ferme à droite au bureau, au doigt comme à la souris : un écran de bureau tactile est un écran de
+	   bureau (décidé le 2026-12-01). Le téléphone a la croix de la feuille, plus bas. */
+	grid-template: "content desktop" auto / 1fr auto;
+	align-items: center;
+	justify-content: space-between;
+	z-index: 3;
+	background-color: var(--panel-background, white);
+	border-bottom: 1px solid var(--border);
+	border-top-left-radius: 0.25rem;
+	border-top-right-radius: 0.25rem;
+	margin-left: calc(-1 * var(--container-xs-padding));
+	margin-right: calc(-1 * var(--container-xs-padding));
+	/* Le haut et le bas prennent plus que le retrait du téléphone : le titre ne touche pas le bord de la feuille. */
+	padding: var(--space-sm) var(--container-xs-padding);
+}
+
+@media (min-width: 576px) {
+
+	.panel-header {
+		margin-left: 0;
+		margin-right: 0;
+		padding: 1rem 0;
+	}
+
+}
+
+.panel-header:empty {
+	display: none;
+}
+
+.panel-header-subtitle {
+	font-size: 1.2rem;
+	margin-top: 0.25rem;
+}
+
+.panel-header-content {
+	grid-area: content;
+}
+
+.panel-backdrop {
+	position: fixed;
+	display: none;
+	top: 0;
+	left: 0;
+	width: calc(100% - 15px);
+	height: 100%;
+}
+
+.panel-close {
+	font-weight: lighter;
+	line-height: 1;
+	padding: 1rem;
+	font-size: 2.5rem;
+	grid-area: close;
+	margin: -1rem 0 -1rem -1rem;
+}
+
+.panel-close-desktop {
+	font-weight: lighter;
+	line-height: 1;
+	padding: 1rem;
+	user-select: none;
+	font-size: 3rem;
+	grid-area: desktop;
+	margin: -1rem -1rem -1rem 0;
+}
+
+/* Sous un sous-titre, la croix se centre sur la ligne du titre, où elle se tient sans sous-titre : centrée sur le bloc,
+   elle tomberait sous le titre et sous les gestes posés sur sa ligne. Le centre visé est la moitié de la ligne de
+   .panel-title au bureau, 1.75rem en hauteur de ligne des titres (1.2, reboot.css), sous le haut du contenu. Le 1rem
+   rattrape la marge haute de la croix, et -50 % retire la moitié de sa boîte sans en connaître la hauteur. La
+   translation ne change pas la hauteur de la tête. */
+.panel-header:has(.panel-header-subtitle) > .panel-close-desktop {
+	align-self: start;
+	translate: 0 calc(1rem + 1.75rem * 1.2 / 2 - 50%);
+}
+
+/* Avec le bouton de retour, la ligne du titre prend la hauteur du bouton, 3rem (a.panel-back), plus haute que le titre */
+.panel-header:has(.panel-back-wrapper):has(.panel-header-subtitle) > .panel-close-desktop {
+	translate: 0 calc(1rem + 3rem / 2 - 50%);
+}
+
+/* La croix de la feuille du téléphone prend sa forme de util-sheet-close, celle du menu principal. Le bureau garde
+   la croix d'au-dessus : util-sheet-close, chargée après cette feuille, montre la croix, d'où les deux classes
+   du sélecteur qui la masque. */
+.panel-close-sheet {
+	grid-area: sheet;
+}
+
+@media (min-width: 768px) {
+
+	.panel-header > .panel-close-sheet {
+		display: none;
+	}
+
+}
+
+/* Le panneau est posé au-dessus de la page, sur le voile des listes plein écran, à toutes les largeurs : une feuille
+   en bas de l'écran au téléphone, une fenêtre centrée au bureau. Le panneau reste ce qui défile : les scripts qui
+   font défiler un panneau vers une ligne continuent de viser le .panel. Le voile ferme un panneau sans saisie en
+   cours (Lime.Panel.closeBackdrop()). Un panneau qui a sa propre couleur de fond la pose par --panel-background,
+   que lisent sa feuille ou sa fenêtre, sa tête et son pied, avec le même repli blanc : une page qui charge lime.css
+   sans feuille de jetons garde un panneau opaque. */
+@media screen {
+
+	.panel {
+		background-color: transparent;
+	}
+
+	/* Fixe, le voile couvre tout l'écran, bande du haut comprise, sans défiler avec le panneau. */
+	.panel-backdrop {
+		display: block;
+		width: 100%;
+		background-color: var(--backdrop);
+	}
+
+	/* Un panneau ouvert sur un autre pose son voile sur la page et sur celui du dessous, qui retire le sien : deux
+	   voiles s'empileraient. Chaque panneau est ajouté au bout de body, et un panneau qui se ferme garde open sous
+	   closing le temps de sa sortie : le voile du dessous revient dès qu'elle commence. Un panneau du dessous rendu
+	   de nouveau passe au-dessus sans changer de place dans le document : il reste alors sans voile. Une liste
+	   plein écran ouverte depuis un panneau pose le sien, et le panneau retire aussi le sien. */
+	.panel.open:has(~ .panel.open:not(.closing)) > .panel-backdrop,
+	body.dropdown-fullscreen-open .panel-backdrop {
+		opacity: 0;
+	}
+
+	/* Au bureau, une fenêtre centrée en largeur, à --space-lg du bord de l'écran sous la borne de .panel-dialog, et à
+	   --space-xl du bas. La navigation ramène le dialogue en haut de l'écran à chaque rendu (ajax.js,
+	   scrollIntoView()) : la marge de défilement, égale à la marge du haut, y garde le voile du haut. :where() laisse à
+	   la feuille d'un panneau qui règle sa fenêtre la main à égalité de classe. */
+	@media (min-width: 768px) {
+
+		/* La barre de défilement du panneau prend sa place à droite : la même place réservée à gauche garde la
+		   fenêtre au milieu de l'écran. --panel-dialog-top est le haut de la fenêtre, quelle que soit sa hauteur
+		   (décidé le 2026-12-02). */
+		.panel {
+			--panel-dialog-top: var(--space-xxl);
+			scrollbar-gutter: stable both-edges;
+		}
+
+		/* Le voile ne capte pas la souris : posé devant la barre de défilement du panneau, il empêchait de la saisir
+		   dans un navigateur qui la superpose au contenu. L'appui à côté de la fenêtre arrive au panneau, qui couvre
+		   l'écran et se ferme (lime.js). Sous cette borne, le panneau laisse une bande en haut de l'écran que seul
+		   le voile couvre : il y garde les appuis. */
+		.panel-backdrop {
+			pointer-events: none;
+		}
+
+		/* La fenêtre commence à --panel-dialog-top du haut de l'écran, courte ou longue, et non au milieu : centrée, elle
+		   bougeait à chaque rendu qui change sa hauteur, sous le pointeur de qui vient de choisir. Une fenêtre ouverte
+		   sous son lien prend son haut de --panel-top, que Lime.Panel.anchor() (lime.js) pose, jamais à moins de
+		   --space-xl du haut. --panel-dialog-inline est le retrait de son contenu, que sa tête reprend. */
+		.panel > :where(:not(.panel-backdrop)) {
+			--panel-dialog-inline: var(--space-lg);
+			width: calc(100% - 2 * var(--space-lg));
+			min-height: 0;
+			margin-block: max(var(--space-xl), var(--panel-top, var(--panel-dialog-top))) var(--space-xl);
+			scroll-margin-top: max(var(--space-xl), var(--panel-top, var(--panel-dialog-top)));
+			padding-inline: var(--panel-dialog-inline);
+			pointer-events: auto;
+			background-color: var(--panel-background, white);
+			border-radius: var(--radius);
+			box-shadow: var(--shadow-v2);
+		}
+
+		/* Une fenêtre ouverte sous son lien (new \Panel(placement: …), Lime.Panel.anchor()) prend sa marge de gauche de
+		   --panel-left. Sans lien, la variable manque et la fenêtre reste centrée. */
+		[data-panel-placement="bottom-end"] > .panel-dialog {
+			margin-left: var(--panel-left, auto);
+		}
+
+		/* La tête touche les deux bords de la fenêtre, comme celle de la feuille du téléphone : ses marges reprennent le
+		   retrait de la fenêtre, --panel-dialog-inline, et son padding le lui rend, si bien que le titre reste aligné sur
+		   le contenu. Elle prend les coins du haut de la fenêtre, pour que le fond que l'application lui donne n'en
+		   déborde pas. */
+		.panel-dialog > .panel-header {
+			width: auto;
+			margin-inline: calc(-1 * var(--panel-dialog-inline));
+			padding-inline: var(--panel-dialog-inline);
+			border-top-left-radius: var(--radius);
+			border-top-right-radius: var(--radius);
+		}
+
+	}
+
+	/* Au téléphone, une feuille posée en bas de l'écran : toute la largeur, la hauteur de son contenu, et au moins
+	   --space-lg de voile en haut, qui dit qu'on est au-dessus de la page (décidé le 2026-12-01 : « min 1rem ») ; la
+	   racine du produit vaut 12 à 13 px, --space-md n'en laisserait que 12, --space-lg en laisse 18 à 19,5. */
+	@media not all and (min-width: 768px) {
+
+		.panel.open {
+			display: flex;
+			flex-direction: column;
+			top: var(--space-lg);
+			height: calc(100% - var(--space-lg));
+			border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+		}
+
+		/* Tout enfant du panneau autre que le voile, qu'il porte panel-dialog ou non. La marge du haut pose une
+		   feuille courte en bas ; une feuille longue la ramène à zéro et fait défiler le panneau. Le dialogue reçoit
+		   les appuis sur son fond : sans quoi ils traverseraient jusqu'au voile, qui ferme. */
+		.panel > :not(.panel-backdrop) {
+			flex-shrink: 0;
+			min-height: 0;
+			margin-top: auto;
+			pointer-events: auto;
+			background-color: var(--panel-background, white);
+			border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+			clip-path: inset(0 0 -100vh 0 round var(--radius-sheet) var(--radius-sheet) 0 0);
+		}
+
+		/* La feuille a l'arrondi et la croix du menu principal, au doigt comme à la souris : la croix du bureau
+		   laisse place à panel-close-sheet. La tête collée en haut au défilement touche les deux
+		   bords de la feuille, ses marges reprennent le retrait de la feuille et son padding le lui rend ; 100 %
+		   l'arrêterait à un retrait du bord droit. Elle n'a pas d'arrondi de feuille à elle, qui laisserait voir le
+		   contenu défilé entre le retrait et sa courbe : la feuille courte la coupe par l'arrondi du dialogue, la
+		   feuille défilée par celui de .panel.open. Le dialogue la coupe par clip-path et non par overflow, qui
+		   couperait la liste de suggestions d'un champ, posée sous lui à la souris (form.js) : l'inset coupe le haut et
+		   les côtés, un enfant en position: fixed compris, et laisse le bas déborder ; clip-path ne retire rien à ce qui
+		   défile. */
+		.panel-header {
+			width: auto;
+			margin-inline: calc(-1 * var(--container-padding));
+			padding-inline: var(--container-padding);
+			grid-template: "content sheet" auto / 1fr auto;
+		}
+
+		.panel-header > .panel-close-desktop {
+			display: none;
+		}
+
+	}
+
+}
+
+
+/* Dropdowns */
+body.dropdown-fullscreen-open {
+
+	overflow: hidden;
+
+	/* Le panneau aussi, quand la liste vient de lui : elle part au bout de body (`Lime.Dropdown.open()`), donc
+	   reste nette, et se centre sur la fenêtre, à cheval sur les champs du panneau (décidé le 2026-11-04).
+	   Seulement celui qui porte le bouton : un panneau ouvert depuis la liste vient au-dessus d'elle. */
+	nav,
+	header,
+	main,
+	footer,
+	.panel:has([data-dropdown-display="fullscreen"]) {
+		filter: blur(2rem);
+	}
+
+}
+
+
+/* L'agrandissement d'une image (`EditorZoom`, framework/editor/static/js/zoom.js), quand il est le dernier de la
+   pile. Un site garde sa barre de défilement (`body[data-touch="no"]`, design-*.css) : `html` passe devant.
+   Une boutique hébergée la pose sur `html` (shop.css) : `:root`, qui pèse plus qu'un `html`, passe devant sa règle
+   quel que soit l'ordre des feuilles. */
+html body.editor-zoom-open,
+:root:has(> body.editor-zoom-open) {
+	overflow: hidden;
+}
+
+
+body[data-touch="yes"] {
+	min-width: 320px;
+}
+
+
+body[data-touch="yes"] {
+
+	& nav,
+	& header,
+	& footer {
+		user-select: none;
+	}
+
+}
+
+body.dropdown-fullscreen-open[data-touch="no"] {
+	padding-right: 15px;
+	width: 100vw;
+}
+
+.dropdown-placeholder {
+	display: none;
+}
+
+.dropdown-list {
+	display: none;
+	grid-template-columns: 1fr;
+}
+
+.dropdown-list:not(.dropdown-list-unstyled) {
+	border-radius: var(--radius);
+}
+
+.dropdown-list:not(.dropdown-list-unstyled):not(.dropdown-list-minimalist) {
+	background-color: var(--background-surface);
+	color: var(--text);
+	box-shadow: var(--shadow-v2-raised);
+	padding: 0.5rem 0;
+}
+
+.dropdown-list.fullscreen-closing {
+	opacity: 0;
+}
+
+/* Un menu qui doit garder de l'air sous la barre ou plafonner sa hauteur le dit par `--dropdown-list-max-height`. */
+.dropdown-list.dropdown-list-open {
+	display: grid;
+	max-height: var(--dropdown-list-max-height, calc(100vh - 3rem));
+	overflow: auto;
+}
+
+.dropdown-list.dropdown-list-open.dropdown-list-minimalist {
+	overflow: visible;
+}
+
+.dropdown-list.dropdown-list-2 {
+	grid-template-columns: 1fr 1fr;
+}
+
+.dropdown-list.dropdown-list-3 {
+	grid-template-columns: 1fr 1fr 1fr;
+}
+
+.dropdown-list.dropdown-list-4 {
+	grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+@media not all and (min-width: 768px) {
+
+	.dropdown-list.dropdown-list-3 {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.dropdown-list.dropdown-list-4 {
+		grid-template-columns: 1fr 1fr 1fr;
+	}
+
+}
+
+body[data-touch="yes"] .dropdown-list.dropdown-list-open {
+	font-size: 1.1rem;
+	max-width: calc(100vw - 1.5rem);
+}
+
+@media not all and (min-width: 450px) {
+
+	body[data-touch="yes"] .dropdown-list.dropdown-list-open {
+		font-size: 1rem;
+		max-width: calc(100vw - 1rem);
+	}
+
+}
+
+body[data-touch="yes"] .dropdown-list:not(.dropdown-list-minimalist).dropdown-list-open {
+	min-width: 66vw;
+}
+
+.dropdown-toggle:after {
+	display: inline-block;
+	content: "";
+	margin-left: 0.5em;
+	vertical-align: middle;
+}
+
+h1 .dropdown-toggle:after {
+	font-size: 1.25rem;
+}
+
+h2 .dropdown-toggle:after {
+	font-size: 1.15rem;
+}
+
+h3 .dropdown-toggle:after {
+	font-size: 1.05rem;
+}
+
+h4 .dropdown-toggle:after,
+h5 .dropdown-toggle:after,
+h6 .dropdown-toggle:after {
+	font-size: 1rem;
+}
+
+
+
+.dropdown-toggle[data-dropdown^="bottom"]:after {
+	border-top: 0.4em solid;
+	border-right: 0.32em solid transparent;
+	border-bottom: 0;
+	border-left: 0.32em solid transparent !important;
+}
+
+.dropdown-toggle[data-dropdown^="top"]:after {
+	border-bottom: 0.4em solid;
+	border-right: 0.32em solid transparent;
+	border-top: 0;
+	border-left: 0.32em solid transparent !important;
+}
+
+.dropdown-items-2 {
+	display: grid;
+	grid-template-columns: repeat(2, auto);
+}
+
+.dropdown-text,
+.dropdown-item {
+	display: block;
+	padding: 0.625rem 0.75rem;
+	line-height: 1.2;
+	background-color: transparent;
+	border: 0;
+	text-align: left;
+	font-weight: normal;
+	color: var(--text);
+	border-radius: var(--radius);
+	margin: 1px 0.5rem;
+}
+
+.dropdown-item {
+	cursor: pointer;
+}
+
+body[data-touch="yes"] .dropdown-item {
+	padding: 0.75rem 1rem;
+}
+
+@media not all and (min-width: 450px) {
+
+	body[data-touch="yes"] .dropdown-item {
+		padding: 0.75rem .75rem;
+	}
+
+}
+
+.dropdown-item.selected,
+.dropdown-item:hover {
+	color: var(--text);
+	text-decoration: none;
+	background-color: var(--background);
+}
+
+.dropdown-item.disabled {
+	pointer-events: none;
+	opacity: 0.5;
+}
+
+.dropdown-item-icon {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	column-gap: 1rem;
+	align-items: center;
+}
+
+.dropdown-item-status {
+	font-size: 1.2rem;
+	margin-left: 1.5rem;
+	line-height: 1;
+}
+
+.dropdown-title {
+	padding: 0.75rem 0rem;
+	color: var(--text);
+	border-bottom: 1px solid var(--border);
+	margin: 0rem 1.25rem;
+	font-family: "Bricolage Grotesque";
+	font-size: 1.2rem;
+}
+
+.dropdown-list-2 .dropdown-title,
+.dropdown-list-2 .dropdown-divider,
+.dropdown-list-2 .dropdown-subtitle,
+.dropdown-list-2 .dropdown-item-full {
+	grid-column: span 2;
+}
+
+.dropdown-list-3 .dropdown-title,
+.dropdown-list-3 .dropdown-divider,
+.dropdown-list-3 .dropdown-subtitle,
+.dropdown-list-3 .dropdown-item-full {
+	grid-column: span 3;
+}
+
+.dropdown-list-4 .dropdown-title,
+.dropdown-list-4 .dropdown-divider,
+.dropdown-list-4 .dropdown-subtitle,
+.dropdown-list-4 .dropdown-item-full {
+	grid-column: span 4;
+}
+
+@media not all and (min-width: 768px) {
+
+	.dropdown-list-3 .dropdown-title,
+	.dropdown-list-3 .dropdown-divider,
+	.dropdown-list-3 .dropdown-subtitle,
+	.dropdown-list-3 .dropdown-item-full {
+		grid-column: span 2;
+	}
+
+	.dropdown-list-4 .dropdown-title,
+	.dropdown-list-4 .dropdown-divider,
+	.dropdown-list-4 .dropdown-subtitle,
+	.dropdown-list-4 .dropdown-item-full {
+		grid-column: span 3;
+	}
+
+}
+
+.dropdown-title:not(:first-child) {
+	padding-top: 0.5rem;
+}
+
+.dropdown-subtitle {
+	color: var(--muted);
+	font-weight: bold;
+	font-size: .9rem;
+	padding: 0.75rem 1.25rem;
+	white-space: nowrap;
+	line-height: 1.2;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+}
+
+.dropdown-title:has(+ .dropdown-subtitle),
+.dropdown-title:has(+ .dropdown-item) {
+	margin-bottom: 0.5rem;
+}
+
+.dropdown-info {
+	font-size: .9rem;
+	max-width: 20rem;
+	color: var(--text);
+}
+
+.dropdown-divider {
+	height: 0;
+	margin: 0.5rem 1.25rem;
+	border-top: 1px solid var(--border);
+}
+
+/* Un bloc de contenu dans un déroulant : un formulaire, une jauge, une grille
+   de valeurs. Il tient le même rythme horizontal que les titres et les entrées,
+   mais ne se survole pas et ne se clique pas — ce n'est pas une entrée de menu. */
+.dropdown-block {
+	padding: 0.5rem 1.25rem;
+	color: var(--text);
+}
+
+.dropdown-block:last-child {
+	padding-bottom: 0.75rem;
+}
+
+.dropdown-backdrop {
+	position: fixed;
+	top: -100px;
+	left: -100px;
+	width: calc(100vw + 200px);
+	height: calc(100vh + 200px);
+	background-color: var(--backdrop);
+}
+
+.dropdown-backdrop.fullscreen-closing {
+	opacity: 0;
+}
+
+
+@media print {
+
+	.dropdown-list-open {
+		display: none !important;
+	}
+
+}

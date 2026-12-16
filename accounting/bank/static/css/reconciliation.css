@@ -1,0 +1,83 @@
+.reconciliation-autocomplete-item {
+	display: grid;
+	grid-template-columns: 4.5rem 1fr;
+	column-gap: 0.75rem;
+	align-items: center;
+}
+
+.reconciliation-autocomplete-item .badge {
+	justify-self: start;
+}
+/* Deux tables du même groupe de colonnes : « Avoirs à déduire » ne s'aligne sous « Rapprocher avec »
+   que si la largeur d'une colonne ne dépend plus du contenu de sa table. */
+#panel-bank-reconciliation .reconciliation-documents,
+#panel-bank-reconciliation-payment .reconciliation-documents {
+	table-layout: fixed;
+	width: 100%;
+}
+
+#panel-bank-reconciliation .reconciliation-documents-control,
+#panel-bank-reconciliation-payment .reconciliation-documents-control {
+	width: 2.5rem;
+}
+
+#panel-bank-reconciliation .reconciliation-documents-number {
+	width: 14.5rem;
+}
+
+#panel-bank-reconciliation .reconciliation-documents-date,
+#panel-bank-reconciliation-payment .reconciliation-documents-date {
+	width: 6.5rem;
+}
+
+#panel-bank-reconciliation .reconciliation-documents-amount,
+#panel-bank-reconciliation-payment .reconciliation-documents-amount {
+	width: 8rem;
+}
+
+/* Le reste porte sous lui l'écart, le trop-perçu ou le remboursement, qui se lisent sur une ligne */
+#panel-bank-reconciliation .reconciliation-documents-left {
+	width: 12rem;
+}
+
+#panel-bank-reconciliation .reconciliation-documents td:first-child {
+	vertical-align: middle;
+}
+
+#panel-bank-reconciliation .reconciliation-documents tfoot td {
+	font-weight: bold;
+}
+
+/* En table-layout fixed, une colonne ne s'élargit pas pour son contenu : un libellé insécable plus
+   large qu'elle recouvre la colonne voisine. */
+#panel-bank-reconciliation .reconciliation-documents .btn {
+	white-space: normal;
+	text-align: left;
+}
+
+#panel-bank-reconciliation .reconciliation-documents-dead {
+	display: inline-block;
+	max-width: 100%;
+}
+
+/* Une largeur nulle sort l'état du calcul de la largeur du bloc, que le libellé fixe alors seul ;
+   la largeur minimale en pourcentage la lui rend ensuite. */
+#panel-bank-reconciliation .reconciliation-documents-dead .invoicing-button {
+	width: 0;
+	min-width: 100%;
+	max-width: none;
+}
+
+@media (max-width: 991px) {
+
+	#panel-bank-reconciliation .reconciliation-documents-number {
+		width: auto;
+	}
+
+	#panel-bank-reconciliation .reconciliation-documents-amount,
+	#panel-bank-reconciliation .reconciliation-documents-left,
+	#panel-bank-reconciliation-payment .reconciliation-documents-amount {
+		width: 7.5rem;
+	}
+
+}

@@ -1,0 +1,12 @@
+
+.transaction-table tbody tr:has(input[type="checkbox"]:checked) td {
+	background-color: rgba(201, 236, 253, 0.25) !important;
+}
+
+/* Une largeur nulle sort l'état du calcul de la largeur de la cellule, que le libellé fixe alors seul ;
+   la largeur minimale en pourcentage la lui rend ensuite. */
+#panel-transaction-reconciliate .invoicing-button {
+	width: 0;
+	min-width: 100%;
+	max-width: none;
+}

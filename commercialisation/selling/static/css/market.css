@@ -1,0 +1,1764 @@
+:root {
+	--market-nav-main: 6.5rem;
+}
+
+/* Deux lignes de texte sous l'icône : la case respire en haut et en bas, sans changer les autres cases au doigt */
+.market-new-tile {
+	padding-block: var(--space-md);
+}
+
+/* Le geste qui ouvre le poste tient la largeur de sa carte, comme les deux caisses de la page de la vente */
+.market-device-take {
+	width: 100%;
+}
+
+body[data-template="market"] {
+	overflow-y: hidden;
+}
+
+@media (min-width: 576px) {
+
+	body[data-template="market"] {
+		background: repeating-linear-gradient(135deg, var(--background-light) 0, var(--background-light) 1rem, white 1rem, white 2rem);
+	}
+
+}
+
+body[data-template="market"] > nav,
+body[data-template="market"] > header,
+body[data-template="market"] > footer {
+	display: none;
+}
+
+body[data-template="market"] main {
+	display: grid;
+	grid-template-rows: max-content 1fr;
+	width: var(--screen-width);
+	max-width: 100rem;
+	margin: auto;
+	height: 100vh;
+}
+
+@media not all and (min-width: 576px) {
+
+	body[data-template="market"] main {
+		overflow-x: hidden;
+	}
+
+}
+
+div.market-top-wrapper {
+	overflow: auto;
+	max-width: var(--screen-width);
+}
+
+/* Après le titre, chaque entrée de la barre prend une colonne à sa largeur, autant qu'il y en a : une liste figée de
+   colonnes renverrait sous la barre l'entrée de trop, sans que rien ne le signale */
+div.market-top {
+	display: grid;
+	grid-template-columns: 1fr;
+	grid-auto-flow: column;
+	grid-auto-columns: max-content;
+	background-color: var(--primary);
+	height: var(--market-nav-main);
+	color: white;
+	--surface-focus-ink: white;
+	min-width: 44rem;
+}
+
+/* Sous 768 px, les entrées se replient dans le menu de la barre (MarketTemplate::getTop()) */
+@media not all and (min-width: 768px) {
+
+	div.market-top {
+		min-width: 0;
+	}
+
+	/* Le menu remplace les onglets de la barre et se touche comme eux : il ne porte que son icône, et prend la
+	   largeur de deux cibles du doigt, celle de l'onglet le plus étroit qu'il remplace */
+	a.market-top-item.market-top-menu {
+		min-width: calc(2 * var(--touch-target));
+		padding: 0 var(--space-md);
+		align-items: center;
+	}
+
+	a.market-top-item.market-top-menu > div {
+		font-size: 2rem;
+	}
+
+}
+
+div.market-top a {
+	color: white;
+}
+
+a.market-top-back {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	transition: color 0.5s;
+	padding: 0 1rem;
+}
+
+a.market-top-back {
+	text-decoration: none;
+}
+
+/* L'icône déborde sa ligne sans la grandir : la date reste au pied du nom du marché */
+a.market-top-back {
+	font-size: 2.5rem;
+	margin-block: -0.5em;
+}
+
+/* Le titre rogne ce qui dépasse à gauche : l'anneau du clavier se trace en dedans. L'icône étant plus haute que sa boîte,
+   celle-ci grandit pendant le focus, d'autant que la marge lui rend. */
+.market-top-back:focus-visible {
+	--focus-offset: -3px;
+	padding-block: 0.25em;
+	margin-block: -0.75em;
+}
+
+@media not all and (min-width: 576px) {
+
+	a.market-top-back {
+		font-size: 1.75rem;
+		padding: 0 var(--space-xs);
+	}
+
+}
+
+a.market-top-back:hover {
+	color: var(--background-light);
+}
+
+/* Le retour partage la première ligne avec le nom du marché et se centre sur elle, la date passe dessous */
+div.market-top-title {
+	display: grid;
+	grid-template-columns: min-content 1fr;
+	align-content: center;
+	align-items: center;
+	row-gap: 0.25rem;
+	padding: 0.25rem 1rem 0.25rem 0;
+	overflow: hidden;
+}
+
+/* La date et la marque du poste partagent leur ligne : la barre a une hauteur fixe, une troisième ligne en sortirait */
+div.market-top-title div.market-top-title-date {
+	grid-column: 2;
+	display: flex;
+	align-items: center;
+	column-gap: var(--space-xs);
+	white-space: nowrap;
+	min-width: 0;
+}
+
+/* Le titre, élément de la grille du bloc, coupe le nom du marché trop long et le finit par des points de suspension : le
+   nom n'est qu'un span en ligne, sur lequel ni la largeur minimale ni la coupe n'agissent. Il ne coupe qu'en largeur,
+   pour ne pas rogner l'accent d'une capitale, qui monte au-dessus d'une ligne de 1.1 */
+div.market-top h2 {
+	margin-bottom: 0;
+	line-height: 1.1;
+	font-size: 1.66rem;
+	min-width: 0;
+	overflow-x: clip;
+	text-overflow: ellipsis;
+}
+
+.market-top-name {
+	white-space: nowrap;
+}
+
+@media not all and (min-width: 768px) {
+
+	div.market-top h2 {
+		font-size: 1.2rem;
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	div.market-top h2,
+	div.market-top h4 {
+		font-size: 1.1rem;
+		font-weight: normal;
+	}
+
+}
+
+div.market-top-title div.market-top-title-date {
+	color: var(--border);
+}
+
+@media not all and (min-width: 768px) {
+
+	div.market-top-title div.market-top-title-date {
+		font-size: 1rem;
+	}
+
+}
+
+.market-top-item {
+	border-left: 2px solid var(--border);
+	padding: 1rem;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	transition: all 0.5s;
+	/* L'entrée a la hauteur de la barre, qui rogne ce qui dépasse : l'anneau du clavier se trace en dedans, reculé de
+	   2 px pour se détacher de la page (component.css). */
+	--focus-offset: -5px;
+}
+
+@media not all and (min-width: 768px) {
+
+	.market-top-item {
+		padding: 0.75rem;
+	}
+
+}
+
+.market-top-item.selected,
+a.market-top-item:hover {
+	background-color: rgba(255, 255, 255, 0.1);
+	text-decoration: none;
+}
+
+.market-top-item > h4 {
+	margin-bottom: 0.75rem;
+}
+
+.market-top-item > div {
+	font-size: 1.6rem;
+	line-height: 1;
+}
+
+@media not all and (min-width: 992px) {
+
+	.market-top-item > div {
+		font-size: 1.4rem;
+	}
+
+}
+
+a.market-top-item.market-top-item-close {
+	background: var(--secondary);
+	padding: 0 2rem;
+}
+
+@media not all and (min-width: 768px) {
+
+	a.market-top-item.market-top-item-close {
+		padding: 0 1rem;
+	}
+
+}
+
+div#market-content {
+	display: grid;
+	grid-template-columns: 20rem 1fr;
+}
+
+@media not all and (min-width: 1200px) {
+
+	div#market-content {
+		grid-template-columns: 18rem 1fr;
+	}
+
+}
+
+
+@media not all and (min-width: 992px) {
+
+	div#market-content {
+		grid-template-columns: 16rem 1fr;
+	}
+
+}
+
+
+@media not all and (min-width: 400px) {
+
+	:root {
+		--market-sales-width: 13rem;
+	}
+
+}
+
+
+@media (min-width: 400px) {
+
+	:root {
+		--market-sales-width: 14rem;
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	div#market-content {
+		grid-template-columns: var(--market-sales-width) 1fr;
+	}
+
+}
+
+.market-default-title,
+.market-default-cancel {
+	margin-top: 2rem;
+}
+
+.market-default-info {
+	margin-top: 2rem;
+	max-width: 30rem;
+}
+
+/* Le chargement de la caisse se lit comme un bloc de texte, même là où l'accueil centre son titre */
+.market-default .util-block-todo.market-default-info,
+.market-default .util-block-danger.market-default-info {
+	text-align: left;
+}
+
+/* La coquille vit hors du gabarit de la caisse, qui ne lui donne ni gouttière ni marge haute ;
+   sa largeur bornée garde le bloc d'échec à la mesure de son message sur un grand écran */
+.market-device-unavailable {
+	max-width: var(--reading-width);
+	margin: 0 auto;
+	padding: var(--space-xl) var(--space-lg);
+}
+
+
+@media (min-width: 576px) {
+
+	.market-default-title,
+	.market-default-cancel {
+		text-align: center;
+	}
+
+	/* Le bloc se décolle du titre au-dessus de lui, ou du haut de l'accueil quand il en tient la place (planche R15, A1) */
+	.market-default-info {
+		margin: var(--space-xl) auto 0;
+	}
+
+	.market-default-info + .market-default-info {
+		margin-top: var(--space-md);
+	}
+
+}
+
+
+@media not all and (min-width: 576px) {
+
+	div#market-content {
+		transition: all 0.25s;
+		transform: translate(0, 0);
+	}
+
+	div#market-content:not(.market-content-menu) {
+		grid-template-columns: 0 1fr;
+	}
+
+	div.market-sales {
+		z-index: 1;
+	}
+
+	div.market-sales-container {
+		width: var(--market-sales-width);
+	}
+
+	div.market-main-open {
+		margin-bottom: 2rem;
+		white-space: nowrap;
+	}
+
+	#market-content.market-content-menu .market-main-open-show {
+		display: none;
+	}
+
+	#market-content:not(.market-content-menu) .market-main-open-hide {
+		display: none;
+	}
+
+	#market-content.market-content-menu .market-default {
+		width: calc(100vw - var(--market-sales-width) - 2rem);
+		min-width: 20rem;
+	}
+
+	/* Ce plancher dépasse la colonne que la liste ouverte laisse à l'accueil et la ferait défiler de côté, jusqu'à
+	   couper « Cacher les ventes » : sous drapeau, l'accueil passe à la ligne dans la colonne */
+	#market-content.market-content-device.market-content-menu .market-default {
+		width: auto;
+		min-width: 0;
+	}
+
+}
+
+@media (min-width: 576px) {
+
+	div.market-main-open {
+		display: none;
+	}
+
+}
+
+div.market-main {
+	background: var(--background-body);
+	overflow-y: scroll;
+	height: calc(100vh - var(--market-nav-main));
+	padding: 1rem 1rem 10rem 1rem;
+	z-index: 1;
+}
+
+@media not all and (min-width: 650px) {
+
+	div.market-main {
+		padding-left: .5rem;
+		padding-right: .5rem;
+	}
+
+}
+
+/* Hors ligne, la page qui attend le réseau recouvre la vente, gardée dessous pour « Revenir à la vente » */
+.market-main-content[data-market-device-offline-back] > :not(.market-device-offline-page) {
+	display: none;
+}
+
+div.market-sales-container {
+	border-right: 2px solid var(--border);
+	background-color: var(--background-body);
+	overflow-y: scroll;
+	height: calc(100vh - var(--market-nav-main));
+	padding: 1rem 1rem 10rem 1rem;
+}
+
+@media not all and (min-width: 1200px) {
+
+	div.market-sales-container {
+		padding-left: 0.75rem;
+		padding-right: 0.75rem;
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	div.market-sales-container h3 {
+		font-size: 1.1rem;
+		letter-spacing: -0.2px;
+	}
+
+}
+
+div.market-sales-list {
+	margin-bottom: 1rem;
+	margin-left: -1rem;
+	margin-right: -1rem;
+}
+
+@media not all and (min-width: 1200px) {
+
+	div.market-sales-list {
+		margin-left: -0.75rem;
+		margin-right: -0.75rem;
+	}
+
+}
+
+a.market-sales-item {
+	display: grid;
+	grid-column-gap: 1rem;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	line-height: 1.4;
+	color: var(--text);
+}
+
+@media not all and (min-width: 1200px) {
+
+	a.market-sales-item {
+		grid-column-gap: 0.5rem;
+		padding: 0.75rem 0.75rem;
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	a.market-sales-item {
+		grid-column-gap: 0.25rem;
+		padding: 0.5rem 0.25rem 0.5rem 0.5rem;
+		font-size: 0.9rem;
+	}
+
+}
+
+a.market-sales-item:hover {
+	text-decoration: none;
+}
+
+a.market-sales-item:not(.selected):hover {
+	background-color: rgba(0, 0, 10, 0.1) !important;
+}
+
+a.market-sales-item.selected {
+	font-weight: bold;
+	color: white;
+}
+
+a.market-sales-item.selected .market-sales-svg svg {
+	color: white !important;
+}
+
+/* Le signe d'une vente de l'appareil porte une couleur utilitaire en !important, illisible sur le fond de la ligne choisie */
+a.market-sales-item.selected [data-market-device-sign] {
+	color: white !important;
+}
+
+a.market-sales-item.market-sales-item-draft.selected {
+	background-color: var(--todo) !important;
+}
+
+a.market-sales-item.market-sales-item-delivered.selected,
+a.market-sales-item.market-sales-item-closed.selected {
+	background-color: var(--success) !important;
+}
+
+a.market-sales-item.market-sales-item-canceled.selected {
+	background-color: var(--muted) !important;
+}
+
+/* La vente qu'un avoir de poste annule et cet avoir, barrés ensemble : le libellé et le montant, pas les signes */
+a.market-sales-item-correct-pair .market-sales-customer,
+a.market-sales-item-correct-pair .market-sales-customer + small,
+a.market-sales-item-correct-pair .market-sales-sign > small:first-child,
+tr.market-sale-correct-pair td.sale-item-name,
+tr.market-sale-correct-pair td.sale-item-price {
+	text-decoration: line-through;
+}
+
+a.market-sales-item:nth-child(even) {
+	background-color: white;
+}
+
+a.market-sales-item.market-sales-item-new {
+	background-color: transparent;
+	color: var(--text);
+	font-weight: bold;
+	font-size: 1rem;
+	padding-top: 0.75rem;
+	padding-bottom: 0.75rem;
+}
+
+a.market-sales-item .market-sales-svg svg {
+	font-size: 1.5rem;
+}
+
+/* « Nouvelle vente » tant que la caisse n'est pas chargée : la ligne reste à sa place, sans geste */
+a.market-sales-item.market-sales-item-off {
+	color: var(--muted);
+	pointer-events: none;
+}
+
+/* L'invite reprend les colonnes de la ligne qu'elle accompagne, pour que son texte s'aligne sur « Nouvelle vente » */
+a.market-sales-item,
+.market-sales-new-intro {
+	grid-template-columns: 2.5rem 1fr;
+}
+
+.market-sales-new-intro {
+	display: grid;
+	column-gap: var(--space-md);
+	margin: 0;
+	padding: 0 var(--space-md) var(--space-sm);
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+
+/* La case vide de la colonne de l'icône, qui pousse le texte dans celle du libellé */
+.market-sales-new-intro::before {
+	content: '';
+}
+
+@media not all and (min-width: 1200px) {
+
+	.market-sales-new-intro {
+		column-gap: var(--space-xs);
+		padding-inline: var(--space-sm);
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	.market-sales-new-intro {
+		column-gap: var(--space-xxs);
+		padding-inline: var(--space-xs) var(--space-xxs);
+	}
+
+	/* La colonne du libellé est plus étroite que « Charger la caisse » : le bouton reprend toute la ligne */
+	.market-sales-new-load::before {
+		display: none;
+	}
+
+	.market-sales-new-load > div {
+		grid-column: 1 / -1;
+	}
+
+}
+
+a.market-sales-item .market-sales-sign {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	column-gap: 0.5rem;
+	row-gap: 0.15rem;
+	/* Le montant devenu élément flex perd la ligne de base de son parent : sans hauteur minimale, la ligne marquée
+	   est 2 px plus basse que ses voisines (mesuré à 15 px de police, 62,5 contre 64,5) */
+	min-height: 1.4em;
+}
+
+.market-sumup-found {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	/* L'image, seule dans la boîte, en pose la ligne de base sur son bord bas : ni baseline ni middle ne centrent la
+	   marque sur le texte qui la précède (mesuré +1,75 px et -1,66 px à 15 px de police, -0,05 px avec cette valeur) */
+	vertical-align: -0.12em;
+}
+
+.market-sumup-found > img {
+	margin-top: 0;
+	opacity: 0.6;
+}
+
+.payment-status + .market-sumup-found {
+	vertical-align: middle;
+}
+
+.market-sumup-found > .market-sumup-found-check {
+	position: absolute;
+	margin-top: 0;
+	top: -0.26em;
+	right: -0.18em;
+	width: 0.62em;
+	min-width: 0;
+	height: 0.62em;
+	color: var(--success);
+	background-color: white;
+	border-radius: 50%;
+}
+
+.market-item-group-wrapper #shop-menu-list {
+	padding: 0;
+	top: -1.1rem;
+}
+
+/*
+ * Les catégories ne se replient derrière le bouton « Catégories » que lorsqu'elles débordent de la barre, ce que
+ * mesure SellingMarketCategoryFold (market.js), et non sous une largeur d'écran comme dans la boutique (menu.css) :
+ * la colonne des articles de la caisse n'a pas la largeur de la fenêtre. Le :has() reprend celui de menu.css, pour
+ * que ces règles l'emportent sur les siennes à toutes les largeurs.
+ */
+.market-item-group-wrapper #shop-menu-list:not(.market-categories-folded):has(.shop-menu-items .shop-menu-item) .shop-menu-burger {
+	display: none;
+}
+
+/* Seule la boutique sous 768 px masque les entrées : au-dessus, les catégories de l'appareil gardent leur grille */
+@media not all and (min-width: 768px) {
+
+	.market-item-group-wrapper #shop-menu-list:not(.market-categories-folded):has(.shop-menu-items .shop-menu-item) .shop-menu-items {
+		display: flex;
+	}
+
+}
+
+/* Une entrée garde sa largeur au lieu de se resserrer jusqu'à couper son nom : c'est ce qui fait déborder la barre */
+.market-item-group-wrapper #shop-menu-list .shop-menu-items a.shop-menu-item {
+	flex-shrink: 0;
+}
+
+/* Le bouton se touche du doigt pendant le marché : il prend la hauteur tactile des gros boutons de la caisse */
+.market-item-group-wrapper #shop-menu-list.market-categories-folded .shop-menu-burger {
+	display: flex;
+	min-height: var(--touch-target);
+}
+
+.market-item-group-wrapper #shop-menu-list.market-categories-folded .shop-menu-items {
+	display: none;
+}
+
+/*
+ * Sur l'appareil, les catégories se rangent en colonnes égales sur plusieurs rangs au lieu de défiler (planche R16, K2).
+ * Sous 768 px, elles restent sur une ligne et ne se replient derrière le bouton « Catégories » que si elles débordent.
+ */
+@media (min-width: 768px) {
+
+	#market-device-sale {
+		--market-category-width: 6.5rem;
+	}
+
+	#market-device-sale .market-item-group-wrapper .shop-menu-items {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(var(--market-category-width), 1fr));
+		overflow: visible;
+	}
+
+	#market-device-sale .market-item-group-wrapper .shop-menu-items a.shop-menu-item {
+		justify-content: start;
+		padding: var(--space-xs);
+		overflow-wrap: break-word;
+		hyphens: auto;
+	}
+
+	/* La grille passe à la ligne et ne déborde jamais : une barre repliée sous 768 px, quand l'appareil tourne ou que la
+	   fenêtre s'élargit, reprend sa grille au lieu de garder le bouton */
+	#market-device-sale .market-item-group-wrapper #shop-menu-list.market-categories-folded .shop-menu-items {
+		display: grid;
+	}
+
+	#market-device-sale .market-item-group-wrapper #shop-menu-list.market-categories-folded .shop-menu-burger {
+		display: none;
+	}
+
+	/*
+	 * Au-delà de huit catégories, dépliée, la barre couvrirait les articles : dès qu'ils défilent, elle se colle repliée
+	 * sur le bouton « Catégories », et retrouve ses rangs en haut de la vente (décidé le 2026-11-19,
+	 * SellingMarketCategoryFold.stick()). Sa marge lui garde dans la page la place des rangs (measure()), moins la
+	 * hauteur du bouton : il la prend donc exactement. Ces règles l'emportent sur la grille d'une barre repliée par une
+	 * classe de plus, `market-categories-wrap`.
+	 */
+	#market-device-sale .market-item-group-wrapper.market-categories-wrap.market-categories-stuck #shop-menu-list {
+		margin-bottom: calc(var(--market-categories-height) - var(--touch-target));
+	}
+
+	#market-device-sale .market-item-group-wrapper.market-categories-wrap.market-categories-stuck #shop-menu-list .shop-menu-items {
+		display: none;
+	}
+
+	#market-device-sale .market-item-group-wrapper.market-categories-wrap.market-categories-stuck #shop-menu-list .shop-menu-burger {
+		display: flex;
+		height: var(--touch-target);
+		min-height: var(--touch-target);
+	}
+
+}
+
+@media not all and (min-width: 650px) {
+
+	.market-item-group-wrapper #shop-menu-list {
+		margin-left: -.5rem;
+		margin-right: -.5rem;
+		border-radius: 0;
+	}
+
+}
+
+.market-item-group {
+	margin-bottom: 2rem;
+}
+
+.market-item-wrapper {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	grid-gap: 1px;
+}
+
+@media not all and (min-width: 1300px) {
+
+	.market-item-wrapper {
+		grid-template-columns: repeat(4, 1fr);
+	}
+
+}
+
+@media not all and (min-width: 1100px) {
+
+	.market-item-wrapper {
+		grid-template-columns: repeat(3, 1fr);
+	}
+
+}
+
+@media not all and (min-width: 800px) {
+
+	.market-item-wrapper {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+}
+
+@media not all and (min-width: 650px) {
+
+	.market-item-wrapper {
+		grid-template-columns: repeat(2, 1fr);
+		margin-left: -.5rem;
+		margin-right: -.5rem;
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	div#market-content.market-content-menu .market-item-wrapper {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+@media not all and (min-width: 360px) {
+
+	.market-item-wrapper {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+.market-item {
+	background-color: var(--primary);
+	position: relative;
+	display: grid;
+	grid-template-rows: 1fr auto;
+	color: white;
+	padding: 0.75rem;
+}
+
+.market-item[onclick] {
+	cursor: pointer;
+}
+
+@media not all and (min-width: 400px) {
+
+	.market-item {
+		padding: 0.5rem;
+	}
+
+}
+
+@media (min-width: 576px) {
+
+	.market-item {
+		min-height: 8rem;
+	}
+
+}
+
+.market-item:hover {
+	text-decoration: none;
+	color: white;
+}
+
+.market-item:not(.market-item-highlight):hover {
+	background-color: var(--text) !important;
+}
+
+.market-item-product {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-column-gap: .5rem;
+}
+
+.market-item-product h4 {
+	font-size: 1.2rem;
+	margin-bottom: 0;
+	overflow: hidden;
+}
+
+@media not all and (min-width: 576px) {
+
+	.market-item-product h4 {
+		font-size: 1.2rem;
+	}
+
+}
+
+.market-item-product-more {
+	color: #fffa;
+}
+
+.market-item-description {
+	font-size: 0.9rem;
+	line-height: 1.2;
+	color: rgba(255, 255, 255, 0.5);
+}
+
+.market-item-delete {
+	position: absolute;
+	right: 0.5rem;
+	top: 0.5rem;
+}
+
+.market-item-delete > .btn[disabled] {
+	color: #bbb;
+}
+
+.market-item-text {
+	margin-top: 0.5rem;
+}
+
+@media (min-width: 1600px) {
+
+	.market-item-text {
+		margin-top: .75rem;
+	}
+
+}
+
+.market-item-text:not(:has(.market-item-sold)) {
+	margin-top: 1rem;
+}
+
+.market-item-actions {
+	display: flex;
+	justify-content: space-between;
+	grid-column-gap: 0.5rem;
+	align-items: end;
+	line-height: 1.4;
+}
+
+a.market-item-action {
+	padding: .75rem 1rem;
+	border: 1px solid #fff8;
+	color: white;
+}
+
+a.market-item-action:hover {
+	background-color: #fff1;
+}
+
+.market-item-text:not(:has(.market-item-sold)) a.market-item-action {
+	padding: .75rem 2rem;
+	font-size: 1.1rem;
+}
+
+a.market-item-action span {
+	display: inline-block;
+	margin-right: 0.15rem;
+	font-size: 0.9rem;
+}
+
+.market-item-sold {
+	border: 1px solid #fff8;
+	border-radius: var(--radius);
+	padding: 0.25rem 0.5rem;
+	text-align: right;
+	width: 50%;
+	max-width: 8rem;
+}
+
+@media not all and (min-width: 992px) {
+
+	.market-item-sold {
+		padding: 0.25rem 0.5rem;
+	}
+
+}
+
+.market-item-sold-price {
+	display: flex;
+	justify-content: space-between;
+	align-items: end;
+	font-size: .9rem;
+	/* money() de lime.js:112 met une espace ordinaire avant le €, et le montant écrit par l'appareil se couperait
+	   avant sa devise */
+	white-space: nowrap;
+}
+
+.market-item-sold-icon {
+	text-transform: uppercase;
+	font-size: 1.4rem;
+	font-weight: bold;
+	line-height: 1;
+}
+
+.market-item-sold-number {
+	font-size: 1.1rem;
+	line-height: 1.2;
+}
+
+.market-item-quantity .btn {
+	border-color: white;
+	color: white;
+}
+
+.market-item.market-item-highlight {
+	background-color: var(--success);
+}
+
+.market-item-wrapper.market-item-delivered .market-item:not(.market-item-highlight),
+.market-item-wrapper.market-item-canceled .market-item:not(.market-item-highlight) {
+	opacity: 0.25;
+	background-color: var(--muted);
+}
+
+
+.market-item-wrapper.market-item-canceled .market-item.market-item-highlight {
+	background: repeating-linear-gradient(135deg, var(--secondary) 0, var(--secondary) 1rem, var(--primary) 1rem, var(--primary) 2rem);
+}
+
+.market-item.market-item-error {
+	background-color: var(--danger);
+}
+
+@media not all and (min-width: 576px) {
+
+	.market-item-quantity .btn {
+		border-color: var(--secondary);
+		color: var(--secondary);
+	}
+
+}
+
+.market-item-fields {
+	display: grid;
+	align-items: center;
+	grid-template-columns: 1fr max-content;
+	grid-column-gap: 0.5rem;
+	line-height: 1.4;
+}
+
+.market-item-buy {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	column-gap: 0.5rem;
+}
+
+@media not all and (min-width: 450px) {
+
+	.market-item-buy {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+
+.market-item-buy small {
+	line-height: 1;
+}
+
+.market-item-quantity {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-weight: bold;
+}
+
+.market-item-quantity .btn {
+	font-size: 1.2rem;
+	font-weight: bold;
+	line-height: 0.83333;
+	width: 2rem;
+	align-items: center;
+	display: flex;
+	justify-content: center;
+}
+
+@media not all and (min-width: 450px) {
+
+	.market-item-quantity {
+		justify-content: initial;
+		column-gap: 0.5rem;
+	}
+
+	.market-item-quantity .btn {
+		width: 3rem;
+	}
+
+}
+
+.market-item-quantity-value {
+	padding: 0.125rem 0.375rem;
+	text-align: center;
+	line-height: 1;
+	letter-spacing: 0;
+}
+
+@media (min-width: 650px) {
+
+	@media not all and (min-width: 1200px) {
+
+		.market-item-quantity-value {
+			font-size: 0.9rem;
+		}
+
+	}
+
+}
+
+.market-item-quantity-value.market-item-quantity-value-error:after {
+	content: ' *';
+}
+
+.market-customer-details .payment-methods {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-column-gap: 1rem;
+	align-items: start;
+}
+
+@media not all and (min-width: 576px) {
+
+	.market-customer-details .payment-methods {
+		grid-template-columns: 1fr;
+		grid-row-gap: 0.5rem;
+	}
+
+}
+
+.market-customer-details .payment-methods a.dropdown-toggle {
+	text-align: inherit;
+}
+.market-customer-details .payment-methods .payment-method {
+	display: grid;
+	grid-template-columns: 1fr auto min-content;
+	grid-column-gap: 0.25rem;
+	align-items: center;
+}
+
+.market-customer-details .payment-methods .payment-method:not(:last-child) {
+	margin-bottom: 0.125rem;
+}
+
+/* La rangée de l'envoi au TPE, pleine largeur sous la ligne SumUp dont elle envoie le montant. Elle tient en une ligne,
+   l'état puis le bouton : sa largeur ne compte pas dans celle de la colonne (payment.css), et un état suivi d'un bouton
+   qui porte un montant ne s'y loge pas, d'où le texte de chacun qui passe à la ligne plutôt que le bouton sous l'état */
+.market-customer-details .payment-methods .payment-method-reader {
+	flex-wrap: nowrap;
+	margin: var(--space-xxs) 0 var(--space-xs);
+}
+
+.market-customer-details .payment-methods .payment-method-reader > * {
+	min-width: 0;
+}
+
+/* L'envoi d'un paiement différé, seul dans la colonne des règlements de la vente de l'appareil, s'aligne sur le libellé sans écarter la ligne suivante */
+#market-device-sale .market-customer-details .payment-methods .payment-method-reader:first-child {
+	margin: 0;
+}
+
+/* La raison qui grise « Vente payée » s'écrit sous le rang du montant et du bouton, alignée sur le bouton au bord droit de la carte */
+#market-device-sale .market-customer-paid-reason {
+	margin-top: var(--space-xs);
+	text-align: right;
+	text-wrap: balance;
+}
+
+.market-sale-title {
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/*
+ * La carte de caisse de la vente de l'appareil (planche caisse/tete-vente, P3) : le montant et le bouton qui l'encaisse
+ * face à face sur le premier rang, les règlements sous un filet. La carte ne s'étire pas sur toute la colonne de la
+ * vente : étirée, le bouton partirait au bord, loin du montant qu'il encaisse. Elle prend la largeur de son contenu,
+ * 40rem au moins, pour que les gestes d'appoint tiennent sur une ligne tant que la colonne en a la place (planche
+ * caisse/tete-vente-boutons, B3), et ne passent à la ligne que lorsque la colonne manque.
+ * Sur une structure en bêta de la caisse, la vente payée ou annulée rouverte depuis la liste prend la même carte
+ * (#market-sale-checkout, planche caisse/vente-fermee, F2).
+ */
+:is(#market-device-sale, #market-sale-checkout) {
+	--market-checkout-width: 40rem;
+	--market-checkout-amount: 8rem;
+}
+
+/* Le titre et ses boutons restent sur une ligne, le titre à gauche, à toute largeur. La rangée garde la hauteur d'un
+   bouton btn-lg, qu'elle porte un bouton ou non : une vente passée de « À envoyer » à reçue ne bouge pas toute seule */
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-title {
+	column-gap: var(--space-md);
+	min-height: 2.75rem;
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-title-main {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout {
+	display: flex;
+	flex-direction: column;
+	width: fit-content;
+	min-width: min(100%, var(--market-checkout-width));
+	max-width: 100%;
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: start;
+	gap: var(--space-md);
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-total {
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+	gap: var(--space-xxs);
+	min-width: 0;
+}
+
+/* L'état d'une vente fermée se marque contre son montant, que l'annulation éteint. Dans un panneau trop étroit pour le
+   montant, l'état et le bouton du ticket côte à côte, l'état passe sous le montant plutôt que sous le bouton */
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-figure {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs) var(--space-sm);
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-figure:has(.badge-canceled) {
+	color: var(--muted);
+}
+
+/* Le badge, plus haut que le montant qu'il accompagne, ne hausse pas le rang : la carte garde sa hauteur quand la vente est payée */
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-figure .badge {
+	margin-block: -0.25rem;
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-button {
+	display: flex;
+	flex-direction: column;
+	align-items: end;
+	gap: var(--space-xxs);
+}
+
+/* Le ticket de la vente payée, avec « Annuler » le temps du délai et « À envoyer » à sa gauche */
+#market-device-sale .market-checkout-ticket {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+#market-device-sale .market-checkout-ticket:empty {
+	display: none;
+}
+
+#market-device-sale .market-checkout-queued {
+	white-space: nowrap;
+}
+
+/* « Annuler » prend la place de « À envoyer » tant qu'il se clique, dans le même texte, la barre de la pastille
+   (util-toast-timer) au pied */
+#market-device-sale .market-checkout-ticket:has(.market-checkout-undo:not(.hide)) .market-checkout-queued {
+	display: none;
+}
+
+#market-device-sale .market-checkout-undo {
+	position: relative;
+	overflow: hidden;
+	padding-bottom: 0.25rem;
+}
+
+#market-device-sale .market-checkout-undo-timer {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 0.125rem;
+	background-color: currentColor;
+	transform-origin: left;
+}
+
+/* Une vente scellée n'a ici aucun bouton : la caisse retire les nœuds d'un état qui ne s'applique pas, et la colonne
+   vide s'efface (une vente vide garde la place de « Encaisser », plus bas). Sur l'appareil, le rang du ticket reste,
+   vidé de ses boutons */
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-button:not(:has(> :not(.market-checkout-ticket:empty))) {
+	display: none;
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout .payment-methods {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* Une ligne de règlement a la hauteur du champ de son montant (form-control), qu'elle porte ce champ ou seulement un
+   texte : une vente qui se scelle ne rétrécit pas sa carte. Le montant reste au bord droit, et un mode au nom long le
+   laisse passer à la ligne plutôt que de s'écrire sur quatre lignes à côté de lui */
+:is(#market-device-sale, #market-sale-checkout) .market-checkout .payment-methods .payment-method {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xxs);
+	min-height: calc(2.25rem + 2px);
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout .payment-methods .payment-method > * {
+	max-width: 100%;
+}
+
+/* Une vente neuve n'a pas encore de règlement, et le premier article lui en pose un : la place de cette ligne est
+   gardée dès la vente vide, pour que la grille des articles ne descende pas sous le doigt qui en ajoute un second */
+#market-device-sale .market-checkout [data-market-device-payments]:empty {
+	min-height: calc(2.25rem + 2px);
+}
+
+/* La place de « Encaisser » aussi, que la colonne du bouton prend sur celle du montant : sans elle, le nom du client
+   tient sur une ligne dans la vente vide et passe à la ligne au premier article */
+#market-device-sale .market-checkout-reserve {
+	visibility: hidden;
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout .payment-methods .payment-method > :is(span:has(.input-group), [data-market-device-text="amount"], span:last-child) {
+	flex: 0 0 var(--market-checkout-amount);
+	margin-left: auto;
+}
+
+#market-device-sale .market-checkout input[type="number"] {
+	text-align: right;
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-payments {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+	margin-top: var(--space-md);
+	padding-top: var(--space-md);
+	border-top: 1px solid var(--border);
+}
+
+/* Un client, un mode de règlement, un TPE au nom long ou la raison qui grise « Vente payée » passe à la ligne plutôt
+   que d'élargir la carte : seuls le plancher de 40rem et la ligne des gestes d'appoint en donnent la largeur */
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-head,
+#market-device-sale .market-checkout-reasons,
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-payments > .market-customer-details {
+	width: 0;
+	min-width: 100%;
+}
+
+/* L'arrondi, le rendu de monnaie et l'ajout d'un mode sont des gestes d'appoint, en boutons clairs sans contour, que
+   le bouton plein qui encaisse domine */
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+:is(#market-device-sale, #market-sale-checkout) .market-checkout-tools:empty {
+	display: none;
+}
+
+@media not all and (min-width: 576px) {
+
+	/* Sur un téléphone, le mode de règlement et le rendu de monnaie tiennent sur un seul rang : deux rangs retomberaient à
+	   un dès que la vente est réglée, sous le doigt qui vient de l'encaisser */
+	:is(#market-device-sale, #market-sale-checkout) .market-checkout-tools {
+		gap: var(--space-xxs);
+	}
+
+	:is(#market-device-sale, #market-sale-checkout) .market-checkout-tools .btn {
+		padding-inline: var(--space-xs);
+	}
+
+	/* Un bloc en stick-xs prend la largeur de l'écran et se décale de la marge du conteneur pour se coller aux bords de
+	   la page (reboot.css). Dans la colonne de la caisse, toujours plus étroite que l'écran, et bien plus quand la liste
+	   des ventes est ouverte, ce débord ferait défiler toute la colonne de côté : le bloc prend la largeur de la colonne,
+	   sans décalage, par les deux propriétés que stick-xs lit, et défile dans son propre cadre. */
+	#market-content.market-content-device .market-main-content .stick-xs {
+		--screen-width: 100%;
+		--container-xs-padding: 0px;
+		overflow-x: auto;
+	}
+
+}
+
+/* Un libellé qui porte un montant, comme « Envoyer le reste de 10,00 € au TPE », passe à la ligne plutôt que d'élargir la colonne de la vente */
+.market-customer-details .payment-methods .payment-method-reader .btn {
+	white-space: normal;
+	text-align: left;
+}
+
+/* De même pour « Voir la vente de… » suivi de l'heure et du montant, dans la colonne étroite que laisse la liste des
+   ventes ouverte sur un téléphone */
+[data-market-device-drafts] .btn {
+	white-space: normal;
+	text-align: left;
+}
+
+/* Le graphique des ventes par heure a la largeur de ses heures, qui dépasse la colonne d'un téléphone et parfois celle
+   d'un bureau : sous drapeau, il défile dans son propre cadre. Une règle bornée plutôt que util-overflow sur le cadre,
+   que la vue rend aussi pour l'ancienne caisse, dont le rendu ne change pas */
+#market-content.market-content-device .market-hours {
+	overflow-x: auto;
+}
+
+/* Le bloc d'alerte prend la marge et la largeur de la rangée qu'il remplace, pour que la ligne SumUp ne saute pas d'un
+   état à l'autre : il remplit la colonne des règlements sans l'élargir, comme elle (payment.css) */
+.market-customer-details .payment-methods .payment-method-reader-lost {
+	margin: var(--space-xxs) 0 var(--space-xs);
+	width: 0;
+	min-width: 100%;
+}
+
+@media (min-width: 576px) {
+
+	.market-customer-details .payment-methods .payment-method-complete {
+		margin-left: 1rem;
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	.market-customer-details .payment-methods .payment-method-complete.not-visible {
+		display: none;
+	}
+
+}
+
+@media (min-width: 992px) {
+
+	.market-customer-details {
+		grid-template-columns: auto 2fr auto 3fr !important;
+	}
+
+}
+
+@media (min-width: 576px) {
+
+	@media not all and (min-width: 992px) {
+
+		.market-customer-details {
+			grid-template-columns: auto 1fr !important;
+		}
+
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	div#market-content.market-content-menu .market-customer-details {
+		grid-gap: 0.25rem 0.5rem !important;
+		margin-left: -0.5rem;
+		margin-right: -0.5rem;
+	}
+
+}
+
+@media not all and (min-width: 400px) {
+
+	div#market-content.market-content-menu .market-customer-details {
+		grid-template-columns: 1fr !important;
+	}
+
+}
+
+.market-summary.util-summarize {
+	margin: 1.5rem 0 !important;
+}
+
+.market-summary .market-summary-buttons {
+	border: none;
+	display: grid;
+	grid-auto-flow: row;
+	background-color: transparent;
+	box-shadow: none;
+	grid-gap: 0.25rem;
+	padding: 0;
+	height: 100%;
+	align-content: end;
+}
+
+.market-banner {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	padding: 1rem;
+	font-size: 1.2rem;
+	background-color: var(--secondary);
+	box-shadow: 0 0 2rem rgba(0, 0, 0, 0.2);
+	color: white;
+	display: grid;
+	grid-column-gap: 1rem;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+}
+
+.market-banner-icons {
+	display: flex;
+	column-gap: 1rem;
+}
+
+.market-banner-icon {
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	background-color: white;
+	color: var(--secondary);
+	border-radius: 50%;
+	margin-right: 0.5rem;
+
+}
+
+@media not all and (min-width: 450px) {
+
+	.market-banner-icon {
+		width: 2rem;
+		height: 2rem;
+		font-size: .9rem;
+	}
+
+}
+
+/* Le menu des modes de règlement de l'écran d'encaissement (R21) : des cases au doigt sur le fond du menu, assez
+   large pour trois cases, deux sur un téléphone. Le menu se pose sous body à l'ouverture, d'où la classe qui le borne. */
+.dropdown-list.market-payment-tiles {
+	width: min(30rem, calc(100vw - 2 * var(--space-xs)));
+}
+
+/* Le solde de la cagnotte, sous les cases, se cale sur leur bord comme le titre du menu. */
+.market-payment-balance {
+	margin-inline: 0;
+}
+
+.market-payment-method {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 2rem;
+}
+
+.market-payment-method:hover {
+	background-color: var(--background);
+}
+.market-payment-method a.dropdown-item {
+	display: flex;
+	align-items: center;
+}
+
+.market-payment-method-star {
+	color: var(--text);
+	display: flex;
+	align-items: center;
+}
+
+
+.market-payment-method-star:hover {
+	color: var(--secondary);
+}
+
+.market-item-family {
+	padding-bottom: 2.5rem;
+}
+
+.market-item-family-chevron {
+	position: absolute;
+	right: 0.5rem;
+	bottom: 0.5rem;
+	width: var(--touch-target);
+	height: var(--touch-target);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.2s;
+}
+
+.market-item-family-chevron .asset-icon {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+.market-item-family-open {
+	background-color: color-mix(in srgb, var(--primary) 80%, white);
+}
+
+.market-item-family-open.market-item-family-accent:not(.market-item-highlight) {
+	background-color: color-mix(in srgb, var(--primary) 60%, var(--market-family-accent));
+}
+
+.market-item-family-open .market-item-family-chevron {
+	transform: rotate(180deg);
+}
+
+.market-item[hidden] {
+	display: none;
+}
+
+.market-close-gaps {
+	grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.market-close-gaps.market-close-gaps-client {
+	grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+}
+
+@media not all and (min-width: 576px) {
+
+	.market-close-gaps,
+	.market-close-gaps.market-close-gaps-client {
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.market-close-gaps > .util-table-head > :last-child,
+	.market-close-gaps-client > .util-table-head > :nth-child(4) {
+		display: none;
+	}
+
+	.market-close-gaps > .util-table-row > :last-child {
+		grid-column: 3;
+		grid-row: 2;
+		padding-top: 0;
+	}
+
+	.market-close-gaps > .util-table-row > :last-child:empty {
+		display: none;
+	}
+
+	.market-close-gaps-client > .util-table-row > :nth-child(4) {
+		grid-column: 1 / 3;
+		grid-row: 2;
+		padding-top: 0;
+	}
+
+	.market-close-gaps-client > .util-table-row > :nth-child(4):empty {
+		display: none;
+	}
+
+}
+
+/* Le panneau de clôture se lit par sections, chacune plus loin de ce qui la précède que son titre de ce qu'il introduit.
+   Les champs cachés et les blocs que SellingMarketDevice n'a pas montrés ne précèdent rien : la première section visible
+   reste au haut du panneau */
+#panel-market-close .panel-body > :not(input, .hide) ~ :is(h3, [data-market-device-drafts], #market-close-summary, #market-close-pointing, .util-weigh, [data-market-device-close-for]:not(.util-info)) {
+	margin-top: var(--space-xl);
+}
+
+/* Les postes de caisse ouverts (planche R15, C1) : le vendeur pèse deux parts, chaque valeur une, la roue sa largeur.
+   Les cellules se centrent et ne s'alignent pas sur la ligne de base, la vignette du vendeur n'ayant pas de texte */
+#market-devices .market-devices-table,
+#panel-market-close .market-devices-table {
+	grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+}
+
+#market-devices .market-devices-table > * > *,
+#panel-market-close .market-devices-table > * > * {
+	align-self: center;
+}
+
+/* « Cet appareil » reste sur la ligne du vendeur : c'est le nom qui s'abrège quand la cellule est étroite */
+.market-devices-table .market-devices-seller-text {
+	min-width: 0;
+}
+
+.market-devices-table .market-devices-seller-name {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+.market-devices-table .market-devices-seller-name > :first-child {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.market-devices-table .market-devices-seller-name > [data-market-device-this] {
+	flex: none;
+}
+
+@media not all and (min-width: 576px) {
+
+	#market-devices .market-devices-table,
+	#panel-market-close .market-devices-table {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	/* Sur un téléphone, la liste des ventes ouverte laisse à ce tableau une colonne étroite, où la place va au vendeur,
+	   jusqu'à couper un nom d'un seul mot trop long : les ventes reçues reviennent dès que la liste se cache */
+	#market-content.market-content-device.market-content-menu #market-devices .market-devices-table {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	#market-content.market-content-device.market-content-menu #market-devices .market-devices-table > * > :nth-child(4) {
+		display: none;
+	}
+
+	#market-content.market-content-device.market-content-menu #market-devices .market-devices-seller-text {
+		overflow-wrap: anywhere;
+	}
+
+}
+
+/* La vente en cours d'un autre poste de caisse, lue sans geste (planche R17, V2) : la carte de caisse réduite à son
+   total et à ses règlements, rangés à droite du total comme sur le poste qui la tient, puis les articles comme la page
+   d'une vente. La carte prend la largeur du total et des règlements côte à côte */
+#market-device-shared .market-checkout {
+	width: fit-content;
+	max-width: 100%;
+}
+
+#market-device-shared .market-checkout-head {
+	display: flex;
+	align-items: center;
+	gap: var(--space-lg);
+}
+
+#market-device-shared .market-checkout-total {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xxs);
+}
+
+#market-device-shared .market-checkout-payments {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xxs);
+	padding-left: var(--space-lg);
+	border-left: 1px solid var(--border);
+}
+
+#market-device-shared .market-checkout-payment {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-md);
+}
+
+/* Sur un téléphone, les règlements passent sous le total, faute de place à côté */
+@media not all and (min-width: 576px) {
+
+	#market-device-shared .market-checkout {
+		width: auto;
+	}
+
+	#market-device-shared .market-checkout-head {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-md);
+	}
+
+	#market-device-shared .market-checkout-payments {
+		padding-left: 0;
+		border-left: none;
+		padding-top: var(--space-md);
+		border-top: 1px solid var(--border);
+	}
+
+}
+
+/* Le poste de caisse qui se tait, à côté du montant de sa vente dans la liste (planche R17, F1) */
+a.market-sales-item-draft[data-stale="1"]:not(.selected) .market-sales-sign > span {
+	color: var(--muted);
+}
+
+/* Sur un écran tactile, un appui long sur une commande de la caisse pose une sélection et ses poignées. Le cadriciel en
+   garde nav et header (lime.css), que la barre de la caisse n'est pas. Le corps d'une vente et la page Ventes, qui se lit
+   plus qu'elle ne se manie, gardent leur sélection, pour les montants qu'on peut vouloir copier. Un menu ouvert vit
+   directement sous le body (Lime.Dropdown.open()). Safari ne lit que la forme préfixée */
+[data-touch="yes"]:has(#market-content.market-content-device) :is(.market-top-wrapper, #market-content :is(.market-sales, .market-item[onclick], .market-item-family, .merchant, .btn, .dropdown-toggle)),
+[data-touch="yes"]:has(#market-content.market-content-device) > .dropdown-list {
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* Safari hérite de ce refus jusque dans un champ, où il empêcherait la saisie du pavé en mode clavier */
+[data-touch="yes"] #market-content.market-content-device .merchant input {
+	-webkit-user-select: text;
+	user-select: text;
+}

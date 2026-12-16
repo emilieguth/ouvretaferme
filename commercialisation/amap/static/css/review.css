@@ -1,0 +1,70 @@
+/* Le bilan de l'année d'une AMAP (`ReviewUi`). Les barres d'une carte de producteur descendent au pied
+   de la carte : un nom ou des contrats sur deux lignes ne décalent pas celles des cartes voisines. */
+.amap-review-producer {
+	display: flex;
+	flex-direction: column;
+}
+
+.amap-review-producer-bars {
+	margin-top: auto;
+}
+
+/* Les deux lignes de chiffres des adhérents prennent la largeur de la plus large. */
+.amap-review-lines {
+	display: inline-grid;
+	max-width: 100%;
+}
+
+/* L'anneau et sa légende chiffrée côte à côte : la colonne de l'anneau garde sa largeur quand la légende est longue. */
+.amap-review-ring {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: var(--space-md);
+}
+
+/* La couleur de l'AMAP sur ses barres et ses jauges. */
+.amap-review-bars {
+	color: var(--amap);
+}
+
+.amap-review-part {
+	background-color: var(--amap);
+}
+
+/* Les tons des tranches, ceux que `ReviewUi::getRing()` donne à l'anneau. */
+.amap-review-tone-0 {
+	background-color: var(--amap);
+}
+
+.amap-review-tone-1 {
+	background-color: var(--amap-neutral);
+}
+
+.amap-review-tone-2 {
+	background-color: var(--border);
+}
+
+/* La part hors de la gamme de l'AMAP, « Aucun contrat » : le gris des parts neutres des graphiques du produit. Le gris
+   clair des parts vides d'un anneau est déjà celui de la troisième tranche. */
+.amap-review-tone-3 {
+	background-color: var(--muted);
+}
+
+/* Le PDF : les vignettes de la couverture gardent leur contrat dessous, alignés sur le nom ; les cartes resserrées en
+   quatre colonnes prennent des chiffres plus petits que ceux de la bande. */
+.amap-review-pdf-name {
+	break-inside: avoid;
+}
+
+.amap-review-pdf-name > .pdf-figure-annotation {
+	margin-left: var(--space-xl);
+}
+
+.amap-review-pdf-bars {
+	margin-bottom: 6mm;
+}
+
+.amap-review-pdf-producers .pdf-figure-value {
+	font-size: 1.25rem;
+}

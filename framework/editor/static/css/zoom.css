@@ -1,0 +1,110 @@
+/* L'agrandissement d'une image (zoom.js). Il couvre l'écran pour recevoir le clic qui ferme et le doigt ; la
+   page derrière ne défile plus (`body.editor-zoom-open`, lime.css). L'image prend la plus grande largeur que
+   lui laissent l'écran, la légende et sa taille propre, à son allongement, que le script mesure
+   (`--editor-zoom-caption`, `--editor-zoom-ratio`, `--editor-zoom-natural`). Les côtés gardent la place des
+   flèches et de la croix. Aucun `transform` ici : les flèches et la croix sont fixées à l'écran, et un
+   `transform` les fixerait à ce conteneur. */
+.editor-zoom {
+	--editor-zoom-gutter: calc(2 * var(--space-lg) + 3.5rem);
+	--editor-zoom-top: var(--space-xl);
+	--editor-zoom-bottom: var(--space-xl);
+	position: fixed;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	padding: var(--editor-zoom-top) var(--editor-zoom-gutter) var(--editor-zoom-bottom);
+	background-color: var(--background-surface);
+}
+
+.editor-zoom [hidden] {
+	display: none;
+}
+
+.editor-zoom-close,
+.editor-zoom-previous,
+.editor-zoom-next {
+	position: fixed;
+}
+
+.editor-zoom-close {
+	top: var(--space-sm);
+	right: var(--space-sm);
+	font-size: 1.5rem;
+}
+
+.editor-zoom-previous,
+.editor-zoom-next {
+	top: calc(50% - 75px);
+	height: 150px;
+	font-size: 3.5rem;
+}
+
+.editor-zoom-previous {
+	left: var(--space-md);
+}
+
+.editor-zoom-next {
+	right: var(--space-md);
+}
+
+.editor-zoom-figure {
+	display: flex;
+	flex-direction: column;
+	width: min(100%, var(--editor-zoom-natural, 100%), (100svh - var(--editor-zoom-top) - var(--editor-zoom-bottom) - var(--editor-zoom-caption, 0px)) * var(--editor-zoom-ratio, 1.6));
+	margin: 0;
+}
+
+/* L'écart avec l'image est dans la hauteur que le script mesure, et part avec la légende, gestes compris. La
+   légende et les gestes partagent une rangée util-title, les gestes dans un div nu à droite. */
+.editor-zoom-caption {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xxs);
+	padding-bottom: var(--space-sm);
+}
+
+/* Le titre d'une photo garde les lignes que son auteur y a mises */
+.editor-zoom-text {
+	white-space: pre-line;
+}
+
+.editor-zoom-image {
+	position: relative;
+	cursor: zoom-out;
+}
+
+.editor-zoom-image.editor-zoom-image-next {
+	cursor: pointer;
+}
+
+.editor-zoom-copy,
+.editor-zoom-picture {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+/* Le titre d'une image de texte enrichi est écrit au-dessus, en libellé */
+.editor-zoom-copy > .editor-image-title {
+	display: none;
+}
+
+/* Sur un téléphone, les flèches passent sous l'image, aux coins bas, où elles ne cachent rien de ce qu'elle
+   montre ; le haut garde la place de la croix, et les côtés la gouttière des pages. */
+@media not all and (min-width: 576px) {
+
+	.editor-zoom {
+		--editor-zoom-gutter: var(--space-md);
+		--editor-zoom-top: calc(2 * var(--space-sm) + var(--touch-target));
+		--editor-zoom-bottom: calc(2 * var(--space-xs) + var(--touch-target));
+	}
+
+	.editor-zoom-previous,
+	.editor-zoom-next {
+		top: auto;
+		bottom: var(--space-xs);
+		height: auto;
+		font-size: 2rem;
+	}
+
+}

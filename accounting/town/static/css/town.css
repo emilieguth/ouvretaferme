@@ -1,0 +1,1221 @@
+/* Un `calc()` ne retranche pas un nombre d'une longueur, et `--nav-structure` s'écrit `0` là où rien ne se fixe en bas
+   (root.css) : déclarée longueur, sa copie dans le bourg se lit `0px` et la soustraction tient à toutes les largeurs */
+@property --town-scene-nav {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+/* La marge intérieure de la barre de lecture, que l'aperçu de la Synthèse compte aussi dans la hauteur de la scène au
+   téléphone, avant qu'elle n'arrive */
+:is(#town-scene, #town-preview) {
+	--town-scene-bar-padding: 6px;
+	/* Le plancher de la scène, que l'image qui l'attend dans l'aperçu partage */
+	--town-scene-floor: 22rem;
+}
+
+#town-scene {
+	--town-scene-nav: var(--nav-structure);
+	/* L'or et le sable de la barre de lecture du POC, que les jetons communs des scènes n'ont pas */
+	--town-scene-fill: #f3cf6b;
+	--town-scene-track: #efe7d6;
+	/* L'encre et le papier des plaques de la scène (`TownPlate`), et le vert et le rouge d'un montant posé sur l'encre */
+	--town-scene-ink: #2f2a3a;
+	--town-scene-paper: #fbf6ea;
+	--town-scene-positive-on-ink: #7fd09a;
+	--town-scene-negative-on-ink: #ffb4a3;
+	position: relative;
+	/* La scène finit au-dessus de ce qui se fixe en bas de l'écran : sur une tablette, la saisie couvrait la barre de lecture */
+	height: calc(100vh - var(--town-scene-top, 16rem) - var(--town-scene-nav) - var(--space-md));
+	min-height: var(--town-scene-floor);
+	border-radius: var(--radius);
+	overflow: hidden;
+	box-shadow: var(--shadow-v2);
+	/* Un clic rapide sur la scène ne surligne ni une étiquette ni un bouton, comme à la maquette ; la fiche se copie */
+	user-select: none;
+}
+
+/* La scène prend le focus à l'appui, pour recevoir Espace (`TownScene.bindKeys()`) : elle n'est pas un arrêt du clavier, et
+   n'en porte pas le cadre */
+#town-scene:focus {
+	outline: none;
+}
+
+#town-scene-canvas,
+#town-scene-canvas canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+#town-scene-canvas {
+	position: relative;
+}
+
+/* Le ciel, uni derrière le canevas transparent, comme celui de la maquette : la saison en pose la couleur dans --town-sky
+   (`TownSeason.light()`). Le repli est le fond de la maquette, que montre l'attente avant la première image */
+#town-scene-canvas canvas {
+	background-color: var(--town-sky, #cfe6f2);
+}
+
+/* Jusqu'à la première image, le logo bat sur le fond de la maquette, que la première image remplace par le ciel du jour
+   montré, comme dans la maquette. Au-dessus de la fiche et de la barre, qui n'ont rien à dire avant elle. L'aperçu de la
+   Synthèse porte la même attente à côté de son image (`PreviewUi::get()`) */
+:is(#town-scene, #town-preview) > .town-scene-wait {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius);
+	background-color: #cfe6f2;
+	color: var(--primary);
+}
+
+/* Le voile du premier jour, que la scène efface (`TownScene.showVeil()`) : posé après le canevas, comme dans la maquette,
+   il couvre le bourg et ses étiquettes, sous l'en-tête, la barre et la fiche. Transparent tant que la scène ne l'écrit pas,
+   pour ne pas couvrir une ouverture manquée */
+#town-scene .town-scene-veil {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius);
+	background-color: var(--town-scene-paper);
+	opacity: 0;
+	pointer-events: none;
+}
+
+:is(#town-scene, #town-preview) > .town-scene-wait svg {
+	width: 96px;
+	height: 96px;
+	overflow: visible;
+}
+
+:is(#town-scene, #town-preview) > .town-scene-wait path {
+	transform-box: fill-box;
+	transform-origin: center;
+	/* Un battement de 2,4 s, les feuilles décalées d'un dixième de battement l'une après l'autre */
+	animation: town-scene-wait calc(2.4 * var(--duration-loop)) var(--ease-in-out) infinite;
+}
+
+:is(#town-scene, #town-preview) > .town-scene-wait path:nth-child(2) {
+	animation-delay: calc(3 * var(--duration-step));
+}
+
+:is(#town-scene, #town-preview) > .town-scene-wait path:nth-child(3) {
+	animation-delay: calc(6 * var(--duration-step));
+}
+
+:is(#town-scene, #town-preview) > .town-scene-wait path:nth-child(4) {
+	animation-delay: calc(9 * var(--duration-step));
+}
+
+@keyframes town-scene-wait {
+	0%, 55%, 100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	25% {
+		opacity: .35;
+		transform: scale(.86);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	/* Le logo reste plein sans battre : un seul tour infime, arrêté sur sa dernière image */
+	:is(#town-scene, #town-preview) > .town-scene-wait path {
+		animation-duration: 0.01ms;
+		animation-iteration-count: 1;
+		animation-fill-mode: forwards;
+	}
+
+}
+
+/* CSS2DRenderer numérote ses étiquettes en z-index : elles restent dans le calque du canevas, sous la fiche et la barre */
+#town-scene .town-scene-labels {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	/* L'échelle commune des étiquettes du quai, que la scène réécrit quand l'écart entre les tas change à l'écran */
+	--town-family-scale: 1;
+}
+
+/* Une pastille crème, comme au POC. Son filet transparent la garde à la taille que spread() a mesurée quand il se colore */
+#town-scene .town-scene-label {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 4px 10px;
+	border: 1px solid transparent;
+	border-radius: var(--scene-control-radius);
+	background-color: color-mix(in srgb, var(--town-scene-paper) 90%, transparent);
+	color: var(--scene-text);
+	font: 400 15px/1.4 var(--scene-font);
+	/* Des chiffres de même largeur : un montant qui change sans changer de longueur garde la taille mesurée par spread() */
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+#town-scene .town-scene-label span {
+	color: var(--scene-text);
+	font-size: .9rem;
+	font-weight: 600;
+}
+
+#town-scene .town-scene-label b {
+	font-size: 17px;
+}
+
+/* Un montant négatif a le même rouge sur une étiquette et dans une fiche */
+#town-scene .town-scene-negative {
+	color: var(--scene-danger);
+}
+
+/* Le vert d'un lieu qui a rendu à la trésorerie, celui du produit dans sa teinte lisible sur fond clair : les jetons communs
+   des scènes n'en ont pas */
+#town-scene .town-scene-positive {
+	color: var(--success-on-light);
+}
+
+/* La ligne de complément sous le montant d'un lieu, plus petite que lui (ETI-69). Vide, elle ne prend aucune place */
+#town-scene .town-scene-place small {
+	color: var(--scene-muted);
+	font-size: 12px;
+}
+
+#town-scene .town-scene-place small:empty {
+	display: none;
+}
+
+/* Un montant en voyage (`TownBubbles`) : vert pour une bonne nouvelle, rouge pour une mauvaise, comme dans la maquette.
+   Il ne se clique pas */
+#town-scene .town-scene-bubble {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 2px 10px 3px;
+	border-radius: 14px;
+	background-color: var(--town-scene-ink);
+	box-shadow: 0 2px 0 color-mix(in srgb, var(--town-scene-ink) 25%, transparent);
+	color: var(--town-scene-paper);
+	font: 700 15px/1.15 var(--scene-font);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+#town-scene .town-scene-bubble small {
+	font-size: 12px;
+	font-weight: 600;
+}
+
+#town-scene .town-scene-bubble-positive {
+	background-color: var(--success-on-light);
+}
+
+#town-scene .town-scene-bubble-negative {
+	background-color: var(--scene-danger);
+}
+
+/* Une étiquette ouvre la fiche de son lieu : elle seule reprend le pointeur que son calque laisse au canevas */
+#town-scene .town-scene-label {
+	pointer-events: auto;
+	cursor: pointer;
+	/* Comme le canevas, à qui l'étiquette rend ses gestes : tout geste du doigt posé sur elle est à la scène (`TownScene.bindCamera()`) */
+	touch-action: none;
+}
+
+/* Le survol de l'étiquette ou de ce qu'elle nomme dans la scène (`TownScene.hover()`), le même pour les deux */
+#town-scene .town-scene-label.town-scene-hovered {
+	background-color: var(--scene-surface);
+	box-shadow: 0 0 0 2px var(--town-scene-ink);
+}
+
+/* Les montants des convois et la pastille du solde ne répondent pas au clic : ils gardent le passage des gestes sans annoncer
+   de clic */
+#town-scene .town-scene-label.town-scene-label-still {
+	cursor: default;
+}
+
+#town-scene .town-scene-place {
+	font-size: 13px;
+}
+
+/* Faute de place, un lieu ou le tas du stock ne montre que son montant, puis un point (`TownScene.SHAPES`). Les lignes
+   retirées restent dans l'élément, hors du flux, pour que spread() mesure toujours chaque forme */
+#town-scene .town-scene-label.town-scene-short span,
+#town-scene .town-scene-label.town-scene-short small,
+#town-scene .town-scene-label.town-scene-dot > * {
+	position: absolute;
+	visibility: hidden;
+}
+
+#town-scene .town-scene-label.town-scene-dot {
+	box-sizing: border-box;
+	width: var(--town-scene-dot);
+	height: var(--town-scene-dot);
+	padding: 0;
+	border-color: var(--town-scene-ink);
+	border-radius: 50%;
+}
+
+/* La lettre d'une famille du quai à l'échelle 1, entière puis repliée. La scène lit leur rapport à son redimensionnement
+   (`resize()`) : ce que le quai replié cède de son échelle pour garder une famille, au plus jusqu'à la lettre de
+   l'étiquette entière */
+#town-scene {
+	--town-family-letter: 10px;
+	--town-family-folded-letter: 10px;
+}
+
+/* Une famille du quai, plus petite qu'un lieu, à l'échelle commune du quai : CSS2DRenderer écrit la place de l'étiquette dans
+   son `transform`, d'où une taille de police et des marges en `em`. Deux classes, pour garder la même taille sur mobile */
+#town-scene .town-scene-label.town-scene-family {
+	padding: .2em .6em;
+	font-size: calc(var(--town-family-letter) * var(--town-family-scale));
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+#town-scene .town-scene-label.town-scene-family span {
+	font-size: 1em;
+	/* Le nom va à la ligne là où `TownQuay.getLines()` le coupe */
+	white-space: pre-line;
+}
+
+#town-scene .town-scene-label.town-scene-family b {
+	font-size: 1.1em;
+}
+
+/* Repliée (`TownScene.spreadPiles()`), l'étiquette se lit debout, de bas en haut, le nom court à gauche de son montant. Le
+   sens d'écriture, et non une rotation, la dresse : CSS2DRenderer réécrit `transform` à chaque image, et la boite mesurée
+   est celle qu'elle prend à l'écran. Debout, c'est son épaisseur qui doit tenir entre deux tas et qui fixe son échelle :
+   ses deux lignes se serrent, sans marge avant le nom. Au téléphone, elle garde un dixième de sa taille après le montant,
+   dont le gras touche sinon le bord à cette taille */
+#town-scene .town-scene-label.town-scene-family.town-scene-folded {
+	writing-mode: sideways-lr;
+	padding-block: 0 .1em;
+	padding-inline: .5em;
+	font-size: calc(var(--town-family-folded-letter) * var(--town-family-scale));
+	line-height: 1.15;
+}
+
+/* Hors téléphone, l'étiquette repliée perd son interligne et le dixième après son montant, et la place gagnée va à la
+   lettre, qui se lit à 11,5 px dans l'épaisseur que prenaient 10 px : à cette taille, le gras du montant s'arrête à un
+   pixel du bord sans ce dixième. Plus haute d'autant, elle bute plus tôt sur l'enseigne et fait rapetisser le quai
+   (`spreadPiles()`) ; sur le plateau d'un téléphone, plus court, elle descendrait sous la lettre qu'elle a à 10 px */
+@media (min-width: 768px) {
+
+	#town-scene {
+		--town-family-folded-letter: 11.5px;
+	}
+
+	#town-scene .town-scene-label.town-scene-family.town-scene-folded {
+		padding-block: 0;
+		line-height: 1;
+	}
+
+}
+
+#town-scene .town-scene-place b {
+	font-size: 15px;
+}
+
+/* Les étiquettes de tête des deux rubans, le résultat à côté de son socle et le solde de la trésorerie, ont l'encre des
+   titres des frises */
+#town-scene .town-scene-label.town-scene-ink {
+	border-color: var(--town-scene-ink);
+	background-color: var(--town-scene-ink);
+	color: var(--town-scene-paper);
+}
+
+#town-scene .town-scene-ink span {
+	color: inherit;
+}
+
+#town-scene .town-scene-ink.town-scene-negative b {
+	color: var(--town-scene-negative-on-ink);
+}
+
+/* La carte des écritures du dernier jour, à l'encre du résultat : une ligne par écriture, sa puce dit son sens */
+#town-scene .town-scene-label.town-scene-closing {
+	display: grid;
+	align-items: stretch;
+	gap: 2px;
+	padding: var(--space-xxs) var(--space-xs);
+	border-color: var(--town-scene-ink);
+	background-color: var(--town-scene-ink);
+	color: var(--town-scene-paper);
+	font-size: 13px;
+}
+
+/* Le titre des écritures se détache du résultat de l'exercice, qui ne compte pas parmi elles */
+#town-scene .town-scene-closing strong {
+	margin-top: var(--space-md);
+	font-weight: 600;
+}
+
+#town-scene .town-scene-closing-line {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	column-gap: var(--space-xs);
+	padding: 0 var(--space-xxs);
+	border-radius: calc(var(--scene-control-radius) / 2);
+	color: inherit;
+}
+
+/* Seule la ligne d'une classe ouvre sa fiche */
+#town-scene a.town-scene-closing-line {
+	cursor: pointer;
+}
+
+#town-scene .town-scene-closing-line::before {
+	content: '';
+	width: 7px;
+	height: 7px;
+	border-radius: 2px;
+	background-color: var(--town-scene-positive-on-ink);
+}
+
+#town-scene .town-scene-closing-line.town-scene-negative::before {
+	background-color: var(--town-scene-negative-on-ink);
+}
+
+/* Deux classes, pour garder la taille de la carte sur mobile, où un montant d'étiquette grossit */
+#town-scene .town-scene-closing .town-scene-closing-line span {
+	color: inherit;
+	font-size: inherit;
+	font-weight: 400;
+}
+
+#town-scene .town-scene-closing .town-scene-closing-line b {
+	font-size: inherit;
+}
+
+/* La ligne de total de la forme courte, au poids du titre */
+#town-scene .town-scene-closing .town-scene-closing-total span {
+	font-weight: 600;
+}
+
+@media (hover: hover) {
+
+	#town-scene a.town-scene-closing-line:hover {
+		background-color: color-mix(in srgb, var(--town-scene-paper) 18%, transparent);
+	}
+
+}
+
+/* La carte du dernier jour, une carte du produit posée en haut à gauche à la place de l'en-tête, dont elle dit la date, monte
+   quand elle se montre. En bas, elle couvrirait l'étalage que la vue de départ cadre là. Posée après le canevas, comme
+   l'en-tête, elle passe au-dessus du calque des étiquettes sans z-index, et sous la fiche posée à gauche */
+#town-scene .town-scene-lastday {
+	position: absolute;
+	top: var(--space-md);
+	left: var(--space-md);
+	width: 24rem;
+	max-width: calc(100% - 2 * var(--space-md));
+	animation: town-scene-rise var(--duration-lg) var(--ease-out) both;
+}
+
+#town-scene .town-scene-lastday h4 {
+	margin: 0 0 var(--space-sm);
+}
+
+#town-scene .town-scene-lastday p {
+	margin: var(--space-sm) 0 0;
+}
+
+@keyframes town-scene-rise {
+	from {
+		opacity: 0;
+		translate: 0 10px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	#town-scene .town-scene-lastday {
+		animation-duration: 0.01ms;
+	}
+
+}
+
+/* Le bouton de l'appareil photo, posé sur son objectif dans le calque des étiquettes : invisible à la souris, qui clique
+   l'appareil dans la scène, il ne parait qu'au focus du clavier. Son cadre le borde de l'espace qui le garde de l'objectif
+   et des bords du canevas, où la photo le serre (`TownPhoto.placeButton()`) */
+#town-scene .town-photo-take-frame {
+	padding: var(--space-sm);
+}
+
+#town-scene .town-photo-take {
+	opacity: 0;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+#town-scene .town-photo-take:focus-visible {
+	opacity: 1;
+}
+
+/* La photo de l'équipe couvre la scène, ses commandes et sa fiche : un clic hors de la carte la ferme. La carte, une carte
+   du produit, se pose au milieu, l'image à la largeur que la scène lui laisse */
+#town-scene .town-photo {
+	position: absolute;
+	inset: 0;
+	z-index: var(--scene-veil-layer);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-md);
+}
+
+#town-scene .town-photo-card {
+	width: min(40rem, 100%);
+	max-height: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-md);
+	animation: town-scene-rise var(--duration-lg) var(--ease-out) both;
+}
+
+#town-scene .town-photo-image {
+	display: block;
+	width: 100%;
+	height: auto;
+	min-height: 0;
+	object-fit: contain;
+	border-radius: var(--radius);
+}
+
+#town-scene .town-photo-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-sm);
+}
+
+/* L'éclair du déclic, blanc, qui s'éteint en un quart de seconde. La scène ne le pose pas sous `prefers-reduced-motion` */
+#town-scene .town-photo-flash {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius);
+	background-color: #ffffff;
+	pointer-events: none;
+	animation: town-photo-flash var(--duration-md) var(--ease-out) both;
+}
+
+@keyframes town-photo-flash {
+	to {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	#town-scene .town-photo-card {
+		animation-duration: 0.01ms;
+	}
+
+}
+
+/* La fiche est une carte du produit (util-card, util-rows) : la scène ne fait que la poser dans son coin */
+#town-scene .town-scene-sheet {
+	--town-scene-sheet-top: var(--space-md);
+	user-select: text;
+	position: absolute;
+	top: var(--town-scene-sheet-top);
+	right: var(--space-md);
+	z-index: 1;
+	width: 20rem;
+}
+
+/* Sans plan, l'étalage tient la droite du bourg : sur un canevas étroit, la fiche s'y resserre (`TownScene.SHEET_NARROW`) */
+#town-scene.town-scene-sheet-narrow .town-scene-sheet {
+	width: 250px;
+}
+
+/* Avec un plan, sur un canevas étroit, la fiche passe à gauche, sur le champ (`TownScene.SHEET_LEFT`) */
+#town-scene.town-scene-sheet-left .town-scene-sheet {
+	right: auto;
+	left: var(--space-md);
+}
+
+/* Posée sur le canevas, elle s'arrête au-dessus de l'étalage de la vue de départ, dont la scène écrit le haut depuis celui
+   du conteneur (`TownScene.getSheetBound()`), sans descendre sous 160px quand l'étalage monte haut dans l'image, et ses
+   lignes défilent au-delà. Sans étalage, elle s'arrête au-dessus de la barre, comme la fiche d'un lieu posée à droite. Sous
+   le plateau d'un téléphone, la fiche d'un lieu garde sa borne du téléphone */
+@media (min-width: 768px) {
+
+	#town-scene.town-scene-sheet-left .town-scene-sheet {
+		max-height: max(160px, calc(var(--town-scene-stall-top, 100% - var(--scene-control) - 2 * var(--space-md) - var(--town-scene-start-over, 0px)) - var(--town-scene-sheet-top)));
+		overflow-y: auto;
+	}
+
+	/* La carte du dernier jour s'arrête de même au-dessus de l'étalage (`TownScene.getLastDayBound()`). L'en-tête qu'elle
+	   couvre garde sa taille, que le cadrage compte */
+	#town-scene .town-scene-lastday {
+		max-height: max(160px, calc(var(--town-scene-lastday-bottom, 100% - var(--scene-control) - 2 * var(--space-md) - var(--town-scene-start-over, 0px)) - var(--space-md)));
+		overflow-y: auto;
+	}
+
+	#town-scene:has(.town-scene-lastday:not(.hide)) .town-scene-head {
+		visibility: hidden;
+	}
+
+	/* Entière, elle passerait sa borne : elle tait sa note, puis le solde du 1er janvier (`TownScene.fitLastDay()`) */
+	#town-scene.town-scene-lastday-brief .town-scene-lastday p {
+		display: none;
+	}
+
+	#town-scene.town-scene-lastday-terse .town-scene-lastday [data-town-lastday="opening"] {
+		display: none;
+	}
+
+}
+
+#town-scene .town-scene-sheet h4 {
+	margin: 0;
+}
+
+#town-scene .town-scene-sheet-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-sm);
+}
+
+/* La fiche d'un lieu aux nombreux comptes défile dans sa carte, sans couvrir la barre des mois */
+#town-scene [data-town-sheet="place"] {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100% - var(--scene-control) - 3 * var(--space-md) - var(--town-scene-tools, 0px));
+	/* showPlace() fait défiler la page jusqu'à la fiche quand elle n'est pas en vue : elle s'arrête sous la barre fixe */
+	scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+}
+
+#town-scene .town-scene-sheet-rows {
+	overflow-y: auto;
+	/* La barre de défilement prend sa largeur sur les rangs : fine, elle leur laisse leurs libellés sur une ligne */
+	scrollbar-width: thin;
+	/* Les rangs débordent dans la marge de la carte du retrait qu'ils se donnent : sans barre, les montants restent à
+	   l'aplomb du titre, et la barre, quand elle vient, se pose à l'écart d'eux */
+	margin-right: calc(-1 * var(--space-sm));
+	padding-right: var(--space-sm);
+}
+
+/* Au-delà de huit comptes, la suite se replie sous son nombre et sa somme, au filet des rangs, comme à la maquette */
+#town-scene .town-scene-sheet-more > summary {
+	padding: var(--space-xs) 0;
+	border-bottom: 1px solid var(--border);
+	color: var(--muted);
+	cursor: pointer;
+}
+
+/* Le total d'une section, sous ses comptes */
+#town-scene .town-scene-sheet-total {
+	font-weight: 600;
+}
+
+/* La barre de lecture, en pilule centrée sous le bourg comme au POC. Elle s'arrête avant le plein écran de chaque côté, pour
+   rester centrée sans le couvrir */
+#town-scene .town-scene-bar {
+	--town-scene-bar-space: calc(var(--space-md) + var(--scene-control) + 8px);
+	position: absolute;
+	bottom: var(--space-md);
+	left: 50%;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	/* Posée à mi-largeur, elle ne se taillerait que dans la moitié droite de la scène, et des mois qui peuvent se resserrer
+	   s'y resserreraient : elle prend la largeur de son contenu, que max-width borne */
+	width: max-content;
+	max-width: calc(100% - 2 * var(--town-scene-bar-space));
+	padding: var(--town-scene-bar-padding);
+	border-radius: calc(var(--scene-control) / 2 + var(--town-scene-bar-padding));
+	background-color: var(--scene-surface);
+	box-shadow: var(--scene-tool-shadow);
+	translate: -50% 0;
+}
+
+/* Les mois, d'égale largeur pour que le remplissage, posé en --p par la scène de 0 à 1 sur l'exercice, tombe sur le jour montré.
+   Les bornes qui les encadrent ne sont aucun jour : le remplissage part du bout de celle d'ouverture, qu'il couvre, et s'arrête
+   avant celle de clôture. La frise défile sans barre : SceneScroll l'estompe du côté où il reste des mois et y pose ses flèches,
+   et le remplissage défile avec les mois (`local`). Celle d'ouverture est plus large que celle de clôture : elle dit le premier
+   jour de n'importe quel exercice, et « 1er sept. » remplit 4,5rem au pixel près. Elle est comptée à part de sa largeur, qui se
+   mesure même quand elle a quitté la frise (`TownScene.fitMonths()`) */
+#town-scene .town-scene-months {
+	--p: 0;
+	--town-scene-start-width: 5rem;
+	--town-scene-start-room: var(--town-scene-start-width);
+	--town-scene-end-width: 0px;
+	--town-scene-filled: calc(var(--town-scene-start-room) + var(--p) * (100% - var(--town-scene-start-room) - var(--town-scene-end-width)));
+	display: flex;
+	min-width: 0;
+	height: var(--scene-control);
+	border-radius: calc(var(--scene-control) / 2);
+	background: linear-gradient(to right, var(--town-scene-fill) var(--town-scene-filled), var(--town-scene-track) var(--town-scene-filled)) local;
+	overflow-x: auto;
+	scrollbar-width: none;
+	/* Le doigt qui glisse de côté mène le jour (`TownScene.bindScrub()`), celui qui glisse en hauteur fait défiler la page */
+	touch-action: pan-y;
+}
+
+/* La borne de clôture, au bout de la frise, que le téléphone atteint en la faisant défiler. Elle s'écrit comme un mois, et
+   s'allume pendant la clôture (`TownScene.showClosing()`) du remplissage des mois et de la couleur du mois montré, que le
+   dernier mois lui cède */
+#town-scene .town-scene-months:has(.town-scene-end) {
+	--town-scene-end-width: 4.5rem;
+}
+
+#town-scene .town-scene-start,
+#town-scene .town-scene-month,
+#town-scene .town-scene-end {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--scene-muted);
+	font: 600 13px/1 var(--scene-font);
+	cursor: pointer;
+}
+
+/* Une largeur plutôt qu'une base : c'est elle que la barre lit pour se tailler, même quand les mois peuvent se resserrer.
+   Chacun porte la même bordure : la frise resserrée retire à chacun au prorata de sa largeur intérieure, qu'elle doit trouver
+   égale */
+#town-scene .town-scene-month {
+	flex: 0 0 auto;
+	width: 3.5rem;
+	border-left: 1px solid rgb(0 0 0 / 0.08);
+}
+
+/* Quand la frise tient entière, les mois se resserrent ensemble jusqu'au plancher que la scène a mesuré sur le plus long de
+   leurs noms (`TownScene.fitMonths()`) : la lettre ne change pas, seul l'air autour d'elle se perd, et les mois restent
+   d'égale largeur pour le remplissage */
+#town-scene.town-scene-months-whole .town-scene-month {
+	flex-shrink: 1;
+	min-width: var(--town-scene-month-floor);
+}
+
+/* La borne d'ouverture, au début de la frise, que le téléphone atteint en la faisant défiler et qui revient en vue avec le premier
+   mois (`TownScene.showMonth()`). Le remplissage la couvre : seule à l'être, elle dit que rien de l'année n'est encore versé */
+#town-scene .town-scene-start {
+	flex: 0 0 var(--town-scene-start-width);
+	width: var(--town-scene-start-width);
+	color: var(--scene-text);
+	white-space: nowrap;
+}
+
+/* Quand elle seule ferait défiler les mois, elle se pose au-dessus du premier d'entre eux (`TownScene.fitMonths()`), et non de la
+   lecture, dont elle se lirait comme le départ. La barre reste son repère : la frise n'en est pas un, elle la couperait. Ce qui
+   descend jusqu'à la barre s'arrête alors au-dessus d'elle */
+#town-scene.town-scene-start-above {
+	--town-scene-start-over: calc(var(--scene-control) + 8px);
+}
+
+#town-scene.town-scene-start-above .town-scene-months {
+	--town-scene-start-room: 0px;
+}
+
+#town-scene.town-scene-start-above .town-scene-start {
+	position: absolute;
+	bottom: calc(100% + 8px);
+	left: calc(var(--town-scene-bar-padding) + var(--scene-control) + 8px);
+	height: var(--scene-control);
+	border-radius: calc(var(--scene-control) / 2);
+	background-color: var(--scene-surface);
+	box-shadow: var(--scene-tool-shadow);
+}
+
+#town-scene .town-scene-end {
+	flex: 0 0 var(--town-scene-end-width);
+	white-space: nowrap;
+}
+
+#town-scene .town-scene-month + .town-scene-end {
+	border-left: 1px solid rgb(0 0 0 / 0.08);
+}
+
+#town-scene .town-scene-month.is-past {
+	color: var(--scene-text);
+}
+
+#town-scene .town-scene-month.selected,
+#town-scene .town-scene-end.selected {
+	color: var(--scene-accent);
+}
+
+#town-scene .town-scene-end.selected {
+	background-color: var(--town-scene-fill);
+}
+
+#town-scene .town-scene-bar:has(.town-scene-end.selected) .town-scene-month.selected {
+	color: var(--scene-text);
+}
+
+/* La lecture et la vitesse s'arrondissent comme la pilule qui les porte */
+#town-scene .town-scene-bar .btn {
+	border-radius: calc(var(--scene-control) / 2);
+}
+
+#town-scene .town-scene-bar [data-scene-speed] {
+	border-color: transparent;
+	background-color: var(--town-scene-track);
+	font-weight: 600;
+}
+
+/* « Avatar » et « Vue d'ensemble », en haut à droite comme au POC. Une fiche ouverte dans ce coin passe dessous tant qu'un
+   bouton se voit. Posés après le canevas, comme le plein écran, ils passent au-dessus du calque des étiquettes sans z-index */
+#town-scene .town-scene-tools {
+	position: absolute;
+	top: var(--space-md);
+	right: var(--space-md);
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+/* Le compteur de `?mesure` : des chiffres de même largeur, qui ne poussent pas le bouton d'une image à l'autre */
+#town-scene [data-town-measure] {
+	font-variant-numeric: tabular-nums;
+}
+
+/* L'en-tête, en haut à gauche comme au POC, sur la crème des étiquettes. Posé après le canevas, il passe au-dessus du calque des
+   étiquettes sans z-index, et sous la fiche posée à gauche. Il laisse à droite la place de « Avatar » et de « Vue d'ensemble »,
+   comptée en px comme la police et les marges des boutons de la scène, qui ne suivent pas la racine : 234px est la largeur des
+   deux boutons à leurs libellés, à remesurer si l'un change */
+#town-scene .town-scene-head {
+	position: absolute;
+	top: var(--space-md);
+	left: var(--space-md);
+	right: calc(2 * var(--space-md) + var(--space-sm) + 234px);
+	width: fit-content;
+	padding: var(--space-xs) var(--space-md);
+	border-radius: var(--radius-lg);
+	background-color: color-mix(in srgb, var(--town-scene-paper) 88%, transparent);
+	color: var(--scene-text);
+	font-family: var(--scene-font);
+	pointer-events: none;
+}
+
+#town-scene .town-scene-head-year {
+	color: var(--scene-muted);
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+#town-scene .town-scene-head-month {
+	font-size: 2.75rem;
+	font-weight: 700;
+	line-height: 1.05;
+}
+
+#town-scene .town-scene-head-month::first-letter {
+	text-transform: uppercase;
+}
+
+#town-scene .town-scene-head-season {
+	margin-top: var(--space-xxs);
+	color: var(--scene-muted);
+	font-size: .9rem;
+}
+
+#town-scene .town-scene-head-season:empty {
+	display: none;
+}
+
+/* L'éditeur d'avatar s'ouvre en panneau dans la page, que le plein écran de la scène recouvre */
+#town-scene:fullscreen [data-scene-avatar] {
+	display: none;
+}
+
+#town-scene:not(.town-scene-sheet-left):not(:fullscreen):has([data-scene-avatar]) .town-scene-sheet,
+#town-scene:not(.town-scene-sheet-left):has([data-town-overview]:not(.hide)) .town-scene-sheet {
+	--town-scene-tools: calc(var(--scene-control) + var(--space-md));
+	--town-scene-sheet-top: calc(var(--space-md) + var(--town-scene-tools));
+}
+
+/* Les boutons de la scène ont la forme de ceux du POC, quelle que soit leur variante du produit, et aucun survol hors de la
+   lecture */
+#town-scene .btn {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: var(--scene-control);
+	min-height: var(--scene-control);
+	padding: 0 12px;
+	border: 1px solid var(--scene-border);
+	border-radius: var(--scene-control-radius);
+	background-color: var(--scene-surface);
+	box-shadow: none;
+	color: var(--scene-text);
+	font: 400 15px/1.4 var(--scene-font);
+}
+
+/* L'état allumé du « Bouton », aux jetons de la scène comme sur le plan */
+#town-scene .btn.btn-selected {
+	border-color: var(--scene-accent);
+	background-color: var(--scene-accent-soft);
+}
+
+#town-scene [data-scene-play],
+#town-scene [data-scene-pause],
+#town-scene [data-scene-fullscreen],
+#town-scene [data-scene-fullscreen-exit] {
+	width: var(--scene-control);
+	padding: 0;
+}
+
+/* La lecture est un rond plein à l'encre de la scène, comme au POC : la commande que la barre fait ressortir. Au survol, un
+   voile clair plutôt que le voile noir des pleins du produit, que l'encre ne laisserait pas voir */
+#town-scene [data-scene-play],
+#town-scene [data-scene-pause] {
+	border-color: transparent;
+	background-color: var(--scene-text);
+	color: var(--scene-surface);
+}
+
+#town-scene [data-scene-play]:hover,
+#town-scene [data-scene-pause]:hover {
+	background-image: linear-gradient(color-mix(in srgb, var(--scene-surface) 20%, transparent) 0 0);
+}
+
+#town-scene .btn[data-town-sheet-close] {
+	min-width: var(--scene-control-small);
+	min-height: var(--scene-control-small);
+	padding: 0;
+}
+
+#town-scene [data-scene-play] .asset-icon,
+#town-scene [data-scene-pause] .asset-icon,
+#town-scene [data-scene-fullscreen] .asset-icon,
+#town-scene [data-scene-fullscreen-exit] .asset-icon {
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+}
+
+/* Le plein écran tient le coin bas droit de la scène, hors de la barre, qui s'arrête avant lui. Posé après le canevas, il
+   passe au-dessus du calque des étiquettes sans z-index */
+#town-scene .town-scene-screen {
+	position: absolute;
+	right: var(--space-md);
+	bottom: var(--space-md);
+}
+
+/* Sur un téléphone, le plateau garde le haut de l'écran, et la barre puis la fiche passent dessous au lieu de le couvrir :
+   la barre d'abord, pour que la lecture et les mois se voient sans défiler */
+@media not all and (min-width: 768px) {
+
+	/* Une grille, pour que le plein écran, hors de la barre dans la page, se pose au bout de sa rangée. Chaque enfant a son aire,
+	   sans quoi le placement automatique ouvrirait des rangées ; les deux fiches partagent la leur, une seule étant montrée */
+	#town-scene {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: "tete tete" "plateau plateau" "barre ecran" "dernier dernier" "fiche fiche";
+		column-gap: 8px;
+		height: auto;
+		min-height: 0;
+		overflow: visible;
+		box-shadow: none;
+	}
+
+	/* Le plateau rend à la barre de lecture la place que les barres du bas prennent à l'arrivée, l'en-tête et la barre
+	   comptés (`--town-scene-around`, `TownScene.draw()`). Sous 16rem, il ne montrerait plus le bourg, et la barre se lit en défilant */
+	#town-scene-canvas {
+		height: max(16rem, min(45vh, calc(100vh - var(--town-scene-top, 0px) - var(--town-scene-around, 0px) - var(--town-scene-nav) - var(--space-md))));
+		/* showPlace() y ramène la page quand la fiche d'un lieu se ferme */
+		scroll-margin-top: calc(var(--mainSticky) + var(--space-md));
+		border-radius: var(--radius);
+		overflow: hidden;
+		box-shadow: var(--shadow-v2);
+	}
+
+	#town-scene .town-scene-sheet,
+	#town-scene .town-scene-bar,
+	#town-scene .town-scene-lastday {
+		position: static;
+		width: auto;
+		margin-top: var(--space-md);
+	}
+
+	/* Sous le plateau, elle n'a pas à monter : elle se montre en fondu seul */
+	@keyframes town-scene-rise-phone {
+		from {
+			opacity: 0;
+		}
+	}
+
+	#town-scene .town-scene-lastday {
+		max-width: none;
+		animation-name: town-scene-rise-phone;
+	}
+
+	/* Les flèches de la frise se posent sur la barre, qui reste leur repère une fois sortie du cadre */
+	#town-scene .town-scene-bar {
+		position: relative;
+		inset: auto;
+		justify-self: center;
+		max-width: 100%;
+		translate: none;
+	}
+
+	/* La barre est sous le plateau : la borne en franchit l'écart pour se poser sur lui, sans en chevaucher le bord */
+	#town-scene.town-scene-start-above .town-scene-start {
+		bottom: calc(100% + var(--space-md) + 8px);
+	}
+
+	/* La vitesse ne garde que son libellé : sa flèche prendrait la place d'un mois */
+	#town-scene [data-scene-speed]::after {
+		display: none;
+	}
+
+	/* Un cartouche couvrirait un plateau de 16rem déjà plein d'étiquettes : l'en-tête passe au-dessus, sur le fond de la page */
+	#town-scene .town-scene-head {
+		position: static;
+		width: auto;
+		margin-bottom: var(--space-xs);
+		padding: 0;
+		background: none;
+	}
+
+	/* L'année, le mois et la saison, chacun sur une ligne de hauteur déclarée : l'aperçu de la Synthèse en tire la hauteur de
+	   la scène avant qu'elle n'arrive (plus bas) */
+	:is(#town-scene, #town-preview) {
+		--town-scene-head-year: 1.6rem;
+		--town-scene-head-month: 2.1rem;
+		--town-scene-head-season: 1.4rem;
+	}
+
+	#town-scene .town-scene-head-year {
+		line-height: var(--town-scene-head-year);
+	}
+
+	#town-scene .town-scene-head-month {
+		font-size: 2rem;
+		line-height: var(--town-scene-head-month);
+	}
+
+	/* La saison ne s'écrit qu'une fois le champ chargé, la scène déjà jouable, et l'en-tête passé au-dessus du plateau pousse
+	   tout ce qui suit : sa ligne est gardée vide dès l'attente, sans quoi la scène grandirait sous les yeux. Un champ sans
+	   plan la laisse vide jusqu'au bout */
+	#town-scene .town-scene-head-season,
+	#town-scene .town-scene-head-season:empty {
+		display: block;
+		min-height: var(--town-scene-head-season);
+		line-height: var(--town-scene-head-season);
+	}
+
+	/* Les aires de la grille, ensemble pour se lire avec elle, plutôt que dispersées dans les règles de chaque élément */
+	#town-scene .town-scene-head {
+		grid-area: tete;
+	}
+
+	#town-scene-canvas {
+		grid-area: plateau;
+	}
+
+	#town-scene .town-scene-bar {
+		grid-area: barre;
+	}
+
+	/* L'en-tête passé au-dessus du plateau, les boutons restent posés sur le bourg plutôt que sur le mois */
+	#town-scene .town-scene-tools {
+		grid-area: plateau;
+	}
+
+	#town-scene .town-scene-screen {
+		grid-area: ecran;
+		position: static;
+		margin-top: var(--space-md);
+	}
+
+	#town-scene .town-scene-lastday {
+		grid-area: dernier;
+	}
+
+	#town-scene .town-scene-sheet {
+		grid-area: fiche;
+	}
+
+	/* Sous le plateau, la fiche d'un lieu tient entre la barre du haut et celles du bas, qui restent fixes : ses comptes
+	   défilent dans sa carte au lieu de pousser son titre hors de l'écran */
+	#town-scene [data-town-sheet="place"] {
+		max-height: calc(100vh - var(--mainSticky) - var(--nav-structure) - 2 * var(--space-md));
+		scroll-margin-bottom: calc(var(--nav-structure) + var(--space-md));
+	}
+
+	/* Huit étiquettes à leur taille du bureau couvriraient le plateau : elles se resserrent pour rester près de leur lieu */
+	#town-scene .town-scene-label {
+		padding: 2px 6px;
+		font-size: 12px;
+		line-height: 1.25;
+	}
+
+	#town-scene .town-scene-label b {
+		font-size: 13px;
+	}
+
+	#town-scene .town-scene-place,
+	#town-scene .town-scene-label.town-scene-closing {
+		font-size: 11px;
+	}
+
+	/* Le plancher du produit se compte en rem et la racine varie avec la largeur : le nom le suit dès qu'il dépasse sa taille */
+	#town-scene .town-scene-place span {
+		font-size: max(11px, .9rem);
+	}
+
+	#town-scene .town-scene-place b {
+		font-size: 12px;
+	}
+
+	/* En plein écran, le plateau prend la largeur et la scène défile pour montrer la barre et la fiche dessous, sur le fond de
+	   la page : le navigateur donne au conteneur la hauteur de l'écran, pas son fond */
+	/* Une scène plus courte que l'écran garde ses rangées à leur hauteur au lieu de les étirer */
+	#town-scene:fullscreen {
+		align-content: start;
+		overflow-y: auto;
+		padding-bottom: var(--space-md);
+		background-color: var(--background);
+	}
+
+	#town-scene:fullscreen #town-scene-canvas {
+		height: 60vh;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	#town-scene:fullscreen .town-scene-bar {
+		margin-left: var(--space-md);
+	}
+
+	#town-scene:fullscreen .town-scene-screen {
+		margin-right: var(--space-md);
+	}
+
+	#town-scene:fullscreen .town-scene-sheet {
+		margin-right: var(--space-md);
+		margin-left: var(--space-md);
+	}
+
+}
+
+/* L'aperçu de la Synthèse : une image, et le bouton ou l'annonce posés en son centre */
+.town-preview {
+	margin-bottom: var(--space-lg);
+}
+
+.town-preview-image {
+	position: relative;
+	height: 300px;
+	border-radius: var(--radius);
+	overflow: hidden;
+}
+
+.town-preview-image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.town-preview-image .btn,
+.town-preview-image .town-preview-teaser {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.town-preview-image .btn {
+	white-space: nowrap;
+}
+
+.town-preview-image .town-preview-teaser {
+	width: max-content;
+	max-width: calc(100% - 2 * var(--space-lg));
+	margin: 0;
+	text-align: center;
+	font-weight: 600;
+}
+
+/* L'attente de l'aperçu couvre l'image, puis la scène qui la remplace. Le cadriciel pose `click-waiting` sur le bouton dans
+   le clic même (`data-waiter`) et l'en retire si la réponse échoue ; la scène arrivée porte sa propre attente dessous, et
+   la retire à sa première image. Celle de l'aperçu se montre tant que l'une ou l'autre est là : elle part dans le rendu
+   même où la scène se montre. `--town-scene-nav` se pose aussi sur l'aperçu, où la scène n'est pas encore, pour y être lu
+   en longueur comme dans la scène (`@property` en tête de feuille) */
+#town-preview {
+	--town-scene-nav: var(--nav-structure);
+	position: relative;
+}
+
+#town-preview > .town-scene-wait {
+	display: none;
+}
+
+#town-preview:has(.click-waiting, #town-scene > .town-scene-wait) > .town-scene-wait {
+	display: flex;
+}
+
+/* La scène ouverte à la place de l'image, au milieu de la page, ne se règle pas sur la hauteur qui reste sous elle à
+   l'arrivée, comme sur sa page : elle prend une hauteur fixe, bornée par la fenêtre entre ce qui s'y fixe en haut et en
+   bas, pour se voir entière une fois la page descendue jusqu'à elle, sans passer sous le plancher de la règle commune.
+   Au bureau, la scène entière : ces deux identifiants battraient `height: auto` du téléphone, et la fiche ne passerait
+   plus sous le plateau */
+@media (min-width: 768px) {
+
+	/* Une seule hauteur pour la scène et pour l'image qui l'attend, prise dès le clic : l'attente a déjà la taille de la
+	   scène quand celle-ci arrive dessous, et rien ne bouge */
+	#town-preview {
+		--town-preview-open: min(55rem, calc(100vh - var(--mainSticky) - var(--town-scene-nav) - 2 * var(--space-md)));
+	}
+
+	#town-preview #town-scene,
+	#town-preview:has(.click-waiting) .town-preview-image {
+		height: var(--town-preview-open);
+	}
+
+	#town-preview:has(.click-waiting) .town-preview-image {
+		min-height: var(--town-scene-floor);
+	}
+
+}
+
+/* Au téléphone, les chiffres et les cartes de la Synthèse se serrent à `--space-md` : l'aperçu entre eux en fait autant */
+@media not all and (min-width: 768px) {
+
+	.town-preview {
+		margin-bottom: var(--space-md);
+	}
+
+	.town-preview-image {
+		height: 200px;
+	}
+
+	/* Au téléphone, le plateau seul, l'en-tête et la barre de lecture comptés comme sur la page de la scène. Ce qui l'entoure,
+	   la scène le mesure à son premier dessin (`--town-scene-around`, `TownScene.draw()`) ; avant, et sur l'aperçu qui n'a
+	   pas encore de scène, il se compte depuis les hauteurs déclarées de l'en-tête et de la barre, avec leurs marges, la
+	   ligne de la saison comprise, gardée même vide. Le plateau se déclare sur les deux, parce qu'un `var()` dans une
+	   propriété personnalisée se résout sur l'élément qui la déclare : posé sur l'aperçu seul, il y garderait la valeur
+	   comptée et ne lirait jamais la mesure que la scène pose sur elle-même. L'image qui attend la scène en prend dès le clic
+	   la hauteur entière, et rien ne bouge quand la scène arrive dessous */
+	#town-preview {
+		--town-preview-around: calc(var(--town-scene-head-year) + var(--town-scene-head-month) + var(--space-xxs) + var(--town-scene-head-season) + var(--space-xs) + var(--space-md) + var(--scene-control) + 2 * var(--town-scene-bar-padding));
+	}
+
+	#town-preview,
+	#town-preview #town-scene {
+		--town-preview-canvas: max(16rem, min(32rem, calc(100vh - var(--mainSticky) - var(--town-scene-around, var(--town-preview-around)) - var(--town-scene-nav) - 2 * var(--space-md))));
+	}
+
+	#town-preview #town-scene-canvas {
+		height: var(--town-preview-canvas);
+	}
+
+	#town-preview:has(.click-waiting) .town-preview-image {
+		height: calc(var(--town-preview-canvas) + var(--town-preview-around));
+	}
+
+}

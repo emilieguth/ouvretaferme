@@ -1,0 +1,246 @@
+Access:
+  reference: int32(0, null)
+  counter: int(0, null) = 0
+  date: datetime
+  UNIQUE: [
+    ["reference", "date"]
+  ]
+
+# OAuth2 Authorization Server / Resource Server (league/oauth2-server)
+# cf. doc wiki "API publique et OAuth2"
+
+AccessToken:
+  id: serial32
+  tokenId: text8(128, 128) @charset(ascii)
+  client: api\Client
+  user: user\User
+  reference: ?int32(0, null) # id de la structure pour laquelle le token a été délivré (pas de type élément : structure n'est pas connu de framework/api), NULL pour un client officiel, dont le jeton sert la personne et nomme la structure à chaque appel
+  name: ?text8(1, null) # label choisi par l'utilisateur pour une clé API personnelle (client.isPersonal), nom de l'appareil pour le client officiel
+  origin: ?api\AccessToken # premier jeton de la connexion, que chaque renouvellement reprend ; NULL sur ce premier jeton et sur ceux nés avant la colonne
+  parent: ?api\AccessToken # jeton que ce renouvellement remplace ; NULL sur le premier jeton d'une connexion et sur ceux nés avant la colonne
+  scopes: json = PHP([])
+  expiryDateTime: datetime
+  revoked: bool = FALSE
+  revokedAt: ?datetime # date de la révocation, vide pour les clés révoquées avant son ajout
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["tokenId"]
+  ]
+  INDEX: [
+    ["user"],
+    ["reference"],
+    ["client"],
+    ["origin"],
+    ["parent"]
+  ]
+
+AuthCode:
+  id: serial32
+  code: text8(128, 128) @charset(ascii)
+  client: api\Client
+  user: user\User
+  reference: ?int32(0, null) # id de la structure, portée jusqu'à l'AccessToken au moment de l'échange /api/oauth/token, cf. AuthCodeRepositoryLib ; NULL pour un client officiel
+  scopes: json = PHP([])
+  redirectUri: text8(1, null)
+  expiryDateTime: datetime
+  revoked: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["code"]
+  ]
+
+Client:
+  id: serial32
+  clientId: text8(1, null) @charset(ascii)
+  name: text8(1, null)
+  secret: ?text8(1, null) @charset(ascii) # hash, uniquement pour un futur client confidentiel (tout est en PKCE pour l'instant)
+  redirectUris: json = PHP([])
+  isConfidential: bool = FALSE
+  isPersonal: bool = FALSE # TRUE uniquement pour le client réservé qui porte les clés API personnelles (hors flux OAuth authorize/PKCE)
+  isOfficial: bool = FALSE # TRUE pour une application officielle : son jeton sert une personne et non une structure, sans consentement
+  isDynamic: bool = FALSE # TRUE pour un client enregistré seul (RFC 7591) : borné aux scopes reçus à l'enregistrement, son jeton ne sert que /mcp
+  status: enum(ACTIVE, DISABLED) = ACTIVE
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["clientId"]
+  ]
+
+ClientRequest:
+  id: serial32
+  user: user\User # le demandeur ; son nom et son adresse se lisent sur le compte
+  organization: ?text8(1, 100) @collate(general)
+  appName: text8(1, 100) @collate(general)
+  description: text16(1, null)
+  website: url
+  privacyUrl: url
+  redirectUris: json = PHP([])
+  status: enum(WAITING, ACCEPTED, REFUSED)
+  client: ?api\Client # créé à l'accord (lot 2)
+  statusBy: ?user\User # qui a décidé (lot 2)
+  statusAt: ?datetime
+  requesterSentAt: ?datetime # dernier message du demandeur, pour le non-lu de l'équipe
+  teamSentAt: ?datetime # dernier message de l'équipe, pour le non-lu du demandeur
+  requesterReadAt: ?datetime # dernière lecture du fil par le demandeur
+  teamReadAt: ?datetime # dernière lecture du fil par l'équipe
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["user"],
+    ["status"],
+    ["client"]
+  ]
+
+ClientRequestMessage:
+  id: serial32
+  request: api\ClientRequest
+  side: enum(REQUESTER, TEAM)
+  user: user\User = SPECIAL(user) # l'auteur, que le demandeur ne voit pas côté TEAM
+  content: text16(1, null)
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["request", "createdAt"]
+  ]
+
+ClientRequestScope:
+  id: serial32
+  request: api\ClientRequest
+  scope: api\Scope # le niveau le plus haut demandé pour un usage, la lecture d'une écriture se déduit
+  reason: text16(1, 500) @collate(general)
+  UNIQUE: [
+    ["request", "scope"]
+  ]
+
+ClientScope:
+  id: serial32
+  client: api\Client
+  scope: api\Scope
+  UNIQUE: [
+    ["client", "scope"]
+  ]
+
+Log:
+  id: serial32
+  token: ?api\AccessToken
+  reference: ?int32(0, null)
+  requestMethod: enum(GET, POST, PUT, DELETE, PATCH)
+  requestUrl: text8
+  requestHeaders: ?json
+  route: text8
+  responseBody: ?json
+  responseStatusCode: ?int16(0, null)
+  time: ?float32
+  createdAt: datetime = SPECIAL(now)
+  status: enum(CREATED, SUCCESS, ERROR, RATE_LIMIT) = CREATED
+  INDEX: [
+    ["token"],
+    # reference seule, et non (reference, status) : InnoDB y ajoute la clé primaire, donc l'index
+    # ordonne par (reference, id) et sert le ORDER BY id DESC du journal sans tri. Une colonne
+    # intercalée entre les deux rend l'ordre au filesort, qui met requestUrl dans le tampon de tri
+    # et épuise sort_buffer_size.
+    ["reference"]
+  ]
+
+RateLimit:
+  id: serial32
+  reference: int32(0, null)
+  calls: int(0, null) = 1
+  timestamp: int64
+  UNIQUE: [
+    ["reference", "timestamp"]
+  ]
+
+RateLimitUser:
+  id: serial32
+  user: user\User
+  calls: int(0, null) = 1
+  timestamp: int64
+  UNIQUE: [
+    ["user", "timestamp"]
+  ]
+
+RefreshToken:
+  id: serial32
+  tokenId: text8(128, 128) @charset(ascii)
+  accessToken: api\AccessToken
+  expiryDateTime: datetime
+  revoked: bool = FALSE
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["tokenId"]
+  ]
+
+Scope:
+  id: serial32
+  name: text8(1, null) @charset(ascii)
+  UNIQUE: [
+    ["name"]
+  ]
+
+Webhook:
+  id: serial32
+  reference: int32(0, null) # id de la structure abonnée (pas de type élément : structure n'est pas connu de framework/api)
+  token: api\AccessToken # clé personnelle dont les droits servent à relire la ressource ; bornée à la structure par l'étape token.check de Webhook.e.php
+  url: url # adresse https de l'intégrateur ; la changer remet l'abonnement en PENDING avec un défi neuf
+  version: text8(1, 20) @charset(ascii) # version de l'API dans laquelle la ressource est rendue, figée à la création
+  types: json # types d'événements souscrits, noms du catalogue
+  secret: text8(1, null) @charset(ascii) # secret de signature chiffré par le résolveur d'ApiSetting, jamais en clair
+  secretPrevious: ?text8(1, null) @charset(ascii) # secret d'avant la rotation, chiffré de même, vide hors rotation
+  secretPreviousUntil: ?datetime # fin de la double signature, jugée à l'envoi
+  challenge: ?textFixed(64, 64) @charset(ascii) # jeton du défi en cours, vidé quand l'adresse l'a renvoyé
+  status: enum(PENDING, ACTIVE, PAUSED, DISABLED) = PENDING # PENDING, défi en attente ; PAUSED, suspendu à la main ; DISABLED, coupé par le système
+  statusAt: ?datetime # dernier changement de status, posé à la création ; dit à l'écran depuis quand l'abonnement est suspendu ou coupé
+  disabledReason: ?enum(FAILURE, GONE, TOKEN, FEATURE) # échec continu, réponse 410, clé révoquée ou expirée ou porteur sans droit, offre perdue
+  failingSince: ?datetime # premier échec de la série en cours, vidé au premier succès
+  lastSuccessAt: ?datetime
+  timeouts: int8(0, null) = 0 # délais dépassés de suite, remis à zéro par toute réponse
+  postponedUntil: ?datetime # après trois délais dépassés de suite, aucun envoi ne se connecte avant cette date
+  createdBy: user\User = SPECIAL(user)
+  createdAt: datetime = SPECIAL(now)
+  updatedAt: datetime = SPECIAL(now)
+  INDEX: [
+    ["reference"],
+    ["token"]
+  ]
+
+WebhookDelivery:
+  id: serial32
+  webhook: api\Webhook # peut désigner un abonnement supprimé pour un défi ou un test, gardés jusqu'à la purge
+  event: ?api\WebhookEvent # vide pour un défi ou un test, qui ne portent aucune ressource
+  reference: int32(0, null) # id de la structure, recopié de l'abonnement pour borner toute lecture
+  kind: enum(EVENT, VERIFY, TEST) = EVENT # VERIFY, le défi de souscription ; TEST, le message d'essai à corps fictif
+  messageId: textFixed(32, 32) @charset(ascii) # en-tête webhook-id, le même à chaque essai
+  host: ?text8(1, 255) @charset(ascii) # hôte de l'adresse quand le défi ou le test a été demandé, en minuscules et sans point final : l'envoi ne part pas si l'adresse a changé d'hôte depuis ; vide pour un événement
+  status: enum(PENDING, SUCCESS, FAILED, SKIPPED) = PENDING # SKIPPED, clos sans être parti : la clé ne peut pas relire la ressource, ou l'abonnement n'attend plus cet envoi
+  tries: int8(0, null) = 0
+  nextTryAt: ?datetime # prochain essai, vide quand l'envoi est clos
+  code: ?int16(0, null) # code HTTP du dernier essai
+  time: ?float32 # durée du dernier essai en secondes, écrite aussi sur un échec ou un délai dépassé
+  error: ?enum(ADDRESS, DNS, CONNECT, TLS, TIMEOUT, ACCESS, STRUCTURE, SECRET, CHALLENGE, SUBSCRIPTION) # classe du dernier échec, écrite à chaque essai et à la clôture, vide sur une réponse HTTP ; SUBSCRIPTION, l'abonnement a été supprimé, suspendu ou coupé, ou son adresse a changé, avant que l'envoi parte
+  createdAt: datetime = SPECIAL(now)
+  sentAt: ?datetime # dernier essai parti
+  resentAt: ?datetime # dernier renvoi demandé par la structure, compté à son plafond horaire ; un envoi ne se renvoie qu'une fois par heure
+  UNIQUE: [
+    ["messageId"]
+  ]
+  INDEX: [
+    # webhook seul, gardé à côté de (webhook, sentAt) : InnoDB y ajoute la clé primaire, lui seul ordonne
+    # le journal d'un abonnement par id
+    ["webhook"],
+    ["webhook", "sentAt"],
+    ["reference"],
+    ["status", "nextTryAt"],
+    ["event"]
+  ]
+
+WebhookEvent:
+  id: serial32
+  reference: int32(0, null) # id de la structure à qui l'événement appartient
+  type: text8(1, 50) @charset(ascii) # nom du catalogue, par exemple shop.sale.received
+  resource: text8(1, 50) @charset(ascii) # nom de la route de lecture, par exemple sale ou sharedSale
+  element: int32(0, null) # id de la ressource ; unique seulement avec reference quand la ressource vit en base de structure
+  createdAt: datetime = SPECIAL(now)
+  INDEX: [
+    # reference seule : InnoDB y ajoute la clé primaire, l'index ordonne donc par (reference, id) et sert
+    # la lecture par curseur d'une structure
+    ["reference"],
+    ["reference", "resource", "element"]
+  ]

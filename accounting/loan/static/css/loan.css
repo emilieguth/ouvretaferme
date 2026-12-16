@@ -1,0 +1,129 @@
+#loan-form .loan-deferral {
+	display: flex;
+	gap: var(--space-sm);
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+#loan-form .loan-deferral .input-group {
+	width: 12rem;
+}
+
+/* Le type de différé suit le nombre d'échéances sur la même ligne, et passe dessous quand la place manque */
+#loan-form .loan-deferral .field-radio-group {
+	flex: 1 1 12rem;
+	width: auto;
+}
+
+/* La ligne entière mène à la fiche de l'emprunt. Au survol, son nom se souligne comme un lien pour dire ce que
+   la ligne ouvre, et le rail, les dates et les montants restent sans trait. */
+#loan .loan-timeline > a.util-table-row:hover .loan-timeline-name {
+	text-decoration: underline;
+}
+
+/* La frise des emprunts : une case de même largeur par année, la grille des années traverse les rangées */
+#loan .loan-timeline {
+	grid-template-columns: var(--timeline-name-column) minmax(0, 1fr) max-content;
+	--loan-grid-pad: 0px;
+}
+
+#loan .loan-timeline > .util-table-row > :nth-child(2) {
+	align-self: center;
+}
+
+#loan .loan-timeline > * > :nth-child(2) {
+	position: relative;
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding-left: var(--loan-grid-pad);
+	padding-right: var(--loan-grid-pad);
+	background-origin: content-box;
+	background-clip: content-box;
+	background-image: repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px calc(100% / var(--loan-years)));
+}
+
+#loan .loan-timeline > .util-table-row > :nth-child(2)::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: var(--loan-grid-pad);
+	width: 1px;
+	background-color: var(--border);
+}
+
+#loan .loan-timeline > .util-table-head > :nth-child(2) {
+	background: none;
+}
+
+/* Le pied porte le total : la grille des années s'arrête à la dernière rangée d'emprunt */
+#loan .loan-timeline > .loan-timeline-total {
+	border-top: 1px solid var(--border);
+}
+
+#loan .loan-timeline > .loan-timeline-total > :nth-child(2) {
+	background: none;
+}
+
+#loan .loan-timeline > .loan-timeline-total > :nth-child(2)::after {
+	content: none;
+}
+
+#loan .loan-timeline-today {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	left: calc(var(--loan-grid-pad) + (100% - 2 * var(--loan-grid-pad)) * var(--at) / 100);
+	transform: translateX(-50%);
+	background-color: var(--text);
+}
+
+/* Les bornes se posent aux deux bouts du rail, et se poussent l'une l'autre plutôt que de se chevaucher
+   sous un emprunt court */
+#loan .loan-rail-bounds {
+	display: flex;
+	gap: var(--space-xs);
+	height: 1.1rem;
+	margin-top: var(--space-xxs);
+	white-space: nowrap;
+	/* Les bornes du rail se serrent sous lui sans le dominer : une taille d'annotation, comme les années de la frise */
+	font-size: 0.9rem;
+	line-height: 1.2;
+}
+
+/* Les bornes passent devant la grille des années et devant le trait d'aujourd'hui, qui les barreraient */
+#loan .loan-rail-bounds > span {
+	position: relative;
+	flex: none;
+	padding: 0 var(--space-xxs);
+	background-color: var(--background-surface);
+}
+
+#loan .loan-rail-bounds > .loan-rail-bound-end {
+	margin-left: auto;
+}
+
+@media (max-width: 575px) {
+
+	#loan .loan-timeline {
+		grid-template-columns: minmax(0, 1fr) max-content;
+		--loan-grid-pad: var(--space-sm);
+	}
+
+	#loan .loan-timeline > * > :nth-child(2) {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+
+	#loan .loan-timeline > .loan-timeline-total > :nth-child(2) {
+		display: none;
+	}
+
+}
+
+#loan-payment:empty {
+	display: none;
+}

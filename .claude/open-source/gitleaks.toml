@@ -1,0 +1,133 @@
+# Recherche des secrets dans la copie publiée (export.py, E3) : les règles de gitleaks, plus les formats
+# des services que le dépôt appelle, dont quatre que les règles par défaut ne reconnaissent pas.
+
+title = "otf-export"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "otf-brevo"
+description = "Clé d'API Brevo"
+regex = '''xkeysib-[a-f0-9]{64}-[A-Za-z0-9]{16}'''
+keywords = ["xkeysib-"]
+
+[[rules]]
+id = "otf-mapbox"
+description = "Jeton Mapbox"
+regex = '''pk\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}'''
+keywords = ["pk.eyj"]
+
+[[rules]]
+id = "otf-stripe-restreinte"
+description = "Clé restreinte Stripe"
+regex = '''rk_live_[A-Za-z0-9]{20,}'''
+keywords = ["rk_live_"]
+
+[[rules]]
+id = "otf-stripe-webhook"
+description = "Secret de signature d'un webhook Stripe"
+regex = '''whsec_[A-Za-z0-9]{24,}'''
+keywords = ["whsec_"]
+
+[[rules]]
+id = "otf-discord-webhook"
+description = "Adresse d'un webhook Discord, qui vaut droit d'écrire dans le salon"
+regex = '''https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/[0-9]{17,20}/[A-Za-z0-9_-]{60,}'''
+keywords = ["discord"]
+
+# Valeurs de décor des tests, nommées une à une : un dossier ou un fichier exclu laisserait passer un vrai
+# secret posé à côté. Une valeur entre ici si aucune personne ni installation réelle ne la porte, avec sa
+# raison ; une valeur qui pourrait être réelle se retire du test, elle ne s'autorise pas.
+#
+# gitleaks 8.16 compare l'allowlist à la correspondance de la règle (`KEY = '<valeur>'`), pas au secret qu'il
+# en extrait. D'où la valeur bornée par ses guillemets, pour qu'un secret qui la prolonge reste trouvé, et
+# l'entrée bornée à une ligne : la règle `private-key` couvre plusieurs lignes, et une valeur de décor posée
+# entre deux clés PEM la ferait tomber. Une version qui comparerait au secret seul ne retirerait plus rien,
+# et `controle` s'arrêterait sur ces valeurs.
+[allowlist]
+description = "Valeurs de décor des tests, une par entrée"
+regexes = [
+	# Mots de passe de décor des tests du compte, préfixe zzTest et suffixe 42.
+	'''^[^\n]*['"]zzTestCleDeConnexionDistante42['"][^\n]*$''',  # RemoteLogin.t.php
+	'''^[^\n]*['"]zzTestMotDePasseActuel42['"][^\n]*$''',  # EmailAccess.t.php, EmailUpdatePassword.t.php, PasswordUpdate.t.php, ResetOnce.t.php
+	'''^[^\n]*['"]zzTestMotDePasseNouveau42['"][^\n]*$''',  # PasswordUpdate.t.php, ResetOnce.t.php
+	'''^[^\n]*['"]zzTestMotDePasseSecond42['"][^\n]*$''',  # ResetOnce.t.php
+	'''^[^\n]*['"]zzTestNouveau42['"][^\n]*$''',  # EmailUpdatePassword.t.php
+	'''^[^\n]*['"]zzTestPasCeluiLa42['"][^\n]*$''',  # EmailUpdatePassword.t.php, PasswordUpdate.t.php
+	# Clés de tableau des tests du rejeu de l'exercice, que la règle générique prend pour des clés d'API.
+	'''^[^\n]*['"]journal\.ligne1392['"][^\n]*$''',  # Rejeu.t.php
+	'''^[^\n]*['"]journal\.ligne2['"][^\n]*$''',  # Rejeu.t.php
+	'''^[^\n]*['"]treasury-bank-1['"][^\n]*$''',  # EntryBalance.t.php, Rejeu.t.php
+	# Jetons de pièce jointe Brevo des tests des justificatifs, base64 de {"folder": "inbound-test", "filename": …}.
+	'''^[^\n]*['"]eyJmb2xkZXIiOiAiaW5ib3VuZC10ZXN0IiwgImZpbGVuYW1lIjogIjBkNmMyYTkxLWF0dGFjaG1lbnQtMSJ9['"][^\n]*$''',  # EmailFixture.t.php, email-attachment.json
+	'''^[^\n]*['"]eyJmb2xkZXIiOiAiaW5ib3VuZC10ZXN0IiwgImZpbGVuYW1lIjogIjNhOTJjNWQwLWVtbCJ9['"][^\n]*$''',  # email-text.json
+	'''^[^\n]*['"]eyJmb2xkZXIiOiAiaW5ib3VuZC10ZXN0IiwgImZpbGVuYW1lIjogIjdmNDFiM2U4LWVtbCJ9['"][^\n]*$''',  # email-attachment.json
+	# Clés d'appareil de caisse des tests (MarketDevice.key, que l'appareil tire, et non son secret), tapées à la main.
+	'''^[^\n]*['"]0c9e8d7b-6a5f-4e3d-8b2c-1a0f9e8d7c62['"][^\n]*$''',  # MarketClose.t.php
+	'''^[^\n]*['"]0d3f5b79-2a4c-4e6d-9f7a-1b3c5d7e9f13['"][^\n]*$''',  # MarketDeviceTicketEmail.t.php
+	'''^[^\n]*['"]0f3b6d21-8c4a-4e7f-b9d2-5a1c3e7f9b08['"][^\n]*$''',  # MarketDeviceEngine.t.php, MarketDeviceQueue.t.php, MarketDeviceRefused.t.php
+	'''^[^\n]*['"]1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d['"][^\n]*$''',  # MarketDeviceSetAsideRefused.t.php
+	'''^[^\n]*['"]1d2e3f40-5162-4738-89a0-b1c2d3e4f506['"][^\n]*$''',  # MarketCancel.t.php
+	'''^[^\n]*['"]2b8e5d14-7a3c-4f96-8d01-6c9e3a5f2b78['"][^\n]*$''',  # MarketDeviceTicketScreen.t.php
+	'''^[^\n]*['"]2c7e9a41-5b3d-4f86-9e12-7a0b4c6d8e53['"][^\n]*$''',  # MarketMobileLostApi.t.php
+	'''^[^\n]*['"]2e4c6a8b-1d3f-1e5a-9b7c-0d2e4f6a8b1c['"][^\n]*$''',  # MarketDeviceService.t.php
+	'''^[^\n]*['"]2e4c6a8b-1d3f-4e5a-9b7c-0d2e4f6a8b1c['"][^\n]*$''',  # MarketDeviceService.t.php
+	'''^[^\n]*['"]2e7a9c4b-5d1f-4b8e-a3c6-9f2d7b1e4a85['"][^\n]*$''',  # MarketSaleUnsealed.t.php
+	'''^[^\n]*['"]3a4b5c6d-7e8f-4a9b-8c0d-1e2f3a4b5c6d['"][^\n]*$''',  # MarketDeviceNotPaid.t.php
+	'''^[^\n]*['"]3b9d6e27-8f41-4c5a-a2e8-71d0c4b9f613['"][^\n]*$''',  # MarketCalculation.t.php
+	'''^[^\n]*['"]3c1a7e52-9b4d-4f08-a6c3-5e2d8f1b7a90['"][^\n]*$''',  # MarketDeviceEndAnswer.t.php
+	'''^[^\n]*['"]3e7a9c15-2b4d-4f6e-8a1c-5d7e9f0b2c46['"][^\n]*$''',  # MarketDeviceTicket.t.php
+	'''^[^\n]*['"]3e8a1c57-9b2d-4f6e-8a0c-5d7b9e1f3a24['"][^\n]*$''',  # MarketDeviceSend.t.php
+	'''^[^\n]*['"]3e9a1c57-8d24-4b6f-a0c3-7f1e5d2b9a46['"][^\n]*$''',  # MarketDeviceCorrectFixture.t.php
+	'''^[^\n]*['"]3f2b8c1e-7d4a-4b6f-9e21-5a8c0d1f2e3b['"][^\n]*$''',  # MarketDevice.t.php
+	'''^[^\n]*['"]3f6c2a91-8d4e-4b7a-9c15-6e2d8a4f1b03['"][^\n]*$''',  # MarketDevicesApi.t.php
+	'''^[^\n]*['"]3f9a2c7e-5b14-4d8e-9a6f-0c2e8b4d1f37['"][^\n]*$''',  # MarketMobileAuthorApi.t.php
+	'''^[^\n]*['"]4e7b2c91-6d3a-4f85-9b20-8c1e5a7d3f64['"][^\n]*$''',  # SaleFewer.t.php
+	'''^[^\n]*['"]4f8b2d16-3c5e-4a7f-9b2d-6e8f0a1c3d57['"][^\n]*$''',  # MarketDeviceTicketEmail.t.php
+	'''^[^\n]*['"]5c2e8f14-7a3b-4d9e-b6c1-0f4a8d2e6b37['"][^\n]*$''',  # MarketDeviceWatch.t.php
+	'''^[^\n]*['"]5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f['"][^\n]*$''',  # MarketDeviceResume.t.php
+	'''^[^\n]*['"]5c8e2a71-3d9b-4f60-a2e4-7b1d9c3f6e85['"][^\n]*$''',  # MarketDeviceReceived.t.php
+	'''^[^\n]*['"]5d0b8e3a-1f2c-4a6b-9c7d-3e4f5a6b7c80['"][^\n]*$''',  # MarketDeviceDraftFixture.t.php
+	'''^[^\n]*['"]5d2e8f13-7a4b-4c9e-8d1f-2b6a0c3e9f47['"][^\n]*$''',  # MarketDeviceCut.t.php
+	'''^[^\n]*['"]5d6e7f80-91a2-1b3c-8d4e-5f60718293a4['"][^\n]*$''',  # MarketDeviceInput.t.php
+	'''^[^\n]*['"]5d6e7f80-91a2-4b3c-8d4e-5f60718293a4['"][^\n]*$''',  # MarketDeviceInput.t.php
+	'''^[^\n]*['"]5d6e7f8091a24b3c8d4e5f60718293a40000['"][^\n]*$''',  # MarketDeviceInput.t.php
+	'''^[^\n]*['"]5d8e2a41-9c3b-4f7e-a612-0b4c7d9e1f35['"][^\n]*$''',  # MarketDeviceAtomic.t.php, MarketDeviceSale.t.php, MarketDeviceSeal.t.php
+	'''^[^\n]*['"]5e0b7c32-9a4d-4f18-b6e3-1d8c2f7a9b45['"][^\n]*$''',  # MarketMobileKeyApi.t.php
+	'''^[^\n]*['"]6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d['"][^\n]*$''',  # MarketDeviceSetAside.t.php
+	'''^[^\n]*['"]6b0d2f84-1a3c-4e5f-9b7d-8c2e4a6f0b13['"][^\n]*$''',  # MarketDeviceSend.t.php
+	'''^[^\n]*['"]6b1d3f57-8e9a-4c2b-9d4e-7f1a3c5e7b98['"][^\n]*$''',  # MarketDeviceTicket.t.php
+	'''^[^\n]*['"]6b1d4f2a-8c3e-4a5b-9d7f-2e1c0b9a8d73['"][^\n]*$''',  # MarketClose.t.php
+	'''^[^\n]*['"]6b2d9f4e-1a7c-4e3b-8d5f-9c2a6e1b4d70['"][^\n]*$''',  # MarketStatsApi.t.php
+	'''^[^\n]*['"]6b2e9d14-3a7c-4f58-8e1b-5c0d7a9f2e46['"][^\n]*$''',  # MarketMobileNotPaidApi.t.php
+	'''^[^\n]*['"]6d0c2a94-3b1e-4f58-a7c3-9e2b4d8f1a65['"][^\n]*$''',  # MarketDeviceQueue.t.php
+	'''^[^\n]*['"]6d4f2a81-0c7e-4b39-8e15-9a3c6b2f0d74['"][^\n]*$''',  # MarketDeviceEndAnswer.t.php
+	'''^[^\n]*['"]7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f['"][^\n]*$''',  # MarketDeviceDuplicate.t.php
+	'''^[^\n]*['"]7c1d5e2a-9b3f-4a6c-8e10-2d4f6a8b0c1e['"][^\n]*$''',  # MarketSaleLock.t.php
+	'''^[^\n]*['"]7c1f4a92-3e5b-4d8a-b0c6-2f9e8d7a6b51['"][^\n]*$''',  # MarketDeviceSale.t.php
+	'''^[^\n]*['"]7c2e4a19-5b3d-4f86-a1c7-9e0d2b6f8a31['"][^\n]*$''',  # ArchivePeriod.t.php
+	'''^[^\n]*['"]7c2e4a68-9f1b-4d3c-8e5f-1a3b5c7d9e02['"][^\n]*$''',  # MarketDeviceTicketEmail.t.php
+	'''^[^\n]*['"]7c41e9a2-3b8d-4f60-9a1e-5d2c8b7f0e34['"][^\n]*$''',  # ApiFrozenSaleTour.t.php
+	'''^[^\n]*['"]7d2e4a90-1b3c-4f5e-8a6b-9c0d1e2f3a4b['"][^\n]*$''',  # MarketDeviceRefused.t.php
+	'''^[^\n]*['"]7f3b9d21-4c6e-4a8f-b2d5-1e9c7a3f5b80['"][^\n]*$''',  # MarketDeviceCustomer.t.php
+	'''^[^\n]*['"]8d3f1a6c-2b9e-4c7d-a5f8-1e4b7c0d3a92['"][^\n]*$''',  # MarketDeviceDeclared.t.php
+	'''^[^\n]*['"]8d9e0f1a-2b3c-4d5e-af60-718293a4b5c6['"][^\n]*$''',  # MarketDeviceSignature.t.php
+	'''^[^\n]*['"]8e1f4b2a-6c3d-4e7f-9a1b-2c4d6e8f0a13['"][^\n]*$''',  # MarketDeviceNotPaid.t.php
+	'''^[^\n]*['"]8e2c4a61-3f7d-4b90-a5c8-2d6e1f9b7a43['"][^\n]*$''',  # MarketDeviceDraft.t.php
+	'''^[^\n]*['"]8f3b6d21-4c7a-4e9b-a1d5-2e6f8c0b4a97['"][^\n]*$''',  # MarketDeviceSetAsideRefused.t.php
+	'''^[^\n]*['"]9a1e4c7b-2f5d-4e8a-b3c6-7d9f1a2e5c48['"][^\n]*$''',  # MarketDevicesApi.t.php
+	'''^[^\n]*['"]9a4c2e61-7b3d-4f8e-a5c1-0d2b4f6e8a37['"][^\n]*$''',  # MarketDeviceSeal.t.php
+	'''^[^\n]*['"]9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c61['"][^\n]*$''',  # MarketDeviceDraftFixture.t.php
+	'''^[^\n]*['"]9b8a7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d['"][^\n]*$''',  # MarketDeviceState.t.php
+	'''^[^\n]*['"]9c2e4a68-1f3b-4d5c-8e6f-0a2b4c6d8e1f['"][^\n]*$''',  # MarketDeviceTicket.t.php
+	'''^[^\n]*['"]9e2d4b71-3c8a-4f05-b6e1-7a2c5d9f0b38['"][^\n]*$''',  # MarketDeviceWallet.t.php
+	'''^[^\n]*['"]a1c9e4d2-0b7f-4c3a-8d5e-6f1a2b3c4d5e['"][^\n]*$''',  # MarketDevice.t.php
+	'''^[^\n]*['"]a41c7e3b-9d25-4b6f-8a0e-1f3c5d7b9e02['"][^\n]*$''',  # MarketMobileNotPaidApi.t.php
+	'''^[^\n]*['"]a83d1f56-2c7e-4b90-8f4a-6e5b9c0d3172['"][^\n]*$''',  # MarketMobileKeyApi.t.php
+	'''^[^\n]*['"]b41f7d02-6c3e-4a58-9e17-2c8d0f6a3b95['"][^\n]*$''',  # MarketDeviceCorrectFixture.t.php
+	'''^[^\n]*['"]c4d5e6f7-a8b9-4c0d-8e1f-2a3b4c5d6e7f['"][^\n]*$''',  # MarketDeviceState.t.php
+	'''^[^\n]*['"]d5b8e2f4-6a1c-4d9e-8f3b-2c7a5e1d9b60['"][^\n]*$''',  # MarketDevicesApi.t.php
+	'''^[^\n]*['"]d5f81b2e-3c4a-4e97-8b60-1a2c3e5f7b94['"][^\n]*$''',  # MarketMobileLostApi.t.php
+	'''^[^\n]*['"]f1e2d3c4-b5a6-4978-8a6b-5c4d3e2f1a0b['"][^\n]*$''',  # MarketDeviceService.t.php
+]

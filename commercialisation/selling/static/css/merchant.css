@@ -1,0 +1,440 @@
+.merchant {
+	position: fixed;
+	z-index: 990;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 1rem;
+}
+
+@media (max-width: 449px) {
+
+	.merchant {
+		padding: 0.5rem;
+	}
+
+}
+
+.merchant-background {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-color: var(--backdrop);
+}
+
+.merchant-content {
+	position: relative;
+	height: 20rem;
+}
+
+body[data-touch="yes"] .merchant-switch-touch .merchant-content {
+
+	width: calc(var(--screen-width) - 2rem);
+	max-width: 45rem;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+
+	@media (min-width: 576px) {
+		grid-template-columns: 1fr 20rem;
+	}
+
+	@media (max-width: 399px) {
+		width: calc(var(--screen-width) - 0.25rem);
+		grid-template-columns: 17rem 1fr;
+	}
+
+}
+
+body[data-touch="no"] merchant-content,
+body[data-touch="yes"] .merchant-switch-keyboard merchant-content {
+
+	width: 26rem;
+
+}
+
+.merchant-title {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	column-gap: 1rem;
+	margin-bottom: 2rem;
+}
+
+.merchant-title h2 {
+	margin-bottom: 0;
+}
+
+.merchant-close {
+	font-size: 2.5rem;
+	line-height: 1;
+}
+
+.merchant-item {
+	background-color: white;
+	position: relative;
+	padding: .75rem;
+	border-radius: var(--radius);
+}
+
+.merchant-lines {
+	display: grid;
+	/* La colonne des libellés porte aussi le bouton de remise, dont le texte change avec l'origine
+	   de la baisse. En `1fr` elle ne descend jamais sous son min-content : le libellé le plus long
+	   la fait grandir de 47 px. Aujourd'hui le panneau grandit avec elle et rien ne déborde, parce
+	   que la règle qui devait lui donner sa largeur ne s'applique à aucun élément (`merchant-content`
+	   sans point, plus bas). Le jour où ce point revient, quatre panneaux sur les 49 d'un marché
+	   mesuré passent au-dessus des 26 rem et déborderaient : `minmax(0, …)` rend à la colonne le
+	   droit de rétrécir, le bouton passant alors à la ligne. */
+	grid-template-columns: minmax(0, 1fr) max-content max-content max-content;
+	grid-row-gap: 1rem;
+	align-items: center;
+}
+
+.merchant-label [data-price-discount="link"] {
+	white-space: normal;
+}
+
+/* La rangée du barème occupe les deux colonnes du champ et de son unité : les pastilles se lisent
+   alignées à droite, sous le prix qu'elles remplacent. */
+
+.merchant-volumes {
+	grid-column: span 2;
+	justify-self: end;
+}
+
+/* Le hors taxes d'un prix saisi toutes taxes comprises, sous son champ et son unité, collé au champ plutôt
+   qu'à la rangée suivante. */
+
+.merchant-including {
+	grid-column: 3 / span 2;
+	justify-self: end;
+	margin-top: calc(-1 * var(--space-sm));
+	padding-right: var(--space-md);
+}
+
+
+body[data-touch="yes"] .merchant-switch-touch {
+
+	@media (min-width: 450px) {
+
+		& .merchant-lines {
+			margin-right: -.75rem;
+		}
+
+	}
+
+	@media (max-width: 499px) {
+
+		& .merchant-item {
+			padding: 0.5rem;
+		}
+
+		& .merchant-lines {
+			margin-right: -0.5rem;
+		}
+
+	}
+
+}
+
+.merchant-label {
+	line-height: 1.2;
+}
+
+@media (max-width: 575px) {
+
+	.merchant-label {
+		font-size: .9rem;
+	}
+
+}
+
+a.merchant-field {
+	font-size: 1.4rem;
+	text-align: right;
+	background: var(--background-light);
+	padding: 0.25rem 0.5rem 0.25rem 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: end;
+	color: var(--text);
+	height: 3.5rem;
+	position: relative;
+	z-index: 1;
+}
+
+@media (min-width: 450px) {
+
+	a.merchant-field {
+		padding-left: 1.5rem;
+	}
+
+}
+
+.merchant-value-initial {
+	font-size: 0.85rem;
+	color: var(--muted);
+	font-style: italic;
+	margin-top: -1rem;
+	margin-bottom: -0.5rem;
+	border-left: 2px solid var(--muted);
+	padding-left: 0.5rem;
+	margin-left: 1rem;
+}
+
+a.merchant-field {
+	border-top-left-radius: var(--radius);
+	border-bottom-left-radius: var(--radius);
+}
+
+
+@media (max-width: 499px) {
+
+	body[data-touch="no"],
+	body[data-touch="yes"] .merchant-switch-keyboard {
+
+		& a.merchant-field {
+			font-size: 1.1rem;
+			padding-left: 1rem;
+		}
+
+	}
+
+
+	body[data-touch="yes"] .merchant-switch-touch {
+
+		& a.merchant-field {
+			font-size: .9rem;
+		}
+
+	}
+
+}
+
+a.merchant-field.disabled,
+a.merchant-field.disabled + .merchant-unit {
+	pointer-events: none;
+	color: var(--muted);
+}
+
+a.merchant-field.selected,
+a.merchant-field.selected + .merchant-unit,
+a.merchant-field:hover,
+a.merchant-field:hover + .merchant-unit {
+	background: var(--secondary);
+	color: white;
+	text-decoration: none;
+}
+
+a.merchant-field input {
+	width: 6rem;
+	text-align: right;
+}
+
+a.merchant-field.disabled input {
+	background-color: transparent;
+}
+
+body[data-touch="no"],
+body[data-touch="yes"] .merchant-switch-keyboard {
+
+	& .merchant-value {
+		display: none;
+	}
+
+}
+
+.merchant-placeholder {
+	grid-column: span 2;
+	background-color: var(--background-light);
+	height: 3.5rem;
+	border-radius: var(--radius);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.merchant-unit {
+	padding-right: 1rem;
+	height: 3.5rem;
+	display: flex;
+	align-items: center;
+	position: relative;
+	z-index: 2;
+	background: var(--background-light);
+}
+
+body[data-touch="yes"] .merchant-switch-touch {
+
+	@media (max-width: 499px) {
+
+		& .merchant-unit {
+			font-size: 0.9rem;
+		}
+
+	}
+
+	& a.merchant-field input {
+		display: none;
+	}
+
+}
+
+a.merchant-field.selected + .merchant-unit,
+a.merchant-field:hover + .merchant-unit {
+	color: white;
+}
+
+.merchant-submit {
+	grid-column: span 2;
+	padding-right: 0.5rem;
+}
+
+.merchant-submit > button {
+	width: 100%;
+}
+
+div.merchant-actions {
+	display: flex;
+	margin-top: 2rem;
+}
+
+.merchant-lock,
+.merchant-erase,
+.merchant-trash {
+	font-size: 1.5rem;
+}
+
+.merchant-lock {
+	color: var(--text);
+	padding: 0.5rem;
+}
+
+.merchant-erase a,
+.merchant-trash a {
+	color: var(--secondary);
+	padding: 0.5rem;
+}
+
+.merchant-keyboard {
+	background-color: var(--secondary);
+	margin: 2rem 0;
+	box-shadow: 0 0 20rem rgb(0 0 0 / 50%);
+	border-top-right-radius: var(--radius);
+	border-bottom-right-radius: var(--radius);
+}
+
+body[data-touch="no"],
+body[data-touch="yes"] .merchant-switch-keyboard {
+
+	& .merchant-keyboard {
+		display: none;
+	}
+
+}
+
+@media (max-width: 449px) {
+
+	.merchant-keyboard {
+		margin: 3rem 0;
+	}
+
+}
+
+.merchant-digits {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	grid-template-rows: 1fr 1fr 1fr 1fr;
+	grid-gap: .75rem;
+	height: 100%;
+	padding: 1rem;
+	user-select: none;
+}
+
+@media (max-width: 575px) {
+
+	.merchant-digits {
+		padding: 0.75rem;
+		grid-gap: 0.5rem;
+	}
+
+}
+
+@media (max-width: 449px) {
+
+	.merchant-digits {
+		padding: 0.5rem;
+		grid-gap: 0.5rem;
+	}
+
+}
+
+.merchant-digit {
+	background-color: white;
+	color: var(--primary);
+	font-size: 2.5rem;
+	line-height: 1;
+	letter-spacing: -0.25rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius);
+}
+
+[data-number-default="1"]:has(a[data-property="number"].selected) .merchant-digit-00 {
+	display: none;
+}
+
+[data-number-default="1"]:has(a[data-property="number"]:not(.selected)) .merchant-digit-comma,
+[data-number-default="0"] .merchant-digit-comma {
+	display: none;
+}
+
+@keyframes digitHighlight {
+	 0% { background: var(--muted); }
+	 100% { background: white; }
+}
+
+.merchant-digit-animation {
+	animation: digitHighlight 0.1s linear;
+}
+
+.merchant-keyboard.disabled {
+	pointer-events: none;
+}
+
+.merchant-keyboard.disabled .merchant-digit {
+	opacity: 0.1;
+}
+
+.merchant-keyboard a.merchant-digit:hover {
+	text-decoration: none;
+}
+
+.merchant-erase a,
+.merchant-trash a {
+	color: var(--primary);
+}
+
+.merchant-switch {
+	font-size: 1.5rem;
+	padding: 0.25rem 0.5rem;
+}
+
+body[data-touch="no"] .merchant-switch {
+	display: none;
+}
+
+body[data-touch="yes"] .merchant-switch-keyboard {
+
+	& .merchant-switch-keyboard-link {
+		display: none;
+	}
+
+}

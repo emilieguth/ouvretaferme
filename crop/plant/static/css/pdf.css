@@ -1,0 +1,10 @@
+/* Le tableau du prévisionnel en PDF (plant\PdfUi) : sept colonnes de chiffres sur la largeur d'une page portrait, un
+   montant qui reviendrait à la ligne laisserait son symbole seul sous le chiffre. */
+table.plant-pdf-forecast td.text-end {
+	white-space: nowrap;
+}
+
+table.plant-pdf-forecast.pdf-table-bordered tbody tr.plant-pdf-forecast-total td {
+	font-weight: 600;
+	border-bottom: 0;
+}

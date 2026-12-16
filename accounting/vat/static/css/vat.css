@@ -1,0 +1,270 @@
+.vat-width-100 {
+	min-width: inherit;
+	max-width: 100%;
+}
+
+.vat-summary-table {
+	width: inherit;
+}
+
+.vat-not-auto {
+	background-color: #FDE9D9;
+	color: var(--primary);
+	padding: 0.25rem 0.5rem;
+	border-radius: var(--radius);
+	border: 1px solid #b17e2f;
+}
+
+.vat-cerfa-form {
+	background-color: white;
+	padding: 1rem;
+}
+
+@media not all and (min-width: 768px) {
+
+	/* stick-sm ne rattrape que la marge du conteneur pour s'aligner sur l'écran, pas la marge intérieure du formulaire */
+	.vat-cerfa-form .stick-sm {
+		margin-left: -1rem;
+	}
+
+}
+
+table.vat-cerfa {
+	margin-bottom: 0;
+}
+table.vat-cerfa input {
+	width: 94px; /* Pour prendre en compte les paddings */
+}
+table.vat-cerfa th {
+	border-bottom: 1px dotted var(--muted);
+}
+table.vat-cerfa td {
+	padding: 0.1rem 0.25rem;
+	border-bottom: 1px dotted var(--muted);
+}
+/* Un détail de ligne et sa saisie : le texte, la pastille d'une case à remplir et le champ ne se touchent pas */
+.vat-cerfa-detail {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xxs);
+}
+.vat-cerfa-detail + .vat-cerfa-detail {
+	margin-top: var(--space-xxs);
+}
+table.vat-cerfa th.vat-cerfa-chapter-title,
+table.vat-cerfa tbody tr th.vat-cerfa-chapter-title {
+	text-transform: uppercase;
+	font-weight: bold;
+	color: white;
+	background-color: var(--primary);
+}
+table.vat-cerfa th.vat-cerfa-title,
+table.vat-cerfa tbody tr th.vat-cerfa-title {
+	font-weight: bold;
+	background-color: var(--background-even);
+	text-transform: inherit;
+}
+table.vat-cerfa th.vat-cerfa-title.vat-upper {
+	text-transform: uppercase;
+}
+table.vat-cerfa td.vat-cerfa-number {
+	background-color: var(--background);
+	width: 35px;
+	white-space: nowrap;
+	text-align: center;
+}
+table.vat-cerfa td.vat-cerfa-identifier {
+	background-color: var(--background-light);
+	width: 1%;
+}
+table.vat-cerfa td.vat-cerfa-input {
+	width: 100px;
+	padding-left: 1rem;
+	padding-right: 1rem;
+}
+table.vat-cerfa td.vat-cerfa-input input {
+	margin: auto;
+}
+/* Le cadre des accises aligne sept saisies sur une ligne : avec la marge des autres cadres, il
+   défilait de côté dès que le rail apparaît. La règle a la spécificité de la précédente et ne la
+   remplace que placée après elle */
+table.vat-cerfa-excises td.vat-cerfa-input {
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+}
+/* Sous-tableau d'une ligne ventilée (véhicules lourds) : il occupe toute la cellule qui le porte */
+table.vat-cerfa-nested {
+	width: 100%;
+}
+table.no-border-bottom td {
+	border-bottom: 0;
+}
+/* Cases d'une ligne ventilée (CerfaUi::boxes()) : une rangée qui passe à la ligne quand une case
+   descend sous --vat-cerfa-box-width, et la saisie au bas de sa case, pour que les saisies d'une
+   rangée restent alignées quand leurs légendes n'ont pas la même hauteur */
+table.vat-cerfa .vat-cerfa-boxes {
+	--vat-cerfa-box-width: 9rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(var(--vat-cerfa-box-width), 1fr));
+	align-items: end;
+	gap: 0.5rem 1rem;
+}
+table.vat-cerfa .vat-cerfa-boxes + .vat-cerfa-boxes {
+	margin-top: 1rem;
+}
+table.vat-cerfa .vat-cerfa-boxes-label {
+	grid-column: 1 / -1;
+}
+table.vat-cerfa .vat-cerfa-box-input {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	margin-top: 0.25rem;
+}
+.vat-reverse-direction {
+	display: flex;
+	justify-content: end;
+	align-items: center;
+}
+
+.vat-history-not-passed {
+	color: var(--muted-light);
+	font-style: italic;
+}
+
+.vat-period-block {
+	border: 1px solid var(--primary);
+	text-align: center;
+	margin-bottom: 2rem;
+}
+.vat-period-block h3 {
+	margin: 1rem;
+}
+
+.vat-form-buttons-container {
+	position: sticky;
+	bottom: 0;
+	padding: 2rem 0 2rem;
+	background-color: var(--background-body);
+	display: flex;
+	justify-content: end;
+	margin: 0 -1rem -1rem -1rem;
+}
+
+/* Sous ce palier, la barre de la structure se fixe en bas de l'écran (`template-structure.css`) : posée sur le
+   bord, la barre du formulaire passait dessous et Sauvegarder restait couvert jusqu'au pied. La requête est celle
+   du socle, `--nav-structure` valant 4rem entre 768 et 1099 px sans que rien n'y soit fixé en bas. */
+@media not all and (min-width: 768px) and (min-height: 600px) {
+
+	.vat-form-buttons-container {
+		bottom: var(--nav-structure);
+	}
+
+}
+
+table.vat-journal-filter tbody tr:not(:has(td.color-danger)) {
+	display: none;
+}
+
+/* La validation automatique qu'entraîne la déclaration est une conséquence annoncée, pas une alerte : le cadre reste neutre */
+div.vat-timeline-action-lock {
+  padding: 0.25rem 0.5rem;
+  margin-top: 1rem;
+  font-weight: normal;
+}
+
+div:not(.vat-timeline-action-title) > div.vat-timeline-action-lock {
+  border: 2px solid var(--border);
+	border-radius: var(--radius);
+}
+
+div.vat-timeline-action-title > div.vat-timeline-action-lock {
+  border-left: 2px solid var(--border);
+  margin-left: 1rem;
+  color: var(--muted);
+	font-size: .9rem;
+}
+
+/* Cases calculées par le serveur : verrouillées hors mode expert.
+   .form-control et .form-control:disabled (form.css) arrivent avant ou après cette feuille selon
+   qu'on charge la page ou qu'on y navigue en ajax : sans le surcroît de spécificité, le rendu
+   dépend du chemin. */
+.vat-cerfa-form .form-control.vat-cerfa-computed {
+	background-color: var(--background-light);
+	font-weight: bold;
+}
+
+.vat-cerfa-computing .vat-cerfa-computed {
+	opacity: 0.5;
+}
+
+/* Le recalcul a échoué : les totaux affichés ne reflètent plus les saisies */
+.vat-cerfa-stale .form-control.vat-cerfa-computed {
+	background-color: var(--secondary-light);
+	opacity: 1;
+}
+
+.vat-cerfa-expert {
+	margin-bottom: 1rem;
+}
+
+/* Case dont la valeur déclarée s'écarte de la comptabilité */
+.vat-cerfa-overridden {
+	border-color: var(--secondary) !important;
+	background-color: var(--secondary-light);
+}
+
+.vat-cerfa-overrides {
+	margin-bottom: 1rem;
+}
+
+.vat-cerfa-empty {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+.vat-cerfa-empty .vat-cerfa-identifier {
+	background-color: var(--background-light);
+	padding: 0 0.25rem;
+}
+
+/* minmax(0, 1fr) et non 1fr : une piste de grille ne descend pas sous le contenu minimal de sa
+   cellule, et le numéro de compte suivi de son libellé poussait la table 55 px au-delà de la fenêtre
+   à 449 px, où le volet du bloc la faisait alors défiler au lieu de la replier. */
+.vat-adar-subsidies {
+	grid-template-columns: minmax(0, 1fr) auto;
+	margin-top: 0.5rem;
+}
+
+.vat-subsidies-to-receive {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	margin-top: 0.5rem;
+}
+
+.vat-reversal-entered {
+	grid-template-columns: auto auto minmax(0, 1fr) auto;
+	margin-top: 0.5rem;
+}
+
+.vat-withdrawals {
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	margin: 0.5rem 0;
+}
+
+/* Le cadre du formulaire défile au téléphone (`CerfaUi::getFrame()`) : l'avertissement des prélèvements, posé dans une
+   rangée du tableau, garde la largeur visible du cadre et reste en place quand le tableau défile, pour se lire sans le
+   faire défiler */
+@media not all and (min-width: 768px) {
+
+	.vat-cerfa-frame {
+		container-type: inline-size;
+	}
+	.vat-withdrawals-warning {
+		position: sticky;
+		left: 0;
+		width: min(100%, 100cqi - 2 * var(--space-xs));
+	}
+
+}

@@ -1,0 +1,26 @@
+/* Les tableaux de « Mes permanences ». Sous 768 px, le socle les range en cartes (util-table-stack-compact) :
+   la pastille, la date et le geste sur la première rangée, le reste sur la seconde. Au-dessus, les pistes
+   vivent ici et non en style d'attribut, qu'aucune media query ne pourrait redistribuer, et se bornent à
+   768 px pour ne pas se poser sur les rangs du socle. */
+@media (min-width: 768px) {
+
+	/* La pastille du jour, la date et le poste, avec qui, l'état, le geste. Les deux colonnes de texte se
+	   partagent la place, et `minmax(0, …)` laisse replier un nom de poste long. */
+	.amap-volunteer-period {
+		grid-template-columns: max-content minmax(0, 1fr) 1fr auto auto;
+	}
+
+	/* « Où il manque du monde » : la pastille de la date, le poste, le geste. */
+	.amap-volunteer-open-list {
+		grid-template-columns: max-content minmax(0, 1fr) max-content;
+	}
+
+}
+
+/* Les dates au-delà des cinq premières sont dans la page et attendent leur bouton. L'état est posé
+   sur `#amap-volunteer-open`, que la réponse d'un geste ne remplace pas : la liste étendue le reste.
+   Les lignes cachées sont les dernières, donc l'alternance de `util-table-even` n'en est pas décalée. */
+#amap-volunteer-open:not(.amap-volunteer-open-all) .amap-volunteer-open-later,
+#amap-volunteer-open.amap-volunteer-open-all .amap-volunteer-open-more {
+	display: none;
+}

@@ -1,0 +1,18 @@
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- Classes et animations préfixées du nom de l'ami : posé en ligne par \Asset::svg(), il ne prête aucune règle à la page. --><!-- Durées et courbes en dur : les jetons de durée du socle (juiciness.css) servent un geste, jusqu'à 0.7s, ou une attente qui tourne sans fin ; aucun ne vaut pour une illustration. --><style>
+.semis-leve-tige { transform-origin: 50px 58px; }
+.semis-leve-cot-g { transform-origin: 50px 38px; }
+.semis-leve-cot-d { transform-origin: 50px 38px; }
+.semis-leve-vraie { transform-origin: 50px 30px; }
+@media (prefers-reduced-motion: no-preference) {
+	.semis-leve-tige { animation: semis-leve-lever 1.4s cubic-bezier(.3,.7,.4,1) .3s both; }
+	.semis-leve-cot-g { animation: semis-leve-ouvrir-g 1s ease-out 1.4s both; }
+	.semis-leve-cot-d { animation: semis-leve-ouvrir-d 1s ease-out 1.4s both; }
+	.semis-leve-vraie { animation: semis-leve-pointer .9s ease-out 2.2s both; }
+	.semis-leve-terre { animation: semis-leve-soulever 1.4s ease-out .3s both; }
+}
+@keyframes semis-leve-lever { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes semis-leve-ouvrir-g { from { transform: rotate(60deg) scale(.3); } to { transform: none; } }
+@keyframes semis-leve-ouvrir-d { from { transform: rotate(-60deg) scale(.3); } to { transform: none; } }
+@keyframes semis-leve-pointer { from { transform: scale(0); } to { transform: none; } }
+@keyframes semis-leve-soulever { 0% { transform: translateY(0); } 30% { transform: translateY(-1.5px); } 100% { transform: translateY(0); } }
+</style><g transform="rotate(-4 50 50)"><g class="semis-leve-tige"><path d="M50 58V32" stroke="#4D6D46" stroke-width="3.4" stroke-linecap="round"/><g class="semis-leve-vraie"><path d="M50 32c-1-6 2-10 7-11 1 6-2 10-7 11z" fill="#69ab5b"/></g><g class="semis-leve-cot-g"><path d="M49 40c-3-11-13-17-26-14 3 11 13 17 26 14z" fill="#2FBB75"/><path d="M47 38c-5-5-11-7-18-8" stroke="#4D6D46" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g><g class="semis-leve-cot-d"><path d="M51 40c3-11 13-17 26-14-3 11-13 17-26 14z" fill="#2FBB75"/><path d="M53 38c5-5 11-7 18-8" stroke="#4D6D46" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g></g><path d="M29 62h42l-5 25c-.6 3-3 5-6 5H40c-3 0-5.4-2-6-5z" fill="#B07A4F"/><rect x="24" y="55" width="52" height="11" rx="4" fill="#B07A4F"/><path d="M30 69h40" stroke="#483e30" stroke-opacity=".2" stroke-width="3" stroke-linecap="round"/><ellipse class="semis-leve-terre" cx="50" cy="57" rx="22" ry="3.6" fill="#483E30"/><path d="M38 76c1 6 2 9 4 11" stroke="#FFF6EE" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g></svg>

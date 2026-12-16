@@ -1,0 +1,138 @@
+div.cultivation-periods {
+	display: grid;
+	grid-row-gap: 0.5rem;
+	line-height: 1;
+	font-size: 0.8rem;
+}
+
+div.cultivation-periods-11 {
+	grid-template-columns: 3fr 12fr 6fr;
+}
+
+div.cultivation-periods-01 {
+	grid-template-columns: 12fr 6fr;
+}
+
+div.cultivation-periods-10 {
+	grid-template-columns: 3fr 12fr;
+}
+
+div.cultivation-periods.cultivation-periods-00 {
+	max-width: 21rem;
+}
+
+div.cultivation-periods.cultivation-periods-11 {
+	max-width: 30rem;
+}
+
+div.cultivation-periods.cultivation-periods-01 {
+	max-width: 27rem;
+}
+
+div.cultivation-periods.cultivation-periods-10 {
+	max-width: 24rem;
+}
+
+div.cultivation-periods-year {
+	text-align: center;
+	font-size: 0.8rem;
+	margin-bottom: 0.25rem;
+}
+
+div.cultivation-periods-season {
+	display: inline-grid;
+	font-size: 0.8rem;
+	border-radius: var(--radius);
+	padding: 0.25rem;
+	grid-column-gap: 0.1rem;
+}
+
+div.cultivation-periods-season-3 {
+	grid-template-columns: repeat(3, 1fr);
+	grid-template-rows: auto 1fr;
+}
+
+div.cultivation-periods-season-6 {
+	grid-template-columns: repeat(6, 1fr);
+	grid-template-rows: auto 1fr;
+}
+
+div.cultivation-periods-season-12 {
+	grid-template-columns: repeat(12, 1fr);
+	background-color: var(--background-light);
+}
+
+/* Months */
+
+/* Les mois (`util-months`) s'étendent sous l'année, sur la grille de la saison. */
+div.cultivation-periods-season > div.util-months {
+	--util-month-color: var(--harvest);
+	grid-column: 1 / -1;
+}
+
+[data-wrapper^="seedlingSeeds"]:not([data-action="sowing"]):not([data-action="young-plant"]) {
+	display: none !important;
+}
+
+[data-wrapper^="seedlingSeeds"][data-action="sowing"] .cultivation-field-young-plant {
+	display: none;
+}
+
+[data-wrapper^="seedlingSeeds"][data-action="young-plant"] .cultivation-field-sowing {
+	display: none;
+}
+
+/* La frise d'une culture sur la fiche de sa série (CultivationUi::getSheetFrise()), celle du plan de culture
+   (seriesPlan.css) sans geste. Elle prend la largeur de la carte sans l'élargir, à l'écart d'une rangée de la liste
+   qu'elle suit (util-presentation-max-content). */
+.cultivation-frise-value {
+	width: 0;
+	min-width: 100%;
+	margin-top: var(--space-xxs);
+}
+
+/* Ses semaines pendent sous la piste (seriesMarks.css) : la frise leur garde la place, et les montre sans attendre le
+   survol que le plan demande. Le quadrillage des semaines (CultivationUi::getWeeklyListGrid()) partage la rangée de la
+   piste, dessous. */
+div.cultivation-frise {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	padding-bottom: var(--space-md);
+}
+
+div.cultivation-frise > :is(div.cultivation-frise-grid, div.series-item-timeline) {
+	grid-row: 2;
+	grid-column: 1;
+}
+
+div.cultivation-frise-grid {
+	position: relative;
+}
+
+div.cultivation-frise-grid div.series-grid {
+	left: 0;
+}
+
+div.cultivation-frise div.series-item-timeline {
+	overflow: clip visible;
+}
+
+div.cultivation-frise div.series-item-timeline-marks {
+	display: block;
+}
+
+/* La prise d'un point, sa bulle et son lien quand il en a, couvre toute sa boîte (`CultivationUi::getPlanTip()`), comme
+   le lien de la récolte faite. Coupée à mi-chemin d'un voisin trop proche (Series.spreadFrise()), elle laisse passer le
+   pointeur à la prise du voisin, la boîte du point ne le retenant pas. */
+div.cultivation-frise div.series-plan-step {
+	pointer-events: none;
+}
+
+div.cultivation-frise .series-plan-tip {
+	pointer-events: auto;
+}
+
+div.cultivation-frise .series-plan-step-link {
+	position: absolute;
+	inset: 0;
+}

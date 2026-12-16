@@ -1,0 +1,54 @@
+/* Subscription table */
+table.table-subscriptions .subscriptions-description {
+	color: var(--muted);
+	font-weight: lighter;
+	font-size: 0.85rem;
+}
+/* minmax(0, …) et non le 1fr de util-cards-2, dont le plancher est la largeur minimale du contenu :
+   une image ou une adresse sans coupure dans l'e-mail élargirait sa colonne aux dépens du formulaire. */
+.mail-customize {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Un gris fixe et non le fond de ce qui le porte : l'aperçu vit dans un panneau blanc, dont il doit se détacher. */
+.mail-customize-preview {
+	position: sticky;
+	top: 1rem;
+	background: var(--background-body-neutral);
+	border-radius: var(--radius);
+	padding: 1rem 1.5rem 1.5rem;
+}
+
+.mail-customize-variables td:first-child {
+	white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+
+	.mail-customize {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.mail-customize-preview {
+		position: static;
+	}
+
+}
+
+/* Au téléphone, l'aperçu tient dans l'écran : le contenu de l'e-mail passe sous son libellé. */
+@media (max-width: 767px) {
+
+	.mail-customize-example .mail-customize-example-fields {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* Un mot trop long pour la ligne se coupe dans un paragraphe, et ce qu'une cellule ne peut pas couper défile
+	   dans le bloc avec une table sans retour à la ligne, au lieu de pousser la page. break-word et non anywhere :
+	   anywhere compte ses coupures dans la largeur minimale d'une cellule, et une table serrée couperait alors une
+	   quantité entre son signe et son nombre, espace insécable comprise. */
+	.mail-customize-example-content {
+		overflow-wrap: break-word;
+		overflow-x: auto;
+	}
+
+}

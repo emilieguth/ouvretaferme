@@ -1,0 +1,522 @@
+#zone-header {
+	background-color: var(--background-body);
+	position: sticky;
+	z-index: 50;
+	top: 0;
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+
+	main #zone-header {
+		height: 6rem;
+	}
+
+}
+
+@media not all and (min-width: 1100px) and (min-height: 600px) {
+
+	body[data-touch="no"] main #zone-content #zone-header {
+		top: calc(var(--nav-height) + 2.25rem);
+	}
+
+}
+
+.panel #zone-header {
+	background-color: white;
+}
+
+.zone-button {
+	text-align: left;
+	width: calc(100% - 1rem);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.zone-button-icon {
+	display: none;
+}
+
+.zone-dropdown {
+	display: inline-block;
+	max-width: 9rem;
+	overflow: hidden;
+	vertical-align: middle;
+	text-align: left;
+	line-height: 1.2;
+}
+
+@media (min-width: 1200px) {
+
+	.zone-dropdown {
+		max-width: 12rem;
+	}
+
+}
+
+body.bed-updating .bed-read,
+body.panel-open .bed-read {
+	display: none;
+}
+
+body:not(.bed-updating):not(.panel-open) .bed-write {
+	display: none;
+}
+
+.zone-corner {
+	position: sticky;
+	top: 0;
+	background-color: var(--background-body);
+	align-self: stretch;
+	z-index: 1;
+	display: flex;
+	align-items: end;
+	padding: 1rem 0 0 0 !important;
+	margin-bottom: 0.5rem;
+}
+
+.panel .zone-corner {
+	background-color: white;
+	left: 0;
+}
+
+.soil-views {
+	position: sticky;
+	top: var(--mainSticky);
+	z-index: 450;
+	background-color: var(--background-body);
+}
+
+/* La recherche du Plan et de la Liste garde l'enveloppe qui porte ses vignettes (`HeaderUi::getSoilFilter()`) : c'est
+   elle qui prend la place libre du groupe, comme le champ seul dans la ligne de gestes */
+.util-gestures-bar-search > .soil-filter {
+	flex: 1 1 auto;
+	min-width: var(--gestures-bar-search-min-width, 17rem);
+}
+
+/* Sous 768 px, la recherche cède sa largeur aux gestes qui la suivent, et le groupe qui la porte part d'une largeur
+   nulle, comme la recherche dans son groupe : la ligne ne passe à la ligne que si les gestes ne tiennent plus, pas
+   pour la largeur que le texte indicatif demanderait. À partir de 576 px, Assoler, la recherche et les gestes tiennent
+   ainsi sur une rangée ; dessous, la recherche passe seule sous les gestes (component.css). */
+@media not all and (min-width: 768px) {
+
+	/* Sous 7rem, la saisie passerait sous la loupe : la recherche passe alors à la ligne (component.css), avec Affichage
+	   et PDF, pour que le groupe parte en entier plutôt que de se casser en deux. */
+	.soil-views {
+		--gestures-bar-search-basis: 0;
+		--gestures-bar-search-min-width: 7rem;
+		--gestures-bar-search-wrap: nowrap;
+	}
+
+	/* La saisie reste à côté de la loupe tant que le champ garde la place d'un mot : à 576 px, il en a un peu moins
+	   que la base de 8rem de la saisie, qui passerait sous la loupe. Le texte indicatif d'un champ vide ne compte pas
+	   dans la largeur que réclame le groupe, seul son plancher le fait passer à la ligne ; un jeton posé y compte, et
+	   le groupe passe à la ligne plutôt que de le couper. */
+	.util-gestures-bar-search > .soil-filter {
+		flex-basis: 0;
+		--util-omnibox-tail-basis: 4rem;
+	}
+
+	.util-gestures-bar-search > .soil-filter:not(:has(.util-omnibox-token)) {
+		contain: inline-size;
+	}
+
+}
+
+.panel .soil-views {
+	top: var(--soil-views-top, 0px);
+	background-color: white;
+}
+
+.panel .zone-wrapper {
+	scroll-margin-top: calc(var(--soil-views-top, 0px) + var(--soil-views-height, 0px));
+}
+
+/* Un jardin, ou son titre à la Liste, vers lequel le menu des parcelles mène s'arrête sous la rangée collante des onglets, son titre en vue
+   (MapZone.reveal(), qui lit aussi cette marge pour savoir s'il se voit déjà) */
+#zone-container :is(.plot-wrapper, .plot-title, .garden-plot) {
+	scroll-margin-top: calc(var(--mainSticky) + var(--soil-views-height, 0px) + var(--space-xs));
+}
+
+.panel #zone-container :is(.plot-wrapper, .plot-title, .garden-plot) {
+	scroll-margin-top: calc(var(--soil-views-top, 0px) + var(--soil-views-height, 0px) + var(--space-xs));
+}
+
+.soil-views-aside {
+	padding-right: 0;
+}
+
+/* La rangée du panneau d'assolement d'une série (`series/ui/Place.u.php`), qui n'a pas de feuille où monter. */
+.tabs.soil-views div.tabs-item-wrapper {
+	grid-template-columns: max-content minmax(0, 1fr);
+	grid-row-gap: 0;
+	align-items: center;
+	margin-bottom: 1.5rem;
+}
+
+.tabs.soil-views div.tabs-item {
+	margin-bottom: 0;
+}
+
+.soil-views-aside .zone-corner {
+	position: static;
+	align-self: auto;
+	justify-content: flex-end;
+	padding: 0 !important;
+	margin-bottom: 0;
+	background-color: transparent;
+}
+
+.soil-views-aside .zone-button {
+	flex: none;
+	width: max-content;
+	max-width: 100%;
+}
+
+.soil-views-aside .zone-dropdown {
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: none;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+body[data-touch="no"] main .zone-corner {
+	left: calc(var(--nav-width) + var(--container-padding));
+}
+
+body[data-touch="yes"] main .zone-corner {
+	left: 0;
+}
+
+div.zone-header-season {
+	overflow: hidden;
+}
+
+.zone-count,
+.plot-count {
+	margin-left: .5rem;
+}
+
+.plot-count:empty,
+.zone-count:empty {
+	display: none;
+}
+
+#zone-selector [data-plot] {
+	padding-top: 0.375rem;
+	padding-bottom: 0.375rem;
+}
+
+/* Cartographie */
+div.zone-map {
+	width: 100%;
+	height: 100%;
+}
+
+/* Items */
+@media screen {
+
+	body[data-touch="yes"] main #zone-content {
+		width: calc(var(--screen-width) - var(--container-padding) * 2 - var(--nav-width));
+		overflow-x: auto;
+	}
+
+	/* Sur l'axe continu, les cartes défilent chacune dans leur largeur : la Liste encore en lecture, avant le défileur de
+	   sa première carte, prenait sinon cette largeur dans les images peintes avant la fin du chargement */
+	main #zone-content:not([data-soil-axis="continuous"]) > *:not(:has(.plot-card-scroll)) {
+		min-width: calc(var(--zone-content-months) * 4.5rem + 10rem);
+	}
+
+	#zone-content [data-hide="1"]:not(.selected) {
+		display: none;
+	}
+
+}
+
+div.zone-wrapper {
+	position: relative;
+}
+
+/* La parcelle ne garde que ses attributs, et ses jardins entrent dans la grille commune. La spécificité
+   reste sous celle de `#zone-content [data-hide="1"]`, qui replie une parcelle écartée par la recherche. */
+.zone-cards > .zone-wrapper,
+.zone-cards .zone-plots {
+	display: contents;
+}
+
+/* `min-width: 0` : une piste de grille ne descend pas sous le contenu de la carte, dont l'axe du temps
+   défile dans la carte et ne doit pas élargir la rangée. */
+.zone-cards .plot-card {
+	min-width: 0;
+	margin-bottom: 0;
+}
+
+div.zone-printing div.zone-wrapper {
+	margin-bottom: 2rem;
+}
+
+@media screen {
+
+	div.zone-title {
+		z-index: 45;
+	}
+
+}
+
+div.zone-printing div.zone-title {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	padding: 0 0 0.5rem 0;
+	width: auto;
+	/* Le titre part à la page suivante avec le début de son tableau plutôt que de rester seul en bas d'une page */
+	break-after: avoid;
+}
+
+div.zone-printing div.zone-title h2 {
+	margin: 0;
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
+@media screen {
+
+	div.zone-title {
+		padding: 1.25rem 0.75rem;
+		background: var(--secondary);
+		border-top-left-radius: var(--radius);
+		border-top-right-radius: var(--radius);
+		color: white;
+	}
+
+	#zone-header + .zone-wrapper div.zone-title {
+		border-top-left-radius: var(--radius);
+		border-top-right-radius: var(--radius);
+	}
+
+}
+
+@media print {
+
+	div.zone-title h2 {
+		font-size: 2rem;
+		font-weight: bold;
+	}
+
+}
+
+div.zone-title a {
+	color: white;
+}
+
+body.bed-updating div.zone-title,
+body.panel-open div.zone-title {
+	padding-left: 0;
+}
+
+.zone-title-area {
+	margin-left: 1rem;
+}
+
+@media screen {
+
+	.zone-title-area {
+		font-size: 1rem;
+		opacity: 0.8;
+	}
+
+	main .zone-sticky-left {
+		position: sticky;
+		width: calc(var(--screen-width) - var(--nav-width) - var(--container-padding) * 2);
+	}
+
+	@media (min-width: 1100px) and (min-height: 600px) {
+
+		main div.zone-title {
+			top: 6rem;
+		}
+
+	}
+
+	body[data-touch="no"] {
+
+		main .zone-sticky-overlay-left,
+		main .zone-sticky-overlay-right {
+			display: block;
+			width: var(--container-padding);
+			background-color: var(--background-body);
+			top: 0;
+			height: 100vh;
+			position: fixed;
+			z-index: 98;
+		}
+
+		.zone-sticky-overlay-left {
+			left: var(--nav-width);
+		}
+
+		.zone-sticky-overlay-right {
+			right: 0;
+		}
+
+		main .zone-sticky-left {
+			left: calc(var(--nav-width) + var(--container-padding));
+		}
+
+	}
+
+	body[data-touch="yes"] {
+
+		main .zone-sticky-left {
+			left: 0;
+		}
+
+	}
+
+}
+
+@media print {
+
+	.zone-title-area {
+		font-size: 1.5rem;
+	}
+
+}
+
+div.zone-printing .zone-table {
+	margin: 0 !important;
+}
+
+div.zone-printing .zone-table tbody {
+	position: relative;
+	z-index: 0;
+}
+
+div.zone-printing .zone-table td {
+	padding: 0 !important;
+}
+
+div.zone-printing .zone-table thead {
+	position: relative;
+	z-index: 1;
+}
+
+div.zone-printing .zone-table th {
+	padding: 0 0 0 16rem !important;
+}
+
+div.zone-printing .zone-plots .series-season {
+	display: none;
+}
+
+/* Le papier ne défile pas : la pastille de l'année reste au début de son accolade, comme la page la pose */
+#zone-container.zone-printing #zone-content .series-season > .soil-year > span {
+	position: relative;
+	left: 0;
+}
+
+/* L'étiquette du papier tient sur une ligne, vignette puis nom, comme à l'écran, où elle colle en plus au bord de la
+   fenêtre (place.css, « L'étiquette collée ») */
+div.zone-printing .plot-card .place-grid-series-timeline-label {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+	min-width: 0;
+}
+
+/* Le cadenas dit qu'un bloc ne se déplace pas : c'est un geste de l'écran */
+div.zone-printing .place-lock {
+	display: none;
+}
+
+#zone-content .zone-title {
+	position: static;
+}
+
+#zone-content #zone-header {
+	top: 2.25rem;
+}
+
+body[data-touch="no"] main #zone-content #zone-header {
+	top: 2.25rem;
+}
+
+.place-zone-bar {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	background-color: var(--production);
+	color: white;
+	border-radius: var(--radius);
+	padding: 0.5rem 0.875rem;
+	margin: 0.875rem 0 0.625rem;
+}
+
+.place-zone-bar b {
+	font-size: 1rem;
+}
+
+.zone-wrapper > .place-zone-bar {
+	position: sticky;
+	top: var(--soil-views-height, 4.625rem);
+	z-index: 430;
+}
+
+
+.place-zone-bar-info {
+	opacity: 0.8;
+	font-size: 0.75rem;
+}
+
+.place-zone-bar-outside {
+	margin-left: auto;
+}
+
+.garden-plots {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: flex-start;
+}
+
+/* La recherche des Rotations pose jusqu'à trois jetons et le compte des planches : son groupe prend la place libre
+   à gauche du délai, la même vide ou pleine, pour que la ligne ne bouge pas au premier jeton. L'enveloppe ne fait pas
+   de boîte, la ligne de gestes reste l'enfant de la rangée des onglets. */
+.zone-rotation-search {
+	display: contents;
+	/* Le groupe de recherche des Rotations s'élargit dans la place libre à côté des onglets pour montrer un jeton et le
+	   compte en entier, sans que la ligne bouge selon le nombre de jetons (piste de 421 px à 1199, 196 avec le socle). */
+	--gestures-bar-search-max-width: 72rem;
+	--util-omnibox-max-width: none;
+}
+
+/* Dès 992 px, « Organiser l'espace » montre son libellé devant Affichage, et le groupe de la recherche du Plan
+   s'élargit de la place de ce libellé, 10rem au-delà du plafond du socle (35rem). Plus étroit, le bouton garde son
+   icône seule, qui tient dans ce plafond. */
+@media (min-width: 992px) {
+
+	.soil-views .util-gestures-bar-search:has(> [data-garden-arrange]:not(.hide)) {
+		--gestures-bar-search-max-width: 45rem;
+	}
+
+}
+
+/* Au téléphone, la Liste cache les chevrons et tasse la frise contre les gestes : ici, les chevrons sont le seul
+   moyen de changer d'année, et la frise garde sa rangée. */
+@media not all and (min-width: 576px) {
+
+	.zone-soil-bar.zone-rotation-bar {
+
+		.zone-soil-years {
+			order: 1;
+			flex: 1 1 100%;
+		}
+
+		.zone-soil-year {
+			display: inline-flex;
+		}
+
+	}
+
+}

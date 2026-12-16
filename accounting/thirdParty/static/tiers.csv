@@ -1,0 +1,4 @@
+name,legal_name,siret,siren,vat_number,street_1,street_2,postcode,city,country,contact_name,contact_email,contact_phone,customer_account,supplier_account
+Coopérative du Haut-Val,SCA Coopérative du Haut-Val,812 345 678 00021,,FR32812345678,ZA des Prés,12 rue de l'Artisanat,63370,Lempdes,France,Claire Fontanel,commandes@haut-val.example,04 65 71 00 01,411HAUTV,
+Semences de la Combe,SARL Semences de la Combe,52098765400013,520987654,FR61520987654,4 chemin des Vergers,,26400,Crest,France,Marc Duverger,pro@semences-combe.example,,,00031
+Épicerie Les Trois Paniers,,,,,1 rue Haute,,63450,Saint-Saturnin,France,,,04 65 71 00 04,,

@@ -1,0 +1,755 @@
+Index par besoin du design system
+Lu en entier avant d'écrire un écran. Chaque entrée donne un composant, ses fonctions, dont celles écrites sans leur classe Ui prennent celle de la fonction qui les précède, et la [clé] de sa section, puis le besoin servi, les variantes et ce qu'il laisse au voisin nommé après « > ». Pour un besoin que l'index ne sert pas, ajoutez un composant au design system plutôt qu'une classe dans un package. Régénérez ce fichier par php framework/lime.php -e dev design/finder:copy, ne le modifiez pas à la main.
+
+== Web mobile ==
+util-table-stack, DesignUi::getListSwipe(), getListPress(), getStack() [tableStack]
+ pour lire en cartes au téléphone un tableau, ses gestes, ses réponses et ses groupes
+ variantes util-table-stack-action, util-table-stack-block, util-table-stack-equal, util-table-stack-equal-head, util-table-row, util-table-stack-mark, util-table-group-fold
+ pas pour des colonnes qui restent des colonnes au téléphone > util-table ; une grille dont les colonnes sont des dates > util-table-dates
+util-table-dates [tableDates]
+ pour lire en rangs au téléphone une grille dont les colonnes sont des dates
+ variantes util-table-dates-next, util-table-dates-amount, util-table-dates-arrow
+ pas pour une liste d'objets sans colonnes de dates > util-table-stack
+M1 à M10 [rulesMobile]
+ pour appliquer les règles qui valent pour tout écran au téléphone
+util-sheet [sheet]
+ pour ouvrir un panneau qui monte du bas au téléphone et devient une fenêtre au bureau
+ variantes util-sheet-inline
+ pas pour une liste de gestes ouverte depuis un bouton > dropdown-list ; un second formulaire ouvert depuis un panneau > new \Panel()
+util-fold, DesignUi::getFold(), getFoldRow() [collapsible]
+ pour replier au téléphone un bloc que le bureau montre ouvert
+ variantes util-fold-sm-down, util-fold-row, util-fold-chevron-deep
+ pas pour replier l'intérieur d'une carte > util-deck-fold
+util-deck, DesignUi::getDeckHead(), getDeckToggle(), getDeckFold() [decks]
+ pour replier au téléphone une carte ouverte au bureau
+ variantes util-deck-fold-sm-down, util-deck-fold, util-deck-summary, util-deck-band-doors, util-deck-value, util-deck-doors, util-deck-doors-start-xs-down
+ pas pour l'objet seul, qu'on regarde en premier > util-record ; un choix d'entrée en petit nombre qui structure l'écran > util-tiles-touch
+util-omnibox, OmniboxUi::get() [omnibox]
+ pour ouvrir une recherche en plein écran au toucher
+ variantes util-omnibox-notice, util-omnibox-item-action, util-omnibox-item-done, util-omnibox-token, is-done
+ pas pour un formulaire de critères qu'on envoie > util-block-search
+badge [marks]
+ pour réduire un badge à son texte au téléphone
+ variantes badge-text-sm-down, badge-lg, badge-tint, badge-success, badge-removable, badge-info, badge-outline
+ pas pour une action, qui reste un bouton > btn ; un nombre > util-counter ; un fait sur la ligne entière > util-stamp
+util-heat [heat]
+ pour lire en rangs au téléphone une matrice colorée
+ variantes util-heat-table-stack-sm-down, util-heat-table-stack-last, util-heat-table, util-heat-strong, util-column-hover
+ pas pour des montants qui se comparent sur une même échelle > util-share
+tabs-h [tabsHorizontal]
+ pour ranger des colonnes en onglets sur un écran étroit
+ variantes tabs-h-fold, tabs-columns
+ pas pour les onglets de tête d'un écran, qui en ouvrent les vues > DesignUi::getPageTabs()
+table [tables]
+ pour replier en blocs au téléphone un tableau à deux entrées
+ variantes util-table-cross, thead-sticky, util-table-sticky, td-sticky-first, util-table-sticky-column, util-overflow-frame, util-link-cover
+ pas pour des colonnes qui se redistribuent sur petit écran > util-table
+
+== Fondations ==
+h1 [titles]
+ pour titrer un écran, une section ou une sous-partie
+1rem [textSizes]
+ pour choisir la taille d'un texte, jamais sous le plancher de 0,9 rem
+mono [mono]
+ pour aligner des numéros ou des références en colonne
+--primary, color-action [colors]
+ pour colorer selon la marque ou un état
+--callout-*, --callout-background [themeTokens]
+ pour adapter les composants du socle au thème d'un package
+--radius [radius]
+ pour arrondir un bloc, ou le haut d'une feuille du bas, poser une ombre douce en surimpression, ou voiler la photo d'un bandeau sous un texte blanc
+var(--space-md) [spaces]
+ pour poser une marge, un remplissage ou un écart
+var(--container-padding) [containerPadding]
+ pour aligner un bloc sur la marge latérale d'une page, ou l'en faire sortir
+util-domain-production [domains]
+ pour poser l'encre d'un univers sur un bloc
+ variantes util-domain-commercialisation, util-domain-accounting, util-domain-settings, util-domain-amap
+util-icon, util-logo, util-friend-inline [iconDiscs]
+ pour poser une icône en pastille, à l'encre d'un univers
+ variantes util-icon-logo, util-logo-md, util-logo-lg
+--criterion-* [criteria]
+ pour colorer une famille de critères de notation
+
+== Mettre en page un écran ==
+util-page-header, DesignUi::getPages(), getPageHeader(), getCreateButton() [pageHeader]
+ pour poser la tête d'un écran de structure, son titre, ce qui le situe et ses gestes
+ variantes util-page-band, util-page-header-back, util-page-header-title, util-page-header-pages, util-page-header-kicker, DesignUi::getPagesFromCategories()
+ pas pour une page publique, ou la bande d'un écran de réseau ou d'AMAP > util-page-hero ; la tête entière d'un écran de structure ou de groupe, avec sa teinte, ses chiffres et ses onglets > util-masthead
+util-gestures-bar, DesignUi::getGesturesBar(), getGestureLabel(), FormUi::segments() [gesturesBar]
+ pour poser une barre de boutons en tête de page, avec ou sans recherche, à la hauteur du champ
+ variantes util-gestures-bar-start, util-gestures-bar-search
+ pas pour les gestes de la tête d'un écran, son geste principal et sa roue > util-page-header ; une rangée de jetons qui filtrent une liste > util-chips
+util-masthead, DesignUi::getMasthead(), getPageHeader() [masthead]
+ pour ouvrir un écran d'une structure ou d'un groupe, avec ses gestes, ses chiffres et ses onglets
+ variantes util-masthead-head, util-masthead-actions, util-masthead-bar, util-masthead-figures, util-masthead-foot, util-masthead-tabs, util-masthead-production
+ pas pour une page publique, ou un écran d'un réseau ou d'une AMAP > util-page-hero
+util-paper [paper]
+ pour poser un contenu sur la feuille des écrans d'une structure, hors de leur gabarit
+ pas pour un contenu blanc posé sur la feuille > util-block
+util-layout-aside, DesignUi::getLayoutAside(), getBasketRow(), getBasketHead() [aside]
+ pour garder un résumé en vue à côté du contenu, comme un panier
+ variantes util-layout-aside-merge-md-down, util-layout-aside-merge-sm-down, util-layout-aside-optional, util-split, util-split-equal, util-basket-row, util-basket-bar
+ pas pour des colonnes égales sous un titre > util-board ; la colonne de côté à gauche, qui introduit ou filtre ce qu'elle précède > util-layout-aside-start ; deux sections de même part, chacune sous son titre > util-split + util-split-equal
+util-reading [reading]
+ pour borner un bloc seul à la largeur de lecture
+ pas pour le corps d'une bande, centré sous sa tête > util-band-body ; la colonne entière d'un écran public, centrée > util-page-public
+util-preview, DesignUi::getPreviews(), getPreviewsItem(), DropUi::getRemove() [previews]
+ pour lire un document déposé ou en cours de composition à côté de ce qu'on en fait
+ variantes util-preview-pdf, util-preview-photo, util-preview-erased, util-previews, form-error-message
+ pas pour l'image d'un objet dans sa carte > util-vignette
+data-zoom [zoom]
+ pour ouvrir une image en grand, par-dessus la page et ses panneaux
+ variantes data-zoom-label, data-zoom-caption, data-zoom-actions, data-zoom-neighbours
+ pas pour la page d'un document lue à côté de sa fiche > util-preview ; les pages d'un document à retirer ou à choisir > util-previews
+new \Panel(width: … et placement: …) [panelWidth]
+ pour borner la fenêtre d'un panneau à ce qu'il porte, un formulaire court, une fiche ou une liste, ou l'ouvrir sous le lien qui l'appelle, comme un menu
+ pas pour un choix au doigt sans quitter l'écran > util-sheet ; une image ouverte en grand > data-zoom
+util-board [board]
+ pour réunir des colonnes titrées sous un titre, comme l'accueil d'une structure
+ variantes util-board-columns, util-board-column, util-board-columns-1
+ pas pour un contenu et son résumé > util-layout-aside ; les rangs d'une colonne, un libellé et sa valeur > util-rows
+util-brushed, DesignUi::getBrushSeparator(), getBrushedBand() [brushed]
+ pour séparer une bande du fond de page par un coup de pinceau
+ variantes util-separator-top, util-separator-bottom
+ pas pour la section d'une page publique elle-même, que util-brushed habille > util-band
+util-block [contentBlocks]
+ pour encadrer un contenu dans un bloc
+ variantes util-block-optional, util-block-sheet
+ pas pour un message à teinte > util-block-info ; un bloc vide > util-block-empty ; un objet, et non un contenu > util-card ; un encart sur fond doux, sans contour, à l'intérieur d'un contenu > util-block-inside ; un chemin secondaire au pointillé à côté du chemin principal, montré plus bas > util-block-optional
+util-title, util-action, DesignUi::getTitle(), getPeriodSteps(), getActionBar() [actionBars]
+ pour poser un titre de section et son action à droite
+ variantes util-title-main, util-title-nowrap, util-period-steps, flex-buttons, util-action-fold, util-action-fold-aside, util-subtitle
+ pas pour l'en-tête d'un écran > util-page-header
+util-carousel, DesignUi::getCarousel() [carousel]
+ pour montrer une diapositive à la fois dans une place étroite
+ pas pour une suite de chiffres de même nature > util-figures-overflow
+DesignUi::getPageHeader() [templates]
+ pour monter un écran entier, une liste, la fiche d'un objet enfant, une mise en route ou un formulaire, avec ses règles
+util-rows, util-row, DesignUi::getRows(), getRow() [rows]
+ pour des rangs, un libellé à gauche et sa valeur à droite, sans le châssis d'un tableau
+ variantes util-rows-truncate, util-rows-columns, util-rows-flush, util-rows-nav, util-row-title, util-row-span, util-row-selected
+ pas pour des colonnes qu'on trie ou qu'on compare sur beaucoup de lignes > util-table ; les caractéristiques d'un objet, toutes ses valeurs parties du même bord > util-presentation ; un objet avec son état et ses gestes > util-deck
+
+== Contenir un objet ==
+util-record, DesignUi::getRecord(), getDiscMore(), getRecordItem() [records]
+ pour montrer l'objet seul et tout ce qui s'y rattache
+ variantes util-record-branches, util-record-item-open, util-record-item-fold, util-record-stub, util-record-lead, util-record-foot, util-record-side
+ pas pour un objet parmi d'autres > util-deck ; des paires sans tête ni geste > util-presentation
+util-card-action, DesignUi::getActionCard() [actionCards]
+ pour demander une action et porter le bouton qui la fait
+ variantes util-card-action-info
+ pas pour un chiffre sans action > util-figure ; une chose à choisir ou à accepter, nommée par une tête illustrée > util-seeds
+util-seeds, util-seed-features, InviteUi::getCard(), DesignUi::getCelebrateBits() [seeds]
+ pour proposer une chose à choisir ou à accepter, sous une tête illustrée qui la nomme, avec son geste au pied
+ variantes util-seeds-plain, util-seeds-3, util-seed, util-seed-head, util-seed-name, util-seed-body, util-celebrate-bit
+ pas pour un écran qui s'ouvre sur une fonctionnalité > util-start-poster ; un contenu sans tête ni geste > util-card ; une action que la page demande, sans rien à choisir > util-card-action
+util-tile, DesignUi::getTiles(), getTileLink() [tiles]
+ pour résumer un univers par son chiffre, une liste courte et ses liens
+ variantes util-tile-wide, util-tile-account, util-tile-brand, util-tile-calendar, util-tile-calendar-date, util-tile-calendar-body, util-tile-link
+ pas pour une action que la page demande > util-card-action ; un objet d'une liste > util-deck ; des rangs hors d'une tuile, et les modificateurs de sa liste courte > util-rows
+util-vignette, DesignUi::getVignette(), UserUi::getPerson() [vignettes]
+ pour poser une image et son texte
+ variantes util-vignette-truncate, util-vignettes, util-vignettes-stack, util-vignettes-stack-start
+ pas pour un objet avec son état et ses gestes > util-deck
+util-presentation [presentations]
+ pour aligner des libellés et leurs valeurs
+ variantes util-presentation-row, util-presentation-fill, util-presentation-max-content
+ pas pour une information qui porte son propre geste > util-record
+util-card, DesignUi::getAccentCard() [cards]
+ pour encadrer un contenu qui n'a pas de forme à lui
+ variantes util-card-link, util-card-foot, util-card-figures, util-card-figure, util-card-gap, util-card-bleed, util-card-count
+ pas pour un objet d'une liste avec son état > util-deck ; une action que la page demande > util-card-action
+util-cards-wide, util-cards-3 [cards-widths]
+ pour des cartes qu'on lit, un titre d'une phrase au-dessus d'un extrait
+ variantes util-cards-capped
+DesignUi::getAccentCard(), util-card-accent-todo, util-card-accent-definition, DesignUi::getAccentClass() [cardsAccent]
+ pour une carte dont le liseré dit l'état
+ variantes util-card-inplace
+util-presentation, util-presentation-detail [presentationDetail]
+ pour des libellés et leurs valeurs en regard, sur une, deux ou trois colonnes
+ variantes util-presentation-1
+
+== Dire un état ==
+util-counter, DesignUi::getCounter() [counters]
+ pour compter, d'un nombre
+ variantes util-counter-solid, util-counter-danger, util-counter-corner
+ pas pour un mot qui qualifie > badge
+util-stamp, SubscriptionUi::getOfferInline(), FeatureUi::getBetaStampMenu() [stamps]
+ pour signaler un fait en marge d'une ligne
+ variantes util-stamp-new, dropdown-toggle
+ pas pour un mot qui qualifie une partie de la ligne > badge
+badge-split, DesignUi::getSplitBadge() [badges]
+ pour accoler une marque et son détail
+ pas pour une marque d'un seul mot > badge
+badge-hue-*, FormUi::colorChoices() [hues]
+ pour ranger une chose par une teinte qu'une personne choisit dans une palette fermée
+ pas pour un état, un univers du logiciel ou un type de client, qui gardent leur teinte > badge-* ; une couleur saisie librement > ColorUi::getBadgeStyle()
+util-icon-active [statusDots]
+ pour dire qu'une chose est allumée
+ pas pour le domaine auquel une chose appartient > util-icon ; ce qui est indisponible > util-icon-muted
+util-confidence [reliability]
+ pour dire combien une valeur est sûre
+ variantes util-confidence-levels
+ pas pour l'état d'une chose > badge
+util-follow [follows]
+ pour marquer une valeur reprise d'un autre élément
+ pas pour une case que l'utilisateur remplit lui-même > util-not-auto
+util-not-auto [notAuto]
+ pour marquer une case que le logiciel ne calcule pas
+ pas pour une valeur reprise d'un autre élément > util-follow
+color-success + icône [status]
+ pour dire d'une icône colorée si une ligne est conforme, à faire, à surveiller ou en défaut
+ variantes color-success, color-todo, color-warning, color-danger
+ pas pour un état qui se nomme d'un mot sur fond clair > badge ; une chose allumée > util-icon-active
+
+== Le vide et l'invitation ==
+util-block-empty, DesignUi::getBlockEmpty(), FormUi::info() [cta]
+ pour inviter au premier geste d'une liste, d'un panneau ou d'une recherche vides, qui occupent l'écran
+ variantes util-block-cta
+ pas pour un constat dans une carte, qui garde son cadre > util-empty
+util-empty, DesignUi::getEmpty(), getEmptyValue(), getEmptyRead() [empty]
+ pour constater un vide dans une carte, ou dire par un mot pourquoi une valeur manque
+ pas pour une liste, un panneau ou une recherche entièrement vides, et la liste vide d'une section > util-block-empty
+util-start, DesignUi::getStart() [start]
+ pour ouvrir un écran sur ce qui le gouverne, souvent une fonctionnalité à démarrer
+ variantes util-start-gains, DesignUi::getStartGains()
+ pas pour un geste proposé au-dessus d'un écran déjà rempli > util-block-info ; une liste, un panneau ou une recherche vides > util-block-empty
+util-start-poster, DesignUi::getStartPoster(), getStartPills() [startPoster]
+ pour ouvrir un écran en affiche sur une fonctionnalité, avec son ami ou son ardoise et ses outils
+ variantes util-start-columns, util-start-slate, util-start-pills, util-start-cards, util-start-below
+ pas pour un geste proposé au-dessus d'un écran déjà rempli > util-block-info ; une chose à choisir ou à accepter, qui n'ouvre pas un écran > util-seeds
+util-welcome, DesignUi::getWelcome() [welcome]
+ pour accueillir sur un écran qu'on découvre
+ variantes util-welcome-mascot, util-welcome-mascot-group
+ pas pour l'écran encore vide d'une fonctionnalité à démarrer > util-start
+
+== Informer ==
+util-block-info [tintedBlocks]
+ pour annoncer, confirmer, prévenir ou bloquer, dans un encadré
+ variantes util-block-success, util-block-todo, util-block-warning, util-block-danger, util-block-sticked, util-figures-line-card
+ pas pour une note d'une ligne sous un champ ou une section > util-info
+util-info, DesignUi::getCallout() [messages]
+ pour accompagner un champ ou une liste d'une note ou d'un message d'une ligne
+ variantes util-success, util-todo, util-warning, util-danger, util-link-on-solid
+ pas pour un message qui porte un titre > util-block-info
+util-toast [flash]
+ pour confirmer une action qui vient d'avoir lieu, sans prendre de place
+ pas pour un résultat qui reste à l'écran > util-block-success
+util-tip [tips]
+ pour détailler au survol ce qu'on pointe
+ variantes util-tip-head, util-tip-figures, util-tip-value, util-tip-label
+ pas pour une précision qui se lit sans survoler > util-annotation
+util-annotation [inline]
+ pour ajouter un texte secondaire, au fil d'une ligne ou sous ce qu'il précise
+ variantes util-annotation-long, util-annotation-inline-sm-down, util-annotation-below, util-strikethrough, util-helper, annotation-lg, color-order
+ pas pour une note à lire avant d'agir, en tête d'une section ou d'un formulaire > util-info
+util-with-icon [withIcon]
+ pour poser une icône devant une valeur, qui reste à côté d'elle quand la valeur passe à la ligne
+ pas pour ce qui décide d'un objet, à droite de la tête d'un deck > util-deck-aside-list ; une icône dans un disque plein > util-circle
+util-mark [highlight]
+ pour faire ressortir quelques mots dans un texte
+ pas pour une valeur à taper telle quelle > util-literal
+util-label [overline]
+ pour nommer une colonne ou un bloc sans lui donner de titre
+ variantes util-label-chip
+ pas pour un texte secondaire au fil d'une ligne > util-annotation
+util-literal [typedValue]
+ pour montrer une valeur telle qu'on la tape
+ pas pour un code qu'on relit caractère par caractère > badge-reference
+util-rich-text [richText]
+ pour montrer un texte saisi dans l'éditeur, avec ses intertitres et ses listes
+ pas pour un commentaire saisi sans mise en forme > TextUi::multiline()
+util-dot [dots]
+ pour marquer un objet de sa couleur, devant son nom
+ pas pour l'état d'une chose > badge
+TextUi::multiline(), breakable(), nonBreaking(), none() [texts]
+ pour écrire un texte saisi sur plusieurs lignes, une valeur insécable ou une cellule sans valeur
+ variantes util-none
+ pas pour une valeur et son unité posées dans le markup > util-unit ; le mot qui dit pourquoi une valeur manque, comme « non connu » > util-empty
+
+== Agir ==
+btn-primary [buttonsFull]
+ pour faire avancer la zone, envoyer un formulaire
+ pas pour un geste qui accompagne le plein > btn-primary-light ; toute autre action, Annuler comprise > btn-outline-primary
+btn-primary-light [buttonsLight]
+ pour accompagner le plein d'un geste second
+ pas pour l'action qui fait avancer la zone > btn-primary
+btn-outline-primary, DesignUi::getMoreActions() [buttonsOutline]
+ pour toute autre action, Annuler comprise
+ pas pour le réglage d'une ligne ou d'un écran > btn-color-primary ; le geste qui dit « Supprimer » en toutes lettres > btn-outline-danger
+btn-color-primary, DesignUi::getGear(), getGearPlaceholder() [buttonsColor]
+ pour régler une ligne ou un écran, sur fond blanc
+ pas pour toute autre action > btn-outline-primary
+btn-production-light [buttonDomains]
+ pour ouvrir un domaine depuis un écran qui n'appartient à aucun
+ variantes btn-commercialisation-light, btn-accounting-light, btn-amap-light
+ pas pour un geste second qui n'ouvre aucun domaine > btn-primary-light
+util-button [entries]
+ pour proposer une grande entrée seule qui ouvre un parcours
+ variantes util-buttons, util-buttons-center
+ pas pour un choix entre quelques gestes, chacun avec son icône > util-tiles-touch ; une ligne d'une liste qui peut s'allonger > util-deck
+util-drop, FormUi::fileButton() [drop]
+ pour recevoir des fichiers glissés
+ variantes util-drop-over, util-drop-list, util-drop-foot
+ pas pour un élément qu'on change de place en glissant > util-drag-handle
+dropdown-list [dropdowns]
+ pour ouvrir une liste de gestes depuis un bouton
+ variantes util-item-label, util-item-more, dropdown-item-unread, dropdown-item-pending, dropdown-item-group, util-caret-list
+ pas pour des modes exclusifs avec leur aperçu > util-soil-menu
+batch-group-wrapper, BatchUi::group(), mode() [batch]
+ pour agir sur les lignes cochées d'une liste
+ pas pour une chose faite à cocher seule > util-tick
+util-checkbox-select, FormUi::inputCheckbox() [checkboxSelect]
+ pour cocher une ligne pour la barre des éléments cochés
+ pas pour une chose faite à cocher seule > util-tick ; un oui ou non de formulaire > FormUi::yesNo()
+util-weigh, DesignUi::getWeigh(), getDeletePanel() [weigh]
+ pour peser un geste qui a des conséquences
+ variantes util-weigh-alert, util-weigh-fold, util-weigh-danger
+ pas pour un geste sans conséquence à lire > data-confirm ; une confirmation en panneau, dite en une phrase > DesignUi::getConfirmPanel()
+DesignUi::getConfirmPanel() [confirmPanel]
+ pour confirmer un geste qui part chez d'autres
+ pas pour un geste dont les conséquences se lisent une à une > util-weigh ; un geste sans conséquence pour autrui > data-confirm
+util-drag-handle, FormRowsUi::getAttributes(), DesignUi::getDragHandle(), SortUi::getAttributes() [drag]
+ pour ranger en glissant une liste ou les lignes d'un formulaire
+ variantes util-drag-out, util-drag-zone, util-dragging, util-deck-branch, util-cards-fit, FormRowsUi::getAdd()
+ pas pour des fichiers venus de l'ordinateur > util-drop ; une courte liste, rang par rang > btn-sm btn-outline-primary + arrow-up / arrow-down
+btn-sm btn-outline-primary + arrow-up / arrow-down [rank]
+ pour monter ou descendre d'un rang
+ variantes btn-sm, arrow-up, arrow-down
+ pas pour une liste qu'on range en glissant > util-drag-handle
+util-tick [ticks]
+ pour cocher une chose faite d'un clic
+ variantes util-tick-line
+ pas pour des éléments cochés pour un geste commun > batch-group-wrapper
+util-soil-menu, FormUi::segments() [displayMenu]
+ pour choisir un mode d'affichage
+ variantes util-segments-fill
+ pas pour une liste de gestes > dropdown-list
+TextUi::copy() [copy]
+ pour copier une adresse ou un code pour le coller ailleurs
+ variantes input-group, util-copy-value
+ pas pour une valeur à lire ou à taper telle quelle > util-literal
+btn, DesignUi::getPageHeader() [buttonsUsage]
+ pour une valeur retenue parmi des pastilles, sans en faire un plein
+ variantes btn-chosen, btn-secondary, btn-secondary-light, btn-danger-light, btn-outline-danger, btn-sm, btn-success
+ pas pour une entrée qui ouvre un parcours > util-button
+btn-status, btn-wrap, btn-lines [buttonModifiers]
+ pour un compteur sur un bouton, des boutons accolés, une icône au-dessus du libellé
+ variantes btn-group, btn-icon, btn-lines-state
+btn-neutral-secondary [buttonsNeutral]
+ pour une touche, une carte-bouton ou un lien vers un lieu, en blanc neutre, avec un état choisi
+ pas pour une action de page > btn-outline-primary ; une valeur retenue parmi des pastilles > btn-outline-primary + btn-chosen ; le réglage d'une ligne > btn-color-primary
+util-btn-labels [buttonLabels]
+ pour un bouton dont le libellé bascule sur place sans changer de largeur, comme Masquer ou Afficher les leçons
+ pas pour un bouton qui porte un nom et son état dessous > btn-lines
+btn-xs, btn-only-icon [sizes]
+ pour un bouton plus petit ou plus grand, à l'une des quatre hauteurs
+ variantes btn-sm, btn-lg, btn-bare, util-icon-name
+disabled, --focus-offset [buttonsFocus]
+ pour un bouton désactivé, ou que le clavier atteint
+ variantes focus-visible
+btn-outline-primary [buttonSelect]
+ pour faire apparaître les cases d'une liste
+
+== Saisir ==
+FormUi::yesNo(), group() [fields]
+ pour répondre par oui ou par non dans un formulaire
+ variantes field-toggle-wrapper, field-toggle
+ pas pour une liste à choix multiples > FormUi::checkboxes() ; un réglage appliqué tout de suite, hors d'un formulaire > TextUi::switch()
+FormUi::textarea(), group() [textarea]
+ pour un texte de quelques lignes
+ pas pour une valeur d'une ligne > FormUi::text() ; un texte mis en forme, avec titres et listes > EditorUi
+FormUi::info(), group(), getFieldAction() [fieldInfo]
+ pour dire à quoi sert un champ, ou comment le remplir
+ pas pour une note à lire avant d'agir, en tête d'une section ou d'un formulaire > util-info
+form-info-ancestor, FormUi::info(), ReconciliationUi::reconciliate(), ShopUi::p() [fieldInfoAncestor]
+ pour une note sous un champ composé qui n'est pas un input
+ pas pour une note sous un champ seul, input, input-group ou éditeur, qui a déjà son retrait > FormUi::info()
+form-number-short, FormUi::number(), OfferUi::getContentProduct() [numberShort]
+ pour saisir une quantité de quelques chiffres dans une colonne de tableau
+ pas pour un champ nombre seul dans un formulaire, qui garde la largeur de sa colonne > FormUi::number()
+field-radio-group-reason, FormUi::radioOption(), radios() [radios]
+ pour fermer une option en disant pourquoi
+ variantes field-radio-group-item
+ pas pour une note qui vaut pour le champ entier > FormUi::info()
+util-choices, FormUi::choices(), colorChoices(), group() [choices]
+ pour montrer les options d'un choix fermé en vignettes ou en couleurs
+ variantes util-choices-fill, util-choices-cards, util-choices-solid, util-choice, util-choice-icon
+ pas pour un choix que leurs noms suffisent à distinguer > FormUi::radios()
+input-group-clear, FormUi::text() [clearable]
+ pour vider un champ d'un geste
+ pas pour un champ d'autocomplétion, qui porte déjà sa croix > field = 'autocomplete'
+input-group-unit, FormUi::text(), unit() [fieldUnit]
+ pour écrire l'unité d'une valeur dans le cadre de son champ
+ pas pour un geste à côté du champ, ou une phrase qui n'est pas une unité, comme « jours avant la distribution », dans une case accolée > FormUi::addon() ; cette phrase en aide sous le champ > FormUi::info() ; un compte qu'on monte ou descend d'un moins et d'un plus > input-group-count ; un champ de recherche qu'on vide d'un geste > input-group-clear
+input-group-count, FormUi::inputGroup(), number(), addon() [count]
+ pour noter un compte, au clavier ou d'un moins et d'un plus
+ variantes input-group-count-lg
+ pas pour un stock enregistré à chaque geste, comme dans la liste du stock de la vente > \selling\StockUi ; une quantité décimale ou un montant > FormUi::number()
+util-keypad [keypad]
+ pour saisir des nombres au doigt sur un pavé, le libellé au-dessus de chaque valeur
+ pas pour un nombre entier qu'on corrige de quelques unités > input-group-count ; un nombre seul dans un formulaire saisi au clavier > FormUi::number()
+field = 'autocomplete' [autocomplete]
+ pour choisir dans une liste longue, ou créer
+ variantes autocomplete-head
+ pas pour une liste courte > FormUi::select()
+FormUi::fileButton() [fileButton]
+ pour joindre un fichier d'un bouton, envoyé dès qu'il est choisi, ou ouvrir le sélecteur d'une zone de dépôt
+ pas pour un fichier envoyé avec le reste d'un formulaire, hors d'une zone de dépôt > FormUi::file()
+util-value-detail [valueDetail]
+ pour ouvrir le détail d'une valeur lue en la touchant
+ pas pour une valeur qui s'ouvre en saisie sur place > util-quick
+util-dates, FormUi::checkbox(), DesignUi::getDateLabel() [dateChecks]
+ pour cocher des dates, rangées par mois
+ variantes util-date, util-date-canceled, util-date-skipped
+ pas pour des options sans calendrier > util-filter-options-field
+util-months, DesignUi::getMonthsField(), getMonths() [monthChecks]
+ pour lire ou cocher des mois de l'année
+ variantes util-months-form, util-month, util-month-done, util-month-expected
+ pas pour des jours précis d'un calendrier > util-dates ; une saison lue d'un coup d'œil dans une ligne de tableau > util-bars
+util-filter-options-field, FormUi::checkboxes(), radios() [formOptions]
+ pour cocher des options courtes d'un formulaire, côte à côte
+ pas pour des dates à cocher > util-dates
+util-checkbox-baseline, FormUi::checkbox() [checkboxBaseline]
+ pour aligner sur le texte la case d'un libellé à pastille
+ pas pour un libellé fait de texte seul, que la case suit déjà > FormUi::checkbox() ; une case dans un surtitre ou un titre de bloc > util-label · util-deck-title
+util-fields, FormUi::row() [fieldsGrid]
+ pour ranger des champs deux par ligne dans une bulle étroite
+ variantes util-fields-wide, util-fields-fill
+ pas pour des champs qui forment une notion dans un formulaire large > FormUi::rubric() ; des champs courts d'un formulaire, côte à côte, en colonnes égales ou autant que la ligne en loge > FormUi::row()
+form-fieldset, FormUi::fieldset() [fieldsets]
+ pour lire un groupe de champs encadré, que FormUi::rubric() remplace sur un écran neuf
+ variantes form-fieldset-notched
+ pas pour un groupe de champs titré dans layout() > FormUi::rubric() ; un groupe de champs titré déjà rendu, hors de layout() > $form->rubricFieldset() ; un formulaire long à découper en rubriques > FormUi::cards()
+FormUi::cards() [formChapters]
+ pour découper un formulaire long en rubriques
+ variantes util-cards
+ pas pour un petit groupe de champs qui forme une notion > FormUi::rubric()
+FormUi::layout(), row(), group(), rubric() [formLayout]
+ pour agencer tout un formulaire d'une déclaration, rubriques, rangées de champs courts et rubriques repliées
+ variantes form-group-row, form-group-plain, form-group-nested, util-fields-2, util-fields-2-1, util-fold-summary
+ pas pour des champs deux par ligne dans une bulle étroite > util-fields ; un petit groupe de champs qui forme une notion > FormUi::rubric()
+FormUi::rubric(), layout(), row(), html() [formRubric]
+ pour ranger dans une rubrique de formulaire des champs qui forment une notion, sous un titre suivi d'un filet
+ variantes form-rubric
+ pas pour une rubrique d'un formulaire long, qu'on cherche en parcourant le formulaire > FormUi::cards() ; des champs déjà rendus, hors de FormUi::layout() > $form->rubricFieldset()
+TextUi::switch(), FormUi::info() [switches]
+ pour basculer un réglage binaire qui s'applique tout de suite
+ pas pour un réglage qui n'a de sens qu'au sein d'un formulaire > FormUi::yesNo() ; un réglage de ce que montre l'écran > DesignUi::getChipPanel()
+util-quick, QuickSheetUi::get(), DesignUi::getFigureQuick() [quick]
+ pour modifier une valeur sur place, sans formulaire
+ variantes util-quick-inline, QuickInlineUi::get(), util-inplace-field, util-inplace-field-inline, util-inplace-field-filled
+ pas pour une valeur lue qui ouvre son détail dans un volet > util-value-detail
+util-segments, FormUi::segments(), group() [segments]
+ pour choisir une valeur parmi deux à cinq, courtes, dans un formulaire, jamais pour filtrer
+ variantes util-segments-scale, util-segments-scale-ends, util-segments-fill, util-segment
+ pas pour plus de cinq valeurs, ou des valeurs longues > FormUi::radios() ; un oui ou un non > FormUi::yesNo() ; des valeurs qu'une image distingue mieux qu'un nom > FormUi::choices() ; filtrer une liste > util-chip is-link ; une bascule entre deux vues d'un bloc, dans sa tête > tabs-sm
+util-padlock, DesignUi::getPadlock() [padlock]
+ pour basculer une valeur entre celle de sa source et une valeur propre
+ variantes util-padlock-cell, util-padlock-line
+ pas pour un réglage binaire sans valeur à côté de lui > TextUi::switch()
+util-composer, FormUi::colorChoices(), SceneUi::getContainer() [composer]
+ pour composer un objet en 3D ou un document
+ variantes util-composer-preview, util-composer-tints
+ pas pour un choix fermé seul, en vignettes > util-choices
+util-refusal-row [refusal]
+ pour le refus du cadriciel sous un champ à plusieurs cases, sur toute leur largeur
+ variantes util-refusal-span
+ pas pour un refus sous un champ simple, que form-error-wrapper range déjà > form-error-message ; une tuile de chiffre qui porte un champ > util-figure
+
+== Chercher et filtrer ==
+util-block-search, FormUi::searchField(), searchSubmit() [searches]
+ pour filtrer une liste par un formulaire de critères
+ variantes util-search
+ pas pour des critères cherchés depuis un seul champ > util-omnibox
+util-omnibox-list, OmniboxUi::get(), FormUi::autocomplete() [choiceLists]
+ pour dessiner la liste d'un menu, d'une omnibox ou d'un champ autocomplete
+ variantes util-omnibox-group-count, util-omnibox-more, autocomplete-list
+ pas pour le menu d'un bouton d'action > dropdown-list
+util-chips, DesignUi::getChips(), getChip(), getChipDropdown() [chips]
+ pour filtrer une liste par une recherche suivie d'un jeton par critère, qui déplie ses valeurs
+ variantes util-chips-scroll-md-down, util-chip, is-link, util-scroll-fade-md-down
+ pas pour quelques options toujours visibles, sans barre de recherche au-dessus > util-filters
+util-filters, DesignUi::getFilters(), getChipDropdown() [filters]
+ pour filtrer par quelques options toujours visibles, sans barre de jetons au-dessus
+ variantes util-chip, is-link, util-text-state, util-deck-accent-warning, DesignUi::getFilter(), util-filter-inline, util-filter-grow
+ pas pour une rangée seule dont les options, chacune avec son compte, passent à la ligne au téléphone > util-chips + util-chip is-link ; des critères aux valeurs trop nombreuses pour rester visibles, chacun dans un jeton > DesignUi::getChipDropdown() ; une rangée de valeurs posée sous une barre util-chips > util-chips ; un rail trop long pour sa ligne, seul au-dessus de la liste qu'il filtre > util-filter-options-fold
+a.util-filter-label, DesignUi::getFilter(), getFilters(), TextUi::switch() [screenSettings]
+ pour nommer un interrupteur du bandeau des filtres, son nom basculant aussi le réglage
+ variantes util-filter-label, util-filter
+ pas pour un choix parmi quelques valeurs > util-filters ; des réglages d'affichage hors du bandeau des filtres > DesignUi::getChipPanel()
+DesignUi::getChipPanel() [displayChip]
+ pour régler l'affichage d'un écran depuis sa barre de boutons, derrière un jeton Affichage aux interrupteurs Oui / Non
+ variantes DesignUi::getDeckFold(), util-deck-row
+ pas pour un interrupteur qui agit sur un objet, une ligne ou un paiement > TextUi::switch() ; un mode d'affichage parmi plusieurs, chacun avec son aperçu > util-soil-menu ; des valeurs qui filtrent une liste > DesignUi::getChipDropdown()
+util-scope-line [scope]
+ pour dire ce qu'on regarde, et offrir d'en changer
+ variantes util-scope-line-title-sm
+ pas pour un filtre de la liste affichée > util-filters
+OmniboxUi::get(fullscreenBottom: TRUE) [omnibox-bottom]
+ pour ouvrir en plein écran un champ posé en bas, la liste au-dessus de lui
+ variantes OmniboxUi::get()
+OmniboxUi::get(name: …) [omnibox-name]
+ pour choisir plusieurs éléments par une recherche, et les envoyer avec un formulaire
+ variantes OmniboxUi::get()
+OmniboxUi::get(folded: TRUE) [omnibox-folded]
+ pour replier la recherche d'un en-tête en loupe, ses jetons sur une rangée sous le titre
+ variantes OmniboxUi::get()
+OmniboxUi::getFromSearch(), getFromSearch() et monthsShown, selected [omnibox-search]
+ pour tirer la recherche repliée d'une liste de ses critères d'adresse, jetons et suggestions compris
+ variantes util-omnibox-months, is-selected, OmniboxUi::get(), util-filter-options
+OmniboxUi::get(chips: …) [omnibox-chips]
+ pour poser en puces les choix courts d'une famille de suggestions
+ variantes OmniboxUi::get(), util-omnibox-family-chips
+OmniboxUi::get(scroll: TRUE), util-omnibox-track [omnibox-scroll]
+ pour garder un champ à jetons à sa largeur, les jetons entiers défilant sur une ligne
+ variantes OmniboxUi::get(), util-omnibox-scroll
+OmniboxUi::get(restart: TRUE) [omnibox-restart]
+ pour recommencer d'un geste une saisie tapée, jetons et texte
+ variantes OmniboxUi::get(), util-omnibox-restart
+OmniboxUi::get(typing: TRUE) [omnibox-typing]
+ pour effacer le texte tapé sans retirer les jetons d'une phrase
+ variantes OmniboxUi::get(), util-omnibox-typing
+OmniboxUi::get(aside: TRUE) [omnibox-aside]
+ pour ranger à côté de la liste l'aperçu d'une saisie et le bouton qui la conclut
+ variantes OmniboxUi::get(), util-omnibox-aside
+OmniboxUi::get(familyAside: TRUE) [omnibox-family-aside]
+ pour poser le titre de chaque famille à gauche de ses choix quand la liste a la place
+ variantes OmniboxUi::get(), util-omnibox-family-aside
+
+== Lister et comparer ==
+util-table, DesignUi::getTableAdd(), getCheckbox() [grids]
+ pour ranger des lignes dont les colonnes se redistribuent sur petit écran
+ variantes util-table-header, util-table-veil, util-table-groups, util-table-group-band, util-table-group-rule, util-table-group-rule-md-down, util-table-add
+ pas pour des colonnes fixes, qui ne bougent pas avec l'écran > table ; des rangs qui se lisent en cartes au téléphone > util-table-stack
+util-checkbox, DesignUi::getCheckbox() [checkbox]
+ pour centrer une case dans sa cellule, que toute la cellule coche
+ pas pour la case d'une ligne pour la barre des éléments cochés, posée sur le champ > util-checkbox-select ; la case d'un libellé à pastille > util-checkbox-baseline ; la case d'une cellule de table > td-checkbox
+tbody-group [groups]
+ pour lire une tête et ses lignes filles comme une seule bande
+ variantes tbody-group-sub, tbody-group-fold, tbody-group-open, tbody-group-toggle, tr-future, util-tr-group-hover, util-tr-group-selected
+ pas pour une tête et ses rangs dans une util-table > util-table-group
+util-table-row-state, TextUi::none() [listStates]
+ pour dire par son fond qu'un rang est fait, à vérifier ou à traiter
+ variantes util-table-row-unread, util-text-state, util-deck-row-state
+ pas pour une liste sans aucun élément > util-block-empty ; un rang pas encore lu, qui n'est ni fait ni à traiter > util-table-row-unread
+util-bellows [bellows]
+ pour poser des plis côte à côte, un seul déplié
+ variantes util-bellows-columns
+ pas pour des vues qui ne se lisent jamais côte à côte > tabs
+TextUi::pagination() [pagination]
+ pour passer d'une page à l'autre d'une liste trop longue pour un écran
+ pas pour une liste qu'on raccourcit en la filtrant > util-block-search
+util-comment [comments]
+ pour tenir un fil de messages datés
+ variantes util-comment-editable, util-comment-hover, util-text-clamp, util-text-clamp-2, util-text-ellipsis, text-break
+ pas pour un fil qui nomme l'auteur, où chacun n'a pas les mêmes gestes > util-thread
+util-overflow-sm [overflow]
+ pour faire défiler en largeur un tableau trop large pour un petit écran
+ variantes util-overflow-xs, util-overflow-md, util-overflow-lg, util-overflow-xl
+ pas pour des colonnes qui peuvent se redistribuer sur petit écran > util-table ; un tableau dont l'intitulé doit rester en vue > util-overflow-frame
+util-annotation [conventions]
+ pour garder une cellule de tableau à une valeur et une ligne secondaire
+
+== Naviguer ==
+tabs, DesignUi::getTabItem(), getPageTabs() [tabs]
+ pour ouvrir l'une après l'autre les vues d'un même objet
+ variantes tabs-form, tabs-exclusive, tabs-sm-wrap, tabs-sub
+ pas pour une bascule entre deux vues d'un même bloc > tabs-sm ; une bascule entre deux vues d'un écran, dans sa barre de boutons > util-segments ; des vues qu'on garde côte à côte > util-bellows
+util-scroll-fade [scrollFade]
+ pour effacer le bord d'une rangée ou d'une colonne qui défile, du côté où elle a une suite
+ variantes util-scroll-fade-md-down, util-scroll-fade-column
+ pas pour une rangée d'onglets de tête au téléphone, dont l'ombre laisse voir le bout de l'onglet coupé > DesignUi::getPageTabs()
+util-scroll-top [scrollTop]
+ pour remonter en haut d'une longue page de lecture
+ pas pour une liste qu'on parcourt, coupée en pages > TextUi::pagination()
+DesignUi::getPageTabs() [tabs-page]
+ pour les onglets de tête d'un écran, qui en ouvrent les vues
+ variantes tabs-page
+StructureCommunityUi::getTabsRow() [tabs-community]
+ pour les pages d'un onglet en liste ouverte depuis lui, sans seconde rangée
+ variantes tab-item, data-dropdown, data-dropdown-hover, tab-item-caret
+DesignUi::getPageTabs(fold: TRUE), tab-item-detail, tab-item-vignette [tabs-page-fold]
+ pour des onglets repliés en menu quand ils dépassent la largeur
+ variantes tab-item-name
+tabs-tiles [tabs-tiles]
+ pour des vues exclusives choisies sur leur description, en tuiles à icône, nom et seconde ligne
+ variantes tab-item-tile-icon
+
+== Chiffrer ==
+util-figures, DesignUi::getFigures(), getFigureLimit(), getFigure() [figures]
+ pour résumer un écran par quelques chiffres clés en tuiles
+ variantes util-figure, util-figure-variation, util-figure-target, DesignUi::getFigureTarget(), util-figure-label-top, util-figure-top-plain, DesignUi::getFiguresLineItem()
+ pas pour des chiffres qui introduisent l'écran sans le résumer > util-figures-line ; une variation dans un flux dense > util-variation ; le temps de chaque jour d'une semaine > util-days
+util-figures-line, DesignUi::getFiguresLine(), getFiguresLineItem(), getFigureVariation() [figuresLine]
+ pour introduire un écran par des chiffres en ligne
+ variantes util-figures-line-item
+ pas pour une page dont les chiffres sont le sujet > util-figures
+util-figure-muted, DesignUi::getFigure() [figuresMuted]
+ pour faire reculer un chiffre passé ou une offre non souscrite
+ pas pour la tuile de l'année affichée > util-figure-selected
+util-figure-selected, DesignUi::getFigure() [figuresSelected]
+ pour marquer l'année affichée dans une rangée d'années
+ pas pour un jour passé, en retrait > util-figure-muted
+util-figure-state, DesignUi::getFigure() [figuresState]
+ pour faire ressortir un chiffre qui attend un geste
+ pas pour le chiffre qui filtre la liste dessous > util-figure-selected ; un chiffre en retrait > util-figure-muted
+util-figures-overflow, DesignUi::getFigures() [figuresScroll]
+ pour parcourir une suite de chiffres de même nature
+ pas pour quelques chiffres qui se comparent > util-figures
+util-summarize [summarize]
+ pour aligner quelques chiffres en bandeau, chacun ouvrant sa vue
+ pas pour une rangée de tuiles en tête d'écran, sans bandeau ni vue à ouvrir > util-figures
+util-balance, DesignUi::getBalance() [balance]
+ pour donner le solde d'un compte
+ pas pour un chiffre en tuile > util-figures ; une rangée de chiffres qui introduit l'écran > util-figures-line ; plusieurs chiffres de synthèse côte à côte, quand le solde n'en porte qu'un, celui du compte > util-summarize
+util-variation, DesignUi::getVariation() [variation]
+ pour dire une variation dans une ligne de tableau ou un prix
+ pas pour une variation sous un chiffre clé > util-figure-variation
+util-ring, DesignUi::getRing() [ring]
+ pour montrer la part de chaque segment d'un tout
+ pas pour l'avancement d'un ensemble, de ce qui est fait à ce qui reste > util-progress
+util-rating, DesignUi::getRating() [ratings]
+ pour lire ou saisir une note sur cinq
+ variantes util-rating-input, util-rating-distribution, util-rating-clear, util-rating-input-sm
+ pas pour dire combien une valeur est sûre > util-confidence
+util-progress, DesignUi::getProgress() [progress]
+ pour découper une piste en parts, une par état
+ variantes util-progress-marked, util-progress-marker, util-share, DesignUi::getShare(), util-share-inline
+ pas pour une part dans un tout, lue à l'estime > util-ring
+util-rail, DesignUi::getRail(), getRailMarks() [rail]
+ pour placer des plages et un repère sur un axe gradué
+ variantes util-rail-trackless, util-rail-flat, util-rail-marks, util-rail-ruler
+ pas pour les repères d'un axe, sans plage > util-graduation
+util-graduation, DesignUi::getGraduation(), getGraduationClass() [graduation]
+ pour graduer un axe de semaines ou de valeurs
+ variantes util-graduation-mark
+ pas pour un axe qui porte des plages et un repère > util-rail
+util-legend, DesignUi::getLegend(), getLegendItem(), getLegendMark() [legend]
+ pour donner la clé des couleurs d'une grille ou d'un graphique
+ variantes util-legend-item, util-legend-mark
+ pas pour la couleur qu'un objet porte, devant son nom > util-dot ; l'état d'un élément qui a la place de porter sa propre marque, une frise, un tableau ou une case de formulaire, et qu'aucune légende ne double > util-timeline ; une icône devant un libellé, sans couleur à nommer > util-with-icon
+util-bars [bars]
+ pour comparer la forme de l'année de plusieurs lignes, mois par mois
+ variantes util-bars-light, util-bars-signed, util-bars-max, util-bars-axis, util-bars-before, util-bars-before-full, util-months-grid
+ pas pour la part de chaque état dans un tout > util-progress
+util-curve [curve]
+ pour suivre un cumul vers ses repères, dans une ligne de tableau
+ variantes util-curve-limit, util-curve-limit-dashed, util-legend-mark-curve
+ pas pour une quantité mois par mois, sans cumul > util-bars ; la part de chaque état dans un tout > util-progress
+util-map, FranceUi::getMap() [maps]
+ pour colorer la France par département ou par région
+ variantes util-map-cropped, util-map-fill, util-map-selected, util-map-region-outline, util-row-selected, util-basemap, util-basemap-image
+ pas pour une valeur à lire exactement, département par département > table
+TextUi::money() [formats]
+ pour écrire un montant ou un pourcentage
+ variantes TextUi::pc()
+ pas pour un nombre sans unité monétaire > TextUi::number()
+
+== Situer dans le temps ==
+util-timeline [months]
+ pour dire mois par mois ce qui est traité, à traiter ou sans objet
+ pas pour une quantité mois par mois, dont on compare la forme de l'année d'une ligne à l'autre > util-bars
+util-timeline-event [timeline]
+ pour placer des gestes datés et leurs durées sur un axe de jours
+ pas pour des plages et un repère sur un axe gradué > util-rail
+util-brush [brush]
+ pour montrer une partie d'un long axe de temps, qu'on glisse et qu'on étire
+ variantes util-brush-window, util-brush-edge
+ pas pour des plages et un repère sur un axe gradué, sans geste > util-rail
+util-campaign [campaign]
+ pour montrer où en est une campagne, d'un temps à l'autre
+ variantes util-campaign-step, util-cards
+ pas pour le cycle d'un objet, daté étape par étape > util-steps
+util-calendar, DesignUi::getDayNone(), DateUi::calendar(), calendarWeekday() [calendars]
+ pour faire repérer une échéance avant de la lire
+ variantes util-week-picker, util-week-picker-week, util-week-picker-days
+ pas pour une rangée qui sert à changer de jour et dit le temps de chacun > util-days
+util-calendar-sheets, DesignUi::getCalendarSheets(), getCalendarMonths() [calendarSheets]
+ pour poser des dates retenues sur des pages de calendrier, mois par mois
+ variantes util-calendar-sheet, util-calendar-sheets-spaced
+ pas pour les semaines d'un mois avec le temps de chaque jour > util-days-month
+FormUi::week(), weeks(), weekSelector() [weekField]
+ pour faire choisir une semaine dans un formulaire
+ pas pour quelques semaines proches en onglets, puis un jour de la semaine choisie > util-week-picker
+util-days, DesignUi::getDays() [days]
+ pour choisir un jour de la semaine et dire le temps de chacun
+ variantes util-days-month, util-days-compact, util-days-entry, util-days-entry-total, util-days-entry-detail, util-day, is-disabled
+ pas pour des quantités comparées, sans cellule cliquable ni date > util-bars
+
+== Guider ==
+onboarding, DesignUi::getOnboardingTile() [onboarding]
+ pour configurer une fonctionnalité vide, une question à la fois
+ variantes onboarding-field-max-content, onboarding-panel-merge-md-down, onboarding-panel-question, onboarding-narrow, util-panel-narrow
+ pas pour les étapes d'une configuration déjà ouverte, chacune avec son bloc > util-procedure-icon
+util-procedure, DesignUi::getProcedure() [procedure]
+ pour faire suivre des étapes dans l'ordre, dans un contenu rédigé
+ variantes util-procedure-step
+ pas pour le cycle d'un objet, daté étape par étape > util-steps
+util-procedure-check [criteriaChecks]
+ pour faire vérifier des critères qui ne se suivent pas
+ pas pour des étapes à suivre dans l'ordre > util-procedure
+util-procedure-icon [iconSteps]
+ pour mener les étapes d'une configuration, chacune avec son bloc
+ pas pour une fonctionnalité vide, configurée une question à la fois > onboarding
+util-procedure-dots [chain]
+ pour aligner des dates à la suite sur un trait
+ variantes util-procedure-step-open
+ pas pour des gestes placés sur un axe de jours > util-timeline-event
+util-chain [route]
+ pour montrer le trajet d'un flux, d'une étape à l'autre
+ variantes util-chain-step, util-chain-arrow
+ pas pour des étapes que le lecteur suit dans l'ordre > util-procedure
+util-steps [steps]
+ pour dire où en est le cycle d'un objet, étape par étape
+ pas pour les temps d'une campagne, dont une seule est en cours > util-campaign
+util-help, HelpUi::getButton(), getLinkOpening(), DesignUi::getPageHeader() [help]
+ pour mener à une leçon de l'aide, depuis une tête, une rangée ou une phrase
+ variantes util-help-inline
+ pas pour un lien vers une autre page du produit > btn-outline-primary
+
+== Animer un geste ==
+util-flash, util-pending, util-waiting, util-refused [feedback]
+ pour montrer qu'une écriture est passée, sur ce qu'elle a changé
+ variantes data-waiting-block
+ pas pour une confirmation qui ne prend pas de place dans la page > util-toast
+util-vanish [vanish]
+ pour faire voir ce qu'une réponse retire
+ pas pour ce qui reste et a changé > util-flash
+util-logo-wait, DesignUi::getLogoWait() [logoWait]
+ pour faire patienter jusqu'à la première image d'une vue lourde
+ pas pour un bloc que le serveur recalcule > util-waiting ; un bouton d'envoi qui attend la réponse > util-pending
+var(--duration-sm), prefers-reduced-motion [motion]
+ pour la durée et la courbe d'un retour, d'une apparition, d'un déplacement
+
+== Pages publiques ==
+util-page-hero, DesignUi::getPageMasthead(), getPageHero(), getPageHeader() [publicHero]
+ pour ouvrir une page publique, ou un écran d'un réseau ou d'une AMAP, par une bande d'accueil
+ variantes util-page-hero-inner, util-page-hero-top, util-page-hero-lead, util-page-filter, util-icon-raised, util-figures-line-card, util-figures-line-pair
+ pas pour un écran de structure ou de groupe > util-masthead
+util-band, DesignUi::getBand(), getBandHead(), getBrushedBand() [publicBands]
+ pour poser les sections d'une page publique, une sur deux sur fond gris
+ variantes util-band-head, util-band-lead, util-band-body, util-band-intro, util-band-mascot, util-band-alt, flex-buttons
+ pas pour l'accueil, en tête de page > util-page-hero
+util-check-list, DesignUi::getCheckList() [checkList]
+ pour énumérer quelques points courts sous une coche, et ce qui est exclu sous une croix
+ variantes util-check-list-no, util-check-list-columns
+ pas pour des critères à vérifier, en bloc > util-procedure-check ; les listes à puces d'un texte écrit dans l'éditeur > util-check-list-scope
+util-filter-options-column, DesignUi::getFilterNav(), getFilterNavTitle(), getLinkArrow() [publicAnswer]
+ pour filtrer ou parcourir une liste depuis une colonne de côté
+ variantes util-filter-options-nav, util-filter-options-wrap-md-down, util-filter-options-title, util-filter-options-menu, util-filter-option-value, util-filter-options-veil, util-filter-options-title-subject
+ pas pour le bandeau des filtres au-dessus d'une liste, un groupe d'options par critère > util-filters
+util-page-public [publicColumn]
+ pour borner un écran public ouvert sans connexion, comme une désinscription depuis un e-mail
+ pas pour la bande d'accueil d'une page publique > util-page-hero
+
+== Abonnements ==
+util-seed-features-toggle, util-seed-logo, CustomizeUi::getCard(), DesignUi::getLocked(), getLockedPoster() [seedOffers]
+ pour proposer quelques offres d'abonnement dans des sachets, sous leur logo, avec leurs groupes de lignes qui se déplient
+ variantes util-seed-cap, util-table-seeds, util-table-seeds-heads, btn-offer-perched, util-stamp-friend, util-offer-preview, util-stamp-sm
+ pas pour une proposition hors des offres, comme une invitation ou un contrat d'AMAP > util-seeds ; ce qui gouverne la page au-dessus des offres, l'ouverture de la souscription ou un remerciement > util-start
+util-start-offer [startOffer]
+ pour dire au pied d'une affiche de départ quelle offre ouvre la fonctionnalité
+ variantes DesignUi::getStartPoster(), util-offer-footer
+ pas pour un geste réservé dans un écran déjà rempli > btn-offer-perched

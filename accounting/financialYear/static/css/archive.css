@@ -1,0 +1,7 @@
+table.archive-documents-table tbody tr:nth-of-type(even):not(tr.tr-title) {
+	background-color: transparent;
+}
+
+table.archive-documents-table tbody tr:nth-of-type(odd):not(tr.tr-title) {
+	background-color: transparent;
+}

@@ -1,0 +1,81 @@
+.date-product-choice tr > *:first-child {
+	width: 1%;
+}
+
+.data-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.data-actions-filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+}
+
+/* form.css donne 100 % de largeur à tout input-group : le filtre producteur repousserait les boutons à la ligne */
+.data-actions-filter > .input-group {
+	width: auto;
+}
+.date-summary-var {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.5rem;
+	margin-top: 0.5rem;
+}
+
+.date-fold-head {
+	cursor: pointer;
+}
+
+/* Le deck relève son ombre au survol de son corps ou de son chevron (component.css) : une livraison dépliée n'en a pas */
+.util-deck[data-unfolded]:has(> .date-fold-head > a.util-deck-body:hover),
+.util-deck[data-unfolded]:has(> .date-fold-head > :is(a, button).util-deck-chevron:hover) {
+	box-shadow: var(--shadow-v2);
+}
+
+/* util-deck-open fait de chaque bloc ouvert un contexte d'empilement : la barre de sélection, fixée dans la livraison dépliée, ne passe devant le mois ouvert qui la suit que si la livraison est au-dessus */
+.util-deck-open[data-unfolded] {
+	z-index: 3;
+}
+
+.date-structure-lines {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+/* La hauteur d'un commutateur, et sur une seule ligne : les catalogues, leurs rayons et leurs commutateurs sont trois cellules qui ne s'alignent que si chaque ligne a la même hauteur dans chacune */
+.date-structure-lines > div {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: calc(2rem + 2px);
+	white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+
+	/* Une cellule sans largeur maximale ne descend jamais sous le nom de catalogue le plus long, qui ne passe pas à la ligne : à 360 px, les commutateurs sortaient de l'écran */
+	.date-structure-catalogs {
+		max-width: 0;
+		width: 100%;
+	}
+
+	.date-structure-catalogs .date-structure-lines > div > a {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+}
+
+.date-deck-mark {
+	margin-top: 0.5rem;
+}

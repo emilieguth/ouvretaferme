@@ -1,0 +1,192 @@
+.basket-flow {
+	background-color: var(--shop-flow-background, var(--secondary));
+	color: var(--shop-flow-color, #fff);
+	border-radius: var(--radius);
+	padding: 1rem;
+	margin-bottom: 2rem;
+}
+
+@media (min-width: 576px) {
+
+	.basket-flow {
+		max-width: max-content;
+	}
+
+}
+
+.basket-flow h4 {
+	margin-bottom: 0.75rem;
+}
+
+
+/* La saisie de la carte d'une commande collective, et ses paiements sur la confirmation */
+.shop-shared-card {
+	max-width: var(--shop-shared-card-width);
+}
+
+.shop-shared-parts {
+	max-width: var(--shop-shared-parts-width);
+}
+
+.shop-shared-retry {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.shop-payments {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1fr;
+	grid-gap: 1rem;
+}
+
+@supports (grid-template-columns: subgrid) {
+
+	.shop-payments {
+		grid-template-rows: 1fr auto min-content;
+	}
+
+}
+
+@media (min-width: 576px) and (max-width: 767px) {
+
+	.shop-payments {
+		grid-template-columns: 1fr 1fr;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	.shop-payments {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+.shop-payment {
+	display: grid;
+	grid-gap: 1rem;
+	transition: border-color 0.5s;
+	color: var(--text);
+	border: 2px solid var(--border);
+}
+
+@supports (grid-template-columns: subgrid) {
+
+	.shop-payment {
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+	}
+
+}
+
+.shop-payment h4 {
+	color: var(--text);
+	font-size: 1.5rem;
+	font-weight: lighter;
+}
+
+a.shop-payment:hover {
+	text-decoration: none;
+	border-color: var(--secondary);
+}
+
+/* Trois classes pour passer devant le `.shop-payment h4` des thèmes, qui portent chacun leur encre. `--muted` est redéfini par le thème sombre. */
+.shop-payments .shop-payment.shop-payment-inert {
+	color: var(--muted);
+	box-shadow: none;
+}
+
+.shop-payments .shop-payment.shop-payment-inert h4 {
+	color: var(--muted);
+}
+
+/* Seule sur sa rangée, sans voisine à qui s'aligner, la carte ne garde pas les deux rangs vides de son bouton */
+@media (max-width: 575px) {
+
+	.shop-payments .shop-payment.shop-payment-inert {
+		grid-row: auto;
+		grid-template-rows: auto;
+	}
+
+}
+
+.shop-payment .btn {
+	white-space: normal;
+}
+
+.shop-payment-description {
+	margin-bottom: 0;
+	font-weight: bold;
+}
+
+.shop-payment-cancel {
+	color: var(--secondary);
+}
+
+.shop-payment-submit {
+	display: flex;
+	align-items: end;
+	width: stretch;
+	line-height: 1.3;
+}
+
+.shop-payment-submit > * {
+	width: 100%;
+}
+
+.sale-confirmation-container {
+	margin-bottom: 2rem;
+}
+
+#shop-basket-summary-due td.basket-summary-product,
+#shop-basket-summary-list td.basket-summary-product {
+	line-height: 1.4;
+}
+
+/* La part due et les produits en plus sont deux tableaux : leurs montants, alignés à droite, ne
+   tombent dans la même colonne que si la dernière colonne a la même largeur dans les deux, la
+   corbeille de l'un face à la cellule vide de l'autre. */
+#shop-basket-summary-due .basket-summary-action,
+#shop-basket-summary-list .basket-summary-action {
+	width: 2.5rem;
+}
+
+@media (max-width: 575px) {
+
+	#shop-basket-summary-due td.basket-summary-product,
+	#shop-basket-summary-list td.basket-summary-product {
+		letter-spacing: -0.1px;
+	}
+
+}
+
+#shop-basket-address-form {
+	margin-bottom: 2rem;
+}
+
+.shop-basket-summary-structure {
+	background-color: #00000005;
+}
+
+/* La ligne que le panier a changée prend la teinte du bloc qui la nomme en tête de page. Mêlée au transparent et non
+   au blanc, elle garde le fond du thème sous elle (le thème Futur la redéfinit, `design-futur.css`). */
+#shop-basket-summary-list tr.basket-summary-changed > td {
+	background-color: color-mix(in srgb, var(--danger) 7%, transparent);
+}
+
+.basket-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem
+}
+
+#shop-basket-address-wrapper[data-type=""] {
+	display: none;
+}
+
+#shop-basket-address-wrapper:not([data-type="home"]) #shop-basket-address-form,
+#shop-basket-address-wrapper:not([data-type="home"]) .shop-basket-address-lines {
+	display: none;
+}

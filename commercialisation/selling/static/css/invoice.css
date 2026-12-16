@@ -1,0 +1,298 @@
+td.invoice-item-date {
+	border-bottom: 1px solid var(--border);
+}
+
+.invoice-item-deposit {
+	margin-top: 0.25rem;
+	font-weight: bold;
+}
+
+.invoice-item-generation {
+	font-weight: bold;
+	text-transform: uppercase;
+	line-height: 1.3;
+}
+
+.invoice-item-email {
+	margin-top: 0.125rem;
+}
+
+.invoice-status-draft {
+	color: var(--draft);
+}
+
+.invoice-status-draft-button {
+	color: white !important;
+	background-color: var(--draft);
+}
+
+.invoice-status-generated {
+	color: var(--success);
+}
+
+.invoice-status-generated-button {
+	background-color: var(--success);
+	color: white !important;
+}
+
+.invoice-status-sent-to-pdp {
+	color: var(--accounting);
+}
+
+.invoice-status-sent-to-pdp-button {
+	background-color: var(--accounting);
+	color: white !important;
+}
+
+.invoice-status-closed {
+	color: var(--primary);
+}
+
+.invoice-status-closed-button {
+	background-color: var(--primary);
+	color: white !important;
+}
+
+.invoice-status-canceled {
+	color: var(--muted);
+}
+
+#panel-invoice-create:not(:has(input[name="sales[]"]:checked)) #invoice-sales-required {
+	display: none;
+}
+
+#panel-invoice-create-collection:not(:has(input[name="sales[]"]:checked)) #invoice-sales-required {
+	display: none;
+}
+
+.invoice-create-sales-disabled {
+	pointer-events: none;
+	opacity: 0.5;
+}
+
+.invoice-create-search {
+	max-width: 30rem;
+}
+
+
+.invoice-deposit {
+	display: grid;
+	grid-template-columns: 1fr;
+	grid-gap: 0.5rem;
+}
+
+/* La liste des factures et les ventes à facturer. La case de tête de carte prend la largeur de sa case au téléphone. */
+.invoice-list-table,
+.invoice-create-sales-table {
+	--util-table-stack-lead: var(--space-lg);
+}
+
+/* Au téléphone, la case d'un mois reste devant son nom, comme celle d'une vente devant la vente. Les deux cellules
+   prennent toute la rangée, sans écart : le fond du titre, celui de ses cellules, la couvre comme au bureau. */
+@media not all and (min-width: 768px) {
+	.invoice-create-sales-table > tbody > .invoice-create-sales-month {
+		display: flex;
+	}
+	.invoice-create-sales-table > tbody > .invoice-create-sales-month > * {
+		display: flex;
+		align-self: stretch;
+		align-items: center;
+	}
+	.invoice-create-sales-table > tbody > .invoice-create-sales-month > :last-child {
+		flex: 1;
+	}
+}
+
+/* Le client prend la place qui reste au bureau. td-fill ne se pose pas sur la cellule : il écrase la carte du téléphone. */
+@media (min-width: 768px) {
+	.invoice-list-subject {
+		width: 100%;
+	}
+}
+
+/* Le client, puis la marque de ses relances : le nom cède la place, la marque reste entière. Le plancher de la cellule
+   (td .util-text-ellipsis, --cell-ellipsis-min-width) passe du nom à la rangée, sans quoi un nom court, un numéro sur
+   la page d'un client, écarterait la marque de toute la largeur du plancher. */
+.invoice-list-name {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-xs);
+	min-width: var(--cell-ellipsis-min-width);
+}
+
+.invoice-list-name .invoice-list-name-text {
+	min-width: 0;
+}
+
+.invoice-list-bell {
+	flex: none;
+}
+
+/* Les gestes d'un brouillon, au bureau, sur une ligne dans le blanc entre le client et le montant, au bord droit de la
+   cellule. */
+.invoice-list-with-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+.invoice-list-with-actions > :first-child {
+	min-width: 0;
+}
+
+.invoice-list-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+/* Dans leur colonne, les envois l'un sous l'autre, chacun à la largeur de son libellé, centrés sous l'en-tête. */
+.invoice-list-send-column > .invoice-list-send {
+	flex-direction: column;
+	align-items: center;
+}
+
+/* En toutes lettres, la colonne a la place de détacher les envois des bords de la teinte. */
+@media (min-width: 1200px) {
+	.invoice-list-table .invoice-list-send-column {
+		padding-inline: var(--space-md);
+	}
+}
+
+/* L'échéance, colonne des seuls grands écrans (hide-xl-down), détachée de la teinte d'Envoyer et du PDF : la place
+   est prise sur Client, la seule colonne à largeur libre. */
+.invoice-list-table .invoice-list-due {
+	padding-inline: var(--space-lg);
+}
+
+/* La relance qu'attend une facture en retard, sous son client, son retard à gauche du bouton sur la même ligne. Le
+   bouton passe sous le retard quand la colonne Client n'a pas la place, de 768 à 807 px : sur une ligne, ils fixeraient
+   à Client une largeur qui ferait déborder la table. Les gestes d'un brouillon font de même. */
+.invoice-list-remind {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs);
+	margin-top: var(--space-xs);
+	white-space: nowrap;
+}
+
+/* Au bureau, la place d'une case sans geste, celle qu'occupe la case de ses voisins (reboot.css, .td-checkbox > label :
+   3rem moins ses marges négatives), par un contenu généré : une largeur posée sur la cellule cède devant le 100 % du
+   client. La cellule reste vide dans le balisage : au téléphone, la carte la retire (component.css), et la rangée du
+   règlement part du bord de la carte, comme sur un rang qui se coche. */
+@media (min-width: 768px) {
+	.invoice-list-table .invoice-list-check:empty::before {
+		content: '';
+		display: block;
+		width: 2rem;
+	}
+}
+
+/* Au téléphone, les canaux par lesquels la facture est partie, au bout de la ligne du numéro. */
+.invoice-list-sent {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: var(--space-xs);
+}
+
+/* Au téléphone, sur la page d'un client, le numéro est le nom du rang et ses marques d'envoi le suivent : plus hautes
+   que le texte, elles font la hauteur de la ligne, et le numéro se centre sur elles comme le montant, et non sur sa
+   ligne de base. */
+@media not all and (min-width: 768px) {
+	.invoice-list-name:has(> .invoice-list-sent) {
+		align-items: center;
+	}
+}
+
+/* Au téléphone, le règlement monte sur la ligne du numéro, à sa suite (.invoice-list-payment, plus bas), et passe
+   dessous quand elle n'a plus la place ; le montant reste sur la ligne du client. La cellule du client
+   s'efface pour que ses lignes deviennent des parts de la carte (component.css, util-table-stack), avec l'enveloppe des
+   gestes d'un brouillon, dont les gestes partent au téléphone : le nom sur la première rangée, à côté du montant, la
+   ligne du numéro puis la relance sur la seconde.
+   Ses lignes glissent avec les autres cellules de la carte ouverte (util-list-swiped), le décalage du socle ne se
+   posant que sur les cellules. */
+@media not all and (min-width: 768px) {
+	.invoice-list-table > tbody > tr > .invoice-list-subject,
+	.invoice-list-table > tbody > tr > .invoice-list-subject > .invoice-list-with-actions,
+	.invoice-list-table > tbody > tr > .invoice-list-subject > .invoice-list-with-actions > :first-child {
+		display: contents;
+	}
+	.invoice-list-table > tbody > tr > .invoice-list-subject .invoice-list-name {
+		order: 1;
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.invoice-list-table > tbody > tr > .invoice-list-subject .invoice-list-number {
+		order: 5;
+	}
+	.invoice-list-table > tbody > tr > .invoice-list-subject .invoice-list-remind {
+		order: 6;
+		flex-basis: 100%;
+	}
+	.invoice-list-table > tbody > tr.util-list-swiped > .invoice-list-subject :is(.invoice-list-name, .invoice-list-number, .invoice-list-remind) {
+		transform: translateX(var(--util-list-swipe-x, 0px));
+		transition: transform var(--duration-md) var(--ease-out);
+	}
+	.invoice-list-table > tbody > tr.util-list-dragging > .invoice-list-subject :is(.invoice-list-name, .invoice-list-number, .invoice-list-remind) {
+		transition: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.invoice-list-table > tbody > tr.util-list-swiped > .invoice-list-subject :is(.invoice-list-name, .invoice-list-number, .invoice-list-remind) {
+			transition-duration: 0.01ms;
+		}
+	}
+}
+
+/* Les envois d'une facture, sur une ligne. */
+.invoice-list-send {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: var(--space-xs);
+	align-items: center;
+}
+
+/* La boîte de règlement, puis ce qu'elle ne dit pas : le retard ou l'échéance. */
+.invoice-list-state {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-xs);
+}
+
+/* L'envoi au TPE d'une facture qui n'a encore aucun règlement est seul dans sa colonne td-min-content, dont il hérite
+   le texte sur une ligne : rien ne donne sa largeur à la rangée qui ne la dicte pas (payment.css), et elle sortait de
+   la colonne sur celle des envois. Son texte passe à la ligne, et son plus large bouton fait la colonne. */
+.invoice-list-payment .payment-method-reader {
+	width: min-content;
+	white-space: normal;
+}
+
+@media not all and (min-width: 768px) {
+	.invoice-list-top {
+		margin-top: var(--space-xxs);
+		margin-left: auto;
+	}
+	/* L'état de la facture continue la ligne du numéro à gauche, après les marques d'envoi, et passe dessous quand la
+	   carte n'a plus la place ; le montant reste seul à droite. */
+	.invoice-list-top.invoice-list-payment {
+		margin-left: 0;
+	}
+	/* La zone de règlement d'un brouillon reste vide, gardée pour la réponse ajax : sa cellule part de la carte, sans
+	   laisser d'écart devant les gestes. */
+	.invoice-list-table .invoice-list-top:has(> .invoice-list-state):not(:has(> .invoice-list-state > :not(:empty))) {
+		display: none;
+	}
+	/* Le retard à droite de la boîte de règlement, sur sa ligne tant que la carte a la place, dessous sinon. Une
+	   facture électronique pose les deux dans l'état, une autre dans la zone de règlement qu'il enveloppe. */
+	.invoice-list-table :is(.invoice-list-state, .invoice-list-state > [id^="payment-box-invoice-"]) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-xs) var(--space-sm);
+	}
+}
+

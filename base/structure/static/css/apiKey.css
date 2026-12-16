@@ -1,0 +1,232 @@
+/* Bandeau de la clé qui vient d'être créée */
+
+
+.apiKey-created-warning {
+	color: var(--text-intermediate);
+	margin-bottom: 1rem;
+}
+
+.apiKey-created-value {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+}
+
+.apiKey-created-token {
+	flex-grow: 1;
+	min-width: 0;
+	padding: 0.75rem 1rem;
+	background-color: var(--background-light);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	font-family: monospace;
+	font-size: 0.85rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.apiKey-created-copy {
+	flex-shrink: 0;
+}
+
+@media (max-width: 575px) {
+
+	.apiKey-created-value {
+		flex-direction: column;
+	}
+
+	.apiKey-created-token {
+		width: 100%;
+	}
+
+}
+
+/* Choix des accès à la création d'une clé */
+
+/* Les lignes partagent les colonnes de la liste, pour que les accès s'alignent quel que soit leur nombre */
+.apiKey-domain-list {
+	display: grid;
+	grid-template-columns: 1fr max-content;
+	row-gap: var(--space-xs);
+}
+
+.apiKey-domain {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.75rem 1rem;
+	background-color: var(--background-light);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+/* Le dépôt de justificatifs fait partie de la gestion et se lit sous elle. La marge d'une ligne en
+   subgrid ne mord que sur sa première colonne : ses accès restent alignés sur ceux des autres */
+.apiKey-domain-sub {
+	margin-left: var(--space-xl);
+}
+
+.apiKey-domain-name {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.35rem;
+}
+
+.apiKey-domain-description {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+
+.apiKey-domain .field-radio-group {
+	grid-template-columns: repeat(3, max-content);
+	margin-bottom: 0;
+	white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+
+	.apiKey-domain-list {
+		grid-template-columns: 1fr;
+	}
+
+	.apiKey-domain {
+		grid-template-columns: 1fr;
+	}
+
+	.apiKey-domain-sub {
+		margin-left: var(--space-md);
+	}
+
+	.apiKey-domain .field-radio-group {
+		grid-template-columns: repeat(3, 1fr);
+		white-space: normal;
+	}
+
+}
+
+@media (max-width: 575px) {
+
+	.apiKey-domain .field-radio-group {
+		grid-template-columns: 1fr;
+	}
+
+}
+
+@media (max-width: 399px) {
+
+	.apiKey-domain {
+		padding: 0.75rem;
+	}
+
+}
+
+/* Historique des appels */
+
+.apiKey-log {
+	width: 100%;
+}
+
+.apiKey-log-date,
+.apiKey-log-time {
+	white-space: nowrap;
+	color: var(--text-intermediate);
+}
+
+.apiKey-log-line {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	min-width: 0;
+}
+
+a.apiKey-log-line {
+	color: var(--text);
+	cursor: pointer;
+}
+
+a.apiKey-log-line:hover .apiKey-log-url {
+	text-decoration: underline;
+}
+
+.apiKey-log-chevron {
+	display: inline-block;
+	font-size: 0.8rem;
+	color: var(--muted);
+	transition: transform 0.2s;
+}
+
+.apiKey-log-expanded .apiKey-log-chevron {
+	transform: rotate(180deg);
+}
+
+.apiKey-log-method {
+	font-weight: bold;
+	font-size: 0.85rem;
+	color: var(--muted);
+}
+
+.apiKey-log-url {
+	font-family: monospace;
+	overflow-wrap: anywhere;
+}
+
+.apiKey-log-response {
+	margin-top: 0.5rem;
+}
+
+.apiKey-log-key {
+	white-space: nowrap;
+}
+
+.apiKey-log-meta {
+	margin-top: 0.25rem;
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+
+@media (max-width: 767px) {
+
+	.apiKey-log-date {
+		white-space: normal;
+	}
+
+}
+
+/*
+ * La page sans l'offre qui ouvre l'API (ApiKeyUi::getLocked()) : derrière l'affiche de l'offre, des cartes de clés en
+ * barres neutres du socle (lock.css). Tout est borné par .apiKey-locked, que seul cet écran pose.
+ */
+
+/* Une liste d'une seule colonne, où le socle en range deux. */
+.apiKey-locked .util-locked-poster {
+	--util-locked-poster-columns: 1;
+}
+
+.apiKey-locked-card {
+	display: flex;
+	align-items: center;
+	gap: var(--space-md);
+	padding: var(--space-md);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+/* La pastille de l'icône d'une clé (util-icon-round). */
+.apiKey-locked-icon {
+	flex: 0 0 auto;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 50%;
+	background: var(--util-locked-shade);
+}
+
+.apiKey-locked-body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+	min-width: 0;
+}

@@ -1,0 +1,16 @@
+/* Les cartes des prochaines livraisons, des factures non réglées et des produits les plus vendus, sur
+   l'accueil d'une structure.
+
+   Tout sélecteur est borné par `.selling-dashboard-deliveries` ou `.selling-dashboard-unpaid`, les classes que
+   seules ces cartes posent : une feuille de package reste chargée après qu'on a quitté l'écran qui l'a demandée, la
+   navigation ajax ne retirant pas la `<link>`. */
+
+/* Une tuile passe la valeur d'une rangée sous son libellé quand les deux ne tiennent pas côte à côte
+   (`.util-tile .util-row`, component.css). Ici, c'est le montant qu'on vient lire en face du client ou
+   de la relance : la rangée ne se coupe pas, et ce sont le nom et sa pastille qui vont à la ligne.
+   `util-rows-truncate` tiendrait aussi la rangée, mais en faisant du nom un bloc coupé d'une ellipse, il passerait la
+   pastille « Préparée » sous lui et tronquerait un nom que le geste du jour demande de lire en entier. */
+.selling-dashboard-deliveries,
+.selling-dashboard-unpaid {
+	--util-row-wrap: nowrap;
+}

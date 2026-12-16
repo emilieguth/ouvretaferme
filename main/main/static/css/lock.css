@@ -1,0 +1,172 @@
+/*
+ * Le verrou d'une fonctionnalité réservée : le voile qui pose l'affiche de l'offre qui l'ouvre sur la forme de l'écran
+ * qu'elle ferme (DesignUi::getLocked(), DesignUi::getLockedPoster()). Les formes sont neutres et ne montrent aucune
+ * donnée. La feuille se charge avec ces helpers (`\Asset::css('main', 'lock.css')`), jamais à part.
+ *
+ * Une forme propre à un écran, passée au voile par ce helper, se dessine dans sa feuille en lisant les deux jetons que
+ * pose `.util-locked` : `--util-locked-shade`, la teinte des formes, et `--util-locked-label`, la colonne des libellés.
+ */
+
+/*
+ * Le voile (DesignUi::getLocked()) : ce qui précède la carte, la carte, puis ce qui continue sous elle, en barres
+ * neutres et immobiles. Chaque forme garde la grille de l'écran qu'elle dessine, une colonne de libellés de
+ * --util-locked-label puis l'année.
+ */
+.util-locked {
+	--util-locked-shade: color-mix(in srgb, var(--text) 8%, transparent);
+	--util-locked-label: 8rem;
+	--util-locked-panel-layer: 1;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-lg);
+	margin: var(--space-md) 0 var(--space-sm);
+}
+
+/* Une barre a une longueur en rem : posée dans une colonne plus étroite qu'elle, elle s'arrête au bord. */
+.util-locked-bar {
+	display: block;
+	max-width: 100%;
+	height: .75rem;
+	border-radius: var(--radius-stick-xs);
+	background: var(--util-locked-shade);
+}
+
+/* Le titre d'une forme (DesignUi::getLockedTitle()) : écrit dans cette feuille, il vient après .util-locked-bar quel que soit l'ordre où les feuilles des écrans se chargent. */
+.util-locked-title {
+	height: 1rem;
+}
+
+.util-locked-legend {
+	display: flex;
+	gap: var(--space-md);
+}
+
+.util-locked-chart {
+	display: grid;
+	grid-template-columns: var(--util-locked-label) minmax(0, 1fr);
+	gap: var(--space-sm) var(--space-md);
+	align-items: end;
+}
+
+.util-locked-label {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: var(--space-xxs);
+}
+
+.util-locked-curve {
+	display: block;
+	width: 100%;
+	height: 4.5rem;
+	fill: var(--util-locked-shade);
+}
+
+.util-locked-axis {
+	display: grid;
+	grid-template-columns: repeat(12, 1fr);
+	color: var(--muted);
+	border-top: 1px solid var(--border);
+	padding-top: var(--space-xxs);
+	text-align: center;
+}
+
+/* La carte couvre le haut de ce qui la suit, qui continue sous elle : la forme de l'écran ne s'arrête pas à l'offre. */
+.util-locked-panel {
+	position: relative;
+	z-index: var(--util-locked-panel-layer);
+}
+
+/* L'affiche posée seule dans le voile porte sa marge de part et d'autre (.util-start-poster, component.css), qu'un
+   élément de la colonne flexible du voile ne fond pas avec ses voisins : le panneau la reprend, pour garder l'écart du
+   voile au-dessus et couvrir le haut de la forme qui suit. Sa largeur est celle de DesignUi::getStartPoster(bounded:). */
+.util-locked-panel:has(> .util-start-stage) {
+	margin-top: calc(-1 * var(--space-lg));
+}
+
+.util-locked-panel:has(> .util-start-stage):not(:last-child) {
+	margin-bottom: calc(-1 * (var(--space-xxl) + var(--space-lg)));
+}
+
+.util-locked-panel:not(:last-child) {
+	margin-bottom: calc(-1 * var(--space-xxl));
+}
+
+@media not all and (min-width: 992px) {
+
+	/* Sous 992px, la carte prend plus de hauteur que les formes qu'elle couvrirait : elle s'arrête au-dessus d'elles. */
+	.util-locked-panel:not(:last-child) {
+		margin-bottom: var(--space-xs);
+	}
+
+	.util-locked-panel:has(> .util-start-stage):not(:last-child) {
+		margin-bottom: calc(var(--space-xs) - var(--space-lg));
+	}
+
+}
+
+@media not all and (min-width: 576px) {
+
+	/* Au téléphone, l'année n'a plus la place d'une colonne de libellés à côté d'elle : le libellé passe au-dessus de sa forme, et un mois sur deux reste écrit. */
+	.util-locked-chart {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.util-locked-label {
+		flex-direction: row;
+		justify-content: flex-start;
+	}
+
+	.util-locked-axis-gap {
+		display: none;
+	}
+
+	.util-locked-axis > :nth-child(even) {
+		visibility: hidden;
+	}
+
+}
+
+/*
+ * L'affiche posée sur la forme de l'écran (DesignUi::getLockedPoster()). La forme commence au-dessus de l'affiche, se
+ * voit de chaque côté, puis s'efface en fondu jusqu'aux deux tiers de l'affiche : le masque se mesure sur la hauteur de
+ * l'enveloppe, qui est celle de l'affiche plus son retrait, avec ou sans pied d'offre. La forme sort du flux pour passer
+ * derrière l'affiche, et seule l'affiche donne sa hauteur à l'enveloppe. L'affiche est bornée à une largeur au-dessus du
+ * seuil de 49rem où util-start-poster passe en colonne (component.css), pour garder au bureau l'ami à droite et le pied
+ * de l'offre en bas : --start-poster-wide-width. La forme se range sur --util-locked-poster-columns colonnes, deux par
+ * défaut. Le jeton est déclaré ici, donc une valeur posée sur un ancêtre ne l'atteint pas : la feuille d'un écran dont
+ * la forme n'a pas deux colonnes le règle sur .util-locked-poster, sous sa propre classe.
+ */
+.util-locked-poster {
+	--util-locked-poster-offset: var(--space-xxl);
+	--util-locked-poster-gutter: var(--space-xxl);
+	--util-locked-poster-columns: 2;
+	position: relative;
+	padding-top: var(--util-locked-poster-offset);
+}
+
+/* Le fond se voit toujours de part et d'autre de l'affiche, dans une marge qui ne descend pas sous la gouttière. */
+.util-locked-poster-body {
+	/* Sa propre borne et non celle de getStartPoster(bounded:) : elle retire la gouttière, où la forme reste visible. */
+	max-width: min(var(--start-poster-wide-width), 100% - 2 * var(--util-locked-poster-gutter));
+	margin: 0 auto;
+}
+
+.util-locked-poster-shapes {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	display: grid;
+	align-content: start;
+	grid-template-columns: repeat(var(--util-locked-poster-columns), minmax(0, 1fr));
+	gap: var(--space-sm);
+	mask-image: linear-gradient(to bottom, black var(--util-locked-poster-offset), transparent calc(var(--util-locked-poster-offset) + (100% - var(--util-locked-poster-offset)) * 2 / 3));
+}
+
+@media not all and (min-width: 400px) {
+
+	.util-locked-poster {
+		--util-locked-poster-gutter: var(--space-xl);
+	}
+
+}

@@ -1,0 +1,220 @@
+# Un document rattaché directement à une immobilisation (IM-1), qui peut en porter plusieurs (IM-5).
+Asset:
+  id: serial32
+  proof: proof\Proof
+  asset: asset\Asset
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["proof", "asset"]
+  ]
+  INDEX: [
+    ["asset"]
+  ]
+
+Cash:
+  id: serial32
+  proof: proof\Proof
+  cash: cash\Cash
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["proof", "cash"]
+  ]
+  INDEX: [
+    ["cash"]
+  ]
+
+Cashflow:
+  id: serial32
+  proof: proof\Proof
+  cashflow: bank\Cashflow
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["proof", "cashflow"]
+  ]
+  INDEX: [
+    ["cashflow"]
+  ]
+
+# Une paire que l'utilisateur a gardée par « Garder les deux » : elle n'est plus jamais signalée,
+# un troisième justificatif semblable l'est (R-11b D2). Deux justificatifs s'écrivent avec `proof` =
+# le plus petit id.
+Distinct:
+  id: serial32
+  proof: proof\Proof
+  source: enum(PROOF, INVOICING)
+  other: ?proof\Proof
+  invoicing: ?invoicing\Invoicing
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["proof", "other"],
+    ["proof", "invoicing"]
+  ]
+  INDEX: [
+    ["other"],
+    ["invoicing"]
+  ]
+
+# Un e-mail reçu à l'adresse de dépôt et traité, importé ou non. On n'en garde que l'expéditeur, l'objet et
+# la date de réception (E-6) : ni en-têtes, ni adresse IP, ni texte. La clé dit qu'un appel rejoué par
+# Brevo l'a déjà traité.
+Email:
+  id: serial32
+  messageKey: textFixed(40, 40) @charset(ascii) # sha1 de l'identifiant de l'e-mail chez Brevo
+  fromName: ?text8 @collate(general)
+  fromEmail: text8(1, null) @collate(general)
+  subject: ?text8 @collate(general)
+  createdAt: datetime = SPECIAL(now) # Date de réception montrée sur la fiche (E-6)
+  UNIQUE: [
+    ["messageKey"]
+  ]
+
+File:
+  id: serial32
+  proof: proof\Proof
+  position: int8(1, 15)
+  type: enum(PDF, JPEG, PNG)
+  size: int32(1, null)
+  sha256: textFixed(64, 64) @charset(ascii) # Empreinte du fichier, pour signaler un doublon dans la structure
+  hash: ?textFixed(20, 20) @charset(ascii) # Fichier sur le disque, NULL quand il a été effacé
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["proof", "position"]
+  ]
+  INDEX: [
+    ["sha256"]
+  ]
+
+# Un dossier que la structure crée pour classer ses justificatifs à sa façon (DL-1). C'est un classement,
+# pas un statut : il ne sort le justificatif ni de « Nouveaux » ni de l'effacement (DL-4, DL-5).
+Folder:
+  id: serial32
+  name: text8(1, 50) @collate(general) # Unique sans tenir compte de la casse ni des accents (DL-1), nom du répertoire dans l'archive (DL-7)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["name"]
+  ]
+
+# Le rattachement à une écriture se tient par le hash de son groupe : corriger une écriture la
+# supprime et la recrée sous d'autres identifiants, le hash suit (journal\OperationLib::replaceAccountingHash()).
+Operation:
+  id: serial32
+  proof: proof\Proof
+  hash: textFixed(20, 20) @charset(ascii)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["proof", "hash"]
+  ]
+  INDEX: [
+    ["hash"]
+  ]
+
+# Un groupe d'écritures saisi sans opération bancaire ni ligne de caisse, déclaré « justificatif manquant »
+OperationMissing:
+  id: serial32
+  hash: textFixed(20, 20) @charset(ascii)
+  reason: enum(LOST, NOT_RECEIVED, OTHER)
+  reasonText: ?text8(1, null) @collate(general)
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  UNIQUE: [
+    ["hash"]
+  ]
+
+# Un justificatif déposé par la structure : facture, ticket. Ses fichiers vivent dans File, une
+# ligne par fichier (un PDF, ou de 1 à 15 photos), et leur contenu sur le disque, sous le type de média
+# proof-file, pour qu'une liste ne charge jamais les fichiers. « À rattacher » ou « rattaché » se déduit des trois tables de liaison.
+Proof:
+  id: serial32
+  fileName: text8(1, null) @collate(general) # Nom d'origine du fichier déposé
+  name: ?text8(1, null) @collate(general) # Nom donné par la structure, qui l'emporte partout à l'écran (R-40) ; NULL : nom de lecture, ou nom du fichier (R-39)
+  type: enum(PDF, JPEG, PNG) # Un HEIC ou un HEIF est converti en JPEG au dépôt (R-04c)
+  size: int32(1, null) # Somme des fichiers
+  files: int8(1, 15) = 1
+  status: enum(ACTIVE, DELETED) = ACTIVE
+  erasedAt: ?datetime # Le fichier a été effacé, le justificatif reste : « Justificatif non conservé »
+  retentionDate: date # Date d'où se compte la conservation du fichier : le dépôt, ou le redépôt quand le fichier est rendu (CL-25)
+  expiresAt: date # Fin de conservation du fichier : retentionDate plus 2 ans en Gestion, plus 10 ans en Pilotage, rallongée à 10 ans au passage à Pilotage
+  reading: ?enum(READING, READ, UNREADABLE, LOCKED) # NULL : déposé avant la lecture, ou jamais poussé ; LOCKED : non lu, l'offre fermant la lecture au moment du dépôt
+  readAt: ?datetime
+  readHash: ?textFixed(40, 40) @charset(ascii) # Empreinte des fichiers lus, pour relancer si une page a changé pendant la lecture
+  direction: enum(IN, OUT) = IN # IN : la structure achète ; OUT : la structure vend, auto-facture comprise (L3-32). Posé par la lecture, corrigé à la main (R-08)
+  nature: ?enum(INVOICE, CREDIT_NOTE, RECEIPT, OTHER, CASH_WITHDRAWAL, CASH_DEPOSIT, PAYMENT_NOTICE, SOCIAL_CONTRIBUTION, PAYMENT_SCHEDULE, TAX_PAYMENT, CHEQUE_DEPOSIT, REMINDER, PAYOUT_STATEMENT, PAYSLIP, BANK_STATEMENT) # Facture, avoir, ticket (un reçu est un ticket) ou autre document lu, devis ou bon de livraison, qui garde ses valeurs sans se proposer contre un paiement (LP-5). Un retrait ou une remise d'espèces à la banque justifie l'opération bancaire du mouvement, sans tiers ni écriture d'achat. Un avis de versement annonce une somme qu'un organisme verse à la structure (aide, subvention, remboursement) : une recette, sans TVA, échéance ni mode de règlement. NULL tant que ni la lecture ni une facture électronique rattachée ne l'a dit (R-08c). Un appel de cotisations sociales personnelles (MSA) est une charge hors champ de la TVA, à régler à l'organisme comme une facture. Un échéancier annonce plusieurs paiements datés d'un même contrat (énergie, assurance) : son montant est le total, ses échéances sont dans installments. Un paiement d'impôt (certificat ou avis de la DGFiP) se rapproche du prélèvement qui le règle, sans écriture : il solde une dette fiscale, ce n'est pas un achat. Une remise de chèques justifie l'opération bancaire du dépôt, sans tiers ni écriture d'achat. Une relance réclame une facture impayée : elle se rapproche du paiement, sans écriture, l'achat restant à la facture d'origine. Un relevé de versements d'une plateforme d'encaissement (SumUp, Stripe) solde des paiements par carte déjà vendus : son montant est le brut des paiements, le versé est dans amountDueForPayment, et il se rapproche du crédit sans écriture. Un bulletin de paie justifie la charge de personnel et le paiement du salarié, son tiers : son montant est le brut, le net payé est dans amountDueForPayment, et il se rapproche du débit sans écriture ni TVA. Un relevé de compte bancaire (soldes, mouvements, IBAN) part dans les imports de la banque (bankImport) : il ne se rapproche de rien et ne fait naître aucune écriture.
+  thirdPartyName: ?text8 @collate(general) # Nom du tiers, de l'annuaire quand le SIREN est sûr, sinon le nom lu confirmé par le nom du fichier ou un libellé bancaire
+  thirdPartyNameDoubtful: ?text8 @collate(general) # Nom lu que rien ne confirme : montré sur la fiche, il ne sert à rien d'autre et passe dans thirdPartyName quand un libellé bancaire le confirme
+  siren: ?textFixed(9, 9) @charset(ascii)
+  siret: ?textFixed(14, 14) @charset(ascii) # SIRET lu, clé de Luhn juste
+  vatNumber: ?text8 @charset(ascii)
+  number: ?text8 @collate(general)
+  numberKey: ?text8 @charset(ascii) # Numéro normalisé, sans espaces, ponctuation ni casse, pour comparer deux justificatifs du même tiers (R-11b D2)
+  date: ?date
+  dueDate: ?date
+  amount: ?decimal(10, 2) # TTC, négatif pour un avoir
+  amountDueForPayment: ?decimal(10, 2) # Reste à régler, net de l'acompte que la pièce déduit de son TTC, au signe du montant ; posé par la lecture seule, NULL sans acompte lu ou quand rien ne le prouve ; pour un relevé de versements, le montant versé sur le compte, brut moins les retenues, posé même sans retenue lue ; pour un bulletin de paie, le net payé au salarié
+  installments: ?json # [{date, amount}] triées par date, au signe du montant, d'un échéancier ou d'un appel de cotisations mensualisé ; posées par la lecture seulement quand elles sont au moins deux, de dates distinctes, et que leur somme fait le montant au centime, NULL sinon
+  vatByRate: ?json # [{rate, base, amount}]
+  vatAutoLiquidation: bool = FALSE # La pièce dit la TVA due par le preneur (autoliquidation) ; posé par la lecture, corrigé à la main avec la TVA (edited VAT)
+  currency: ?textFixed(3, 3) @charset(ascii)
+  paymentMethod: ?enum(TRANSFER, DIRECT_DEBIT, CARD, CHECK, CASH, BILL_EXCHANGE) # Mode de règlement que la pièce imprime, posé par la lecture, corrigé à la main ; NULL : non imprimé, ou plusieurs modes offerts
+  text: ?text24 @collate(general) # Texte lu, pour la recherche
+  thirdParty: ?thirdParty\ThirdParty # Tiers reconnu, jamais créé
+  associate: ?thirdParty\ThirdParty # Associé cotisant d'un appel de cotisations, posé par la lecture seulement quand son nom désigne un seul associé qui a déjà son sous-compte 646, NULL sinon
+  edited: set(THIRD_PARTY, NUMBER, DATE, DUE_DATE, AMOUNT, VAT, CURRENCY, DIRECTION, NATURE, PAYMENT_METHOD) = 0 # Valeurs corrigées à la main, qu'une relecture ne touche pas (R-08)
+  doubted: set(THIRD_PARTY, SIREN, VAT_NUMBER, AMOUNT, VAT, DATE, AMOUNT_DUE, INSTALLMENTS) = 0 # Valeurs lues que la lecture n'a pas enregistrées faute de pouvoir les confirmer, signalées sur la fiche
+  duplicateOf: ?proof\Proof # Même tiers et même numéro qu'un justificatif déjà là, sans autre date ni autre TTC, ou même numéro, même date et même TTC quel que soit le vendeur lu (MatchLib::whereSame()), proposé à l'écart
+  invoicing: ?invoicing\Invoicing # Facture électronique reçue qui porte la même facture
+  folder: ?enum(INSURANCE, PAYROLL, LOAN, LEASE) # Dossier où la structure range le justificatif (DO-1), un au plus (DO-2), NULL hors dossier
+  customFolder: ?proof\Folder # Dossier libre où la structure range le justificatif, exclusif de folder (DL-2), NULL hors dossier libre
+  email: ?proof\Email # Reçu par e-mail (E-6) ; NULL : déposé
+  bankImport: ?bank\Import # Relevé bancaire envoyé dans les imports de la banque : l'import qu'il a fait naître, dont le statut et le refus de lecture se lisent sur lui ; NULL tant qu'il n'est pas parti
+  bankImportRefusal: ?enum(ACCOUNT, REAL_SERVICE, TEST, SIZE, FORMAT, LOCKED, UNREADABLE, PAGES, FILES, IMPORTED) # Pourquoi le relevé bancaire n'est pas parti : ACCOUNT, aucun compte actif désigné ; IMPORTED, le même fichier déjà importé sur le compte sans que son import se retrouve ; les autres, le refus de l'import au dépôt (Import::pdfRealService à Import::pdfFiles) ; NULL une fois parti
+  payer: ?enum(STRUCTURE, DEPOSITOR) # Qui a payé (Q2 B) : un moyen de paiement de la structure, ou le membre qui l'a déposé, de son argent ; NULL : sans réponse, le cas de tout dépôt depuis que le dépôt ne pose plus la question (2026-12-12) ; la fiche change une réponse sans la rendre à NULL
+  deletedAt: ?datetime
+  createdAt: datetime = SPECIAL(now)
+  createdBy: ?user\User = SPECIAL(user)
+  SEARCH: [
+    ["text"]
+  ]
+  INDEX: [
+    ["status"],
+    ["reading"],
+    ["thirdPartyName"],
+    ["siren"],
+    ["vatNumber"],
+    ["thirdParty", "numberKey"],
+    ["invoicing"],
+    ["duplicateOf"],
+    ["folder"],
+    ["customFolder"],
+    ["email"],
+    ["bankImport"],
+    ["createdBy"]
+  ]
+
+# Une opération bancaire, une ligne de caisse ou un groupe d'écritures saisi à la main proposé pour un
+# justificatif lu. « Ignorer » pose REJECTED, que la recomparaison ne refait jamais remonter.
+Suggestion:
+  id: serial32
+  proof: proof\Proof
+  source: enum(CASHFLOW, CASH, OPERATION)
+  cashflow: ?bank\Cashflow
+  cash: ?cash\Cash
+  hash: ?textFixed(20, 20) @charset(ascii) # Groupe d'écritures proposé (R-16d), suivi par son hash comme le rattachement : corriger une écriture la recrée sous d'autres identifiants
+  status: enum(PROPOSED, REJECTED, ACCEPTED) = PROPOSED # Une proposition acceptée reste, pour que le registre distingue le rattachement qu'elle a fait
+  createdAt: datetime = SPECIAL(now)
+  UNIQUE: [
+    ["proof", "cashflow"],
+    ["proof", "cash"],
+    ["proof", "hash"]
+  ]
+  INDEX: [
+    ["cashflow"],
+    ["cash"],
+    ["hash"]
+  ]

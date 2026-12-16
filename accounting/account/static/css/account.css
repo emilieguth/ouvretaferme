@@ -1,0 +1,34 @@
+#account-account-create [data-wrapper="thirdParty"]:not(.required) .form-asterisk {
+	display: none;
+}
+
+.account-income-category {
+	margin-top: var(--space-xxs);
+}
+
+/* Le numéro et le libellé portent chacun le retrait de la profondeur du compte. Au téléphone, le libellé
+   le garde seul : doublé, il prenait jusqu'à 48 px à la colonne du numéro, et le tableau ne tenait plus
+   dans 360 px. Les libellés se coupent aux syllabes pour la même raison, « intracommunautaire » et
+   « télécommunications » fixant sinon la largeur de la colonne. */
+.account-list-number {
+	margin-left: calc(var(--account-depth) * 1rem);
+}
+
+@media (max-width: 575px) {
+
+	.account-list-number {
+		margin-left: 0;
+	}
+
+	#account-list td {
+		hyphens: auto;
+	}
+
+}
+
+/* La part d'une charge partagée ne paraît qu'avec une catégorie, et pas du tout sur un compte rangé en entier
+   par le champ du dessus, où elle compterait deux fois. */
+#account-account-update:has(input[name="sharedIncomeCategory"][value=""]:checked) [data-wrapper="sharedPartPercent"],
+#account-account-update:has(input[name="ancillary"][value="1"]:checked) [data-wrapper^="shared"] {
+	display: none;
+}

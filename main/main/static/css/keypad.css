@@ -1,0 +1,484 @@
+/*
+ * Le pavé de saisie (`main\KeypadUi`, `MainKeypad` dans keypad.js) : ses cases, le libellé au-dessus de la valeur, et
+ * ses touches. La feuille se charge avec le helper (`\Asset::css('main', 'keypad.css')`), jamais à part.
+ *
+ * Le socle porte la case, la valeur, le cadenas, l'unité, les croix, le texte tapé, le curseur tracé et les touches. Le
+ * package qui emploie le pavé range ses cases sur la grille, sur ses propres classes, et y ajoute ce qui ne vaut que pour
+ * lui (le colisage et la remise d'un article de selling). Il choisit une variante, jamais en retouchant les classes du
+ * socle :
+ * - `util-keypad-fill`, un pavé qui remplit la colonne que son parent lui laisse, les touches au bas ;
+ * - `util-keypad-inset`, un pavé en retrait de --space-xs sur les côtés, posé au bord d'une liste ;
+ * - `util-keypad-keys-touch`, des touches qui ne viennent qu'au doigt ;
+ * - `util-keypad-field-replaced`, une case dont une autre case remplace la valeur ;
+ * - `util-keypad-field-plain`, une case sans libellé, que coiffe le libellé d'un formulaire ;
+ * - `util-keypad-submit`, OK seul sous un champ que le pavé ne saisit pas.
+ */
+
+/* Le pavé, dans le corps de sa feuille, qui n'a pas de pied : il pose sous les touches l'écart des côtés du corps.
+   Deux appuis rapprochés sur ses touches ne zooment pas la page : un navigateur de téléphone y lisait un double appui,
+   agrandissait l'écran et avalait la seconde touche. Le défilement et le pincement restent. */
+.util-keypad {
+	padding-bottom: var(--util-sheet-edge);
+	cursor: auto;
+	touch-action: manipulation;
+}
+
+/* Le pavé qui remplit sa colonne, comme celui de la saisie au téléphone sous le ticket : ses cases en haut, sans marge,
+   ses touches au bas */
+.util-keypad-fill {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+}
+
+.util-keypad-fill > .util-keypad-fields {
+	margin-block: 0;
+}
+
+.util-keypad-fill > .util-keypad-keys {
+	margin-top: auto;
+}
+
+/* Le pavé posé au bord d'une liste, comme sous la ligne de l'article en cours de la saisie au bureau : il s'écarte des
+   bords de --space-xs */
+.util-keypad-inset {
+	padding-inline: var(--space-xs);
+}
+
+/* Au téléphone, la feuille vient du bas de l'écran : posée à l'écart des seuls côtés, la dernière rangée de touches
+   touchait la barre de navigation du téléphone, et un appui sur la virgule changeait d'application (signalé sur Discord
+   le 06/12). Elle s'en écarte de --space-lg de plus. */
+@media not all and (min-width: 576px) {
+
+	.util-sheet .util-keypad {
+		padding-bottom: calc(var(--util-sheet-edge) + var(--space-lg));
+	}
+
+}
+
+/* Les cases sur deux colonnes, chacune sur une moitié de rang ou sur le rang entier. Le remplissage dense laisse le
+   package remonter une case sur le rang d'une autre qui la suit dans la page. */
+.util-keypad-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-auto-flow: row dense;
+	gap: var(--space-xs);
+	margin-block: var(--space-sm);
+}
+
+/* Dans un formulaire, c'est le groupe qui espace. Au bureau, les cases d'un formulaire sont bornées pour que chaque
+   valeur reste près de son libellé ; au téléphone, elles prennent la largeur des champs (planche du 2026-11-30). */
+.form-control-field > .util-keypad-fields {
+	margin-block: 0;
+}
+
+@media (min-width: 768px) {
+	.form-control-field > .util-keypad-fields {
+		max-width: var(--keypad-fields-width);
+	}
+}
+
+/* Une case sur le rang entier, et un rang de pastilles posé entre les cases, comme les paliers de remise sur volume d'un
+   article */
+.util-keypad-fields > :is(.util-keypad-field-wide, .badges) {
+	grid-column: 1 / -1;
+}
+
+/* Une case du pavé : le libellé au-dessus de la valeur, à droite en chiffres tabulaires, sur la hauteur d'une cible au
+   doigt, comme util-value-detail. Le champ de saisie y perd son cadre, que porte la case ; le cadenas suit le libellé,
+   l'unité la valeur, et ce qui s'ajoute sous la valeur, une information ou l'erreur du serveur, prend toute la
+   largeur de la case. Le pavé écrit dans le champ qui a le focus, marqué par le contour et le fond de la case : un fond
+   dilué, plus soutenu que la tête de la feuille, où le texte de la case reste foncé (recette du 2026-11-29). Le libellé,
+   le cadenas et l'unité s'écrivent à --font-size-floor : autour de la valeur, tout le texte de la case est à 0,9 rem. */
+.util-keypad-field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: var(--space-xxs);
+	min-height: var(--touch-target);
+	padding: var(--space-xxs) var(--space-xs);
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius);
+	background-color: white;
+	color: var(--text-intermediate);
+	cursor: text;
+}
+
+/* Sur le fond de la case active, le libellé et l'unité prennent la couleur du texte, qui ressort plus que leur gris.
+   Un pavé que le focus a quitté peut marquer la case où écrira la touche (`util-keypad-target`), comme la saisie rapide
+   d'une vente au doigt quand le focus est dans la phrase. */
+.util-keypad-field:focus-within,
+.util-keypad:not(:focus-within) .util-keypad-field.util-keypad-target {
+	border: 2px solid var(--secondary);
+	padding: calc(var(--space-xxs) - 1px) calc(var(--space-xs) - 1px);
+	background-color: var(--secondary-hover);
+	color: var(--text);
+}
+
+/* La case du champ verrouillé, que le calcul écrit, ne prend pas le focus : rien n'y annonce une saisie */
+.util-keypad-field:has(.util-keypad-input.disabled) {
+	cursor: default;
+}
+
+.util-keypad-field > :not(.util-keypad-group) {
+	grid-column: 1 / -1;
+	text-align: right;
+}
+
+/* Une information sous la valeur s'y aligne, sans le filet et le retrait qu'un `.form-info` prend sous un groupe. Dans la
+   feuille de modification rapide, l'information vient du describer (`$d->after`), qui ne connaît pas la case */
+.util-keypad-field > .util-keypad-info,
+.util-keypad-field-plain > .form-info {
+	margin-left: 0;
+	padding: 0;
+	border-left: none;
+}
+
+/* La case sans libellé, que coiffe le libellé d'un formulaire, au-dessus d'elle, comme dans la feuille de modification
+   rapide (`QuickSheetUi`). Le rang du libellé reste vide, et le centrage des rangs lui laisse une hauteur nulle et place
+   la valeur au milieu de la case. Ce qui suit la valeur, une information, passe sous elle au lieu d'y monter. Sans rang de libellé, la case n'a ni croix ni
+   cadenas. */
+.util-keypad-field-plain {
+	align-content: center;
+}
+
+.util-keypad-field-plain > :not(.util-keypad-group) {
+	grid-row: 3;
+}
+
+/* Le champ couvre toute la case : le halo de `.form-control:focus` (form.css) y dessinerait un second champ */
+.util-keypad-field-plain .util-keypad-input:focus {
+	box-shadow: none;
+}
+
+/* Sans unité, la valeur finit le rang, et le retrait de la case, plus court que son arrondi, la laissait toucher la
+   courbe. La case lui donne l'arrondi pour retrait, bordure comprise : la valeur, le curseur et le texte tapé reculent
+   ensemble. */
+.util-keypad-field-plain:has(> .util-keypad-group > .util-keypad-input:last-child) {
+	padding-right: calc(var(--radius) - 1px);
+}
+
+.util-keypad-field-plain:focus-within:has(> .util-keypad-group > .util-keypad-input:last-child) {
+	padding-right: calc(var(--radius) - 2px);
+}
+
+/* Dans la case sans libellé, le champ ouvre le groupe, et seule l'unité prend la marge de -1 px que form.css donne aux
+   éléments suivants d'un groupe, ce qui la collait à la valeur (« 3,2gramme(s) »). Ses unités sont des mots, qu'une
+   espace de plus que la gouttière détache de la valeur, comme dans une phrase. La règle l'emporte sur celle de form.css. */
+.util-keypad-field-plain .util-keypad-group > .util-keypad-unit {
+	margin-left: 0.25em;
+}
+
+.util-keypad-field > .util-keypad-label {
+	grid-row: 1;
+	font-size: var(--font-size-floor);
+	line-height: 1.2;
+	text-align: left;
+}
+
+.util-keypad-field > .util-keypad-group {
+	display: contents;
+}
+
+/* La croix d'une case, au bout du rang du libellé, qui lui laisse la place. Sa marge négative la loge dans la hauteur
+   du libellé, et sa zone de toucher déborde de l'icône : la case garde la hauteur des autres. */
+.util-keypad-field:has(> .util-keypad-toggle) > .util-keypad-label {
+	grid-column: 1;
+}
+
+.util-keypad-field > .util-keypad-toggle {
+	position: relative;
+	grid-row: 1;
+	grid-column: -2;
+	margin-block: calc(-1 * var(--space-xxs));
+	color: var(--text);
+	cursor: pointer;
+}
+
+/* La zone de toucher prend la largeur d'une cible au doigt. Sa marge annulant le retrait de la case, la croix part du
+   bord de celle-ci : la zone monte jusqu'à la case du dessus, au-delà de ce bord et de l'espace entre les rangs, et
+   descend jusqu'au bas de l'icône, la valeur de la case étant dessous. Entre les deux, elle n'a pas toute la hauteur
+   d'une cible. */
+.util-keypad-field > .util-keypad-toggle::after {
+	content: '';
+	position: absolute;
+	top: calc(-1px - var(--space-xs));
+	bottom: 0;
+	left: 50%;
+	width: max(100%, var(--touch-target));
+	transform: translateX(-50%);
+}
+
+/* La croix qui retire la case entière (`util-keypad-erase`) se range comme les cadenas des autres cases, au début du
+   rang de la valeur : le libellé retrouve toute la largeur de la case, et la zone de toucher prend les bornes de celle
+   du cadenas. */
+.util-keypad-field:has(> .util-keypad-erase) > .util-keypad-label {
+	grid-column: 1 / -1;
+}
+
+.util-keypad-field > .util-keypad-erase {
+	grid-row: 2;
+	grid-column: 1;
+	justify-self: start;
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	margin-block: 0;
+	font-size: var(--font-size-floor);
+}
+
+.util-keypad-field > .util-keypad-erase::after {
+	top: 0;
+	bottom: calc(-1 * (var(--space-xxs) + 1px + var(--space-xs)));
+	left: calc((100% - var(--touch-target)) / 2);
+	width: var(--touch-target);
+	transform: none;
+}
+
+body:not([data-touch="yes"]) .util-keypad-field > .util-keypad-erase::after {
+	content: none;
+}
+
+/* Le cadenas, au début du rang de la valeur, qui s'écrit à droite : le libellé garde toute la largeur de la case.
+   Chaque case qui en porte un le montre fermé sur le champ verrouillé, ouvert sur les autres. */
+.util-keypad-lock {
+	position: relative;
+	grid-row: 2;
+	grid-column: 1;
+	justify-self: start;
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	color: var(--text);
+	font-size: var(--font-size-floor);
+	cursor: pointer;
+}
+
+/* Une icône à la taille du libellé, dont la zone de toucher prend la largeur d'une cible au doigt. Le libellé de la
+   case la borne en haut, au début du rang de la valeur, et la case suivante en bas, où elle s'arrête : entre les deux,
+   elle n'a pas toute la hauteur d'une cible. */
+.util-keypad-lock::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: calc(-1 * (var(--space-xxs) + 1px + var(--space-xs)));
+	left: calc((100% - var(--touch-target)) / 2);
+	width: var(--touch-target);
+}
+
+/* À la souris, le cadenas ne se touche que sur son icône : la zone d'une cible au doigt couvrait le début de la valeur,
+   où un clic pour y poser le curseur déplaçait le verrou sans le voir */
+body:not([data-touch="yes"]) .util-keypad-lock::after {
+	content: none;
+}
+
+/* Le champ couvre le rang du cadenas : au focus, l'élévation que lui donne le groupe (form.css) le passerait par-dessus,
+   et le cadenas de la case active ne se toucherait plus */
+.util-keypad-field > .util-keypad-group > .util-keypad-input:focus {
+	z-index: auto;
+}
+
+/* La valeur en grand : c'est elle qu'on lit en tapant */
+.util-keypad-field .util-keypad-input {
+	grid-row: 2;
+	grid-column: 1 / -1;
+	width: 100%;
+	min-width: 0;
+	height: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--text);
+	font-size: 1.25rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+/* Une valeur qu'une autre case remplace, comme le prix unitaire sous un prix remisé, passe au gris, barrée, comme une
+   valeur remplacée (product.css). util-strikethrough trace son trait par un pseudo-élément, qu'un champ de saisie n'a
+   pas. */
+.util-keypad-field-replaced .util-keypad-input {
+	color: var(--text-intermediate);
+	text-decoration: line-through;
+}
+
+/* Le champ n'a jamais de fond à lui dans sa case, focalisé ou verrouillé : `.form-control:focus` et
+   `.form-control.disabled` (form.css) pèsent autant que la règle du dessus, et ne perdent que par l'ordre des feuilles */
+.util-keypad-field .util-keypad-input:is(:focus, .disabled) {
+	background: none;
+}
+
+/* La valeur que le calcul écrit s'atténue, comme celle d'un champ verrouillé du mode marché (merchant.css), au gris
+   du libellé, qui se lit encore à plus de 4,5:1 */
+.util-keypad-field .util-keypad-input.disabled {
+	color: var(--text-intermediate);
+}
+
+/* « Aucun » se lit sur le fond de la case active */
+.util-keypad-field .util-keypad-input::placeholder {
+	color: var(--text-intermediate);
+}
+
+/* La sélection que la frappe remplacera se voit sur le fond de la case active : celle de la case choisie du mode marché
+   (merchant.css) */
+.util-keypad-input::selection {
+	background: var(--secondary);
+	color: white;
+}
+
+/* Le texte que les touches viennent de taper et que le champ numérique ne peut pas porter, un nombre qui finit par sa
+   virgule ou un moins seul (`MainKeypad.writeText()`) : la case l'écrit à la place du champ, dans les mêmes chiffres,
+   et le champ, qui garde le nombre déjà écrit, s'efface dessous jusqu'à la touche suivante. */
+.util-keypad-field[data-typed]::after {
+	content: attr(data-typed);
+	grid-row: 2;
+	grid-column: 1 / -1;
+	color: var(--text);
+	font-size: 1.25rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	pointer-events: none;
+}
+
+.util-keypad-field[data-typed]:has(.util-keypad-input:not(:last-child))::after {
+	grid-column: 1 / -2;
+}
+
+.util-keypad-field[data-typed] .util-keypad-input,
+.util-keypad-field[data-typed] .util-keypad-input::placeholder {
+	color: transparent;
+	caret-color: transparent;
+}
+
+/* Au doigt, le champ en lecture seule ne montre pas le curseur du navigateur, qu'un navigateur de bureau y garde : la
+   case active trace le sien au bout de la valeur, où les touches écrivent, sauf sur une valeur sélectionnée, que la
+   première touche remplace (`data-selected`). */
+.util-keypad-input[readonly] {
+	caret-color: transparent;
+}
+
+.util-keypad-field:not([data-selected]):has(.util-keypad-input[readonly]:focus)::before {
+	content: '';
+	grid-row: 2;
+	grid-column: 1 / -1;
+	justify-self: end;
+	width: 2px;
+	height: 1.5rem;
+	margin-right: -3px;
+	background-color: var(--secondary);
+	pointer-events: none;
+	animation: util-keypad-caret var(--duration-loop) var(--ease-linear) infinite;
+}
+
+.util-keypad-field:has(.util-keypad-input[readonly]:focus:not(:last-child))::before {
+	grid-column: 1 / -2;
+}
+
+/* Deux paliers sans fondu : la barre s'éteint d'un coup à mi-course */
+@keyframes util-keypad-caret {
+	0%, 50% {
+		opacity: 1;
+	}
+	50.01%, 100% {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.util-keypad-field:has(.util-keypad-input[readonly]:focus)::before {
+		animation-duration: 0.01ms;
+		animation-iteration-count: 1;
+	}
+}
+
+/* L'unité suit la valeur, sur son rang */
+.util-keypad-field .util-keypad-input:not(:last-child) {
+	grid-column: 1 / -2;
+}
+
+.util-keypad-unit {
+	grid-row: 2;
+	grid-column: -2;
+	font-size: var(--font-size-floor);
+}
+
+/* Des touches à la hauteur d'un pavé de téléphone, souris ou doigt, jamais sous la cible au doigt (la racine descend à
+   12 px au téléphone). Un pavé dont la quatrième colonne porte un mot plus long qu'un chiffre l'élargit par
+   --keypad-side, que ses cases reprennent pour rester alignées sur les touches */
+.util-keypad-keys {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, var(--keypad-side, 1fr));
+	gap: var(--space-xs);
+}
+
+/* Des touches qui ne viennent qu'au doigt : à la souris, le clavier écrit dans les cases */
+body:not([data-touch="yes"]) .util-keypad-keys-touch {
+	display: none;
+}
+
+.util-keypad-key {
+	--btn-min-height: max(var(--touch-target), 3.5rem);
+}
+
+/* Quinze touches sur quatre rangs de quatre : OK tient deux rangs au bout de la colonne de droite (recette du
+   2026-11-30) */
+.util-keypad-ok {
+	grid-row: span 2;
+	font-weight: bold;
+}
+
+/* Sans écran tactile, le clavier écrit les chiffres : il ne reste sous les cases que OK sur trois colonnes et la touche
+   de la quatrième colonne que le package choisit. Au doigt, les touches sont toujours là. */
+.util-keypad-fold {
+	--btn-min-height: max(var(--touch-target), 3.5rem);
+}
+
+.util-keypad-fold.util-keypad-ok {
+	grid-row: auto;
+	grid-column: 1 / -2;
+}
+
+body[data-touch="yes"] .util-keypad-fold,
+body:not([data-touch="yes"]) .util-keypad-keys > .util-keypad-key {
+	display: none;
+}
+
+/* OK seul sous un champ que le pavé ne saisit pas, un texte, une date ou une liste de la feuille de modification rapide
+   (`QuickSheetUi`) : à la hauteur et à la graisse de la touche OK, sur toute la largeur, au doigt comme à la souris */
+.util-keypad-submit {
+	--btn-min-height: max(var(--touch-target), 3.5rem);
+	width: 100%;
+}
+
+/* Sans touche de la quatrième colonne (`KeypadUi::getKeys()`), OK la remplace : au doigt, il tient les trois rangs du
+   bas, et à la souris toute la largeur */
+.util-keypad-keys-without-side > .util-keypad-key.util-keypad-ok {
+	grid-row: 2 / span 3;
+	grid-column: -2;
+}
+
+.util-keypad-keys-without-side > .util-keypad-fold.util-keypad-ok {
+	grid-column: 1 / -1;
+}
+
+/* La virgule d'un entier et le signe d'une valeur positive manquent au bout du dernier rang, où ils suivent le zéro
+   (`KeypadUi::getKeys()`) : le zéro prend leur place */
+.util-keypad-keys > .util-keypad-key[data-key="0"]:nth-last-child(2) {
+	grid-column: span 2;
+}
+
+.util-keypad-keys > .util-keypad-key[data-key="0"]:last-child {
+	grid-column: span 3;
+}
+
+/* La touche de la quatrième colonne, seule touche à libellé avec OK, s'écrit comme lui en capitales (recette du
+   2026-11-30) et en gras */
+.util-keypad-keys > [data-side] {
+	font-weight: bold;
+	text-transform: uppercase;
+}

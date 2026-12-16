@@ -1,0 +1,145 @@
+/* La fiche d'une série, que le plan 3D et le plan d'assolement posent chacun à sa place et que remplit `SeriesSheet`
+   (seriesSheet.js) : sa tête et ses rangs. Le plan 3D y montre aussi une planche, sous la même tête. */
+.series-sheet-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-xs);
+}
+
+/* Le titre prend la place libre : les gestes de la tête, la roue d'une vue puis la croix, restent groupés à droite,
+   et un nom long se coupe dans sa piste */
+.series-sheet-head h3 {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+}
+
+.series-sheet-state {
+	margin-top: var(--space-xxs);
+}
+
+/* Une intervention, son rond, son nom et le nombre de fois qu'elle revient : le navigateur coupe avant le compteur,
+   qui est une boîte en ligne, même derrière une espace insécable, et le laissait seul sous un nom long. En flex, le nom
+   se coupe dans sa piste et le compteur reste à sa suite. La plantation et la récolte du haut prennent la même ligne. */
+.series-sheet-task,
+.series-sheet-task-label {
+	display: flex;
+	align-items: center;
+}
+
+/* Le rond de l'action à la taille d'une puce, comme les raccourcis du planning : la semaine en gras porte la ligne,
+   le rond ne fait que la nommer */
+.series-sheet-task {
+	--action-circle: 0.75rem;
+}
+
+.series-sheet-task > .action-circle {
+	flex: none;
+}
+
+.series-sheet-task-label {
+	gap: var(--space-xs);
+}
+
+/* Prévu et réalisé s'écartent de plus de six jours : le prévu barré, puis le réalisé */
+.series-sheet-planned {
+	margin-right: var(--space-xxs);
+	color: var(--muted);
+	text-decoration: line-through;
+}
+
+.series-sheet-sum {
+	font-weight: bold;
+}
+
+/* Une valeur passée sous son libellé, comme la liste des planches d'une série qui en occupe des dizaines, court sur
+   autant de lignes : elle prend l'interligne serré d'un intitulé de tableau (`th`, reboot.css). */
+.series-sheet-stack {
+	line-height: 1.3;
+}
+
+/* La fiche du plan de culture : l'espèce derrière sa vignette, et les semaines des interventions sur une frise */
+.series-sheet-plant {
+	display: flex;
+	align-items: center;
+	gap: var(--space-sm);
+}
+
+/* La vignette, celle d'une espèce du référentiel ou la photo d'une espèce propre, garde sa taille */
+.series-sheet-plant > :first-child {
+	flex: none;
+}
+
+/* Le rail se détache du filet de l'en-tête Interventions */
+.series-sheet-frieze-graph {
+	margin-top: var(--space-sm);
+}
+
+/* Le rail au fond des pistes du plan, les marques à la couleur de leur action, pleines quand c'est fait, cerclées quand
+   c'est prévu ; deux étapes de la même semaine se recouvrent, la dernière posée devant (`FRIEZE_RANKS`). Ronds et barres
+   ont la hauteur des points de la frise du plan (`--series-plan-mark`), recopiée parce que le plan 3D rend la fiche sans
+   seriesWrite.css. */
+.series-sheet-frieze-track {
+	--series-sheet-mark: 0.875rem;
+	position: relative;
+	height: 1.25rem;
+	border-radius: var(--radius);
+	background-color: var(--background);
+}
+
+.series-sheet-frieze-mark {
+	position: absolute;
+	top: 50%;
+	height: var(--series-sheet-mark);
+	min-width: var(--series-sheet-mark);
+	border-radius: calc(var(--series-sheet-mark) / 2);
+	background-color: var(--mark);
+	transform: translateY(-50%);
+}
+
+/* Un rond se centre sur le milieu de sa semaine, où `left` le pose */
+.series-sheet-frieze-mark.is-dot {
+	width: var(--series-sheet-mark);
+	margin-left: calc(var(--series-sheet-mark) / -2);
+}
+
+.series-sheet-frieze-mark.is-planned {
+	background-color: var(--background-surface);
+	box-shadow: inset 0 0 0 2px var(--mark);
+}
+
+.series-sheet-frieze-now {
+	position: absolute;
+	top: calc(-1 * var(--space-xxs));
+	bottom: calc(-1 * var(--space-xxs));
+	width: 2px;
+	margin-left: -1px;
+	background-color: var(--text);
+}
+
+/* L'axe, à 0,9 rem comme une annotation : la semaine du jour couvre l'initiale qu'elle croise. */
+.series-sheet-frieze-months {
+	position: relative;
+	height: 1.25rem;
+	margin-top: var(--space-xxs);
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+.series-sheet-frieze-months > span {
+	position: absolute;
+	top: 0;
+}
+
+/* La semaine du jour glisse sous son trait de tout son texte à mesure qu'il approche du bord droit (`--now`, de 0 à
+   100, la place du trait en pour cent) : centrée au milieu de la frise, elle ne sort jamais du rail aux deux bouts. */
+.series-sheet-frieze-months > .series-sheet-frieze-now-label {
+	position: absolute;
+	top: 0;
+	transform: translateX(calc(var(--now) * -1%));
+	white-space: nowrap;
+	padding-inline: var(--space-xxs);
+	background-color: var(--background-surface);
+	color: var(--text);
+}

@@ -1,0 +1,2333 @@
+
+:root {
+
+	--quotation-previous: #7A8585;
+	--quotation-organic: var(--production-light);
+	--quotation-conventional: var(--commercialisation-light);
+
+	--quotation-own: var(--commercialisation);
+
+	--quotation-above: var(--order);
+	--quotation-below: var(--harvest);
+
+	/* Les teintes des pastilles au-dessus et au-dessous d'une référence (util-variation-above, -below) */
+	--variation-above: var(--quotation-above);
+	--variation-below: var(--quotation-below);
+
+}
+
+/* L'année en cours prend la couleur de l'écran, la marque déconnecté et --primary connecté : elle se
+   déclare sur le graphique et sur sa légende, où l'encre posée sur <body> se lit, et non sur :root. */
+.quotation-chart,
+.quotation-legend {
+	--quotation-current: var(--primary-on-light, var(--primary));
+}
+
+
+
+
+
+
+
+.quotation-block {
+	margin-top: 2.5rem;
+	padding: 1.5rem;
+}
+
+@media (min-width: 992px) {
+
+	.quotation-pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 1.5rem;
+	}
+
+	.quotation-regions-pair {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--quotation-map-width);
+		align-items: start;
+		gap: 1.5rem;
+	}
+
+	.quotation-regions-pair .quotation-map svg {
+		width: 100%;
+	}
+
+}
+
+@media (max-width: 991px) {
+
+	.quotation-regions-pair {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.quotation-regions-pair .quotation-map {
+		order: -1;
+	}
+
+}
+
+.quotation-section {
+	margin-top: 2.5rem;
+}
+
+.quotation-section .quotation-block-head {
+	display: flex;
+	font-weight: bold;
+}
+
+.quotation-block-head {
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem 1.5rem;
+	margin-bottom: 1.25rem;
+}
+
+.quotation-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 1.25rem;
+	font-size: 0.875rem;
+	color: var(--color-neutral);
+}
+
+.quotation-legend-item {
+	display: flex;
+	align-items: center;
+	gap: 0.4375rem;
+}
+
+.quotation-legend-mark {
+	width: 1.125rem;
+	height: 0;
+	border-top: 3px solid var(--mark);
+	border-radius: 2px;
+}
+
+.quotation-legend-mark.is-dashed {
+	border-top-style: dashed;
+	border-top-width: 2px;
+}
+
+.quotation-legend-mark.is-area {
+	height: 0.75rem;
+	border: 0;
+	border-radius: 2px;
+	background-color: color-mix(in srgb, var(--mark) 15%, transparent);
+}
+
+
+.quotation-source-answer {
+	display: flex;
+	gap: 0.25rem;
+}
+
+
+
+
+
+
+
+
+.quotation-public-locked {
+	background-image: linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05));
+	border-left: 1px solid var(--border);
+	align-self: stretch;
+}
+
+/* Sous 768 px, le tableau passe en rangs (util-table-stack-compact) et prend les pistes du socle : celles du bureau
+   ne se posent qu'au-dessus. */
+@media (min-width: 768px) {
+
+	.quotation-table.quotation-public-table {
+		grid-template-columns: 1fr auto 12rem 12rem auto;
+	}
+
+	@media not all and (min-width: 992px) {
+
+		.quotation-table.quotation-public-table {
+			grid-template-columns: 1fr auto auto auto auto;
+		}
+
+		.quotation-public-table .quotation-table-plant,
+		.quotation-public-table .quotation-table-price,
+		.quotation-public-table .quotation-table-structures,
+		.quotation-public-table .quotation-public-locked {
+			grid-column: auto;
+			grid-row: auto;
+		}
+
+	}
+
+}
+
+@media not all and (min-width: 768px) {
+
+	/* Dans la carte dépliée, les deux prix d'un produit côte à côte, chacun sous son libellé, comme les deux colonnes
+	   du bureau. Le nom, tête du rang (`util-fold-row`), garde toute la largeur. */
+	.quotation-contribute-grid {
+		--table-stack-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.quotation-contribute-grid > .quotation-contribute-row > .quotation-price {
+		grid-column: auto;
+	}
+
+	/* Seule la tête ouvre le rang : elle prend la cible tactile et s'étend sur le remplissage du rang, pour qu'un
+	   toucher au bord du rang l'atteigne aussi. */
+	.quotation-contribute-grid > .quotation-contribute-row > .quotation-entry-name {
+		min-height: var(--touch-target);
+		margin-block: calc(-1 * var(--space-xs));
+	}
+
+}
+
+.quotation-public-prices {
+	padding: 4rem 0;
+}
+
+.quotation-public-sample {
+	margin-bottom: var(--space-xl);
+}
+
+.quotation-cta .feature-block-buttons + p a {
+	text-decoration: underline;
+}
+
+@media not all and (min-width: 992px) {
+
+	.quotation-public-table .quotation-public-locked {
+		display: none;
+	}
+
+}
+
+.quotation-chart {
+	position: relative;
+}
+
+.quotation-chart svg {
+	display: block;
+	width: 100%;
+	overflow: visible;
+}
+
+.quotation-chart-grid {
+	stroke: var(--border-light);
+	stroke-width: 1;
+}
+
+.quotation-chart-axis {
+	fill: var(--color-neutral);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+
+.quotation-chart-band {
+	stroke: none;
+	fill: color-mix(in srgb, var(--quotation-current) 12%, transparent);
+}
+
+.quotation-chart-line {
+	fill: none;
+	stroke: var(--quotation-current);
+	stroke-width: 2;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+
+.quotation-chart-line.is-previous {
+	stroke: var(--quotation-previous);
+	stroke-width: 2;
+	stroke-dasharray: 5 4;
+}
+
+.quotation-chart-point {
+	fill: var(--quotation-current);
+	stroke: white;
+	stroke-width: 2;
+}
+
+.quotation-chart-ahead {
+	fill: color-mix(in srgb, var(--color-neutral) 6%, transparent);
+}
+
+.quotation-chart-bar {
+	fill: color-mix(in srgb, var(--quotation-current) 22%, transparent);
+}
+
+.quotation-chart-bar.is-hover {
+	fill: color-mix(in srgb, var(--quotation-current) 45%, transparent);
+}
+
+.quotation-chart-curve {
+	fill: none;
+	stroke: var(--quotation-current);
+	stroke-width: 2;
+}
+
+.quotation-chart-marker {
+	stroke-width: 2;
+}
+
+.quotation-chart-marker.is-median {
+	stroke: var(--primary-on-light, var(--primary));
+}
+
+.quotation-chart-marker.is-decile {
+	stroke: var(--color-neutral);
+	stroke-dasharray: 4 3;
+	stroke-width: 1.5;
+}
+
+.quotation-chart-marker.is-own {
+	stroke: var(--quotation-own);
+}
+
+.quotation-chart-marker-label {
+	font-size: 11px;
+	font-weight: bold;
+	fill: var(--color-neutral);
+	paint-order: stroke;
+	stroke: white;
+	stroke-width: 3px;
+	stroke-linejoin: round;
+}
+
+.quotation-chart-marker-label.is-own {
+	fill: var(--quotation-own);
+}
+
+.quotation-chart-marker-label.is-median {
+	fill: var(--primary-on-light, var(--primary));
+}
+
+.quotation-tooltip {
+	position: absolute;
+	z-index: 5;
+	min-width: 9rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: var(--radius);
+	background-color: var(--primary-on-light, var(--primary));
+	color: white;
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	pointer-events: none;
+	visibility: hidden;
+	transform: translate(-50%, calc(-100% - 0.75rem));
+	box-shadow: var(--shadow-v2-selected);
+}
+
+.quotation-tooltip.is-visible {
+	visibility: visible;
+}
+
+.quotation-tooltip-title {
+	font-weight: bold;
+	margin-bottom: 0.25rem;
+}
+
+.quotation-tooltip-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.quotation-tooltip-row span:first-child {
+	opacity: 0.8;
+}
+
+.quotation-split {
+	display: grid;
+	gap: 1.25rem;
+}
+
+.quotation-split-row {
+	display: grid;
+	grid-template-columns: 12rem 1fr;
+	align-items: center;
+	gap: 1rem;
+}
+
+@media (max-width: 575px) {
+
+	.quotation-split-row {
+				grid-template-columns: 1fr;
+				gap: 0.5rem;
+			}
+
+}
+
+.quotation-split-label {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.125rem;
+	font-weight: bold;
+	color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-split-name {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.quotation-split-name::before {
+	content: "";
+	width: 0.75rem;
+	height: 0.75rem;
+	border-radius: 0.25rem;
+	background-color: var(--mark);
+	flex-shrink: 0;
+}
+
+.quotation-split-info {
+	font-size: 0.8125rem;
+	font-weight: normal;
+	color: var(--color-neutral);
+}
+
+.quotation-split-track {
+	position: relative;
+	height: 2.5rem;
+}
+
+.quotation-split-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 2.5rem;
+	text-align: center;
+	color: var(--color-neutral);
+	font-size: .9rem;
+}
+
+.quotation-split-range {
+	position: absolute;
+	top: 1.5rem;
+	height: 0.5rem;
+	border-radius: 0.25rem;
+	background-color: color-mix(in srgb, var(--mark) 25%, transparent);
+}
+
+.quotation-split-median {
+	position: absolute;
+	top: 1.25rem;
+	height: 1rem;
+	width: 3px;
+	margin-left: -1.5px;
+	border-radius: 2px;
+	background-color: var(--mark);
+}
+
+.quotation-split-value {
+	position: absolute;
+	top: 0;
+	transform: translateX(-50%);
+	font-size: 0.8125rem;
+	font-weight: bold;
+	color: var(--mark);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.quotation-split-scale {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 0.25rem;
+	font-size: 0.75rem;
+	color: var(--color-neutral);
+	font-variant-numeric: tabular-nums;
+}
+
+.quotation-map {
+	margin-bottom: 1.5rem;
+	text-align: center;
+}
+
+.quotation-map svg {
+	max-width: 100%;
+	max-height: 32rem;
+	height: auto;
+	overflow: visible;
+}
+
+/* Un liseré très fin et presque blanc : la donnée est régionale, un trait de
+   département franc ferait lire un découpage que la couleur ne suit pas. */
+.quotation-map use {
+	fill: var(--background-light);
+	stroke: #ffffffb0;
+	stroke-width: 0.6;
+}
+
+/* Avec non-scaling-stroke, la largeur d'une carte recadrée se compte en pixels d'écran : 0.6 était réglé en unités de carte, 1 px rend partout le liseré visible à 360 px. */
+.quotation-map.util-map-cropped use {
+	stroke-width: 1;
+}
+
+/* Ce que la carte des prix ajoute au composant util-map : un nom plus gras que sur une carte
+   d'effectifs, et la région regardée en couleur de section. */
+.quotation-map .util-map-name {
+	font-weight: 600;
+}
+
+.quotation-map .util-map-label.is-selected {
+	--util-map-ink: var(--secondary);
+}
+
+.quotation-map-legend {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+	font-size: 0.75rem;
+	color: var(--color-neutral);
+}
+
+.quotation-map-scale {
+	background: linear-gradient(to right, var(--quotation-below), white, var(--quotation-above));
+}
+
+.quotation-regions {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto auto;
+	row-gap: 0.375rem;
+	column-gap: 1rem;
+	padding: 0 0.5rem;
+}
+
+.quotation-region {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	padding-top: 0.375rem;
+	padding-bottom: 0.375rem;
+	border-radius: 0.375rem;
+	font-size: 0.9375rem;
+}
+
+.quotation-region.is-selected {
+	background-color: var(--color-bg-vert-bleu);
+}
+
+.quotation-region.is-empty {
+	color: var(--color-neutral);
+}
+
+.quotation-duel-summary {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	margin: 2rem 0;
+}
+
+a.quotation-region {
+	color: inherit;
+	text-decoration: none;
+}
+
+a.quotation-region:hover {
+	background-color: var(--background-light);
+}
+
+.quotation-duel-zones {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+.quotation-duel-zone {
+	background-color: var(--background-light);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 0.75rem 1rem;
+}
+
+.quotation-duel-versus {
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	color: var(--color-neutral);
+	text-align: center;
+}
+
+@media (max-width: 575px) {
+
+	.quotation-duel-zones {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+}
+
+.quotation-table-price,
+.quotation-region-price,
+.quotation-region-gap,
+.quotation-region-structures,
+.quotation-months .text-end {
+	font-variant-numeric: tabular-nums;
+}
+
+
+.quotation-shared h3 {
+	margin-top: 1.5rem;
+}
+
+.quotation-shared h4 {
+	margin-top: 1rem;
+	margin-bottom: 0.5rem;
+}
+
+.quotation-shared-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+}
+
+.quotation-duel-chip.is-fixed {
+	padding-right: 0;
+	background-image: none;
+	cursor: default;
+}
+
+.quotation-duel-chip.is-fixed:hover {
+	background-image: none;
+	color: var(--text);
+}
+
+@media (max-width: 767px) {
+
+}
+
+.quotation-regions-head {
+	border-bottom: 1px solid var(--border);
+	border-radius: 0;
+	margin-bottom: 0.25rem;
+}
+
+.quotation-region.quotation-regions-head > * {
+	font-size: 0.75rem;
+	font-weight: bold;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--text-intermediate);
+}
+
+.quotation-region.is-reference {
+	font-weight: bold;
+}
+
+.quotation-region.is-reference .quotation-region-gap,
+.quotation-region.is-reference .quotation-region-structures {
+	font-weight: normal;
+}
+
+.quotation-gap-legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	font-size: 0.75rem;
+	color: var(--color-neutral);
+	margin-bottom: 0.5rem;
+}
+
+.quotation-area-taxes {
+	font-size: 0.6875rem;
+	font-weight: normal;
+	color: var(--color-neutral);
+}
+
+
+.quotation-duel-chip {
+	display: inline-block;
+	padding-right: 1.5rem;
+	background-image: var(--util-chip-caret);
+	background-repeat: no-repeat;
+	background-position: right 0.25rem center;
+	background-size: 0.625rem 0.4375rem;
+	font-weight: bold;
+	font-size: 1.0625rem;
+	color: var(--text);
+	cursor: pointer;
+	max-width: 100%;
+}
+
+.quotation-duel-chip:hover {
+	background-image: var(--util-chip-caret-secondary);
+	color: var(--commercialisation);
+	text-decoration: none;
+}
+
+.quotation-duel-meta {
+	font-size: 0.75rem;
+	color: var(--muted);
+	margin-top: 0.15rem;
+}
+
+.quotation-duel-zone.is-right {
+	text-align: right;
+}
+
+@media (max-width: 767px) {
+
+	.quotation-duel-zone.is-right {
+		text-align: left;
+	}
+
+}
+
+.quotation-shared-list {
+	padding: 1rem;
+}
+
+
+.quotation-region-map {
+	width: 100%;
+	max-width: 30rem;
+	margin: 0 auto;
+}
+
+.quotation-region-map .quotation-map svg {
+	width: 100%;
+	height: auto;
+}
+
+.quotation-duel-figure {
+	font-size: 2.5rem;
+	font-weight: bold;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+
+}
+
+@media (min-width: 992px) and (max-width: 1599px) {
+
+}
+
+@media (max-width: 1599px) {
+
+	.quotation-regions {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	.quotation-region-gap {
+		display: none;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	.quotation-regions {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.quotation-region-structures {
+		display: none;
+	}
+
+}
+
+.quotation-block {
+	margin-bottom: 2rem;
+}
+
+.quotation-region-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.quotation-region-price {
+	text-align: right;
+	font-weight: bold;
+	font-variant-numeric: tabular-nums;
+}
+
+.quotation-region-gap,
+.quotation-region-structures {
+	text-align: right;
+	font-size: 0.8rem;
+	color: var(--color-neutral);
+	font-variant-numeric: tabular-nums;
+}
+
+.quotation-product-bar {
+	margin: 0 0 1.5rem 0;
+}
+
+.quotation-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.875rem;
+	color: var(--color-neutral);
+	cursor: pointer;
+}
+
+.quotation-sector {
+	margin-top: 2.5rem;
+}
+
+.quotation-sector-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 1.5rem;
+	margin-bottom: 0.75rem;
+}
+
+.quotation-sector .quotation-table-wrapper {
+	margin-top: 0;
+}
+
+.quotation-table-wrapper {
+	overflow-x: auto;
+	margin-top: 1.5rem;
+	padding-bottom: 0.25rem;
+}
+
+.quotation-table-wrapper table {
+	min-width: 34rem;
+}
+
+
+.quotation-table {
+	--quotation-columns: minmax(0, 26rem) minmax(6rem, 15%) minmax(9rem, 20%) minmax(7.5rem, 12%) minmax(8.5rem, 10%);
+}
+
+/* Les pistes se posent sur le tableau, et ses lignes les reprennent par le `subgrid` du
+   socle, ou les recopient là où il manque (`util-table-row`, `reboot.css`). Le tableau
+   public garde ses pistes `auto`, qui se mesurent sur le contenu. */
+.quotation-table:not(.quotation-public-table) {
+	grid-template-columns: var(--quotation-columns);
+	justify-content: space-between;
+}
+
+.quotation-table.is-evolution {
+	--quotation-columns: minmax(0, 26rem) minmax(6rem, 13%) minmax(6.5rem, 12%) minmax(9rem, 18%) minmax(7.5rem, 11%) minmax(8.5rem, 9%);
+}
+
+.quotation-table.is-own {
+	--quotation-columns: minmax(0, 24rem) minmax(6.5rem, 12%) minmax(6rem, 13%) minmax(9rem, 18%) minmax(7.5rem, 11%) minmax(8.5rem, 9%);
+}
+
+.quotation-table.is-own.is-region {
+	--quotation-columns: minmax(0, 22rem) minmax(6.5rem, 11%) minmax(7.5rem, 12%) minmax(7.5rem, 12%) minmax(9rem, 16%) minmax(7.5rem, 10%) minmax(8.5rem, 8%);
+}
+
+.quotation-table.is-own.is-evolution {
+	--quotation-columns: minmax(0, 22rem) minmax(6.5rem, 11%) minmax(6rem, 11%) minmax(6.5rem, 10%) minmax(9rem, 16%) minmax(7.5rem, 10%) minmax(8.5rem, 8%);
+}
+
+.quotation-table.is-own.is-evolution.is-region {
+	--quotation-columns: minmax(0, 20rem) minmax(6.5rem, 10%) minmax(7rem, 10%) minmax(7rem, 10%) minmax(6.5rem, 9%) minmax(9rem, 15%) minmax(7.5rem, 9%) minmax(8.5rem, 8%);
+}
+
+.quotation-table-own-price {
+	color: var(--primary-on-light, var(--primary));
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+
+.quotation-table.is-region {
+	--quotation-columns: minmax(0, 26rem) minmax(7.5rem, 13%) minmax(7.5rem, 13%) minmax(9rem, 18%) minmax(7.5rem, 11%) minmax(8.5rem, 9%);
+}
+
+@media (min-width: 768px) {
+
+	.quotation-contribute-grid .util-table-head {
+		position: sticky;
+		top: var(--mainSticky);
+		z-index: 2;
+		background-color: white;
+		border-top-left-radius: var(--radius);
+		border-top-right-radius: var(--radius);
+	}
+
+}
+
+.quotation-table-reason {
+	grid-column: 2 / -1;
+}
+
+.quotation-table-fold {
+	grid-column: 1 / -1;
+	padding: 0.625rem 0.75rem;
+	border-top: 1px solid var(--border-light);
+}
+
+.quotation-table-label {
+	display: none;
+}
+
+.quotation-table-row.is-empty {
+	color: var(--color-neutral);
+	opacity: 0.5;
+}
+
+.quotation-table-row.is-stale {
+	background-color: var(--background-light);
+	color: var(--color-neutral);
+}
+
+.quotation-table-row.is-stale .quotation-table-name,
+.quotation-table-row.is-stale .quotation-table-price b {
+	color: var(--color-neutral);
+}
+
+.quotation-table-row.is-stale .quotation-position-reference,
+.quotation-table-row.is-stale .quotation-position-gap,
+.quotation-table-row.is-stale .quotation-position-own,
+.quotation-table-row.is-stale .quotation-chip {
+	filter: grayscale(1);
+}
+
+.quotation-fold-chevron {
+	display: inline-block;
+	transition: transform 0.2s;
+}
+
+.quotation-table:not(.is-folded) .quotation-fold-chevron {
+	transform: rotate(90deg);
+}
+
+.quotation-table.is-folded > .quotation-table-row.is-stale {
+	display: none;
+}
+
+.util-table-row .quotation-table-deviation {
+	white-space: nowrap;
+}
+
+.quotation-table-name {
+	color: var(--text);
+}
+
+.quotation-table-name small {
+	color: var(--color-neutral);
+}
+
+.quotation-table-unit {
+	font-weight: normal;
+	color: var(--muted);
+}
+
+.quotation-table-price b,
+.quotation-table-region b {
+	font-size: 1.125rem;
+}
+
+.util-table-row .quotation-table-price,
+.util-table-row .quotation-table-region {
+	white-space: nowrap;
+}
+
+.quotation-table-price > div {
+	margin-top: 0.125rem;
+}
+
+.quotation-table-reason {
+	font-size: 0.875rem;
+	text-align: right;
+}
+
+.quotation-months {
+	--quotation-columns: minmax(min-content, 21fr) minmax(5rem, 13fr) minmax(12rem, 40fr) minmax(5rem, 26fr);
+	grid-template-columns: var(--quotation-columns);
+}
+
+.quotation-months.is-previous {
+	--quotation-columns: minmax(min-content, 21fr) minmax(5rem, 13fr) minmax(5rem, 13fr) minmax(12rem, 40fr) minmax(5rem, 26fr);
+}
+
+/* Un mois sans prix couvre toutes les colonnes après le sien, quel que soit leur nombre. */
+.quotation-months .quotation-table-state {
+	grid-column: 2 / -1;
+}
+
+/* Au téléphone, Producteurs laisse sa colonne au prix et à la fourchette, comme dans le
+   classement des régions : la fourchette ne tient pas sous 576 px à côté de tous les chiffres. */
+@media not all and (min-width: 576px) {
+
+	.quotation-months {
+		--quotation-columns: minmax(min-content, 21fr) minmax(5rem, 13fr) minmax(0, 40fr);
+	}
+
+	.quotation-months.is-previous {
+		--quotation-columns: minmax(min-content, 21fr) minmax(5rem, 13fr) minmax(5rem, 13fr) minmax(0, 40fr);
+	}
+
+}
+
+.quotation-months-range small {
+	display: block;
+	font-weight: normal;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+.quotation-months-scale {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.quotation-months-bound {
+	font-size: 0.75rem;
+	color: var(--color-neutral);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.quotation-months-track {
+	position: relative;
+	flex: 1;
+	height: 0.5rem;
+	border-radius: 0.25rem;
+	background-color: var(--border-light);
+}
+
+.quotation-months-bar {
+	position: absolute;
+	top: 0;
+	height: 0.5rem;
+	border-radius: 0.25rem;
+	background-color: color-mix(in srgb, var(--primary-on-light, var(--primary)) 25%, transparent);
+}
+
+.quotation-months-median {
+	position: absolute;
+	top: -0.125rem;
+	bottom: -0.125rem;
+	width: 2px;
+	margin-left: -1px;
+	border-radius: 1px;
+	background-color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-table-state {
+	text-align: left;
+	color: var(--color-neutral);
+	font-size: .9rem;
+}
+
+.quotation-table-structures {
+	color: var(--color-neutral);
+}
+
+.quotation-position {
+	width: 8rem;
+	margin-left: auto;
+	padding-top: 0.5rem;
+}
+
+.quotation-position-track {
+	position: relative;
+	height: 0.375rem;
+	border-radius: 0.1875rem;
+	background-color: color-mix(in srgb, var(--primary-on-light, var(--primary)) 18%, transparent);
+}
+
+.quotation-position-reference {
+	position: absolute;
+	top: -0.1875rem;
+	bottom: -0.1875rem;
+	width: 2px;
+	margin-left: -1px;
+	border-radius: 1px;
+	background-color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-position-gap {
+	position: absolute;
+	top: 0;
+	height: 0.375rem;
+	border-radius: 0.1875rem;
+	background-color: var(--quotation-own);
+}
+
+.quotation-position-own {
+	position: absolute;
+	top: -0.5rem;
+	margin-left: -0.3125rem;
+	width: 0;
+	height: 0;
+	border-left: 0.3125rem solid transparent;
+	border-right: 0.3125rem solid transparent;
+	border-top: 0.4375rem solid var(--quotation-own);
+}
+
+.quotation-position-own.is-above {
+	border-top-color: var(--quotation-above);
+}
+
+.quotation-position-own.is-below {
+	border-top-color: var(--quotation-below);
+}
+
+.quotation-position-gap.is-above {
+	background-color: var(--quotation-above);
+}
+
+.quotation-position-gap.is-below {
+	background-color: var(--quotation-below);
+}
+
+@media not all and (min-width: 992px) {
+
+	.quotation-table,
+	.quotation-table.is-evolution {
+		/* Le plancher loge « Producteurs » en capitales et son icône de tri, que le
+		   cadriciel garde insécables : sous 500 px, 22 % les faisait déborder. */
+		--quotation-columns: minmax(0, 1fr) 25% minmax(9rem, 22%);
+	}
+
+	.quotation-table .util-table-head > .quotation-table-position,
+	.quotation-table .util-table-head > .quotation-table-deviation,
+	.quotation-table .util-table-head > .quotation-table-evolution {
+		display: none;
+	}
+
+	.quotation-table-row {
+		align-items: start;
+		row-gap: 0.25rem;
+		padding-top: 0.5rem;
+		padding-bottom: 0.75rem;
+	}
+
+	.quotation-table-plant {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.quotation-table-reason {
+		grid-column: 2 / -1;
+		grid-row: 1;
+	}
+
+	.quotation-table-price {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	.quotation-table-structures {
+		grid-column: 3;
+		grid-row: 1;
+	}
+
+	.quotation-table.is-region {
+		/* Le nom court de la région tient en 24 % ; le plancher est pour « Producteurs »,
+		   que les lignes posent sous lui en capitales insécables. */
+		--quotation-columns: minmax(0, 1fr) 24% minmax(7.5rem, 24%);
+	}
+
+	.quotation-table.is-region .quotation-table-plant {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.quotation-table.is-region .quotation-table-price {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	.quotation-table.is-region .quotation-table-region {
+		grid-column: 3;
+		grid-row: 1;
+	}
+
+	.quotation-table.is-region .quotation-table-position {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.quotation-table.is-region .quotation-table-deviation {
+		grid-column: 2;
+		grid-row: 2;
+	}
+
+	.quotation-table.is-region .quotation-table-row .quotation-table-structures {
+		grid-column: 3;
+		grid-row: 2;
+	}
+
+	.quotation-table.is-region .util-table-head > .quotation-table-structures {
+		display: none;
+	}
+
+	.quotation-table.is-region .quotation-table-region > .quotation-table-label {
+		display: none;
+	}
+
+	.quotation-table.is-region .quotation-table-structures > .quotation-table-label {
+		display: block;
+	}
+
+	.quotation-table-position {
+		grid-column: 1 / 3;
+		grid-row: 2;
+	}
+
+	.quotation-table-deviation {
+		grid-column: 3;
+		grid-row: 2;
+	}
+
+	.quotation-table-evolution {
+		grid-column: 2;
+		grid-row: 3;
+	}
+
+	.quotation-table-reason {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+
+	.quotation-table-label {
+		display: block;
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+		color: var(--text-intermediate);
+	}
+
+	.quotation-table-price .quotation-table-label,
+	.quotation-table-structures .quotation-table-label {
+		display: none;
+	}
+
+	.quotation-position {
+		width: 100%;
+		margin-left: 0;
+		padding-top: 0.25rem;
+	}
+
+	.quotation-table-price b {
+		font-size: 1rem;
+	}
+
+	.quotation-table.is-own,
+	.quotation-table.is-own.is-region {
+		--quotation-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.quotation-table.is-own .quotation-table-plant {
+		grid-column: 1 / -1;
+		grid-row: 1;
+	}
+
+	.quotation-table.is-own .quotation-table-price {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.quotation-table.is-own .quotation-table-own {
+		grid-column: 2;
+		grid-row: 2;
+	}
+
+	.quotation-table.is-own.is-region .quotation-table-region {
+		grid-column: 2;
+		grid-row: 2;
+	}
+
+	.quotation-table.is-own.is-region .quotation-table-own {
+		grid-column: 3;
+		grid-row: 2;
+	}
+
+	.quotation-table.is-own .quotation-table-position {
+		grid-column: 1;
+		grid-row: 3;
+	}
+
+	.quotation-table.is-own .quotation-table-deviation {
+		grid-column: 2;
+		grid-row: 3;
+	}
+
+	.quotation-table.is-own .quotation-table-row .quotation-table-structures {
+		grid-column: 3;
+		grid-row: 3;
+	}
+
+	.quotation-table.is-own .quotation-table-own .quotation-table-label,
+	.quotation-table.is-own .quotation-table-price .quotation-table-label,
+	.quotation-table.is-own .quotation-table-region .quotation-table-label,
+	.quotation-table.is-own .quotation-table-structures .quotation-table-label {
+		display: block;
+	}
+
+	.quotation-table.is-own .quotation-table-reason {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+
+}
+
+.quotation-entry-grid {
+	grid-template-columns: minmax(9rem, 22%) 14rem 14rem minmax(20rem, 1fr);
+}
+
+.quotation-entry-grid .quotation-price-field {
+	max-width: 12rem;
+}
+
+.quotation-entry-row.is-paused {
+	background-color: var(--background-light);
+}
+
+.quotation-entry-row.is-paused .quotation-entry-name {
+	color: var(--text-intermediate);
+}
+
+.quotation-pause {
+	grid-column: 2 / -1;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	font-size: 0.875rem;
+	color: var(--text-intermediate);
+}
+
+.quotation-source-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.quotation-source-head > *:first-child {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.quotation-entry-header small,
+.quotation-contribute-grid .util-table-head small {
+	margin-left: 0.5rem;
+	font-weight: normal;
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+.quotation-price-label {
+	display: none;
+}
+
+/* La place d'une vignette pour une cotation sans espèce (`TableUi::getVignetteBlank()`) : son nom part du même bord
+   que ceux des lignes qui ont une image. L'espace insécable lui donne une ligne de texte : vide, sa ligne de base
+   serait son bord haut, et un rang aligné sur la ligne de base descendrait le nom sous ses voisins. */
+.quotation-table-blank {
+	flex-shrink: 0;
+	width: 1.5rem;
+}
+
+.quotation-table-blank::before {
+	content: "\00a0";
+}
+
+/* Le nom d'une cotation à côté de la vignette de son espèce. Son unité garde sa graisse. */
+.quotation-table-subject {
+	font-weight: 550;
+}
+
+/* Au bureau, l'unité garde le corps du produit qu'elle précise ; au téléphone, une carte la ramène à 0,9 rem
+   (`util-list-cards`). */
+.quotation-entry-unit {
+	color: var(--color-neutral);
+	font-size: inherit;
+	font-weight: normal;
+}
+
+.quotation-guard {
+	margin-top: 0.25rem;
+	color: var(--color-terracota);
+}
+
+.quotation-attach {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.quotation-attach-search {
+	margin-bottom: 1.5rem;
+}
+
+.quotation-attach-item {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background-color: white;
+	cursor: pointer;
+}
+
+.quotation-attach-item:hover {
+	border-color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-attach-item > div {
+	min-width: 0;
+}
+
+.quotation-attach-item .quotation-entry-unit {
+	display: block;
+}
+
+.quotation-ignored {
+	font-size: 0.9rem; /* le plancher de lecture (skill ui) : le rattachement se lit après le produit qu'il précise */
+	color: var(--color-neutral);
+}
+
+
+
+.quotation-status {
+	margin-bottom: 1.5rem;
+}
+
+.quotation-automation {
+	margin-bottom: 1.5rem;
+}
+
+.quotation-automation-actions {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.quotation-automation-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.75rem;
+}
+
+.quotation-contribution form {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	padding: 1.25rem;
+}
+
+.quotation-contribution {
+	margin-bottom: 1.5rem;
+}
+
+.quotation-contribution-body {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.quotation-contribution-action {
+	flex: none;
+	display: flex;
+	gap: 0.5rem;
+}
+
+@media (max-width: 767px) {
+
+	.quotation-contribution form {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.quotation-contribution-action {
+		flex-direction: column;
+	}
+
+	.quotation-contribution-action .btn {
+		width: 100%;
+	}
+
+}
+
+
+.quotation-price-field .form-control {
+	flex: 1;
+	min-width: 0;
+}
+
+.quotation-price-field {
+	position: relative;
+}
+
+.quotation-price-field input {
+	width: 5rem;
+	font-weight: bold;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.quotation-price-magic {
+	position: absolute;
+	top: 50%;
+	left: 0.5rem;
+	transform: translateY(-50%);
+	z-index: 1;
+	font-size: 0.875rem;
+	color: var(--commercialisation);
+	pointer-events: none;
+}
+
+.quotation-price.is-tracked input {
+	padding-left: 1.75rem;
+}
+
+
+.quotation-price.is-tracked .quotation-price-field {
+	cursor: not-allowed;
+}
+
+.quotation-price-state {
+	font-size: 0.9rem; /* le plancher de lecture (skill ui) : l'état d'un prix se lit après le champ qu'il qualifie */
+	margin-top: 0.25rem;
+	color: var(--color-neutral);
+}
+
+
+.quotation-price.is-origin .quotation-price-state {
+	color: var(--commercialisation-light);
+}
+
+.quotation-price-state svg {
+	width: 0.875em;
+	height: 0.875em;
+	fill: currentColor;
+}
+
+/* L'état du prix colore le cadre du champ et de son unité par le socle (form.css). Le rouge des deux états d'erreur du
+   socle (`form-error-wrapper`, `form-error-field`) passe devant. */
+.quotation-price.is-valid .quotation-price-field:not(.form-error-wrapper, .form-error-field) {
+	--field-border-color: var(--success);
+}
+
+.quotation-price.is-expired .quotation-price-field:not(.form-error-wrapper, .form-error-field) {
+	--field-border-color: var(--todo);
+}
+
+.quotation-price.is-expired .quotation-price-state {
+	color: var(--todo-on-light);
+	font-weight: bold;
+}
+
+.quotation-info {
+	color: var(--color-neutral);
+	cursor: pointer;
+}
+
+.quotation-info:hover {
+	color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-info-list {
+	max-width: 28rem;
+	white-space: normal;
+}
+
+
+
+.quotation-source-tracking {
+	max-width: 22rem;
+}
+
+.quotation-source-tracking-head {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.25rem;
+}
+
+.quotation-source-tracking-label {
+	font-size: 0.8rem;
+	color: var(--color-neutral);
+}
+
+.quotation-source-products .dropdown-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.quotation-source-products .dropdown-toggle > .media-circle-view + .media-circle-view {
+	margin-left: -1.40625rem;
+}
+
+.quotation-source-products .dropdown-toggle > .media-circle-view {
+	box-shadow: 0 0 0 2px white;
+}
+
+.quotation-source-products {
+	min-width: 0;
+	flex: 0 0 auto;
+	text-align: right;
+}
+
+
+.quotation-source-suggestions {
+	display: flex;
+	flex-direction: column;
+	text-align: left;
+	gap: 0.25rem;
+	margin-top: 0.5rem;
+	padding: 0.5rem;
+	border-radius: var(--radius);
+	background-color: var(--background-light);
+}
+
+.quotation-source-suggestions .quotation-source-item {
+	font-size: 0.8rem;
+}
+
+.quotation-source-line,
+.quotation-source-suggestion {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.quotation-source-item {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.375rem;
+}
+
+.quotation-source-unit {
+	color: inherit;
+	opacity: 0.6;
+	font-size: 0.8125rem;
+	white-space: nowrap;
+}
+
+.dropdown-list .quotation-source-item {
+	color: inherit;
+}
+
+.dropdown-list .quotation-source-item:hover span {
+	text-decoration: underline;
+}
+
+.quotation-source-line .btn,
+.quotation-source-answer .btn {
+	flex: none;
+}
+
+
+.quotation-method a {
+	text-decoration: underline;
+}
+
+
+.quotation-page {
+	max-width: 46rem;
+	margin: 1rem 0 4rem 0;
+	padding: 3rem;
+	background-color: white;
+	border: 1px solid var(--border);
+	box-shadow: var(--shadow-v2-selected);
+	color: var(--text);
+	font-size: 0.875rem;
+}
+
+@media (max-width: 575px) {
+
+	.quotation-page {
+				padding: 1.25rem;
+			}
+
+}
+
+.quotation-page-sector {
+	margin-top: 1.75rem;
+	margin-bottom: 0.5rem;
+	padding: 0.3rem 0.5rem;
+	background-color: var(--color-bg-vert-bleu);
+	border-radius: 3px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-page-note {
+	margin: 1.25rem 0;
+	padding: 0.75rem 1rem;
+	background-color: var(--color-bg-vert-bleu);
+	border-radius: 3px;
+	font-size: 0.75rem;
+	line-height: 1.6;
+	color: var(--color-neutral);
+}
+
+.quotation-page-word {
+	margin: 1.5rem 0;
+}
+
+.quotation-page-word p {
+	margin: 0.4rem 0 0;
+}
+
+.quotation-page-word-sign {
+	font-style: italic;
+	color: var(--color-neutral);
+}
+
+.quotation-page-block {
+	break-inside: auto;
+}
+
+.quotation-page-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+.quotation-page-table th.quotation-page-name { width: auto; }
+.quotation-page-table th.quotation-page-unit { width: 4.5rem; }
+.quotation-page-table th.quotation-page-price { width: 5rem; }
+.quotation-page-table th.quotation-page-range { width: 8.5rem; }
+.quotation-page-table th.quotation-page-count { width: 4rem; }
+
+/* Le nom d'une zone passe à la ligne : sur une seule, trois zones sortent de la page. */
+.quotation-page-table-zones thead .quotation-page-price {
+	white-space: normal;
+	vertical-align: bottom;
+}
+
+.quotation-page-table-zones thead .quotation-page-count {
+	width: 2.5rem;
+	vertical-align: bottom;
+}
+
+/* Sous chaque prix, la fourchette élargirait sa colonne et déplacerait Unité d'une filière à l'autre :
+   la largeur tient « 99,00 € – 125,00 € » sur une ligne, et l'en-tête « Vente en magasin ». */
+.quotation-page-table-both thead .quotation-page-price {
+	width: 8.5rem;
+}
+
+.quotation-page-table th {
+	white-space: nowrap;
+}
+
+.quotation-page-table th small {
+	display: block;
+	font-size: 0.625rem;
+	font-weight: 400;
+	letter-spacing: 0.04em;
+	color: var(--color-neutral);
+}
+
+.quotation-page-table td {
+	text-align: right;
+}
+
+.quotation-page-table td.quotation-page-name,
+.quotation-page-table td.quotation-page-unit {
+	text-align: left;
+}
+
+.quotation-page-table td.quotation-page-unit {
+	color: var(--color-neutral);
+	font-size: 0.8125rem;
+}
+
+.quotation-page-table td.quotation-page-price {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.quotation-page-table .quotation-page-price-range {
+	font-weight: 400;
+}
+
+.quotation-page-table .quotation-page-price-range,
+.quotation-page-table td.quotation-page-range {
+	color: var(--color-neutral);
+	font-size: 0.8125rem;
+	white-space: nowrap;
+}
+
+.quotation-page-table td.quotation-page-count {
+	color: var(--color-neutral);
+}
+
+.quotation-page-promotion {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2rem;
+	margin-bottom: 2.5rem;
+	padding-bottom: 1.5rem;
+	border-bottom: 2px solid var(--primary-on-light, var(--primary));
+}
+
+.quotation-page-promotion p {
+	margin: 0 0 0.625rem 0;
+}
+
+.quotation-page-promotion-title {
+	font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+	font-size: 1.125rem;
+	font-weight: 600;
+	margin-bottom: 0.5rem;
+	color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-page-promotion-url {
+	font-weight: 600;
+	font-size: 1rem;
+	margin: 0.75rem 0;
+	word-break: break-all;
+	color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-page-promotion-features {
+	margin: 0 0 0.75rem 0;
+	padding-left: 1rem;
+}
+
+.quotation-page-promotion-features li {
+	margin-bottom: 0.25rem;
+}
+
+@media (max-width: 575px) {
+
+	.quotation-page-promotion {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+
+	.quotation-entry-grid {
+		grid-template-columns: minmax(6rem, 14%) minmax(9rem, 0.9fr) minmax(9rem, 0.9fr) minmax(16rem, 1.6fr);
+	}
+
+	.quotation-entry-grid .quotation-price-field {
+		max-width: none;
+	}
+
+}
+
+@media (max-width: 767px) {
+
+	.quotation-entry-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.quotation-entry-header {
+		display: none;
+	}
+
+	.quotation-entry-row {
+		align-items: start;
+		row-gap: 0.5rem;
+		padding-top: 0.5rem;
+		padding-bottom: 0.75rem;
+	}
+
+	.quotation-entry-name,
+	.quotation-source,
+	.quotation-pause {
+		grid-column: 1 / -1;
+	}
+
+	.quotation-source-tracking {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.quotation-source-tracking-head {
+		flex: none;
+		margin-bottom: 0;
+	}
+
+	.quotation-price-label {
+		display: block;
+		margin-bottom: 0.25rem;
+		color: var(--text-intermediate);
+	}
+
+}
+
+
+.quotation-contribute {
+	padding: 4rem 0 6rem;
+}
+
+.quotation-contribute .util-steps {
+	margin-bottom: 3rem;
+}
+
+.quotation-contribute-header {
+	margin-bottom: 2.5rem;
+}
+
+.quotation-contribute-header h1 {
+	margin-bottom: 0.5rem;
+}
+
+.quotation-contribute-header p {
+	color: var(--text-intermediate);
+}
+
+
+a.util-steps-step {
+	color: inherit;
+	text-decoration: none;
+}
+
+a.util-steps-step:hover .util-steps-label {
+	text-decoration: underline;
+}
+
+label.quotation-contribute-sector {
+	gap: 0.75rem;
+	min-height: 4rem;
+	color: var(--text);
+	cursor: pointer;
+	margin-bottom: 0;
+}
+
+label.quotation-contribute-sector:hover {
+	border-color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-contribute-sector input {
+	flex-shrink: 0;
+}
+
+.quotation-contribute-grid {
+	grid-template-columns: minmax(0, 1fr) 14rem 14rem;
+}
+
+.quotation-contribute-grid .quotation-price-field input {
+	padding-top: 0.5rem;
+	padding-bottom: 0.5rem;
+}
+
+.quotation-contribute-signup {
+	margin-top: 3rem;
+}
+
+.quotation-contribute-already {
+	margin-top: 1rem;
+}
+
+.quotation-contribute-buttons {
+	margin-top: 1.5rem;
+}
+
+
+.quotation-contribute-narrow {
+	max-width: 46rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.quotation-contribute-notice {
+	max-width: 46rem;
+}
+
+@media (max-width: 991px) {
+
+	.quotation-cta .feature-block,
+	.quotation-cta .feature-block:nth-child(even) {
+		grid-template: "text" auto / 1fr;
+	}
+
+	.quotation-cta .feature-block-screenshots {
+		display: none;
+	}
+
+}
+
+.quotation-table-name-link {
+	display: block;
+	color: inherit;
+}
+
+.quotation-table-name-link:hover {
+	color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-table-taxes {
+	font-weight: normal;
+	font-size: 0.75rem;
+	text-transform: none;
+	letter-spacing: 0;
+	color: var(--color-neutral);
+}
+
+/* L'aperçu du relevé : la feuille à l'écran, aux marges que l'impression pose par @page. */
+@media screen {
+
+	body.template-pdf .quotation-page {
+		max-width: none;
+		margin: 0;
+		padding: 14mm 12mm;
+		border: 0;
+		box-shadow: none;
+	}
+
+}
+
+@media print {
+
+	@page {
+		size: A4;
+		margin: 14mm 12mm;
+	}
+
+	.quotation-page {
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.quotation-page-table thead {
+		display: table-header-group;
+	}
+
+	.quotation-page-table tr {
+		break-inside: avoid;
+	}
+
+	.quotation-page-sector {
+		break-after: avoid;
+		break-inside: avoid;
+	}
+
+	.quotation-page-promotion {
+		break-inside: avoid;
+	}
+
+	.quotation-page-word {
+		margin: 6mm 0;
+		break-inside: avoid;
+	}
+
+	.quotation-page-word p {
+		margin: 1.5mm 0 0;
+	}
+
+}
+
+.quotation-table-link {
+	color: inherit;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.quotation-table-link:hover {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.quotation-table-region-choice {
+	color: inherit;
+	cursor: pointer;
+	padding-right: 0.875rem;
+	background-image: var(--util-chip-caret);
+	background-repeat: no-repeat;
+	background-position: right center;
+	background-size: 0.5rem 0.35rem;
+}
+
+.quotation-table-region-choice:hover {
+	color: var(--secondary);
+	text-decoration: none;
+	background-image: var(--util-chip-caret-secondary);
+}
+
+.quotation-tracking-table {
+	width: 100%;
+	margin-bottom: 0.75rem;
+}
+
+.quotation-tracking-table td,
+.quotation-tracking-table th {
+	white-space: nowrap;
+}
+
+.quotation-tracking-table td:first-child {
+	width: 100%;
+	white-space: normal;
+}
+
+.quotation-tracking-total td:first-child {
+	color: var(--primary-on-light, var(--primary));
+}
+
+.quotation-tracking-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	margin-top: 1.5rem;
+}
+
+.quotation-matrix-price {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.quotation-matrix-price b {
+	font-size: 1.125rem;
+}
+
+@media (max-width: 991px) {
+
+	.quotation-matrix-price b {
+		font-size: 1rem;
+	}
+
+}
+
+/* L'aperçu des réglages du groupe. Pistes en `auto` et non en `rem` : la racine du dépôt
+   est responsive, une piste figée ne rétrécit pas avec son conteneur et la colonne du nom
+   passait sous son contenu dès 650 px.
+   Et un plancher en `min-content` sur la première : `minmax(0, 1fr)` l'autorisait à tomber
+   sous ce qu'elle rend, et une seule cellule large suffisait alors à écraser le nom des
+   autres lignes — l'effectif se peignait par-dessus la fin du nom. Un plancher tiré du
+   contenu et non de la fenêtre, parce qu'aucune media query ne peut décrire le cas : il
+   dépend de la colonne latérale, donc il casse à 768 et à 992 mais tient à 900 et à 991. */
+.quotation-preview {
+	grid-template-columns: minmax(min-content, 1fr) auto auto auto auto auto;
+}
+
+/* Cinq pistes quand aucune ligne ne porte de ferme écartée : la colonne n'est alors pas
+   rendue du tout, et la sixième piste laisserait une gouttière au bout de la ligne. */
+.quotation-preview-without-dropped {
+	grid-template-columns: minmax(min-content, 1fr) auto auto auto auto;
+}
+
+.quotation-preview-short {
+	grid-template-columns: minmax(min-content, 1fr) auto auto auto;
+}
+
+/* Le pied des réglages d'une collecte prend la teinte de la tête du réseau, au-dessus : le gris du
+   pied par défaut se lisait mal à côté de la bande lavande. Un groupe garde le pied du composant,
+   sa tête n'ayant pas de teinte propre à reprendre. */
+.quotation-collect-settings-network {
+	--record-foot-background: var(--network-background);
+}
+
+/* Le mot est un texte libre et la fiche coupe ce qui dépasse : une adresse sans point de coupure y
+   perdrait sa fin. */
+.quotation-collect-word {
+	overflow-wrap: anywhere;
+}
+
+/* Le pied grandit avec le mot : la liste qui le côtoie part du haut de la carte, sans se centrer sur lui. */
+@media (min-width: 992px) {
+
+	.util-record-branches:has(.quotation-collect-word) > .util-record-list {
+		align-self: start;
+	}
+
+}
+
+.quotation-community-quotations {
+	align-items: center;
+}
+
+/* Les pistes de « Les prix du moment » (`.quotation-table`) : le nom borné, les autres colonnes en part
+   de la largeur avec un plancher, et l'air réparti entre elles, derrière la piste des cases de la sélection.
+   Sous 768 px, chaque rang est une carte (`util-table-stack`). */
+@media (min-width: 768px) {
+
+	.quotation-community-quotations {
+		--quotation-community-columns: minmax(0, 26rem) minmax(10rem, 22%) minmax(5rem, 10%) minmax(4.5rem, 8%);
+		grid-template-columns: auto var(--quotation-community-columns);
+		justify-content: space-between;
+	}
+
+}
+
+/* Le mois coché d'un panneau de cotation, à l'ajout comme à la modification, prend la teinte de la
+   commercialisation, où vivent les relevés de prix, comme celui d'une culture prend celle de la récolte. */
+#panel-quotation-community-quotation-create .util-months,
+#panel-quotation-community-quotation-update .util-months {
+	--util-month-color: var(--commercialisation);
+}
+
+.quotation-respondents {
+	grid-template-columns: minmax(0, 1.6fr) auto minmax(0, 1fr) auto;
+}
+
+/* La liste qui porte les cases des fermes à qui écrire ajoute leur piste en tête. */
+@media (min-width: 768px) {
+
+	.quotation-respondents-batch {
+		grid-template-columns: auto minmax(0, 1.6fr) auto minmax(0, 1fr) auto;
+	}
+
+}
+
+.quotation-respondents-email {
+	overflow-wrap: anywhere;
+}
+
+.quotation-collects {
+	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr) auto auto auto;
+}
+
+.quotation-collects .quotation-collects-scope {
+	overflow-wrap: anywhere;
+}
+
+/* Au téléphone, le rang (util-table-stack-compact) range le périmètre sous la période et les réponses :
+   il est le plus long des trois et ne partage sa rangée avec aucun. */
+@media not all and (min-width: 768px) {
+
+	.quotation-collects > .util-table-row > .quotation-collects-scope {
+		order: 5;
+		flex-basis: 100%;
+	}
+
+}
+
+
+.quotation-table.is-collect {
+	--quotation-columns: minmax(0, 26rem) minmax(7.5rem, 16%) minmax(9rem, 22%) minmax(7rem, 12%);
+}
+
+.quotation-table.is-collect.is-collect-own {
+	--quotation-columns: minmax(0, 20rem) minmax(6.5rem, 11%) minmax(8.5rem, 16%) minmax(7.5rem, 10%) minmax(9rem, 18%) minmax(7.5rem, 10%);
+}
+
+/* Les commandes d'une même rangée se présentent à la même hauteur, quel que soit le padding propre à chacune. */
+.quotation-prices-actions {
+	align-items: stretch;
+}
+
+/* Les deux fourchettes ont la même largeur, à la mesure de « 11,50 € à 15,00 € », et le nom
+   garde ses 26rem. */
+.quotation-table.is-collect.is-collect-untrimmed {
+	--quotation-columns: minmax(0, 26rem) minmax(6.5rem, 12%) minmax(8.5rem, 17%) minmax(8.5rem, 17%) minmax(7rem, 10%);
+}
+
+/* Sous 768 px, le tableau passe en rangs (util-table-stack-compact) : ses pistes sont celles du socle, que
+   celles de la famille, posées sur `.quotation-table`, couvriraient. */
+@media not all and (min-width: 768px) {
+
+	.quotation-table.is-collect.util-table-stack {
+		--quotation-columns: var(--table-stack-columns);
+	}
+
+	/* La fourchette du gestionnaire passe seule sur sa rangée, au-dessus des prix sans écrêtage, à qui elle
+	   ne se compare qu'une fois les deux alignées. */
+	.quotation-table.is-collect-untrimmed > .util-table-row > .quotation-table-range:not(.quotation-table-untrimmed) {
+		flex-basis: 100%;
+	}
+
+	/* La jauge se lit à côté de son libellé, à la mesure de celle du bureau, au lieu de prendre une rangée
+	   entière. */
+	.quotation-table.is-collect-own .quotation-position {
+		display: inline-block;
+		width: 6rem;
+		margin-left: var(--space-xxs);
+		padding-top: 0;
+		vertical-align: middle;
+	}
+
+	.quotation-collect-taxes::after,
+	.quotation-public-taxes::after {
+		content: attr(data-taxes);
+		margin-left: var(--space-xs);
+		font-size: 90%;
+		font-weight: normal;
+		color: var(--muted);
+	}
+
+}
+
+@media (min-width: 768px) {
+
+	@media not all and (min-width: 992px) {
+
+		.quotation-table.is-collect {
+			/* Un plancher pour l'effectif, 12 % ne valant que 87 px à 767, sous les 89 px de
+			   « Producteurs » en capitales, que rien ne peut couper. */
+			--quotation-columns: minmax(0, 1fr) minmax(5.5rem, 18%) minmax(7rem, 24%) minmax(7.5rem, 12%);
+		}
+
+		.quotation-table.is-collect.is-collect-untrimmed {
+			--quotation-columns: minmax(0, 1fr) minmax(5.5rem, 14%) minmax(7rem, 20%) minmax(7rem, 20%) minmax(7.5rem, 12%);
+		}
+
+		/* Le repli de la famille place nom, prix et fermes sur trois pistes et laisse la
+		   fourchette se placer seule, qui passe alors derrière les fermes : les colonnes
+		   suivent l'ordre du balisage. */
+		.quotation-table.is-collect .quotation-table-plant,
+		.quotation-table.is-collect .quotation-table-price,
+		.quotation-table.is-collect .quotation-table-range,
+		.quotation-table.is-collect .quotation-table-structures {
+			grid-column: auto;
+			grid-row: auto;
+		}
+
+		/* La famille cache l'en-tête de la position et de l'écart à ce palier et les pose sous la
+		   rangée : leur `data-label`, que le rang du téléphone imprime aussi, est alors seul à les
+		   nommer, dans la voix des étiquettes posées au-dessus de leur valeur (util-table-dates). */
+		.quotation-table.is-collect-own > .util-table-row > :is(.quotation-table-position, .quotation-table-deviation)::before {
+			content: attr(data-label);
+			display: block;
+			font-size: 0.9rem;
+			color: var(--muted);
+		}
+
+		.quotation-table.is-collect-own .quotation-table-deviation {
+			grid-column: 3 / -1;
+		}
+
+	}
+
+}
+
+.quotation-collect-composer {
+	--util-composer-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+/* La page garde la largeur du A4 et se réduit à son cadre : à 100 % du cadre, le document se remettrait
+   en page à une largeur qui n'est pas celle du PDF. Deux classes, pour l'emporter sur `.util-preview > iframe`
+   qui impose 100 % aux deux dimensions. */
+.quotation-collect-preview .quotation-collect-preview-frame {
+	width: calc(794px + var(--quotation-collect-preview-scrollbar, 0px));
+	height: calc(100% / var(--quotation-collect-preview-scale, 1));
+	transform: scale(var(--quotation-collect-preview-scale, 1));
+	transform-origin: 0 0;
+}
+
+/* La raison d'une case fermée reste sur sa ligne : sous chaque case, les lignes qu'elle ajoute à la
+   limite feraient sortir de l'écran la case qu'on vient de cocher. */
+.quotation-collect-download-reason {
+	margin-left: var(--space-sm);
+	font-size: 90%;
+	font-weight: normal;
+	color: var(--muted);
+}

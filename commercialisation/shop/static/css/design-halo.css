@@ -1,0 +1,410 @@
+
+body[data-template~="shop-halo"] {
+
+	--radius: 1rem;
+	--radius-sheet: var(--radius);
+	--radius-lg: 1.25rem;
+
+	--shop-halo-ink: #1e1e22;
+	--shop-halo-sheet: #fff;
+	--shop-halo-line: color-mix(in srgb, var(--background) 45%, #dcdce2);
+	--border: var(--shop-halo-line);
+
+	background-color: color-mix(in srgb, var(--background) 15%, #f4f4f6);
+	background-attachment: fixed;
+	color: var(--shop-halo-ink);
+
+}
+
+
+body[data-template~="shop-halo"]:not([data-template~="shop-hosted"]) #root-nav {
+	background-color: #ffffffeb;
+	backdrop-filter: blur(0.75rem);
+	box-shadow: none;
+	border-bottom: 1px solid var(--shop-halo-line);
+}
+
+body[data-template~="shop-halo"]:not([data-template~="shop-hosted"]) #root-nav .root-nav-title a,
+body[data-template~="shop-halo"]:not([data-template~="shop-hosted"]) #root-nav .base-nav-link,
+body[data-template~="shop-halo"]:not([data-template~="shop-hosted"]) #root-nav a.nav-user {
+	color: var(--shop-halo-ink);
+}
+
+
+body[data-template~="shop-halo"] header:not(:empty) {
+	margin-top: 3rem;
+	margin-bottom: 3rem;
+}
+
+body[data-template~="shop-halo"] .shop-header-image .shop-logo-view {
+	background-color: white;
+	background-size: 72%;
+	background-repeat: no-repeat;
+	border-radius: 50%;
+	border: 1px solid var(--shop-halo-line);
+}
+
+body[data-template~="shop-halo"] .shop-header-content h1 {
+	font-size: 3rem;
+	font-weight: 600;
+	letter-spacing: -0.03em;
+	line-height: 1.05;
+	color: var(--shop-halo-ink);
+	margin-bottom: 1rem;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-halo"] .shop-header-content h1 {
+		font-size: 2.25rem;
+	}
+
+}
+
+body[data-template~="shop-halo"] .shop-header-description {
+	color: color-mix(in srgb, var(--shop-halo-ink) 68%, transparent);
+}
+
+body[data-template~="shop-halo"] .shop-header-description .reador > *:last-child {
+	margin-bottom: 0;
+}
+
+
+
+body[data-template~="shop-halo"] .shop-banner {
+	padding: 5rem var(--container-padding) 2rem;
+}
+
+body[data-template~="shop-halo"] .shop-banner .shop-header {
+	max-width: 84rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+body[data-template~="shop-halo"] .shop-banner::before {
+	background: linear-gradient(to bottom, transparent 0, #00000073 50%, #000000bf 100%);
+}
+
+body[data-template~="shop-halo"] .shop-banner .shop-header-content h1,
+body[data-template~="shop-halo"] .shop-banner .shop-header-description {
+	color: white;
+}
+
+@media (max-width: 575px) {
+
+	body[data-template~="shop-halo"] .shop-banner {
+		padding: 3rem var(--container-padding) 1.25rem;
+	}
+
+}
+
+
+body[data-template~="shop-halo"] .shop-header-flow h3,
+body[data-template~="shop-halo"] main .util-title h3,
+body[data-template~="shop-halo"] main .util-title h2,
+body[data-template~="shop-halo"] main > .container > h2,
+body[data-template~="shop-halo"] .sale-confirmation-container > h2,
+body[data-template~="shop-halo"] .sale-confirmation-container > h3,
+body[data-template~="shop-halo"] .shop-payment h4 {
+	color: var(--shop-halo-ink);
+	font-weight: 600;
+	letter-spacing: -0.015em;
+}
+
+body[data-template~="shop-halo"] .shop-header-date-days a {
+	background-color: var(--shop-halo-sheet);
+	border: 1px solid var(--shop-halo-line);
+	color: var(--shop-halo-ink);
+	padding: 0.75rem 1.5rem;
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-halo"] .shop-header-date-days a .shop-header-date-day-value {
+	font-size: 1.4rem;
+	font-weight: 600;
+}
+
+body[data-template~="shop-halo"] .shop-header-date-days a:hover {
+	background-color: var(--shop-halo-sheet);
+	color: var(--shop-halo-ink);
+	border-color: var(--secondary);
+}
+
+body[data-template~="shop-halo"] .shop-header-date-days a.selected {
+	background-color: var(--shop-accent-solid);
+	border-color: var(--shop-accent-solid);
+	color: white;
+}
+
+body[data-template~="shop-halo"] .shop-header-block {
+	border: 1px solid var(--shop-halo-line);
+	background-color: var(--shop-halo-sheet);
+	border-radius: var(--radius);
+}
+
+
+body[data-template~="shop-halo"] #shop-menu-list {
+	background-color: #ffffffeb;
+	backdrop-filter: blur(0.75rem);
+	border: 1px solid var(--shop-halo-line);
+	border-radius: var(--radius);
+	padding: 0.25rem;
+	column-gap: 0.125rem;
+	color: var(--shop-halo-ink);
+}
+
+body[data-template~="shop-halo"] .shop-menu-items a.shop-menu-item {
+	color: var(--shop-halo-ink);
+	border-right: none;
+	border-radius: calc(var(--radius) - 0.25rem);
+	font-weight: 500;
+}
+
+body[data-template~="shop-halo"] .shop-menu-items a.shop-menu-item svg:not(.asset-icon) {
+	stroke: currentColor;
+}
+
+body[data-template~="shop-halo"] .shop-menu-items a.shop-menu-item:hover {
+	background-color: color-mix(in srgb, var(--shop-halo-ink) 6%, transparent);
+}
+
+body[data-template~="shop-halo"] .shop-menu-items a.shop-menu-item.selected {
+	background-color: var(--shop-accent-solid);
+	color: white;
+}
+
+
+body[data-template~="shop-halo"] .shop-title-group {
+	color: var(--shop-halo-ink);
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	border-bottom: 1px solid var(--shop-halo-line);
+	padding-bottom: 0.75rem;
+	margin-bottom: 2rem;
+}
+
+body[data-template~="shop-halo"] .shop-title-group-label {
+	font-weight: normal;
+	font-size: 1rem;
+	color: color-mix(in srgb, var(--shop-halo-ink) 50%, transparent);
+}
+
+
+body[data-template~="shop-halo"] .shop-product {
+	background-color: var(--shop-halo-sheet);
+	border: 1px solid var(--shop-halo-line);
+	border-radius: var(--radius-lg);
+	box-shadow: 0 0 3rem #0005;
+	color: var(--shop-halo-ink);
+	isolation: isolate;
+}
+
+body[data-template~="shop-halo"] .shop-product-name-link {
+	color: var(--shop-halo-ink);
+	font-size: 1.05rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+body[data-template~="shop-halo"] .shop-product-buy-price {
+	color: var(--shop-halo-ink);
+	font-size: 1.2rem;
+	font-weight: 600;
+}
+
+body[data-template~="shop-halo"] .shop-product-additional,
+body[data-template~="shop-halo"] .shop-product-origin,
+body[data-template~="shop-halo"] .shop-product-description,
+body[data-template~="shop-halo"] .shop-product-structure {
+	color: color-mix(in srgb, var(--shop-halo-ink) 75%, transparent);
+}
+
+body[data-template~="shop-halo"] .shop-product-buy-packaging,
+body[data-template~="shop-halo"] .shop-product-buy-info {
+	background-color: color-mix(in srgb, var(--shop-halo-ink) 6%, transparent);
+	border: none;
+	border-radius: 2rem;
+	color: color-mix(in srgb, var(--shop-halo-ink) 72%, transparent);
+	font-size: 0.72rem;
+}
+
+body[data-template~="shop-halo"] .shop-product-volume {
+	background-color: var(--shop-halo-ink);
+	border: none;
+	border-radius: 2rem;
+	color: var(--shop-halo-sheet);
+}
+
+body[data-template~="shop-halo"] .shop-header-image-promotion {
+	background-color: var(--shop-accent-solid);
+	border-radius: 2rem;
+}
+
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-product-decor {
+	top: -.5rem;
+	right: -.5rem;
+	bottom: -.5rem;
+	left: -.5rem;
+	z-index: 0;
+	background-image: var(--shop-product-image, none);
+	background-position: center center;
+	background-size: cover;
+	filter: blur(3rem) saturate(1.7);
+	opacity: 0.34;
+	transition: opacity 0.3s;
+}
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-product-off .shop-product-decor {
+	filter: blur(3rem) grayscale(1);
+	opacity: 0.2;
+}
+
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-product > *:not(.shop-product-decor) {
+	position: relative;
+	z-index: 1;
+}
+
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-product[data-has="1"] .shop-product-decor {
+	opacity: 0.55;
+}
+
+
+@media (max-width: 767px) {
+
+	body[data-template~="shop-halo"] .shop-display-grid .shop-product-decor {
+		display: none;
+	}
+
+}
+
+
+body[data-template~="shop-halo"] .shop-product-number .btn,
+body[data-template~="shop-halo"] .shop-display-grid .shop-product-number .btn {
+	border: 1px solid var(--shop-halo-line);
+	border-radius: 2rem;
+	height: 2.75rem;
+	padding: 0;
+	background-color: var(--shop-halo-sheet);
+	color: var(--shop-halo-ink);
+	font-weight: 500;
+	transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+body[data-template~="shop-halo"] .shop-product-number .btn:hover,
+body[data-template~="shop-halo"] .shop-product[data-has="1"] .shop-product-number .btn {
+	background-color: var(--shop-accent-solid);
+	border-color: var(--shop-accent-solid);
+	color: white;
+}
+
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-product-list {
+	--shop-product-gap: 2.25rem;
+	column-gap: 2rem;
+}
+
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-product {
+	background-color: var(--shop-halo-sheet);
+	padding-bottom: 1rem;
+}
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-product-image {
+	padding-top: 0;
+	margin: 0.625rem 0.625rem 0;
+	border-radius: var(--radius);
+	background-color: color-mix(in srgb, var(--shop-halo-ink) 5%, transparent);
+}
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-header-image-quality {
+	top: 0.5rem;
+	left: 0.5rem;
+}
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-header-image-promotion {
+	top: auto;
+	bottom: 0.5rem;
+	left: 0.5rem;
+	right: auto;
+}
+
+body[data-template~="shop-halo"] .shop-display-grid .shop-product-name {
+	margin-top: 0.875rem;
+}
+
+
+body[data-template~="shop-halo"] .shop-display-line .shop-product-list {
+	grid-gap: 0.5rem;
+}
+
+body[data-template~="shop-halo"] .shop-display-line .shop-product {
+	padding: 0.75rem;
+}
+
+body[data-template~="shop-halo"] .shop-display-line .shop-product-decor {
+	display: none;
+}
+
+body[data-template~="shop-halo"] .shop-display-line .shop-product-image {
+	border-radius: var(--radius);
+	background-color: color-mix(in srgb, var(--shop-halo-ink) 5%, transparent);
+}
+
+body[data-template~="shop-halo"] .shop-display-line .shop-product-buy-price {
+	justify-self: end;
+	white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+
+	body[data-template~="shop-halo"] .shop-display-line .shop-product-buy-price {
+		justify-self: start;
+	}
+
+}
+
+
+body[data-template~="shop-halo"] .shop-product-ordered {
+	background-color: #ffffffeb;
+	backdrop-filter: blur(0.75rem);
+	box-shadow: none;
+	border-top: 1px solid var(--shop-halo-line);
+}
+
+body[data-template~="shop-halo"] .shop-product-ordered-icon {
+	background-color: var(--shop-accent-solid);
+}
+
+body[data-template~="shop-halo"] .shop-product-ordered .btn {
+	border-radius: 2rem;
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+}
+
+
+body[data-template~="shop-halo"] {
+	--shop-surface: var(--shop-halo-sheet);
+	--shop-surface-line: var(--shop-halo-line);
+	--shop-flow-background: color-mix(in srgb, var(--shop-halo-ink) 6%, var(--shop-halo-sheet));
+	--shop-flow-color: var(--shop-halo-ink);
+}
+
+body[data-template~="shop-halo"] .basket-flow {
+	border-radius: var(--radius);
+}
+
+body[data-template~="shop-halo"] .shop-block,
+body[data-template~="shop-halo"] .shop-payment {
+	border: 1px solid var(--shop-halo-line);
+	border-radius: var(--radius);
+	box-shadow: none;
+}
+
+body[data-template~="shop-halo"] .basket-buttons .btn,
+body[data-template~="shop-halo"] .shop-payment-submit .btn {
+	border-radius: 2rem;
+}

@@ -1,0 +1,66 @@
+Account:
+  id: serial32
+  class: text8(1, null)
+  description: text8(1, null) @collate(general)
+  visible: bool = TRUE
+  custom: bool = FALSE
+  journalCode: ?journal\JournalCode
+  vatClass: ?text8(1, null)
+  vatRate: ?decimal(5, 2)
+  thirdParty: ?thirdParty\ThirdParty
+  # NULL vaut l'activité agricole, ou l'activité principale hors plan comptable agricole (financialYear.plan).
+  incomeCategory: ?enum(COMMERCIAL_SALES, COMMERCIAL_FURNISHED, COMMERCIAL_FURNISHED_CLASSIFIED, COMMERCIAL_SERVICES, NON_COMMERCIAL)
+  # La part d'une charge partagée avec l'activité annexe (BOI-BA-CHAMP-10-40 § 440), et la catégorie qui la reçoit,
+  # sur un compte de AccountSetting::ANCILLARY_SHARED_CLASSES qui n'est pas en entier dans l'activité annexe. NULL toutes deux sinon.
+  sharedIncomeCategory: ?enum(COMMERCIAL_SALES, COMMERCIAL_FURNISHED, COMMERCIAL_FURNISHED_CLASSIFIED, COMMERCIAL_SERVICES, NON_COMMERCIAL)
+  sharedPartPercent: ?decimal(5, 2, 0.01, 100)
+  status: enum(ACTIVE, INACTIVE, DELETED) = ACTIVE
+  financialYear: ?financialYear\FinancialYear
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  UNIQUE: [
+      ["financialYear", "class"]
+  ]
+  INDEX: [
+      ["class"],
+      ["financialYear", "incomeCategory"]
+  ]
+  SEARCH: [
+    ["description"]
+  ]
+
+# Un déplacement d'écritures du compte parent vers un sous-compte de l'activité annexe, gardé pour pouvoir l'annuler.
+AncillaryMove:
+  id: serial32
+  account: account\Account # Le sous-compte, sur l'exercice ouvert où le déplacement est fait
+  parentClass: text8(1, null) # Le compte d'où viennent les écritures
+  operations: json = PHP([]) # Ids des écritures déplacées
+  cashes: json = PHP([]) # Id de ligne de cahier => accountingHash au moment du déplacement
+  products: json = PHP([]) # Id de produit (base commune) => propriétés basculées (proAccountNumber, privateAccountNumber)
+  status: enum(DONE, CANCELLED) = DONE
+  createdAt: datetime = SPECIAL(now)
+  createdBy: user\User = SPECIAL(user)
+  cancelledAt: ?datetime
+  cancelledBy: ?user\User
+  INDEX: [
+    ["account", "status"]
+  ]
+
+# Une seule ligne par base de structure, écrite au premier enregistrement : sans elle, les valeurs par
+# défaut du schéma valent (ConfigurationLib::getByStructure()).
+Configuration:
+  id: serial32
+  profileAccountNumber: ?json = PHP([])
+  reconciliationDifferenceAmountMax: int8 = PHP(\bank\BankSetting::DEFAULT_AMOUNT_DIFFERENCE_RECONCILIATION_AUTOMATIC) # Montant de différence max géré automatiquement lors des rapprochements bancaires
+  proofMissingThreshold: int32(0, null) = PHP(\proof\ProofSetting::MISSING_THRESHOLD) # Seuil par exercice des dépenses passées en charge sans justificatif, en euros (R-65)
+  proofAccountShare: int8(0, 100) = PHP(\proof\ProofSetting::ACCOUNT_SHARE) # Part non justifiée d'un compte au-delà de laquelle il est signalé, en %
+  proofAccountAmount: int32(0, null) = PHP(\proof\ProofSetting::ACCOUNT_AMOUNT) # Et en euros : un compte n'est signalé qu'au-delà des deux (R-68)
+  proofThresholdsUpdatedAt: ?datetime
+  proofThresholdsUpdatedBy: ?user\User # Dernier auteur des trois seuils, NULL tant qu'ils gardent les valeurs par défaut
+  hasAncillaryActivity: bool = FALSE
+  # Posée par « J'ai informé le service des impôts », remise à NULL quand l'activité annexe est retirée.
+  ancillaryTaxOfficeInformedAt: ?date
+  vatRof: ?text8(4, 6) @charset(ascii) # ROF de l'obligation de TVA (R-80) ; NULL vaut TVA1, remplacée par celle du compte rendu accepté de la période la plus récente (R-44)
+  taxReturnRof: ?text8(3, 7) @charset(ascii) # ROF de l'obligation de la liasse (R-104) : BA ou IS suivi d'un rang de 1 à 5 chiffres ; NULL vaut la ROF de la dernière liasse acceptée de même préfixe, sinon BA1 ou IS1
+  vatPaymentMethod: ?enum(BANK, SELF) # Prélèvement, ou paiement par la structure dans son espace professionnel (R-93) ; vide tant que l'étape Autoriser de l'envoi n'est pas faite
+  vatPaymentBankAccount: ?bank\BankAccount # Compte prélevé par défaut quand vatPaymentMethod vaut BANK (R-20) ; vidé quand le compte est supprimé

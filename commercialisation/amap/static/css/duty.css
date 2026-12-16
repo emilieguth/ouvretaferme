@@ -1,0 +1,50 @@
+/* Les deux champs d'une ligne se partagent l'input-group, où .form-control vaut flex: 1 : sans piste
+   propre, le nombre de personnes prendrait la moitié de la ligne. */
+.amap-duty-line div.input-group > .amap-duty-places {
+	flex: 0 0 5rem;
+}
+
+/* Sous 575px, nommer l'effectif coûte plus large que l'effectif : mesuré à 360px, l'intitulé prenait
+   121px et le nombre 60 sur une ligne de 336. Le nom du poste garde le premier rang pour lui seul,
+   l'effectif passe dessous. Aucun `flex-wrap` à poser, `div.input-group` enveloppe déjà
+   (framework/util/static/css/form.css) ; ce qui manque, ce sont les arrondis et le chevauchement des
+   bordures, que la feuille du cadriciel ne pose qu'aux extrémités d'un rang unique. */
+@media (max-width: 575px) {
+
+	.amap-duty-line div.input-group > .amap-duty-name {
+		flex: 0 0 100%;
+		border-radius: var(--radius);
+		margin-bottom: -1px;
+	}
+
+	.amap-duty-line div.input-group > .input-group-addon {
+		flex: 1;
+		margin-left: 0;
+		border-top-left-radius: var(--radius);
+		border-bottom-left-radius: var(--radius);
+	}
+
+}
+
+/* Les heures d'un point ne se coupent jamais, ni de leur séparateur : à 360px, « de 18:00 à 20:00 »
+   se lisait sur deux lignes sous le nom du point, et le « · » qui les précède finissait seul la ligne
+   d'au-dessus. Les réglages, le planning, « Mes permanences » et l'accueil nomment le point ainsi
+   (`DutyUi::getPointSlot()`). */
+.amap-duty-slot {
+	white-space: nowrap;
+}
+
+/* Dans la bande « Vous êtes de permanence » de l'accueil, chaque poste prend son rang : la bande
+   range ses enfants côte à côte, et deux postes à des points différents s'y liraient comme un seul. */
+.util-deck-band > .amap-duty-band-post {
+	flex: 1 0 100%;
+}
+
+/* Le filtre de la ligne de chiffres (`DutyUi::getPlanning()`) : seules restent les dates de l'état
+   choisi. Il vit sur le conteneur et non sur les lignes, qu'une inscription remplace une à une : une
+   ligne qui change d'état sort du filtre sans que la réponse ait à le savoir. */
+#amap-duty-planning[data-filter="none"] .amap-duty-date:not([data-staffing="none"]),
+#amap-duty-planning[data-filter="partial"] .amap-duty-date:not([data-staffing="partial"]),
+#amap-duty-planning[data-filter="complete"] .amap-duty-date:not([data-staffing="complete"]) {
+	display: none;
+}
